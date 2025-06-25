@@ -1,26 +1,168 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+	--background: #ffffff;
+	--foreground: #171717;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--font-sans: "Nunito", "DM Sans", sans-serif;
+	--font-mono: "DM Mono", monospace;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+	:root {
+		--background: #0a0a0a;
+		--foreground: #ededed;
+	}
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+	background: var(--background);
+	color: var(--foreground);
+	font-family: Arial, Helvetica, sans-serif;
+}
+
+/* comming soon css  */
+
+body {
+	background-image: url(../public/dummyimage/BG1.webp);
+	background-size: cover;
+	background-repeat: no-repeat;
+	background-position: center center;
+	position: relative;
+	overflow: hidden;
+	height: 100%;
+	width: 100%;
+}
+
+canvas {
+	display: block;
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 0;
+}
+
+.content-box {
+	position: relative;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	z-index: 1;
+	/* background: rgba(255, 255, 255, 0.1); */
+	padding: 12rem 3rem 3rem;
+	border-radius: 20px;
+	box-shadow: 0 0 30px rgb(0 0 0 / 2%);
+	color: white;
+	text-align: center;
+	/* backdrop-filter: blur(6px);
+      border: 1px solid #ffffff2e; */
+}
+
+.content-box::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background-image: url(../public/dummyimage/Union.svg);
+	background-size: contain;
+	background-repeat: no-repeat;
+	background-position: center;
+	opacity: 0.09;
+	/* control image opacity independently */
+	z-index: -1;
+	border-radius: 20px;
+}
+
+.content-box h1,
+.content-box h2 {
+	font-size: 100px;
+	margin: 0px;
+	font-weight: 500;
+	line-height: 1;
+}
+
+.content-box p {
+	word-spacing: 10px;
+	letter-spacing: 6px;
+	font-weight: 600;
+}
+
+.circle {
+	display: inline-block;
+	background-color: white;
+	color: transparent;
+	width: 80px;
+	height: 80px;
+	line-height: 80px;
+	border-radius: 50%;
+	position: relative;
+	animation: blink 3s infinite ease-in-out;
+	transform-origin: center center;
+}
+@keyframes blink {
+	0%,
+	93%,
+	100% {
+		transform: scaleY(1);
+	}
+	94% {
+		transform: scaleY(0.1); /* Eyes closing smoothly */
+	}
+	96% {
+		transform: scaleY(1); /* Eyes reopening smoothly */
+	}
+}
+
+.pill-bg {
+	display: inline-flex;
+	align-items: center;
+	justify-content: space-between;
+	/* padding: 10px 20px; */
+	margin: 0 13px;
+	background: linear-gradient(to right, #ffffff00, #ffffffc7);
+	border-radius: 50px;
+	/* backdrop-filter: blur(8px); */
+	gap: 20px;
+	/* gap between the two Os */
+}
+
+.circle1 {
+	margin-right: 12px;
+}
+
+@media only screen and (max-width: 600px) {
+	.content-box h1,
+	.content-box h2 {
+		font-size: 45px;
+	}
+
+	.circle {
+		width: 40px;
+		height: 40px;
+		line-height: 40px;
+	}
+
+	.pill-bg {
+		margin: 0px 5px;
+	}
+
+	.circle1 {
+		margin-right: 0px;
+	}
+
+	.content-box p {
+		word-spacing: 3px;
+		letter-spacing: 4px;
+		font-weight: 600;
+		font-size: 11px;
+	}
+	.content-box {
+		padding: 9rem 3rem 3rem;
+	}
 }
