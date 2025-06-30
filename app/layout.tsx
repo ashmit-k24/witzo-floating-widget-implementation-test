@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
-import "./globals.css";
 import Navbar from "@/components/Organisms/Navbar/Navbar";
-import { Nunito, DM_Sans } from "next/font/google";
+import type { Metadata } from "next";
+import { DM_Sans, Nunito } from "next/font/google";
+import "./globals.css";
 
 const nunito = Nunito({
 	subsets: ["latin"],
@@ -26,7 +26,7 @@ export default function RootLayout({
 }>) {
 	return (
 		<html lang="en">
-			<body className={`${nunito.className} ${dmSans.className} antialiased`}>
+			<body cz-shortcut-listen="true" className={`${nunito.className} ${dmSans.className} antialiased`}>
 				<Navbar />
 				{children}
 			</body>
