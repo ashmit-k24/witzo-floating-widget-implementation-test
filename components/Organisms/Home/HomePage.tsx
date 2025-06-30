@@ -7,7 +7,6 @@ import OurProcess from "@/components/Molecules/OurProcess/OurProcess";
 import Service from "@/components/Molecules/Services/Service";
 import WaveGoodBye from "@/components/Molecules/WaveGoodBye/WaveGoodBye";
 import WhoWeAre from "@/components/Molecules/WhoWeAre/WhoWeAre";
-import React from "react";
 
 export default function HomePage() {
 	return (
