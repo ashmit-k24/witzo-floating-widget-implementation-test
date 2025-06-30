@@ -7,7 +7,7 @@ on:
 jobs:
   build:
     name: Build & Push Image
-    runs-on: [self-hosted, witzo-development]
+    runs-on: [self-hosted, ubuntu, ec2]
     environment: "Witzo-Main-Environment"
     steps:
       - name: Checkout code
@@ -39,7 +39,7 @@ jobs:
   deploy:
     name: Deploy to Self-Hosted
     needs: build
-    runs-on: [self-hosted, witzo-development]
+    runs-on: [self-hosted, ubuntu, ec2]
     environment: "Witzo-Main-Environment"
     steps:
       - name: Free up disk space
