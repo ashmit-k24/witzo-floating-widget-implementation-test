@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import * as THREE from "three";
-import { useTexture } from "@react-three/drei";
 import { RGBELoader } from "three-stdlib";
 
 export interface ModelProps {
@@ -68,10 +67,7 @@ function updateEyes(
 		blinkState.blinkProgress = current / duration;
 	}
 
-	//const scaleY = blinkState.isBlinking ? 0.01 : 0.5
-
 	const scaleY = blinkState.isBlinking ? 0.03 * (1 - Math.sin(blinkState.blinkProgress * Math.PI)) : 0.02;
-	console.log(scaleY, blinkState.blinkProgress);
 
 	eyeL.scale.set(0.02, 0.1, scaleY);
 	eyeR.scale.set(0.02, 0.1, scaleY);
@@ -85,7 +81,6 @@ const Material = (scene: THREE.Group<THREE.Object3DEventMap>, exclusionList: str
 			if (mesh.isMesh && mesh.material) {
 				//@ts-ignore
 
-				console.log(mesh.name);
 				const mat = new THREE.MeshPhysicalMaterial({
 					color: 0xffffff, // green
 					metalness: 0.1, // a touch of metalness for shine
@@ -98,11 +93,12 @@ const Material = (scene: THREE.Group<THREE.Object3DEventMap>, exclusionList: str
 					envMapIntensity: 0.05, // reduce this to avoid overpowering reflections
 					transparent: false,
 					opacity: 1,
+					emissiveIntensity: 0.1,
 				});
 				mat.needsUpdate = true;
 				//@ts-ignore
 				mesh.material = mat;
-				mat.lightMapIntensity = 0.3;
+				mat.lightMapIntensity = 0.0;
 			}
 
 			return;
@@ -113,20 +109,31 @@ const Material = (scene: THREE.Group<THREE.Object3DEventMap>, exclusionList: str
 			//@ts-ignore
 			if ("envMap" in mesh.material) {
 				//@ts-ignore
-				const mat = mesh.material as THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial;
+				const mat = mesh.material as THREE.MeshPhysicalMaterial;
 
+				// Enable transmission for refraction
+				mat.transmission = 1.0;
+				mat.ior = 1.5;
+				mat.thickness = 0;
+
+				// Glass appearance configs
+				mat.metalness = 0.0;
+				mat.roughness = 0.0; // should be zero for clear glass — increase slightly for frosted
+
+				// Set env map for reflections/refractions
 				mat.envMap = envMap;
-				mat.envMapIntensity = 1.0;
-				//@ts-ignore
-				mat.reflectivity = 0;
-				//@ts-ignore
-				mat.refractionRatio = 0.95;
+				mat.envMapIntensity = 0;
 
-				mat.emissiveIntensity = 1.0;
+				// Use base color from the texture map
+				mat.map = mat.map;
+				mat.color.set(0xffffff); // Important: keep color white so map colors show fully
 
+				// Optional: emissive from the same map
+				mat.emissiveMap = mat.map;
+				mat.emissive.set(0xffffff);
+				mat.emissiveIntensity = 0.05; // subtle glow
 				mat.transparent = true;
-				mat.opacity = 0.5;
-
+				mat.opacity = 1.0;
 				mat.needsUpdate = true;
 			}
 		}
@@ -145,6 +152,8 @@ export function Model({ eyeId }: ModelProps) {
 	const eyeRRef = useRef<THREE.Object3D>(null);
 
 	const [mouse, setMouse] = useState({ x: 0, y: 0 });
+
+	scene.position.z = 5;
 
 	useFrame(() => {
 		if (ref.current) {
@@ -166,8 +175,10 @@ export function Model({ eyeId }: ModelProps) {
 	//Cursor movement
 	useEffect(() => {
 		const handleMouseMove = (e: MouseEvent) => {
-			const x = (e.clientX / window.innerWidth) * 2 - 1;
-			const y = -(e.clientY / window.innerHeight) * 2 + 1;
+			let x = (e.clientX / window.innerWidth) * 2 - 1;
+			let y = -(e.clientY / window.innerHeight) * 2 + 1;
+			x *= -1;
+			y *= -1;
 			setMouse({ x, y });
 		};
 
