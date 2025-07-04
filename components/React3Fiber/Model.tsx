@@ -1,7 +1,7 @@
 "use client";
 import { useGLTF } from "@react-three/drei";
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import type { GLTF } from "three-stdlib";
 import { RGBELoader } from "three-stdlib";
@@ -10,10 +10,7 @@ export interface ModelProps {
 	eyeId: EyeID;
 }
 
-export type EyeID = {
-	l: string;
-	r: string;
-};
+export type EyeID = { l: string; r: string };
 
 interface BlinkState {
 	blinkProgress: number;
@@ -117,44 +114,55 @@ export function Model({ eyeId }: ModelProps) {
 	const gltf = useGLTF("/witzo_remake.glb") as GLTF;
 	const { scene } = gltf;
 	const clock = useRef(new THREE.Clock()).current;
-	const blinkState = useRef<BlinkState>(createBlinkState(clock));
-	const { viewport } = useThree();
+	const blinkState = useRef(createBlinkState(clock)).current;
+	const mouseRef = useRef({ x: 0, y: 0 });
 
+	// grab helpers from R3F
+	const { viewport, invalidate } = useThree();
+
+	// refs for eyes and target vector
 	const eyeLRef = useRef<THREE.Object3D>(null);
 	const eyeRRef = useRef<THREE.Object3D>(null);
-	const [mouse, setMouse] = useState({ x: 0, y: 0 });
+	const targetVec = useRef(new THREE.Vector3()).current;
 
-	scene.position.z = 5;
-
+	// load environment map once
 	const envMap = useLoader(RGBELoader, "/env.hdr");
 	envMap.mapping = THREE.EquirectangularReflectionMapping;
 
-	applyMaterials(scene, [eyeId.l, eyeId.r], envMap);
-
+	// one-time material & eye lookup
 	useEffect(() => {
-		const handleMouseMove = (e: MouseEvent) => {
-			const x = (e.clientX / window.innerWidth) * 2 - 1;
-			const y = -(e.clientY / window.innerHeight) * 2 + 1;
-			setMouse({ x: -x, y: -y });
+		applyMaterials(scene, [eyeId.l, eyeId.r], envMap);
+		scene.traverse((child) => {
+			if (child.name === eyeId.l) eyeLRef.current = child;
+			if (child.name === eyeId.r) eyeRRef.current = child;
+		});
+	}, [scene, envMap, eyeId.l, eyeId.r]);
+
+	scene.position.z = 5;
+	// track pointer without React renders
+	useEffect(() => {
+		const onMouseMove = (e: MouseEvent) => {
+			mouseRef.current.x = (e.clientX / window.innerWidth) * 2 - 1;
+			mouseRef.current.y = -(e.clientY / window.innerHeight) * 2 + 1;
+			mouseRef.current.y *= -1; // invert Y axis for Three.js
+			mouseRef.current.x *= -1; // invert X axis for Three.js
+			invalidate();
 		};
-		window.addEventListener("mousemove", handleMouseMove);
-		return () => window.removeEventListener("mousemove", handleMouseMove);
-	}, []);
+		window.addEventListener("mousemove", onMouseMove);
+		return () => window.removeEventListener("mousemove", onMouseMove);
+	}, [invalidate]);
 
-	scene.traverse((child) => {
-		if (child.name === eyeId.l) eyeLRef.current = child;
-		if (child.name === eyeId.r) eyeRRef.current = child;
-	});
-
+	// animation loop
 	useFrame(() => {
-		const target = new THREE.Vector3(mouse.x * (viewport.width / 2) * 0.1, mouse.y * (viewport.height / 2) * 0.1, 0.8);
-		scene.lookAt(target);
-
-		if (blinkState.current && eyeLRef.current && eyeRRef.current) {
-			updateEyes(clock, eyeLRef.current, eyeRRef.current, blinkState.current);
+		const { x, y } = mouseRef.current;
+		targetVec.set(x * (viewport.width / 2) * 0.2, y * (viewport.height / 2) * 0.2, 0.8);
+		scene.lookAt(targetVec);
+		if (eyeLRef.current && eyeRRef.current) {
+			updateEyes(clock, eyeLRef.current, eyeRRef.current, blinkState);
 		}
 	});
 
 	return <primitive object={scene} scale={10} />;
 }
+
 useGLTF.preload("/witzo_remake.glb");
