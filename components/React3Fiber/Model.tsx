@@ -1,7 +1,7 @@
 "use client";
 import { useGLTF } from "@react-three/drei";
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { GLTF } from "three-stdlib";
 import { RGBELoader } from "three-stdlib";
@@ -129,40 +129,62 @@ export function Model({ eyeId }: ModelProps) {
 	const envMap = useLoader(RGBELoader, "/env.hdr");
 	envMap.mapping = THREE.EquirectangularReflectionMapping;
 
+	// Memoize the cloned scene to prevent recreation on every render
+	const clonedScene = useMemo(() => {
+		const cloned = scene.clone();
+		cloned.position.z = 5;
+		return cloned;
+	}, [scene]);
+
 	// one-time material & eye lookup
 	useEffect(() => {
-		applyMaterials(scene, [eyeId.l, eyeId.r], envMap);
-		scene.traverse((child) => {
+		applyMaterials(clonedScene, [eyeId.l, eyeId.r], envMap);
+		clonedScene.traverse((child) => {
 			if (child.name === eyeId.l) eyeLRef.current = child;
 			if (child.name === eyeId.r) eyeRRef.current = child;
 		});
-	}, [scene, envMap, eyeId.l, eyeId.r]);
+	}, [clonedScene, envMap, eyeId.l, eyeId.r]);
 
-	scene.position.z = 5;
+	// Throttle mouse tracking to reduce render frequency
+	const throttledMouseMove = useCallback(
+		throttle((e: MouseEvent) => {
+			mouseRef.current.x = -((e.clientX / window.innerWidth) * 2 - 1);
+			mouseRef.current.y = (e.clientY / window.innerHeight) * 2 - 1;
+			invalidate();
+		}, 16), // ~60fps
+		[invalidate],
+	);
+
 	// track pointer without React renders
 	useEffect(() => {
-		const onMouseMove = (e: MouseEvent) => {
-			mouseRef.current.x = (e.clientX / window.innerWidth) * 2 - 1;
-			mouseRef.current.y = -(e.clientY / window.innerHeight) * 2 + 1;
-			mouseRef.current.y *= -1; // invert Y axis for Three.js
-			mouseRef.current.x *= -1; // invert X axis for Three.js
-			invalidate();
-		};
-		window.addEventListener("mousemove", onMouseMove);
-		return () => window.removeEventListener("mousemove", onMouseMove);
-	}, [invalidate]);
+		window.addEventListener("mousemove", throttledMouseMove);
+		return () => window.removeEventListener("mousemove", throttledMouseMove);
+	}, [throttledMouseMove]);
 
-	// animation loop
+	// animation loop - only run when needed
 	useFrame(() => {
 		const { x, y } = mouseRef.current;
 		targetVec.set(x * (viewport.width / 2) * 0.2, y * (viewport.height / 2) * 0.2, 0.8);
-		scene.lookAt(targetVec);
+		clonedScene.lookAt(targetVec);
+
 		if (eyeLRef.current && eyeRRef.current) {
 			updateEyes(clock, eyeLRef.current, eyeRRef.current, blinkState);
 		}
 	});
 
-	return <primitive object={scene} scale={10} />;
+	return <primitive object={clonedScene} scale={10} />;
+}
+
+// Throttle utility function
+function throttle<T extends (...args: any[]) => any>(func: T, limit: number): T {
+	let inThrottle: boolean;
+	return function (this: any, ...args: Parameters<T>) {
+		if (!inThrottle) {
+			func.apply(this, args);
+			inThrottle = true;
+			setTimeout(() => (inThrottle = false), limit);
+		}
+	} as T;
 }
 
 useGLTF.preload("/witzo_remake.glb");
