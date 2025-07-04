@@ -94,13 +94,13 @@ export default function WhoWeAre() {
 							animationData={AIAGENT}
 							play
 							className="
-                              	 w-[160px] md:w-[370px]
+                              	w-[270px] md:w-[370px]
                                 object-contain
                                 transition
 								mx-auto mt-8
                             "
 						/>
-						{/* <Image src={IMAGE_URLS.AI_AGENTS} height={250} width={303} alt="" className="mx-auto mt-8 px-8 md:px-0" /> */}
+
 						<div
 							className="
 								mx-auto

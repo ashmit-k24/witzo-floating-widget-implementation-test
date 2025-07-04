@@ -157,3 +157,4 @@ export function Model({ eyeId }: ModelProps) {
 
 	return <primitive object={scene} scale={10} />;
 }
+useGLTF.preload("/witzo_remake.glb");
