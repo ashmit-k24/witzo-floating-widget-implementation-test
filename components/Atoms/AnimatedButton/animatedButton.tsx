@@ -64,6 +64,8 @@ const AnimatedButton: React.FC<AnimatedButtonProps> = (props) => {
 		"overflow-hidden leading-[150%]",
 		"transition-colors duration-[400ms] ease-[cubic-bezier(0.4,0,0.2,1)]",
 		"group",
+		"rounded-full",
+		"z-10",
 		"cursor-pointer",
 		"text-decoration-none",
 		"font-inherit",
@@ -71,8 +73,9 @@ const AnimatedButton: React.FC<AnimatedButtonProps> = (props) => {
 
 	const gradientStyles = [
 		"text-current hover:text-white",
+		"z-10",
 		"before:content-[''] before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2",
-		"before:h-[43px] before:w-[43px] before:rounded-full before:z-[-1]",
+		"before:h-[43px] before:w-[43px] before:rounded-full before:z-[1]",
 		"before:bg-[linear-gradient(0deg,#f9dac3_-5.59%,#fe4d3a_28.89%,#bd23a1_62.71%,#7908fb_100.44%,#471791_129.71%)]",
 		"before:transition-[width,background] before:duration-[400ms] before:ease-[cubic-bezier(0.4,0,0.2,1)]",
 		"hover:before:w-full",
@@ -105,7 +108,7 @@ const AnimatedButton: React.FC<AnimatedButtonProps> = (props) => {
 	const finalClassName = [...base, variantClasses, className].join(" ");
 
 	const content = (
-		<span className="inline-flex items-center gap-x-3">
+		<span className="inline-flex items-center gap-x-3 z-10">
 			{children}
 			{variant === "gradient" && (
 				<Image

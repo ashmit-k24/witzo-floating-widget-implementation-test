@@ -1,6 +1,7 @@
 "use client";
 
 import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
+import Image from "next/image";
 
 const demoCards = [
 	{
@@ -22,7 +23,7 @@ export default function OurAIAgent() {
 				<p className="text-base font-semibold bg-clip-text uppercase text-transparent bg-[linear-gradient(0deg,#F9DAC3_-5.59%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)]">
 					Our AI Agent
 				</p>
-				<h2 className="section-title-h2 text-center max-w-3xl mx-auto mb-3">
+				<h2 className="section-title-h2 text-center max-w-3xl mx-auto mb-3 mt-3">
 					AI Product Demos You Can Interact With Right Now
 				</h2>
 			</div>
@@ -31,20 +32,26 @@ export default function OurAIAgent() {
 				{demoCards.map((card, idx) => (
 					<div key={idx} className="rounded-xl overflow-hidden bg-white shadow-2xl">
 						<div className="relative">
-							<img src={card.image} alt={card.title} className="w-full h-auto object-cover" />
-							<div className="absolute top-2 left-2 p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
-								<button className="bg-[#230B40] text-white px-8 py-[5px] rounded-full font-normal text-sm hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
+							<Image
+								src={card.image}
+								alt={card.title}
+								height={315}
+								width={630}
+								className="w-full h-auto object-cover"
+							/>
+							<div className="absolute top-4 left-4 p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
+								<button className="bg-[#230B40] text-white px-8 py-[5px] rounded-full font-normal text-sm hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform  w-full">
 									Reduces response time by 60%
 								</button>
 							</div>
 						</div>
 
 						<div className="p-6">
-							<h3 className="text-2xl font-normal mb-4">{card.title}</h3>
+							<h3 className="text-[24px] md:text-[28px] xl:text-[32px] font-normal mb-4 leading-[130%]">
+								{card.title}
+							</h3>
 							<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-								<p className="text-sm text-gray-600 md:max-w-md lg:max-w-lg xl:max-w-xl min-w-[200px]">
-									{card.description}
-								</p>
+								<p className="md:text-sm w-[100%] md:w-[60%]">{card.description || ""}</p>
 								<AnimatedButton variant="gradient" className="mt-2 md:mt-0 shrink-0">
 									Build for me
 								</AnimatedButton>

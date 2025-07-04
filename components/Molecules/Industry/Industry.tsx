@@ -11,7 +11,7 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
-export const IMAGE_URLS = {
+export const IMAGES_URLS = {
 	HEALTHCARE: "/assets/Healthcare.webp",
 	ECOMMERCE: "/assets/E-commerce.webp",
 	EDUCATION: "/assets/Education.webp",
@@ -27,56 +27,56 @@ interface IndustryItem {
 const Industries: IndustryItem[] = [
 	{
 		title: "Healthcare",
-		image: IMAGE_URLS.HEALTHCARE,
+		image: IMAGES_URLS.HEALTHCARE,
 		description:
 			"Our conversational AI development for healthcare institutions is HIPAA-compliant and handles appointment bookings, prescription reminders, medical FAQs, etc.",
 		href: "#",
 	},
 	{
 		title: "E-commerce",
-		image: IMAGE_URLS.ECOMMERCE,
+		image: IMAGES_URLS.ECOMMERCE,
 		description:
 			"E-commerce businesses can provide multilingual support, 24/7 customer service, and automatically handle returns or complaints with our AI agents.",
 		href: "#",
 	},
 	{
 		title: "Education",
-		image: IMAGE_URLS.EDUCATION,
+		image: IMAGES_URLS.EDUCATION,
 		description:
 			"We train AI agents with academic knowledge to improve student learning and streamline faculty support.",
 		href: "#",
 	},
 	{
 		title: "Real Estate",
-		image: IMAGE_URLS.REALESTATE,
+		image: IMAGES_URLS.REALESTATE,
 		description:
 			"From lead follow-ups to personalized property suggestions, our AI agents boost lead-to-sale conversion for real estate.",
 		href: "#",
 	},
 	{
 		title: "Healthcare",
-		image: IMAGE_URLS.HEALTHCARE,
+		image: IMAGES_URLS.HEALTHCARE,
 		description:
 			"Our conversational AI development for healthcare institutions is HIPAA-compliant and handles appointment bookings, prescription reminders, medical FAQs, etc.",
 		href: "#",
 	},
 	{
 		title: "E-commerce",
-		image: IMAGE_URLS.ECOMMERCE,
+		image: IMAGES_URLS.ECOMMERCE,
 		description:
 			"E-commerce businesses can provide multilingual support, 24/7 customer service, and automatically handle returns or complaints with our AI agents.",
 		href: "#",
 	},
 	{
 		title: "Education",
-		image: IMAGE_URLS.EDUCATION,
+		image: IMAGES_URLS.EDUCATION,
 		description:
 			"We train AI agents with academic knowledge to improve student learning and streamline faculty support.",
 		href: "#",
 	},
 	{
 		title: "Real Estate",
-		image: IMAGE_URLS.REALESTATE,
+		image: IMAGES_URLS.REALESTATE,
 		description:
 			"From lead follow-ups to personalized property suggestions, our AI agents boost lead-to-sale conversion for real estate.",
 		href: "#",
@@ -104,7 +104,7 @@ export default function Industry() {
 	}, [swiperInstance]);
 
 	return (
-		<section className="sec-padding">
+		<section className="sec-padding essential_mobile">
 			<div className="container">
 				<p
 					className="

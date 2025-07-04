@@ -20,7 +20,6 @@ export default function WaveGoodBye() {
 	const sectionRef = useRef<HTMLElement | null>(null);
 	const arrowRef = useRef<HTMLDivElement | null>(null);
 
-	// Trigger arrow reveal when section enters viewport
 	useEffect(() => {
 		if (!sectionRef.current || !arrowRef.current) return;
 		const observer = new IntersectionObserver(
@@ -42,18 +41,30 @@ export default function WaveGoodBye() {
 				<div className="flex flex-col lg:flex-row">
 					{/* Left: Hand + Bot + Arrow */}
 					<div className="w-full lg:w-1/2 pr-0 lg:pr-10 mb-8 lg:mb-0">
-						<div className="flex relative ml-[18%] items-end justify-between">
+						<div className="flex relative ml-auto lg:ml-[18%] items-end justify-end md:justify-between">
 							<div className="flex items-center">
 								<div className="hand-wrapper">
-									<Image src={IMAGE_URLS.HAND} height={44} width={44} alt="waving hand" className="h-[56px] w-[56px]" />
+									<Image
+										src={IMAGE_URLS.HAND}
+										height={44}
+										width={44}
+										alt="waving hand"
+										className="h-[28px] md:h-[56px] w-[28px] md:w-[56px]"
+									/>
 								</div>
-								<Image src={IMAGE_URLS.GOODBYE_BOT} height={146} width={160} alt="goodbye bot" className="ml-2" />
+								<Image
+									src={IMAGE_URLS.GOODBYE_BOT}
+									height={146}
+									width={160}
+									alt="goodbye bot"
+									className="h-[110px] md:h-[146px] w-[114px] md:w-[160px] md:ml-2"
+								/>
 							</div>
-							<div ref={arrowRef} className="absolute -right-8 -bottom-8 arrow-wrapper">
+							<div ref={arrowRef} className="absolute -right-8 -bottom-8 hidden md:block arrow-wrapper">
 								<Image src={IMAGE_URLS.ARROW_VECTOR} height={104} width={114} alt="arrow vector" />
 							</div>
 						</div>
-						<h2 className="section-title-h2 text-white text-end mt-6">Wave goodbye to</h2>
+						<h2 className="text-[36px] md:section-title-h2 text-white text-start md:text-end mt-6">Wave goodbye to</h2>
 					</div>
 
 					{/* Right: Vertical ticker */}
@@ -69,11 +80,17 @@ export default function WaveGoodBye() {
 							}}
 							speed={600}
 							modules={[Autoplay]}
-							className="h-[400px] mySwiper"
+							breakpoints={{
+								0: { centeredSlides: false },
+								768: {
+									centeredSlides: true,
+								},
+							}}
+							className="h-[250px] md:h-[400px] mySwiper"
 						>
 							{[...items, ...items].map((text, idx) => (
-								<SwiperSlide key={idx} className="flex items-center justify-center">
-									<p className="section-title-h2 text-white px-4 py-2 rounded-md">{text}</p>
+								<SwiperSlide key={idx} className="flex md:items-center md:justify-center">
+									<p className="section-title-h2 text-white md:px-4 md:py-2 rounded-md">{text}</p>
 								</SwiperSlide>
 							))}
 						</Swiper>

@@ -118,33 +118,48 @@ export default function OurProcess() {
 								}`}
 							>
 								<div className="flex items-start gap-[10px]">
-									<span
-										className={`text-2xl mt-0.5 transition-colors duration-300 ${
-											activeStep === index
-												? "bg-[linear-gradient(0deg,#F9DAC3_-5.59%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)] bg-clip-text text-transparent font-medium"
-												: "text-gray-400 font-normal"
-										}`}
-									>
-										{step.step}
-									</span>
 									<div className="flex-1">
-										<h3
-											className={`text-[24px] mb-2 transition-colors duration-300 ${
-												activeStep === index ? "text-midnightBlue font-medium" : "text-[#A0A0A0] font-normal"
-											}`}
-										>
-											{step.title}
-										</h3>
-										{activeStep === index && (
-											<p className="text-base leading-relaxed text-[#71717A]">{step.description}</p>
-										)}
+										<div className="flex gap-4 items-start lg:items-center mb-2">
+											<span
+												className={`text-[20px] md:text-2xl mt-0.5 transition-colors duration-300 ${
+													activeStep === index
+														? "bg-[linear-gradient(0deg,#F9DAC3_-5.59%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)] bg-clip-text text-transparent font-medium"
+														: "text-gray-400 font-normal"
+												}`}
+											>
+												{step.step}
+											</span>
+											<h3
+												className={`text-[24px] transition-colors duration-300 ${
+													activeStep === index ? "text-midnightBlue font-medium" : "text-[#A0A0A0] font-normal"
+												}`}
+											>
+												{step.title}
+											</h3>
+										</div>
+										<div className="w-full md:w-[91%] ml-auto">
+											{activeStep === index && (
+												<>
+													<p className="text-base leading-relaxed text-[#71717A]">{step.description}</p>
+													<Image
+														src={step.image}
+														height={550}
+														width={580}
+														alt={step.title}
+														className={`w-full block lg:hidden h-full mt-4 object-cover rounded-[24px] transition-transform duration-400 ${
+															isZooming && activeStep === index ? "scale-95" : "scale-100"
+														}`}
+													/>
+												</>
+											)}
+										</div>
 									</div>
 								</div>
 							</div>
 						))}
 					</div>
 
-					<div className="relative">
+					<div className="relative hidden lg:block">
 						<Swiper
 							ref={swiperRef}
 							modules={[Navigation, Pagination, Autoplay, EffectFade]}

@@ -107,7 +107,7 @@ export default function Service() {
 					What Our AI Agents Can Do For Your Business Growth
 				</h2>
 
-				<div className="grid grid-cols-4 gap-5 mt-16">
+				<div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 mt-16">
 					{SERVICES.map((service, idx) => (
 						<div
 							key={idx}

@@ -8,8 +8,8 @@ import OurProcess from "@/components/Molecules/OurProcess/OurProcess";
 import Service from "@/components/Molecules/Services/Service";
 import WaveGoodBye from "@/components/Molecules/WaveGoodBye/WaveGoodBye";
 import WhoWeAre from "@/components/Molecules/WhoWeAre/WhoWeAre";
-import Footer from "@/components/Molecules/Footer/footer";
 import OurAIAgent from "@/components/Molecules/OurAIAgent/OurAIAgent";
+import Footer from "@/components/Molecules/Footer/footer";
 
 export default function HomePage() {
 	return (

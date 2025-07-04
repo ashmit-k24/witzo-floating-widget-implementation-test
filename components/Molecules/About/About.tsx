@@ -8,13 +8,13 @@ export default function About() {
 				<div className="text-center">
 					<p
 						className="
-            text-base
-            font-semibold
-            bg-clip-text
-            uppercase
-            text-transparent
-            bg-[linear-gradient(0deg,#F9DAC3_-5.59%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)]
-          "
+							text-base
+							font-semibold
+							bg-clip-text
+							uppercase
+							text-transparent
+							bg-[linear-gradient(0deg,#F9DAC3_-5.59%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)]
+						"
 					>
 						About us
 					</p>
@@ -30,7 +30,7 @@ export default function About() {
 						requirements. With the latest LLMs (Large Language Models) and innovative frameworks, we develop AI agents
 						for healthcare, E-commerce, education, real estate, HR, finance, banking, hospitality, and other industries.
 					</p>
-					<AnimatedButton variant="gradient" className="mt-10">
+					<AnimatedButton variant="gradient" className="mt-10 ">
 						Build for me
 					</AnimatedButton>
 				</div>
