@@ -1,47 +1,37 @@
 "use client";
 
+import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { useFrame, useThree } from "@react-three/fiber";
-import { CapsuleRingsPointCloud } from "./utils/shapes";
 import { getSurfaceWaveTangentialPosition } from "./utils/movement";
+import { CapsuleRingsPointCloud } from "./utils/shapes";
 
 interface ParticlesProps {
 	style: {
 		colorHexCode: string;
 		opacity: number;
 	};
-	shape: SphericalDome;
 	size: number;
 }
 
-export type SphericalDome = {
-	minRadius: number;
-	maxRadius: number;
-	origin?: THREE.Vector3;
-};
-
 /**
- *
- * @param props required to define the particle
- * @returns Particles
+ * Render a point cloud with dynamic wave and cursor-facing behavior.
  */
-export function Particles({ shape, size, style }: ParticlesProps) {
+export function Particles({ size, style }: ParticlesProps) {
 	const clock = useRef(new THREE.Clock()).current;
 	const pointsRef = useRef<THREE.Points>(null);
 	const geometryRef = useRef<THREE.BufferGeometry>(null);
 	const [mouse, setMouse] = useState({ x: 0, y: 0 });
 	const { viewport } = useThree();
 
-	// Generate 1000 random particle positions
+	// Precompute particle positions
 	const particles = useMemo(() => {
-		//const positions = SphericalPoints(shape.minRadius, shape.maxRadius);
 		const positions = CapsuleRingsPointCloud(4, 10, 2.5, 50, 5);
 		return new Float32Array(positions);
 	}, []);
 
-	// Rotate particles subtly each frame
 	useFrame(() => {
+		// Orient towards cursor
 		if (pointsRef.current) {
 			const target = new THREE.Vector3(
 				mouse.x * (viewport.width / 2) * 0.1,
@@ -51,30 +41,29 @@ export function Particles({ shape, size, style }: ParticlesProps) {
 			pointsRef.current.lookAt(target);
 		}
 
+		// Animate wave movement
 		if (geometryRef.current) {
-			const positions = geometryRef.current.attributes.position as THREE.BufferAttribute;
-
-			for (let i = 0; i < positions.count; i++) {
-				// Example: move each particle along Y axis
-				const position = new THREE.Vector3(positions.getX(i), positions.getY(i), positions.getZ(i));
-				const nextPosition = getSurfaceWaveTangentialPosition(
-					position,
+			const posAttr = geometryRef.current.attributes.position as THREE.BufferAttribute;
+			for (let i = 0; i < posAttr.count; i++) {
+				const x = posAttr.getX(i);
+				const y = posAttr.getY(i);
+				const z = posAttr.getZ(i);
+				const currentPos = new THREE.Vector3(x, y, z);
+				const nextPos = getSurfaceWaveTangentialPosition(
+					currentPos,
 					new THREE.Vector3(0, 0, 0),
 					clock.getElapsedTime(),
 				);
-				positions.setXYZ(i, nextPosition.x, nextPosition.y, nextPosition.z);
+				posAttr.setXYZ(i, nextPos.x, nextPos.y, nextPos.z);
 			}
-			// Notify Three.js the position attribute has changed
-			positions.needsUpdate = true;
+			posAttr.needsUpdate = true;
 		}
 	});
 
-	//Cursor movement
 	useEffect(() => {
 		const handleMouseMove = (e: MouseEvent) => {
-			let x = (e.clientX / window.innerWidth) * 2 - 1;
-			let y = -(e.clientY / window.innerHeight) * 2 + 1;
-
+			const x = (e.clientX / window.innerWidth) * 2 - 1;
+			const y = -(e.clientY / window.innerHeight) * 2 + 1;
 			setMouse({ x, y });
 		};
 
@@ -93,7 +82,7 @@ export function Particles({ shape, size, style }: ParticlesProps) {
 					args={[particles, 3]}
 				/>
 			</bufferGeometry>
-			<pointsMaterial color={style.colorHexCode} size={size} sizeAttenuation transparent opacity={0.4} />
+			<pointsMaterial color={style.colorHexCode} size={size} sizeAttenuation transparent opacity={style.opacity} />
 		</points>
 	);
 }
