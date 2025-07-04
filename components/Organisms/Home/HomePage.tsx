@@ -10,11 +10,12 @@ import OurProcess from "@/components/Molecules/OurProcess/OurProcess";
 import Service from "@/components/Molecules/Services/Service";
 import WaveGoodBye from "@/components/Molecules/WaveGoodBye/WaveGoodBye";
 import WhoWeAre from "@/components/Molecules/WhoWeAre/WhoWeAre";
+import Fiber from "@/components/React3Fiber/Fiber";
 
 export default function HomePage() {
 	return (
 		<>
-			{/* <Fiber /> */}
+			<Fiber />
 			<HeroSection />
 			<About />
 			<WhoWeAre />
