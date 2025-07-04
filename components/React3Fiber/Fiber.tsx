@@ -39,8 +39,6 @@ export default function Fiber() {
 					outputColorSpace: THREE.SRGBColorSpace,
 				}}
 				camera={{ position: new THREE.Vector3(0, 0, 9) }}
-				dpr={[1, 2]} // Limit pixel ratio
-				performance={{ min: 0.5 }} // Allow quality reduction under load
 			>
 				<Suspense fallback={null}>
 					<ambientLight intensity={1} />

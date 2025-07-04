@@ -1,7 +1,7 @@
 "use client";
 import { useGLTF } from "@react-three/drei";
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import type { GLTF } from "three-stdlib";
 import { RGBELoader } from "three-stdlib";
@@ -10,7 +10,10 @@ export interface ModelProps {
 	eyeId: EyeID;
 }
 
-export type EyeID = { l: string; r: string };
+export type EyeID = {
+	l: string;
+	r: string;
+};
 
 interface BlinkState {
 	blinkProgress: number;
@@ -114,77 +117,44 @@ export function Model({ eyeId }: ModelProps) {
 	const gltf = useGLTF("/witzo_remake.glb") as GLTF;
 	const { scene } = gltf;
 	const clock = useRef(new THREE.Clock()).current;
-	const blinkState = useRef(createBlinkState(clock)).current;
-	const mouseRef = useRef({ x: 0, y: 0 });
+	const blinkState = useRef<BlinkState>(createBlinkState(clock));
+	const { viewport } = useThree();
 
-	// grab helpers from R3F
-	const { viewport, invalidate } = useThree();
-
-	// refs for eyes and target vector
 	const eyeLRef = useRef<THREE.Object3D>(null);
 	const eyeRRef = useRef<THREE.Object3D>(null);
-	const targetVec = useRef(new THREE.Vector3()).current;
+	const [mouse, setMouse] = useState({ x: 0, y: 0 });
 
-	// load environment map once
+	scene.position.z = 5;
+
 	const envMap = useLoader(RGBELoader, "/env.hdr");
 	envMap.mapping = THREE.EquirectangularReflectionMapping;
 
-	// Memoize the cloned scene to prevent recreation on every render
-	const clonedScene = useMemo(() => {
-		const cloned = scene.clone();
-		cloned.position.z = 5;
-		return cloned;
-	}, [scene]);
+	applyMaterials(scene, [eyeId.l, eyeId.r], envMap);
 
-	// one-time material & eye lookup
 	useEffect(() => {
-		applyMaterials(clonedScene, [eyeId.l, eyeId.r], envMap);
-		clonedScene.traverse((child) => {
-			if (child.name === eyeId.l) eyeLRef.current = child;
-			if (child.name === eyeId.r) eyeRRef.current = child;
-		});
-	}, [clonedScene, envMap, eyeId.l, eyeId.r]);
+		const handleMouseMove = (e: MouseEvent) => {
+			const x = (e.clientX / window.innerWidth) * 2 - 1;
+			const y = -(e.clientY / window.innerHeight) * 2 + 1;
+			setMouse({ x: -x, y: -y });
+		};
+		window.addEventListener("mousemove", handleMouseMove);
+		return () => window.removeEventListener("mousemove", handleMouseMove);
+	}, []);
 
-	// Throttle mouse tracking to reduce render frequency
-	const throttledMouseMove = useCallback(
-		throttle((e: MouseEvent) => {
-			mouseRef.current.x = -((e.clientX / window.innerWidth) * 2 - 1);
-			mouseRef.current.y = (e.clientY / window.innerHeight) * 2 - 1;
-			invalidate();
-		}, 16), // ~60fps
-		[invalidate],
-	);
+	scene.traverse((child) => {
+		if (child.name === eyeId.l) eyeLRef.current = child;
+		if (child.name === eyeId.r) eyeRRef.current = child;
+	});
 
-	// track pointer without React renders
-	useEffect(() => {
-		window.addEventListener("mousemove", throttledMouseMove);
-		return () => window.removeEventListener("mousemove", throttledMouseMove);
-	}, [throttledMouseMove]);
-
-	// animation loop - only run when needed
 	useFrame(() => {
-		const { x, y } = mouseRef.current;
-		targetVec.set(x * (viewport.width / 2) * 0.2, y * (viewport.height / 2) * 0.2, 0.8);
-		clonedScene.lookAt(targetVec);
+		const target = new THREE.Vector3(mouse.x * (viewport.width / 2) * 0.1, mouse.y * (viewport.height / 2) * 0.1, 0.8);
+		scene.lookAt(target);
 
-		if (eyeLRef.current && eyeRRef.current) {
-			updateEyes(clock, eyeLRef.current, eyeRRef.current, blinkState);
+		if (blinkState.current && eyeLRef.current && eyeRRef.current) {
+			updateEyes(clock, eyeLRef.current, eyeRRef.current, blinkState.current);
 		}
 	});
 
-	return <primitive object={clonedScene} scale={10} />;
+	return <primitive object={scene} scale={10} />;
 }
-
-// Throttle utility function
-function throttle<T extends (...args: any[]) => any>(func: T, limit: number): T {
-	let inThrottle: boolean;
-	return function (this: any, ...args: Parameters<T>) {
-		if (!inThrottle) {
-			func.apply(this, args);
-			inThrottle = true;
-			setTimeout(() => (inThrottle = false), limit);
-		}
-	} as T;
-}
-
 useGLTF.preload("/witzo_remake.glb");
