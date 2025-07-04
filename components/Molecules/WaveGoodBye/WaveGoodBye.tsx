@@ -64,7 +64,9 @@ export default function WaveGoodBye() {
 								<Image src={IMAGE_URLS.ARROW_VECTOR} height={104} width={114} alt="arrow vector" />
 							</div>
 						</div>
-						<h2 className="text-[36px] md:section-title-h2 text-white text-start md:text-end mt-6">Wave goodbye to</h2>
+						<h2 className="text-[36px] md:section-title-h2 text-white text-start md:text-end md:mt-6">
+							Wave goodbye to
+						</h2>
 					</div>
 
 					{/* Right: Vertical ticker */}

@@ -141,7 +141,7 @@ h1 {
 	font-size: 64px;
 	font-family: var(--font-nunito);
 	font-weight: 600;
-	line-height: 66.6px;
+	line-height: 1.3;
 }
 
 .section-title-h2 {
@@ -161,16 +161,34 @@ h1 {
 	.container {
 		padding: 0 40px !important;
 	}
+	h1 {
+		font-size: 54px;
+		font-family: var(--font-nunito);
+		font-weight: 600;
+		line-height: 1.3;
+	}
 }
 
 @media all and (min-width: 768px) and (max-width: 1023px) {
 	.container {
 		padding: 0 30px !important;
 	}
+	h1 {
+		font-size: 44px;
+		font-family: var(--font-nunito);
+		font-weight: 600;
+		line-height: 1.3;
+	}
 }
 @media all and (max-width: 767px) {
 	.container {
 		padding: 0 16px !important;
+	}
+	h1 {
+		font-size: 34px;
+		font-family: var(--font-nunito);
+		font-weight: 600;
+		line-height: 1.3;
 	}
 }
 
@@ -181,6 +199,13 @@ h1 {
 		font-size: 44px;
 		line-height: 1.3;
 		letter-spacing: 0em;
+	}
+
+	h1 {
+		font-size: 54px;
+		font-family: var(--font-nunito);
+		font-weight: 600;
+		line-height: 56.6px;
 	}
 }
 @media all and (min-width: 1025px) and (max-width: 1279px) {
@@ -392,14 +417,14 @@ h1 {
 	}
 	.wave_goodbye .vertical_slide .swiper-slide-active + .swiper-slide + .swiper-slide {
 		transform: scale(0.9);
-		opacity: 0.7;
+		opacity: 0.6;
 	}
 	.wave_goodbye .vertical_slide .swiper-slide-active + .swiper-slide + .swiper-slide + .swiper-slide {
 		transform: scale(0.8);
-		opacity: 0.6;
+		opacity: 0.5;
 	}
 	.wave_goodbye .vertical_slide .swiper-slide-active + .swiper-slide + .swiper-slide + .swiper-slide + .swiper-slide {
 		transform: scale(0.7);
-		opacity: 0.5;
+		opacity: 0.3;
 	}
 }

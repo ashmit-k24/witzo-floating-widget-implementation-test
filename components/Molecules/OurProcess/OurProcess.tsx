@@ -130,7 +130,7 @@ export default function OurProcess() {
 												{step.step}
 											</span>
 											<h3
-												className={`text-[24px] transition-colors duration-300 ${
+												className={`text-[20px] md:text-[24px] transition-colors duration-300 ${
 													activeStep === index ? "text-midnightBlue font-medium" : "text-[#A0A0A0] font-normal"
 												}`}
 											>

@@ -1,6 +1,10 @@
+"use client";
 import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import Image from "next/image";
+
+import Lottie from "react-lottie-player";
+import Logo from "../../../public/assets/json/logo.json";
 
 const COMPANY_LINKS = [
 	{ label: "About us", href: "#" },
@@ -80,12 +84,14 @@ export default function Footer() {
 						<div className="relative z-10 flex flex-col md:flex-row justify-between gap-12">
 							<div className="max-w-sm">
 								<div className="flex items-center mb-4">
-									<Image
-										src={IMAGE_URLS.FOOTER_LOGO}
-										height={1000}
-										width={1000}
-										alt="WITZO logo"
-										className="w-[200px] md:w-[268px] object-contain"
+									<Lottie
+										loop
+										animationData={Logo}
+										play
+										className="
+											w-[200px] md:w-[268px]
+											object-contain
+										"
 									/>
 								</div>
 								<p className="text-sm leading-relaxed text-gray-300 mb-8 max-w-[320px]">

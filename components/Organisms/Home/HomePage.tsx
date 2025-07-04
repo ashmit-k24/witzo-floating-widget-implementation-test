@@ -10,12 +10,13 @@ import WhoWeAre from "@/components/Molecules/WhoWeAre/WhoWeAre";
 import OurAIAgent from "@/components/Molecules/OurAIAgent/OurAIAgent";
 import Footer from "@/components/Molecules/Footer/footer";
 import Fiber from "@/components/React3Fiber/Fiber";
+import HeroSection from "@/components/Molecules/HeroSection/HeroSection";
 
 export default function HomePage() {
 	return (
 		<>
 			<Fiber />
-			{/* <HeroSection /> */}
+			<HeroSection />
 
 			<About />
 			<WhoWeAre />

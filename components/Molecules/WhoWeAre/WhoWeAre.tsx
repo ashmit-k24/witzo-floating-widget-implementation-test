@@ -1,10 +1,9 @@
 "use client";
-import { IMAGE_URLS } from "@/constants/images.constants";
-import Image from "next/image";
 import React, { useRef, useEffect } from "react";
 import VoiceAgent from "../../../public/assets/json/Voice-Agent.json";
 import ChatAgent from "../../../public/assets/json/Chat-Agent.json";
 import Lottie from "react-lottie-player";
+import AIAGENT from "../../../public/assets/json/AI-Agents.json";
 
 const stats = [
 	{
@@ -90,7 +89,18 @@ export default function WhoWeAre() {
 						solutions increase your business efficiency.
 					</p>
 					<div>
-						<Image src={IMAGE_URLS.AI_AGENTS} height={250} width={303} alt="" className="mx-auto mt-8 px-8 md:px-0" />
+						<Lottie
+							loop
+							animationData={AIAGENT}
+							play
+							className="
+                              	 w-[160px] md:w-[370px]
+                                object-contain
+                                transition
+								mx-auto mt-8
+                            "
+						/>
+						{/* <Image src={IMAGE_URLS.AI_AGENTS} height={250} width={303} alt="" className="mx-auto mt-8 px-8 md:px-0" /> */}
 						<div
 							className="
 								mx-auto
@@ -131,7 +141,6 @@ export default function WhoWeAre() {
 											h-[121px] w-[121px]
 											object-contain
 											transition
-											animated-drop-shadow
 										"
 									/>
 									<h3 className="text-[28px] xl:text-[36px] my-2 text-white">{agent.title}</h3>
