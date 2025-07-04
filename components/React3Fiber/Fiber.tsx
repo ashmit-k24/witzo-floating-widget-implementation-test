@@ -6,7 +6,6 @@ import { Suspense } from "react";
 import * as THREE from "three";
 import AnimatedButton from "../Atoms/AnimatedButton/animatedButton";
 import { EyeID, Model } from "./Model";
-import { Particles } from "./Particle";
 
 export default function Fiber() {
 	const eyeId: EyeID = {
@@ -44,7 +43,7 @@ export default function Fiber() {
 					<ambientLight intensity={1} />
 					<directionalLight position={[5, 5, 5]} intensity={0.1} />
 					<Model eyeId={eyeId} />
-					<Particles size={0.01} style={{ colorHexCode: "#ffffff", opacity: 0.3 }} />
+					{/* <Particles size={0.01} style={{ colorHexCode: "#ffffff", opacity: 0.3 }} /> */}
 					<EffectComposer>
 						<Bloom intensity={1.5} luminanceThreshold={0.1} luminanceSmoothing={0.9} />
 					</EffectComposer>
