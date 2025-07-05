@@ -9,10 +9,13 @@ import StrugglingWithSlowSupport from "@/components/Molecules/StrugglingWithSlow
 import VoiceAgentBannerSection from "@/components/Molecules/VoiceAgent/VoiceAgentBannerSection";
 import WhyChoose from "@/components/Molecules/WhyChoose/WhyChoose";
 import { BuiltToPerformContent } from "@/data/content/VoiceAgent/BuiltToPerform";
+import { VoiceAgentFaqs } from "@/data/content/VoiceAgent/Faqs";
+import { IndustryProps } from "@/data/content/VoiceAgent/Industry";
 import { OmniChannelcards } from "@/data/content/VoiceAgent/Omnichannel";
 import { OurProcessContent } from "@/data/content/VoiceAgent/OurProcess";
 import { StrugglingWithSlowSupportContent } from "@/data/content/VoiceAgent/StrugglingWithSlowSupport";
 import { VoiceAgentBannerSectionContent } from "@/data/content/VoiceAgent/VoiceAgentBannerSection";
+import { WhyChooseProps } from "@/data/content/VoiceAgent/WhyChoose";
 import React from "react";
 
 const VoiceAgentPage = () => {
@@ -31,10 +34,10 @@ const VoiceAgentPage = () => {
 			<FeatureSet />
 
 			<OurProcedure />
-			<Industry />
-			<WhyChoose />
+			<Industry data={IndustryProps} />
+			<WhyChoose data={WhyChooseProps} />
 
-			<Faq />
+			<Faq data={VoiceAgentFaqs} />
 		</>
 	);
 };
