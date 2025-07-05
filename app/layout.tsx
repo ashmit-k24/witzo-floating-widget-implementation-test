@@ -1,4 +1,5 @@
 import Navbar from "@/components/Organisms/Navbar/Navbar";
+import { QueryProvider } from "@/providers/QueryProvider";
 import type { Metadata } from "next";
 import { DM_Sans, Nunito } from "next/font/google";
 import "./globals.css";

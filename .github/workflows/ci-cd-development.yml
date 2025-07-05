@@ -8,7 +8,7 @@ jobs:
   build:
     name: Build & Push Image
     runs-on: [self-hosted, ubuntu, ec2]
-    environment: "Witzo-Main-Environment"
+    environment: "Witzo-Dev-Environment"
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
@@ -20,6 +20,14 @@ jobs:
         run: |
           cat <<EOF > .env
           APP_ENV=${{ secrets.APP_ENV }}
+          MAIL_MAILER=${{ secrets.MAIL_MAILER }}
+          MAIL_HOST=${{ secrets.MAIL_HOST }}
+          MAIL_PORT=${{ secrets.MAIL_PORT }}
+          MAIL_USERNAME=${{ secrets.MAIL_USERNAME }}
+          MAIL_PASSWORD=${{ secrets.MAIL_PASSWORD }}
+          MAIL_ENCRYPTION=${{ secrets.MAIL_ENCRYPTION }}
+          MAIL_FROM_ADDRESS=${{ secrets.MAIL_FROM_ADDRESS }}
+          MAIL_FROM_NAME=${{ secrets.MAIL_FROM_NAME }}
           EOF
 
       - name: Log in to Docker Hub
@@ -40,7 +48,7 @@ jobs:
     name: Deploy to Self-Hosted
     needs: build
     runs-on: [self-hosted, ubuntu, ec2]
-    environment: "Witzo-Main-Environment"
+    environment: "Witzo-Dev-Environment"
     steps:
       - name: Free up disk space
         run: |
@@ -69,6 +77,14 @@ jobs:
         run: |
           cat <<EOF > .env
           APP_ENV=${{ secrets.APP_ENV }}
+          MAIL_MAILER=${{ secrets.MAIL_MAILER }}
+          MAIL_HOST=${{ secrets.MAIL_HOST }}
+          MAIL_PORT=${{ secrets.MAIL_PORT }}
+          MAIL_USERNAME=${{ secrets.MAIL_USERNAME }}
+          MAIL_PASSWORD=${{ secrets.MAIL_PASSWORD }}
+          MAIL_ENCRYPTION=${{ secrets.MAIL_ENCRYPTION }}
+          MAIL_FROM_ADDRESS=${{ secrets.MAIL_FROM_ADDRESS }}
+          MAIL_FROM_NAME=${{ secrets.MAIL_FROM_NAME }}
           EOF
 
       - name: Run new container
