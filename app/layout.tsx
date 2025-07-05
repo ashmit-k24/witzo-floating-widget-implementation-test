@@ -1,4 +1,6 @@
+import Footer from "@/components/Molecules/Footer/footer";
 import Navbar from "@/components/Organisms/Navbar/Navbar";
+import { QueryProvider } from "@/providers/QueryProvider";
 import type { Metadata } from "next";
 import { DM_Sans, Nunito } from "next/font/google";
 import "./globals.css";
@@ -17,8 +19,8 @@ const dmSans = DM_Sans({
 export const metadata: Metadata = {
 	title: "Witzo AI",
 	icons: {
-		icon: "/favicon.png",
-		shortcut: "/favicon.png",
+		icon: "/favicon.ico",
+		shortcut: "/favicon.ico",
 	},
 	description:
 		"Witzo AI is an advanced platform offering intelligent solutions and tools to enhance productivity and streamline workflows.",
@@ -31,12 +33,12 @@ export default function RootLayout({
 }>) {
 	return (
 		<html lang="en">
-			<body
-				cz-shortcut-listen="true"
-				className={`${nunito.className} ${dmSans.className} antialiased overflow-x-hidden`}
-			>
-				<Navbar />
-				{children}
+			<body cz-shortcut-listen="true" className={`${nunito.className} ${dmSans.className} antialiased`}>
+				<QueryProvider>
+					<Navbar />
+					{children}
+					<Footer />
+				</QueryProvider>
 			</body>
 		</html>
 	);

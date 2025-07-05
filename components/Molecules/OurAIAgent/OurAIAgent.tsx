@@ -18,7 +18,21 @@ const demoCards = [
 
 export default function OurAIAgent() {
 	return (
-		<section className="w-full py-16 bg-white">
+		<section className="w-full py-16 bg-white relative md:overflow-hidden">
+			<div
+				className="
+					right-shape w-[187px] h-[489px] -z-0 rotate-[45deg] opacity-[0.4]
+					absolute -left-30 -top-[10%] md:top-30 blur-[100px]
+				 bg-[linear-gradient(180.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
+				"
+			></div>
+			<div
+				className="
+					right-shape w-[217px] h-[437px] z-0 rotate-[45deg] opacity-[0.4]
+					absolute -right-40 top-[80%] md:top-30 blur-[100px] hidden md:block
+				bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
+				"
+			></div>
 			<div className="text-center mb-12">
 				<p className="text-base font-semibold bg-clip-text uppercase text-transparent bg-[linear-gradient(0deg,#F9DAC3_-5.59%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)]">
 					Our AI Agent
@@ -28,7 +42,7 @@ export default function OurAIAgent() {
 				</h2>
 			</div>
 
-			<div className="max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-6">
+			<div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-6 z-30">
 				{demoCards.map((card, idx) => (
 					<div key={idx} className="rounded-xl overflow-hidden bg-white shadow-2xl">
 						<div className="relative">

@@ -75,7 +75,7 @@ const faqs = [
 
 export default function Faq() {
 	return (
-		<section className="sec-padding">
+		<section className="sec-padding relative">
 			<div className="container">
 				<p
 					className="
@@ -99,7 +99,7 @@ export default function Faq() {
 				<Accordion type="single" collapsible defaultValue="item-2" className="w-full">
 					{faqs.map(({ value, question, answer }) => (
 						<AccordionItem className="py-2 md:py-5 px-2 md:px-3" value={value} key={value}>
-							<AccordionTrigger className="text-lg md:text-xl xl:text-2xl font-normal leading-[130%] text-[#1E1E1E]">
+							<AccordionTrigger className="text-lg cursor-pointer md:text-xl xl:text-2xl font-normal leading-[130%] text-[#1E1E1E]">
 								{question}
 							</AccordionTrigger>
 							<AccordionContent className="flex flex-col gap-4 text-balance text-base font-normal text-[#4C4C4C]">
