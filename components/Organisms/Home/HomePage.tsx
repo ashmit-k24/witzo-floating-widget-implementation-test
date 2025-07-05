@@ -10,6 +10,8 @@ import Service from "@/components/Molecules/Services/Service";
 import WaveGoodBye from "@/components/Molecules/WaveGoodBye/WaveGoodBye";
 import WhoWeAre from "@/components/Molecules/WhoWeAre/WhoWeAre";
 import Fiber from "@/components/React3Fiber/Fiber";
+import { HomeFaqs } from "@/data/content/Home/Faqs";
+import { IndustryProps } from "@/data/content/Home/Industry";
 
 export default function HomePage() {
 	return (
@@ -22,10 +24,10 @@ export default function HomePage() {
 			<WaveGoodBye />
 			<OurProcess />
 			<Benefits />
-			<Industry />
+			<Industry data={IndustryProps} />
 			<Comparison />
 			<OurAIAgent />
-			<Faq />
+			<Faq data={HomeFaqs} />
 		</>
 	);
 }

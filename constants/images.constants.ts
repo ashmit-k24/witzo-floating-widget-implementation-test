@@ -19,7 +19,7 @@ export enum IMAGE_URLS {
 	BENEFIT_IMAGE = "/assets/json/Benefits.json",
 	HEALTHCARE = "/assets/Healthcare.webp",
 	EDUCATION = "/assets/Education.webp",
-	ECOMMERCE = "assets/E-commerce.webp",
+	ECOMMERCE = "/assets/E-commerce.webp",
 	REALESTATE = "/assets/Real-estate.webp",
 	COMPARISON_LOGO = "/assets/comparison-logo.svg",
 	VECTORNO = "/assets/VectorNo.png",
