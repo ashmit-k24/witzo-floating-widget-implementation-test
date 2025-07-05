@@ -91,7 +91,7 @@ export default function OurProcess() {
 	};
 
 	return (
-		<section className="sec-padding bg-gray-50">
+		<section className="sec-padding">
 			<div className="container mx-auto px-4">
 				<p
 					className="

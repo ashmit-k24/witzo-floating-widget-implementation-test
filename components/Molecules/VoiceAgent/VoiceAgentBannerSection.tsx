@@ -8,7 +8,7 @@ import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 
 const VoiceAgentBannerSection = () => {
 	return (
-		<section className="VoiceAgentBannerSection sec-padding bg-black">
+		<section className="VoiceAgentBannerSection sec-padding  relative z-20">
 			<div className="container">
 				<div className="flex items-center flex-wrap lg:flex-nowrap gap-10">
 					<div className="w-full lg:w-7/12">
