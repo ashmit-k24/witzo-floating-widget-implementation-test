@@ -236,6 +236,9 @@ h1 {
 		line-height: 1.3;
 		letter-spacing: 0em;
 	}
+	br {
+		display: none;
+	}
 }
 
 .hand-wrapper {
