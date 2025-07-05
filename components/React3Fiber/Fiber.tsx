@@ -2,7 +2,7 @@
 
 import { Canvas } from "@react-three/fiber";
 import { Bloom, EffectComposer } from "@react-three/postprocessing";
-import { Suspense } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import AnimatedButton from "../Atoms/AnimatedButton/animatedButton";
 import { EyeID, Model } from "./Model";
@@ -14,8 +14,24 @@ export default function Fiber() {
 		r: "Cylinder003",
 	};
 
+	const containerRef = useRef<HTMLDivElement>(null);
+	const [isVisible, setIsVisible] = useState(true);
+
+	useEffect(() => {
+		if (!containerRef.current) return;
+
+		const observer = new IntersectionObserver(([entry]) => setIsVisible(entry.isIntersecting), { threshold: 0.1 });
+
+		observer.observe(containerRef.current);
+
+		return () => observer.disconnect();
+	}, []);
+
 	return (
-		<div className="w-max-screen hidden md:block h-screen bg-[url('/assets/Banner_image.webp')] bg-cover bg-center">
+		<div
+			ref={containerRef}
+			className="w-max-screen hidden md:block h-screen bg-[url('/assets/Banner_image.webp')] bg-cover bg-center"
+		>
 			<div className="content absolute bottom-[60px] left-0 container overflow-x-hidden z-50">
 				<div className="flex justify-between items-end w-full">
 					<div className="left-content">
@@ -42,11 +58,11 @@ export default function Fiber() {
 			>
 				<Suspense fallback={null}>
 					<ambientLight intensity={1} />
-					<directionalLight position={[5, 5, 5]} intensity={0.1} />
-					<Model eyeId={eyeId} />
-					<Particles size={0.01} style={{ colorHexCode: "#ffffff", opacity: 0.3 }} />
+					{/* <directionalLight position={[5, 5, 5]} intensity={0.0} /> */}
+					<Model eyeId={eyeId} isVisible={isVisible} />
+					<Particles size={0.01} style={{ colorHexCode: "#ffffff", opacity: 0.3 }} isVisible={isVisible} />
 					<EffectComposer>
-						<Bloom intensity={1.5} luminanceThreshold={0.1} luminanceSmoothing={0.9} />
+						<Bloom intensity={0.5} luminanceThreshold={0.1} luminanceSmoothing={0.9} />
 					</EffectComposer>
 				</Suspense>
 			</Canvas>

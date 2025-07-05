@@ -12,12 +12,13 @@ interface ParticlesProps {
 		opacity: number;
 	};
 	size: number;
+	isVisible: boolean;
 }
 
 /**
  * Render a point cloud with dynamic wave and cursor-facing behavior.
  */
-export function Particles({ size, style }: ParticlesProps) {
+export function Particles({ size, style, isVisible }: ParticlesProps) {
 	const clock = useRef(new THREE.Clock()).current;
 	const pointsRef = useRef<THREE.Points>(null);
 	const geometryRef = useRef<THREE.BufferGeometry>(null);
@@ -31,6 +32,8 @@ export function Particles({ size, style }: ParticlesProps) {
 	}, []);
 
 	useFrame(() => {
+		if (!isVisible) return;
+
 		// Orient towards cursor
 		if (pointsRef.current) {
 			const target = new THREE.Vector3(
