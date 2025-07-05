@@ -1,12 +1,28 @@
 "use client";
-import { ArrowRight, Briefcase, Headphones, Mail, Phone, Sparkles, Star, Users } from "lucide-react";
+import { ArrowRight, Briefcase, Headphones, Mail, Phone, Sparkles, Star } from "lucide-react";
 import { useEffect, useState } from "react";
+
+const NUM_DOTS = 20;
 
 const ContactPage = () => {
 	const [isVisible, setIsVisible] = useState(false);
 
+	// Store dot positions in state to avoid hydration mismatch
+	const [dotPositions, setDotPositions] = useState<{ left: string; top: string; delay: string; duration: string }[]>(
+		[],
+	);
+
 	useEffect(() => {
 		setIsVisible(true);
+
+		// Only generate once on mount (client-side)
+		const positions = Array.from({ length: NUM_DOTS }).map(() => ({
+			left: `${Math.random() * 100}%`,
+			top: `${Math.random() * 100}%`,
+			delay: `${Math.random() * 3}s`,
+			duration: `${2 + Math.random() * 2}s`,
+		}));
+		setDotPositions(positions);
 	}, []);
 
 	const contactSections = [
@@ -15,7 +31,7 @@ const ContactPage = () => {
 			title: "Projects & Collaborations",
 			description: "Let's build something amazing together",
 			phone: "+91 9353-370-081",
-			email: "info@webomindapps.com",
+			email: "info@witzo.ai",
 			gradient: "from-violet-500 to-purple-600",
 			bgGradient: "from-violet-50 to-purple-50",
 			hoverBg: "from-violet-100 to-purple-100",
@@ -27,24 +43,12 @@ const ContactPage = () => {
 			title: "Support & Assistance",
 			description: "We're here to help you succeed",
 			phone: "+91 8088-749-165",
-			email: "support@webomindapps.com",
+			email: "info@witzo.ai",
 			gradient: "from-emerald-500 to-teal-600",
 			bgGradient: "from-emerald-50 to-teal-50",
 			hoverBg: "from-emerald-100 to-teal-100",
 			iconColor: "text-emerald-600",
 			delay: "delay-200",
-		},
-		{
-			icon: Users,
-			title: "Join Our Team",
-			description: "Ready to make an impact?",
-			phone: "+91 9977-476-308",
-			email: "recruiter@webomindapps.com",
-			gradient: "from-orange-500 to-red-600",
-			bgGradient: "from-orange-50 to-red-50",
-			hoverBg: "from-orange-100 to-red-100",
-			iconColor: "text-orange-600",
-			delay: "delay-300",
 		},
 	];
 
@@ -62,15 +66,15 @@ const ContactPage = () => {
 
 				{/* Animated background elements */}
 				<div className="absolute inset-0">
-					{[...Array(20)].map((_, i) => (
+					{dotPositions.map((pos, i) => (
 						<div
 							key={i}
 							className="absolute w-2 h-2 bg-white rounded-full opacity-30 animate-twinkle"
 							style={{
-								left: `${Math.random() * 100}%`,
-								top: `${Math.random() * 100}%`,
-								animationDelay: `${Math.random() * 3}s`,
-								animationDuration: `${2 + Math.random() * 2}s`,
+								left: pos.left,
+								top: pos.top,
+								animationDelay: pos.delay,
+								animationDuration: pos.duration,
 							}}
 						/>
 					))}
