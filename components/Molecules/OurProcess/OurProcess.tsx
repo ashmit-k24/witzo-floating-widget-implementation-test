@@ -91,21 +91,7 @@ export default function OurProcess() {
 	};
 
 	return (
-		<section className="sec-padding bg-gray-50 relative">
-			<div
-				className="
-					right-shape w-[217px] h-[237px] -z-0 rotate-[45deg] opacity-[0.4]
-					absolute right-[40%] md:right-20 -top-[0%] blur-[100px]
-				bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
-				"
-			></div>
-			<div
-				className="
-					right-shape w-[317px] h-[437px] -z-0 rotate-[45deg] opacity-[0.4]
-					absolute -left-40 -bottom-[25%] blur-[100px]
-				bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
-				"
-			></div>
+		<section className="sec-padding">
 			<div className="container mx-auto px-4">
 				<p
 					className="

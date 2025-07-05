@@ -50,7 +50,7 @@ export default function VoiceAgentBannerSection() {
 							<Formik
 								initialValues={initialValues}
 								validationSchema={validationSchema}
-								onSubmit={(values, { resetForm, setSubmitting }) => {
+								onSubmit={(values: any, { resetForm, setSubmitting }: any) => {
 									mutate(values, {
 										onSuccess: () => {
 											setStatus("Your request has been submitted. We will be in touch soon!");
@@ -65,7 +65,7 @@ export default function VoiceAgentBannerSection() {
 									});
 								}}
 							>
-								{({ isSubmitting }) => (
+								{({ isSubmitting }: { isSubmitting: boolean }) => (
 									<Form>
 										<div className="form-group flex gap-3 mb-[30px]">
 											<div className="w-1/2">
