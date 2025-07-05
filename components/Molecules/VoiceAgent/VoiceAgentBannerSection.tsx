@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { ContactFormDetails, useCreateContact } from "@/providers/contactForm";
 import { validationSchema } from "@/validations/contact-form.validation";
-import { ErrorMessage, Field, Form, Formik } from "formik";
+import { ErrorMessage, Field, FieldProps, Form, Formik } from "formik";
 import { useState } from "react";
 
 interface FormValues {
@@ -113,8 +113,11 @@ export default function VoiceAgentBannerSection() {
 
 										<div className="form-group mb-[30px]">
 											<Field name="industry">
-												{({ field, form }: any) => (
-													<Select value={field.value} onValueChange={(value) => form.setFieldValue(field.name, value)}>
+												{({ field, form }: FieldProps<FormValues>) => (
+													<Select
+														value={field.value as unknown as string}
+														onValueChange={(value) => form.setFieldValue(field.name, value)}
+													>
 														<SelectTrigger
 															id="industry"
 															className="w-full py-6 px-3.5 bg-white/5 placeholder:text-white/70 border border-white/20"

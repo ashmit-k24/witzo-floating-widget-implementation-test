@@ -13,11 +13,14 @@ interface EmailRequest {
 }
 
 // Validation function
-function validateEmailRequest(data: any): data is EmailRequest {
+function validateEmailRequest(data: Partial<EmailRequest>): data is EmailRequest {
 	const requiredFields = ["firstName", "lastName", "email", "phone", "industry", "message"];
 
 	return requiredFields.every(
-		(field) => data[field] && typeof data[field] === "string" && data[field].trim().length > 0,
+		(field) =>
+			data[field as keyof EmailRequest] &&
+			typeof data[field as keyof EmailRequest] === "string" &&
+			(data[field as keyof EmailRequest] as string).trim().length > 0,
 	);
 }
 
