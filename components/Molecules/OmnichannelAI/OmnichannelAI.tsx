@@ -10,9 +10,6 @@ import Link from "next/link";
 import { StaticImport } from "next/dist/shared/lib/get-img-props";
 import { UrlObject } from "url";
 
-interface OmnichannelAIProps {
-	data: any;
-}
 const OmnichannelAI: React.FC<OmnichannelAIProps> = ({ data }) => {
 	return (
 		<section className="OmnichannelAI essential_mobile sec-padding !pt-0 relative">
