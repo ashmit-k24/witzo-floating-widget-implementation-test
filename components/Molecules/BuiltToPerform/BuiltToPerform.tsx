@@ -1,18 +1,11 @@
 import React from "react";
 
-const performanceSectionData = {
-	heading: "Built to Perform at Scale With Measurable Results",
-	cards: [
-		{ value: "98%", label: "CSAT" },
-		{ value: "90%", label: "Containment Rate" },
-		{ value: "95%", label: "Response Accuracy" },
-		{ value: "1 s >", label: "Time to First Response" },
-		{ value: "75%", label: "for B2B setups Lead Rate" },
-	],
-};
+interface BuiltToPerformProps {
+	data: any;
+}
 
-const BuiltToPerform = () => {
-	const { heading, cards } = performanceSectionData;
+const BuiltToPerform: React.FC<BuiltToPerformProps> = ({ data }) => {
+	const { heading, cards } = data;
 
 	return (
 		<section className="BuiltToPerform sec-padding !pb-0 relative overflow-hidden">
@@ -20,7 +13,7 @@ const BuiltToPerform = () => {
 				<h2 className="text-center section-title-h2">{heading}</h2>
 
 				<div className="flex justify-center gap-6 mt-10 md:mt-20 flex-wrap">
-					{cards.map((item, index) => (
+					{cards.map((item: any, index: any) => (
 						<div
 							key={index}
 							className="card rounded-[50%] w-[238px] h-[238px] flex flex-col justify-center border border-[#8F8F8F] items-center"
