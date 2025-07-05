@@ -87,7 +87,35 @@ const SERVICES = [
 
 export default function Service() {
 	return (
-		<section className="sec-padding">
+		<section className="sec-padding relative">
+			<div
+				className="
+				right-shape
+				absolute
+				-left-[40%] md:left-[45%] -top-[10%] md:-top-[30%]
+				w-[200px] md:w-[317px] h-[437px]
+				-z-1 rotate-[70deg]
+
+				opacity-40
+				blur-[100px]
+				bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
+			"
+			></div>
+
+			<div
+				className="
+				right-shape
+				absolute
+				left-[42%] -bottom-[34%]
+				w-[317px] h-[437px]
+				-z-1 rotate-[70deg]
+				hidden md:block
+				opacity-40
+				blur-[100px]
+				bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
+			"
+			></div>
+
 			<div className="container">
 				<p
 					className="
