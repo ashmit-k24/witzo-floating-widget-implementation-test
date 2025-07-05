@@ -6,8 +6,6 @@ const NUM_DOTS = 20;
 
 const ContactPage = () => {
 	const [isVisible, setIsVisible] = useState(false);
-
-	// Store dot positions in state to avoid hydration mismatch
 	const [dotPositions, setDotPositions] = useState<{ left: string; top: string; delay: string; duration: string }[]>(
 		[],
 	);
@@ -56,13 +54,13 @@ const ContactPage = () => {
 		<div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 relative overflow-hidden">
 			{/* Background decoration */}
 			<div className="absolute inset-0 overflow-hidden pointer-events-none">
-				<div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-purple-200 to-pink-200 rounded-full opacity-20 animate-pulse"></div>
-				<div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-blue-200 to-cyan-200 rounded-full opacity-20 animate-pulse delay-1000"></div>
+				<div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-purple-200 to-pink-200 rounded-full opacity-20 animate-pulse" />
+				<div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-blue-200 to-cyan-200 rounded-full opacity-20 animate-pulse delay-1000" />
 			</div>
 
 			{/* Header Banner */}
 			<div className="relative overflow-hidden bg-gradient-to-r from-indigo-900 via-purple-900 to-pink-900">
-				<div className="absolute inset-0 bg-black opacity-20"></div>
+				<div className="absolute inset-0 bg-black opacity-20" />
 
 				{/* Animated background elements */}
 				<div className="absolute inset-0">
@@ -82,7 +80,9 @@ const ContactPage = () => {
 
 				<div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
 					<div
-						className={`text-center transition-all duration-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
+						className={`text-center transition-all duration-1000 ${
+							isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
+						}`}
 					>
 						<div className="flex items-center justify-center mb-6">
 							<Sparkles className="w-8 h-8 text-yellow-400 mr-2 animate-spin-slow" />
@@ -91,17 +91,17 @@ const ContactPage = () => {
 							</h1>
 							<Sparkles className="w-8 h-8 text-yellow-400 ml-2 animate-spin-slow" />
 						</div>
-						<p className="text-xl md:text-3xl mb-6 text-purple-200 font-light">We're here to answer your queries</p>
+						<p className="text-xl md:text-3xl mb-6 text-purple-200 font-light">{`We're here to answer your queries`}</p>
 						<p className="text-lg md:text-xl text-purple-100 max-w-2xl mx-auto leading-relaxed">
 							Reach out to us and let us know how we can help you achieve your goals!
 						</p>
 					</div>
-				</div>
 
-				{/* Floating elements */}
-				<div className="absolute top-20 left-20 w-24 h-24 bg-white opacity-10 rounded-full animate-float-1"></div>
-				<div className="absolute bottom-20 right-20 w-32 h-32 bg-white opacity-10 rounded-full animate-float-2"></div>
-				<div className="absolute top-1/2 left-10 w-16 h-16 bg-purple-300 opacity-20 rounded-full animate-float-3"></div>
+					{/* Floating decorative circles */}
+					<div className="absolute top-20 left-20 w-24 h-24 bg-white opacity-10 rounded-full animate-float-1" />
+					<div className="absolute bottom-20 right-20 w-32 h-32 bg-white opacity-10 rounded-full animate-float-2" />
+					<div className="absolute top-1/2 left-10 w-16 h-16 bg-purple-300 opacity-20 rounded-full animate-float-3" />
+				</div>
 			</div>
 
 			{/* Main Content */}
@@ -118,13 +118,15 @@ const ContactPage = () => {
 					{contactSections.map((section, index) => (
 						<div
 							key={index}
-							className={`group transform transition-all duration-700 hover:scale-105 ${section.delay} ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
+							className={`group transform transition-all duration-700 hover:scale-105 ${
+								section.delay
+							} ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
 						>
 							<div
 								className={`relative overflow-hidden rounded-3xl bg-gradient-to-r ${section.bgGradient} hover:${section.hoverBg} transition-all duration-500 shadow-lg hover:shadow-2xl border border-white/50`}
 							>
 								{/* Shine effect */}
-								<div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+								<div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
 
 								<div className="relative p-8 flex items-center space-x-6">
 									<div className="flex-shrink-0">
