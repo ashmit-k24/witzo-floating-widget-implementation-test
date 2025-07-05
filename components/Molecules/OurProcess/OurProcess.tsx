@@ -9,61 +9,12 @@ import "swiper/css/pagination";
 import "swiper/css/effect-fade";
 import type { Swiper as SwiperClass } from "swiper/types";
 import type { SwiperRef } from "swiper/react";
-import { IMAGE_URLS } from "@/constants/images.constants";
 import Image from "next/image";
 
-const processSteps = [
-	{
-		id: 1,
-		step: "01.",
-		title: "Discovery & Requirements",
-		description:
-			"We begin by understanding your business needs, objectives, and specific requirements for the AI agent. This phase involves stakeholder interviews, workflow analysis, and defining success metrics.",
-		image: IMAGE_URLS.DISCOVERY_REQUIREMENTS,
-	},
-	{
-		id: 2,
-		step: "02.",
-		title: "Design & Prototyping",
-		description:
-			"Next, the UX and AI expert team at Witco designs a user-focused interface. This includes optimizing the AI agents so they can improve user interaction and experience.",
-		image: IMAGE_URLS.DESIGN_PROTOTYPING,
-	},
-	{
-		id: 3,
-		step: "03.",
-		title: "Model Development & Training",
-		description:
-			"Our AI engineers develop and train custom models tailored to your specific use case. We utilize advanced machine learning techniques and fine-tune models for optimal performance.",
-		image: IMAGE_URLS.MODEL_DEVELOPMENT_TRAINING,
-	},
-	{
-		id: 4,
-		step: "04.",
-		title: "Integration & Testing",
-		description:
-			"We integrate the AI agent into your existing systems and conduct comprehensive testing. This includes performance testing, security audits, and user acceptance testing.",
-		image: IMAGE_URLS.INTEGRATION_TESTING,
-	},
-	{
-		id: 5,
-		step: "05.",
-		title: "Deployment & Launch",
-		description:
-			"After thorough testing, we deploy the AI agent to your production environment. We ensure smooth rollout with minimal disruption to your operations.",
-		image: IMAGE_URLS.DEPLOYMENT_LAUNCH,
-	},
-	{
-		id: 6,
-		step: "06.",
-		title: "Ongoing Optimization",
-		description:
-			"Post-launch, we continuously monitor performance and optimize the AI agent based on real-world usage data and feedback to ensure sustained improvement.",
-		image: IMAGE_URLS.ONGOING_OPTIMIZATION,
-	},
-];
-
-export default function OurProcess() {
+interface OurProcessProps {
+	data: any;
+}
+const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 	const [activeStep, setActiveStep] = useState(0);
 	const [isZooming, setIsZooming] = useState(false);
 
@@ -91,7 +42,7 @@ export default function OurProcess() {
 	};
 
 	return (
-		<section className="sec-padding">
+		<section className="OurProcess sec-padding">
 			<div className="container mx-auto px-4">
 				<p
 					className="
@@ -109,7 +60,7 @@ export default function OurProcess() {
 				<div className="grid lg:grid-cols-2 gap-12 items-start mt-20">
 					{/* Steps List */}
 					<div className="space-y-2">
-						{processSteps.map((step, index) => (
+						{data.map((step: any, index: any) => (
 							<div
 								key={step.id}
 								onClick={() => handleStepClick(index)}
@@ -171,7 +122,7 @@ export default function OurProcess() {
 							onSlideChange={handleSlideChange}
 							className="rounded-2xl overflow-hidden"
 						>
-							{processSteps.map((step, index) => (
+							{data.map((step: any, index: any) => (
 								<SwiperSlide key={step.id}>
 									<div className="relative p-10 flex justify-center">
 										<Image
@@ -192,4 +143,5 @@ export default function OurProcess() {
 			</div>
 		</section>
 	);
-}
+};
+export default OurProcess;

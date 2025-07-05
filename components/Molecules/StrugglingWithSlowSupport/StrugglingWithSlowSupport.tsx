@@ -1,61 +1,12 @@
 import Image from "next/image";
 import React from "react";
 
-const StrugglingWithSlowSupport = () => {
-	const supportSectionData = {
-		heading: "Struggling With \nSlow Support, Missed Leads, and High Costs?",
-		button: {
-			label: "Our AI Chat Agents Fix's",
-		},
-		cards: [
-			{
-				icon: "/assets/icons/StrugglingWithSlowSupport/Delayed Replies.svg",
-				title: "Delayed Replies",
-				description: "Respond in <1 second—always on, even after hours.",
-			},
-			{
-				icon: "/assets/icons/StrugglingWithSlowSupport/Repetitive Tickets.svg",
-				title: "Repetitive Tickets",
-				description: "Handle 60–70% of Tier 0/Tier 1 queries automatically.",
-			},
-			{
-				icon: "/assets/icons/StrugglingWithSlowSupport/Missed Leads at Night.svg",
-				title: "Missed Leads at Night",
-				description: "AI runs 24/7—capture leads while your team sleeps.",
-			},
-			{
-				icon: "/assets/icons/StrugglingWithSlowSupport/Missed Leads at Night.svg",
-				title: "High Support Costs",
-				description: "Use triggers to re-engage drop-offs and boost chat time.",
-			},
-			{
-				icon: "/assets/icons/StrugglingWithSlowSupport/No Chat Insights.svg",
-				title: "No Chat Insights",
-				description: "Built-in analytics show what’s working—and what’s not.",
-			},
-			{
-				icon: "/assets/icons/StrugglingWithSlowSupport/Language Barriers.svg",
-				title: "Language Barriers",
-				description: "Speak to users in 100+ languages—automatically.",
-			},
-			{
-				icon: "/assets/icons/StrugglingWithSlowSupport/No Tool Integration.svg",
-				title: "No Tool Integration",
-				description: "Works with HubSpot, Zendesk, Salesforce, and more.",
-			},
-			{
-				icon: "/assets/icons/StrugglingWithSlowSupport/Unscalable Teams.svg",
-				title: "Unscalable Teams",
-				description: "Our bots handle 10K+ chats/month without breaking a sweat.",
-			},
-			{
-				icon: "/assets/icons/StrugglingWithSlowSupport/Low Engagement.svg",
-				title: "Low Engagement",
-				description: "Use triggers to re-engage drop-offs and boost chat time.",
-			},
-		],
-	};
-	const { heading, button, cards } = supportSectionData;
+interface StrugglingWithSlowSupportProps {
+	data: any;
+}
+
+const StrugglingWithSlowSupport: React.FC<StrugglingWithSlowSupportProps> = ({ data }) => {
+	const { heading, button, cards } = data;
 	return (
 		<section
 			className="StrugglingWithSlowSupport sec-padding !pt-0 relative z-10 bg-black
@@ -94,7 +45,7 @@ const StrugglingWithSlowSupport = () => {
 				</div>
 
 				<div className="flex overflow-x-scroll sm:overflow-x-visible pb-10 sm:grid grid-cols-1  md:grid-cols-2 lg:grid-cols-3 gap-x-[24px] sm:gap-x-[60px] md:gap-x-[80px] lg:gap-x-[120px] gap-y-[60px] pt-15 xl:w-11/12 mx-auto place-items-center">
-					{cards.map((item, index) => (
+					{cards.map((item: any, index: any) => (
 						<div key={index} className="card px-6 sm:px-0 text-white w-full min-w-[320px] sm:max-w-[270px]">
 							<Image src={item.icon} width={60} height={60} alt={item.title} />
 							<h3 className="font-semibold text-[24px] mt-4">{item.title}</h3>

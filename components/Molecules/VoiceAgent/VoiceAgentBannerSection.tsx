@@ -26,7 +26,11 @@ const initialValues: FormValues = {
 	message: "",
 };
 
-export default function VoiceAgentBannerSection() {
+interface VoiceAgentBannerSectionProps {
+	data: any;
+}
+
+const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data }) => {
 	const { mutate } = useCreateContact();
 	const [status, setStatus] = useState<string>("");
 
@@ -36,12 +40,8 @@ export default function VoiceAgentBannerSection() {
 				<div className="flex items-center flex-wrap lg:flex-nowrap gap-10">
 					<div className="w-full lg:w-7/12">
 						<div className="content">
-							<h1 className="text-white text-3xl font-bold mb-2">AI Chat Agent Development Company</h1>
-							<span className="text-white text-lg block mb-4">for Instant, Human-Like Customer Conversations</span>
-							<p className="text-white">
-								Effortlessly handle 10k+ customer queries while reducing overhead costs by 70%! Choose Witzo for AI
-								chatbot agent development and seamless integration into your business channels.
-							</p>
+							<h1 className="text-white text-3xl font-bold mb-2">{data?.heading}</h1>
+							<p className="text-white">{data?.description}</p>
 						</div>
 					</div>
 
@@ -163,4 +163,6 @@ export default function VoiceAgentBannerSection() {
 			</div>
 		</section>
 	);
-}
+};
+
+export default VoiceAgentBannerSection;
