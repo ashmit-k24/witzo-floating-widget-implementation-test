@@ -2,7 +2,6 @@ import About from "@/components/Molecules/About/About";
 import Benefits from "@/components/Molecules/Benefits/Benefits";
 import Comparison from "@/components/Molecules/Comparison/Comparison";
 import Faq from "@/components/Molecules/Faq/Faq";
-import Footer from "@/components/Molecules/Footer/footer";
 import HeroSection from "@/components/Molecules/HeroSection/HeroSection";
 import Industry from "@/components/Molecules/Industry/Industry";
 import OurAIAgent from "@/components/Molecules/OurAIAgent/OurAIAgent";
@@ -27,7 +26,6 @@ export default function HomePage() {
 			<Comparison />
 			<OurAIAgent />
 			<Faq />
-			<Footer />
 		</>
 	);
 }

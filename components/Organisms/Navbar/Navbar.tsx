@@ -140,7 +140,7 @@ export default function Navbar() {
 							aria-label="Close menu overlay"
 						></div>
 						<div
-							className={`fixed submenu top-18 px-5 right-5 w-[80%] border rounded-2xl flex flex-col items-center gap-4 pt-4 pb-6 lg:hidden z-[9999] backdrop-blur-[20px] transition-colors duration-300
+							className={`fixed submenu top-18 px-5 right-5 w-[70%] border rounded-2xl flex flex-col items-center gap-4 pt-4 pb-6 lg:hidden z-[9999] backdrop-blur-[20px] transition-colors duration-300
 			  ${isWhiteBg ? "bg-white border-gray-200" : "bg-black/10 border-white/20"}
 			`}
 						>
@@ -157,12 +157,12 @@ export default function Navbar() {
 
 										{/* Show submenu if exists */}
 										{link.dropdown && link.submenu && (
-											<ul className="ml-4 mt-1 flex flex-col gap-1">
+											<ul className="ml-0 flex flex-col gap-1">
 												{link.submenu.map((item) => (
 													<li key={item.label}>
 														<Link
 															href={item.href}
-															className={`block px-4 py-2 text-base font-normal rounded ${isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-gray-100"}`}
+															className={`block px-2 py-1 text-[15px] font-normal rounded ${isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-gray-100"}`}
 															onClick={closeMenu}
 														>
 															{item.label}
