@@ -3,7 +3,22 @@ import React from "react";
 
 export default function About() {
 	return (
-		<section className="sec-padding">
+		<section className="sec-padding relative overflow-hidden">
+			<div
+				className="
+					right-shape w-[240px] md:w-[317px] h-[437px] -z-0 rotate-[45deg] opacity-[0.4]
+					absolute -left-[40%] md:-left-40 -top-30 blur-[100px]
+				bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
+				"
+			></div>
+			<div
+				className="
+					right-shape w-[317px] h-[437px] -z-0 rotate-[45deg] opacity-[0.4]
+					absolute -right-40 -bottom-30 blur-[100px] hidden md:block
+				bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
+				"
+			></div>
+
 			<div className="container">
 				<div className="text-center">
 					<p

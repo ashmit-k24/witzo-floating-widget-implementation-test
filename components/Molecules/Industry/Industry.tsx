@@ -104,7 +104,20 @@ export default function Industry() {
 	}, [swiperInstance]);
 
 	return (
-		<section className="sec-padding essential_mobile">
+		<section className="sec-padding essential_mobile relative">
+			<div
+				className="
+				right-shape
+				absolute
+				left-[45%] -top-[40%]
+				w-[400px] h-[437px]
+				-z-1 rotate-[90deg]
+				hidden md:block
+				opacity-40
+				blur-[100px]
+				bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
+			"
+			></div>
 			<div className="container">
 				<p
 					className="
