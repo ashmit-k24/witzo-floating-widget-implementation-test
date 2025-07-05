@@ -38,16 +38,15 @@ export function sendEmailToUser(name: string): string {
 <body>
   <div class="container">
     <p>Hi ${safeName},</p>
-    <p>Thank you for contacting <strong>Webomindapps</strong>, a leading website designing company. We provide services to 25+ countries across the globe.</p>
-    <p>Our sales team will get in touch with you soon. In the meantime, feel free to explore our portfolio:</p>
-    <p><a href="https://www.webomindapps.com/our-work-wordpress.html" class="btn">View Portfolio</a></p>
-    <p>Thank you,<br/>Team Webomindapps Private Limited</p>
+    <p>Thank you for getting in touch with us through the <strong>Witzo website</strong>. We’ve received your details and appreciate your interest in our AI solutions.</p>
+    <p>Our team is currently reviewing your request and will get back to you shortly to assist further. In the meantime, if you have any questions or need immediate support, feel free to reply to this email.</p> 
+     <p>We look forward to connecting with you soon!</p>
     <hr />
     <footer>
-      <p>Webomindapps Private Limited<br/>
-      <a href="https://www.webomindapps.com/">www.webomindapps.com</a><br/>
-      <a href="mailto:info@webomindapps.com">info@webomindapps.com</a><br/>
-      <a href="tel:+919353370081">+91-9353370081</a> / <a href="tel:+919353389029">+91-9353389029</a>
+      <p>Warm regards,<br/>
+      <strong>The Witzo Team</strong><br/>
+      <p class="font-style: italic;">Powered by Webomindapps<br/>
+     
       </p>
     </footer>
   </div>
