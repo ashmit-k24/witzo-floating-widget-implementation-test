@@ -3,33 +3,11 @@ import { ArrowRight, Briefcase, Headphones, Mail, Phone, Sparkles, Star, Users }
 import { useEffect, useState } from "react";
 
 const ContactPage = () => {
-	const [formData, setFormData] = useState({
-		name: "",
-		email: "",
-		subject: "",
-		message: "",
-	});
-
 	const [isVisible, setIsVisible] = useState(false);
 
 	useEffect(() => {
 		setIsVisible(true);
 	}, []);
-
-	const handleInputChange = (e: any) => {
-		const { name, value } = e.target;
-		setFormData((prev) => ({
-			...prev,
-			[name]: value,
-		}));
-	};
-
-	const handleSubmit = (e: any) => {
-		e.preventDefault();
-		console.log("Form submitted:", formData);
-		alert("Thank you for your message! We'll get back to you soon.");
-		setFormData({ name: "", email: "", subject: "", message: "" });
-	};
 
 	const contactSections = [
 		{
