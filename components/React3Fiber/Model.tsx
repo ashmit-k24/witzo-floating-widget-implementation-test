@@ -80,8 +80,8 @@ function applyMaterials(scene: THREE.Group, exclusionList: string[], envMap: THR
 		if (exclusionList.includes(mesh.name)) {
 			mesh.material = new THREE.MeshPhysicalMaterial({
 				color: 0xffffff,
-				metalness: 0.1,
-				roughness: 0.2,
+				metalness: 0.0,
+				roughness: 1,
 				clearcoat: 1.0,
 				clearcoatRoughness: 0.05,
 				ior: 1.4,
@@ -116,20 +116,15 @@ function applyMaterials(scene: THREE.Group, exclusionList: string[], envMap: THR
 export function Model({ eyeId }: ModelProps) {
 	const gltf = useGLTF("/witzo_remake.glb") as GLTF;
 	const { scene } = gltf;
+	const { viewport } = useThree();
+	const envMap = useLoader(RGBELoader, "/env.hdr");
+
 	const clock = useRef(new THREE.Clock()).current;
 	const blinkState = useRef<BlinkState>(createBlinkState(clock));
-	const { viewport } = useThree();
 
 	const eyeLRef = useRef<THREE.Object3D>(null);
 	const eyeRRef = useRef<THREE.Object3D>(null);
 	const [mouse, setMouse] = useState({ x: 0, y: 0 });
-
-	scene.position.z = 5;
-
-	const envMap = useLoader(RGBELoader, "/env.hdr");
-	envMap.mapping = THREE.EquirectangularReflectionMapping;
-
-	applyMaterials(scene, [eyeId.l, eyeId.r], envMap);
 
 	useEffect(() => {
 		const handleMouseMove = (e: MouseEvent) => {
@@ -141,10 +136,15 @@ export function Model({ eyeId }: ModelProps) {
 		return () => window.removeEventListener("mousemove", handleMouseMove);
 	}, []);
 
-	scene.traverse((child) => {
-		if (child.name === eyeId.l) eyeLRef.current = child;
-		if (child.name === eyeId.r) eyeRRef.current = child;
-	});
+	useEffect(() => {
+		scene.position.z = 5;
+		envMap.mapping = THREE.EquirectangularReflectionMapping;
+		applyMaterials(scene, [eyeId.l, eyeId.r], envMap);
+		scene.traverse((child) => {
+			if (child.name === eyeId.l) eyeLRef.current = child;
+			if (child.name === eyeId.r) eyeRRef.current = child;
+		});
+	}, [scene, envMap, eyeId]);
 
 	useFrame(() => {
 		const target = new THREE.Vector3(mouse.x * (viewport.width / 2) * 0.1, mouse.y * (viewport.height / 2) * 0.1, 0.8);
