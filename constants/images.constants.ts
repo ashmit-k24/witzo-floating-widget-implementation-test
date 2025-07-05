@@ -26,4 +26,10 @@ export enum IMAGE_URLS {
 	FOOTER_LOGO = "/assets/footer-logo.svg",
 	FOOTER_BG = "/assets/footer-bg.svg",
 	FOOTER_BG_MOBILE = "/assets/footer-bg-mobile.webp",
+	DEPLOYMENT_LAUNCH = "/assets/ourProcess/Deployment-Launch.webp",
+	ONGOING_OPTIMIZATION = "/assets/ourProcess/Ongoing-Optimization.webp",
+	MODEL_DEVELOPMENT_TRAINING = "/assets/ourProcess/Model-Development-Training.webp",
+	INTEGRATION_TESTING = "/assets/ourProcess/Integration-Testing.webp",
+	DISCOVERY_REQUIREMENTS = "/assets/ourProcess/Discovery-Requirements.webp",
+	DESIGN_PROTOTYPING = "/assets/ourProcess/Design-Prototyping.webp",
 }
