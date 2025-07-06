@@ -1,10 +1,10 @@
 export const BuiltToPerformContent = {
 	heading: "Built to Perform at Scale With Measurable Results",
 	cards: [
-		{ value: "98%", label: "CSAT" },
-		{ value: "90%", label: "Containment Rate" },
-		{ value: "95%", label: "Response Accuracy" },
-		{ value: "1 s >", label: "Time to First Response" },
-		{ value: "75%", label: "for B2B setups Lead Rate" },
+		{ value: "10x", label: "More Query Handling" },
+		{ value: "24/7", label: "Multilingual Support" },
+		{ value: "40%", label: "Drop in Call Center Wait Times" },
+		{ value: "85%+", label: "Automation Rate for repetitive queries" },
+		{ value: "3x", label: "Boost in Lead Qualification Efficiency" },
 	],
 };
