@@ -1,53 +1,62 @@
 export const StrugglingWithSlowSupportContent = {
-	heading: "Struggling With \nSlow Support, Missed Leads, and High Costs?",
+	heading: "AI Voice Agent Development Services We Offer",
 	button: {
 		label: "Our AI Chat Agents Fix's",
 	},
 	cards: [
 		{
 			icon: "/assets/icons/StrugglingWithSlowSupport/Delayed Replies.svg",
-			title: "Delayed Replies",
-			description: "Respond in <1 second—always on, even after hours.",
+			title: "Natural, Human-Like Speech (TTS)",
+			description:
+				"We use advanced TTS to make voice agents speak expressively and naturally, creating engaging conversations aligned with your brand that boost customer experience across support, sales, and self-service touchpoints.",
 		},
 		{
 			icon: "/assets/icons/StrugglingWithSlowSupport/Repetitive Tickets.svg",
-			title: "Repetitive Tickets",
-			description: "Handle 60–70% of Tier 0/Tier 1 queries automatically.",
+			title: "24/7 Availability with Zero Downtime",
+			description:
+				"The voicebot remains available 24/7, assuring consistent support without any breaks or wait times. This non-stop availability improves response time, handles high volumes effortlessly, and reduces the workload of your real team during peak or off-hours.",
 		},
 		{
 			icon: "/assets/icons/StrugglingWithSlowSupport/Missed Leads at Night.svg",
-			title: "Missed Leads at Night",
-			description: "AI runs 24/7—capture leads while your team sleeps.",
+			title: "Multilingual Voice AI",
+			description:
+				"We design voice agents that are capable of speaking and understanding 100+ global languages. This multilingual flexibility allows brands to serve audiences all over the globe with culturally appropriate, localized voice interactions, without compromising clarity or efficiency.",
 		},
 		{
 			icon: "/assets/icons/StrugglingWithSlowSupport/Missed Leads at Night.svg",
-			title: "High Support Costs",
-			description: "Use triggers to re-engage drop-offs and boost chat time.",
+			title: "Emotion Detection & Tone Modulation",
+			description:
+				"Built-in emotion recognition allows the AI to detect user sentiment through the tone of their voice. The agent can adjust its responses by sounding calm, cheerful, or empathetic in order to match the mood and deliver more sensitive, effective communication.",
 		},
 		{
 			icon: "/assets/icons/StrugglingWithSlowSupport/No Chat Insights.svg",
-			title: "No Chat Insights",
-			description: "Built-in analytics show what’s working—and what’s not.",
+			title: "Real-time Natural Language Understanding & Intent Recognition",
+			description:
+				"Our voice agents use advanced NLU/NLP to understand the speech of the user, accurately analyze the objective of the user even during difficult conversations and deliver smart, adaptive responses that feel natural, relevant, and effective.",
 		},
 		{
 			icon: "/assets/icons/StrugglingWithSlowSupport/Language Barriers.svg",
-			title: "Language Barriers",
-			description: "Speak to users in 100+ languages—automatically.",
+			title: "Omnichannel Voice Experience",
+			description:
+				"We enable seamless voice interaction across phone calls, mobile apps, web platforms, and other smart devices. Customers can engage on their preferred channels while enjoying seamless, integrated interactions with your brand.",
 		},
 		{
 			icon: "/assets/icons/StrugglingWithSlowSupport/No Tool Integration.svg",
-			title: "No Tool Integration",
-			description: "Works with HubSpot, Zendesk, Salesforce, and more.",
+			title: "Context-Aware Memory for Smarter Conversations",
+			description:
+				"Voice agents remember key details from past interactions to respond more intelligently and quickly. By maintaining the context of conversation, they avoid repetition, personalize answers, and create smoother, more human-like conversations across sessions.",
 		},
 		{
 			icon: "/assets/icons/StrugglingWithSlowSupport/Unscalable Teams.svg",
-			title: "Unscalable Teams",
-			description: "Our bots handle 10K+ chats/month without breaking a sweat.",
+			title: "Secure, GDPR-Compliant Architecture",
+			description:
+				"Our architecture is designed with a focus on security and compliance. We handle all the data responsibly, with end to end encryption, access controls, and GDPR adherence, establishing user privacy and trust are always maintained.",
 		},
 		{
 			icon: "/assets/icons/StrugglingWithSlowSupport/Low Engagement.svg",
-			title: "Low Engagement",
-			description: "Use triggers to re-engage drop-offs and boost chat time.",
+			title: "Real-Time Voice Analytics Dashboard",
+			description:
+				"A live dashboard gives you immediate access to user conversations, behavior, and sentiment by helping you optimize performance, update scripts, and improve your voice bot using real customer feedback.",
 		},
 	],
 };
