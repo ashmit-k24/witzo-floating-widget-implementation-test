@@ -21,7 +21,7 @@ const BuiltToPerform: React.FC<BuiltToPerformProps> = ({ data }) => {
 							<h3 className="text-[60px] font-normal leading-[110%] tracking-[-0.03em] text-transparent bg-clip-text bg-[linear-gradient(292.01deg,#F9DAC3_3.52%,#FE4D3A_25.14%,#BD23A1_46.34%,#7908FB_69.99%,#471791_88.35%)]">
 								{item.value}
 							</h3>
-							<p className="text-[#8F8F8F] w-7/12 text-center text-[18px] font-medium leading-[150%] tracking-[-0.01em]">
+							<p className="text-[#8F8F8F] w-8/12 text-center text-[16px] font-medium leading-[150%] tracking-[-0.01em]">
 								{item.label}
 							</p>
 						</div>

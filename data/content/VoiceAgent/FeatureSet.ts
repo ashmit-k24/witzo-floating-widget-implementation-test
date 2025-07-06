@@ -1,29 +1,45 @@
 export const featuresData = {
-	heading: "Features That Set Our AI Chat Agents Apart",
+	heading: "AI Voice Agent Development Services We Offer",
 	features: [
 		{
-			title: "Real-Time Confirmation Notifications",
-			desc: "Send order notifications, payment confirmations, and real-time order updates through our AI chat agents. This helps in increasing communication and gaining customer trust.",
+			title: "Custom AI Voicebot Development",
+			desc: "Tailored voicebots aligned with your business needs to ensure automation, consistent brand tone, and smart user interactions across all scenarios.",
 		},
 		{
-			title: "Personalized Product Recommendations",
-			desc: "Our chatbot agents don’t just chat with your customers, but they are capable of understanding the customer's needs and recommending to them the right products or services they might be looking for.",
+			title: "Conversational AI Strategy Consulting",
+			desc: "Expert consulting to define voice AI goals, use cases, and a deployment roadmap for scalable and ROI-driven implementations.",
 		},
 		{
-			title: "Smart Upselling & Cross-Selling",
-			desc: "Analyze your customer behaviour on various channels and offer relevant upselling and cross-selling offers with our AI chat agents that help in increasing the overall order value.",
+			title: "Speech Recognition & NLU/NLP Integration",
+			desc: "Advanced voice input recognition combined with NLU/NLP for accurate, multi-turn conversational understanding.",
 		},
 		{
-			title: "Lead Qualification & Routing",
-			desc: "Automatically qualify leads and route them to the right team based on intent detection and business rules.",
+			title: "Text-to-Speech (TTS) Personalization",
+			desc: "Customized, expressive TTS voices that match your brand tone and enhance user experience through natural-sounding speech.",
 		},
 		{
-			title: "Omnichannel Experience",
-			desc: "Engage customers across WhatsApp, Instagram, and your website from a single AI engine.",
+			title: "Voice Cloning",
+			desc: "Create branded, recognizable voice identities using human voice cloning for trust, familiarity, and emotional connection.",
 		},
 		{
-			title: "Multi-Language Support",
-			desc: "Communicate with customers in their preferred language with AI-powered translation and response.",
+			title: "Real-Time Voice Analytics & Sentiment Analysis",
+			desc: "Track tone, sentiment, and conversation flow in real-time to improve responses and optimize performance.",
+		},
+		{
+			title: "Multilingual Voice Agent Development",
+			desc: "Build voicebots in over 100 languages for inclusive, localized customer interactions worldwide.",
+		},
+		{
+			title: "Integration with CRM, IVR, WhatsApp, Telephony",
+			desc: "Seamless integration with CRMs, IVRs, WhatsApp, and telephony for unified communication workflows.",
+		},
+		{
+			title: "AI Model Training & Optimization",
+			desc: "Continuously train voicebots using your real-world data to boost accuracy, recognition, and responsiveness.",
+		},
+		{
+			title: "Analytics & Performance Monitoring",
+			desc: "Track key voicebot metrics to refine performance, measure ROI, and drive future improvements.",
 		},
 	],
 };
