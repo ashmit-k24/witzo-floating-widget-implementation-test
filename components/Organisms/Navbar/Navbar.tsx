@@ -15,8 +15,9 @@ const navLinks = [
 		href: "#",
 		dropdown: true,
 		submenu: [
-			{ icon: IMAGE_URLS.VOICE_AGENT, label: "Voice Agent", href: "#" },
+			{ icon: IMAGE_URLS.VOICE_AGENT, label: "Voice Agent", href: "/voice-agent" },
 			{ icon: IMAGE_URLS.CHAT_AGENT, label: "Chat Agent", href: "#" },
+			{ icon: IMAGE_URLS.CHAT_AGENT, label: "E-commerce Ai Agent", href: "/ai-agent-ecommerce" },
 		],
 	},
 	{ label: "Resources", href: "/resources" },
@@ -73,7 +74,7 @@ export default function Navbar() {
 							{link.dropdown && link.submenu && (
 								<div className="">
 									<ul
-										className={`absolute top-[55px] left-0 py-2 px-2 w-[220px] rounded-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition duration-200 ease-in-out
+										className={`absolute top-[55px]  left-0 py-2 px-2 w-[250px] rounded-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition duration-200 ease-in-out
 					  ${isWhiteBg ? "bg-white text-black" : "bg-white/10 backdrop-blur-2xl text-black"}
 					`}
 									>
@@ -81,14 +82,14 @@ export default function Navbar() {
 											<li key={item.label}>
 												<Link
 													href={item.href}
-													className={`block px-4 py-2 rounded-2xl hover:bg-white/20 ${isWhiteBg ? "text-black" : "text-white"}`}
+													className={`flex items-center gap-x-3 px-3 py-2 rounded-2xl hover:bg-white/20 ${isWhiteBg ? "text-black" : "text-white"}`}
 												>
 													<Image
 														src={item.icon}
 														alt={item.label}
 														width={40}
 														height={40}
-														className="inline-block mr-4"
+														className="inline-block w-[30px]"
 													/>
 													{item.label}
 												</Link>

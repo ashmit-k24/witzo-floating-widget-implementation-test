@@ -12,6 +12,7 @@ import WhoWeAre from "@/components/Molecules/WhoWeAre/WhoWeAre";
 import Fiber from "@/components/React3Fiber/Fiber";
 import { HomeFaqs } from "@/data/content/Home/Faqs";
 import { IndustryProps } from "@/data/content/Home/Industry";
+import { OurProcessContent } from "@/data/content/VoiceAgent/OurProcess";
 
 export default function HomePage() {
 	return (
@@ -20,9 +21,10 @@ export default function HomePage() {
 			<HeroSection />
 			<About />
 			<WhoWeAre />
+
 			<Service />
 			<WaveGoodBye />
-			<OurProcess />
+			<OurProcess data={OurProcessContent} />
 			<Benefits />
 			<Industry data={IndustryProps} />
 			<Comparison />
