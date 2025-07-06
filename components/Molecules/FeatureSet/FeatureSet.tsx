@@ -10,37 +10,20 @@ import { Swiper as SwiperClass } from "swiper";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { NavigationOptions } from "swiper/types";
 
-const featuresData = {
-	heading: "Features That Set Our AI Chat Agents Apart",
-	features: [
-		{
-			title: "Real-Time Confirmation Notifications",
-			desc: "Send order notifications, payment confirmations, and real-time order updates through our AI chat agents. This helps in increasing communication and gaining customer trust.",
-		},
-		{
-			title: "Personalized Product Recommendations",
-			desc: "Our chatbot agents don’t just chat with your customers, but they are capable of understanding the customer's needs and recommending to them the right products or services they might be looking for.",
-		},
-		{
-			title: "Smart Upselling & Cross-Selling",
-			desc: "Analyze your customer behaviour on various channels and offer relevant upselling and cross-selling offers with our AI chat agents that help in increasing the overall order value.",
-		},
-		{
-			title: "Lead Qualification & Routing",
-			desc: "Automatically qualify leads and route them to the right team based on intent detection and business rules.",
-		},
-		{
-			title: "Omnichannel Experience",
-			desc: "Engage customers across WhatsApp, Instagram, and your website from a single AI engine.",
-		},
-		{
-			title: "Multi-Language Support",
-			desc: "Communicate with customers in their preferred language with AI-powered translation and response.",
-		},
-	],
-};
+interface FeatureItem {
+	title: string;
+	desc: string;
+}
 
-const FeatureSet = () => {
+interface FeatureSetProps {
+	data: {
+		heading: string;
+		features: FeatureItem[];
+	};
+}
+
+const FeatureSet: React.FC<FeatureSetProps> = ({ data }) => {
+	const { heading, features } = data;
 	const prevRef = useRef<HTMLButtonElement>(null);
 	const nextRef = useRef<HTMLButtonElement>(null);
 	const [swiperInstance, setSwiperInstance] = useState<SwiperClass | null>(null);
@@ -64,7 +47,7 @@ const FeatureSet = () => {
 		<section className="FeatureSet sec-padding relative before:absolute before:inset-0 before:bg-[url('/assets/img/FeatureSet/FeatureSet-bg.webp')] before:bg-no-repeat before:bg-[length:100%_100%] before:z-[-1]">
 			<div className="container">
 				<div className="top-section flex gap-10 justify-between items-center">
-					<h2 className="section-title-h2 text-white">{featuresData.heading}</h2>
+					<h2 className="section-title-h2 text-white">{heading}</h2>
 
 					{/* Navigation buttons */}
 					<div className="navigation-buttons hidden md:flex gap-[18px]">
@@ -99,7 +82,7 @@ const FeatureSet = () => {
 						}}
 						className="!pb-10 sm:!pb-20"
 					>
-						{featuresData.features.map((item, index) => (
+						{features.map((item, index) => (
 							<SwiperSlide key={index}>
 								<div className="card h-full">
 									<h3 className="text-[24px] leading-[26px] font-semibold mb-5 text-transparent w-fit bg-clip-text bg-[linear-gradient(292.01deg,#F9DAC3_3.52%,#FE4D3A_25.14%,#BD23A1_46.34%,#7908FB_69.99%,#471791_88.35%)]">

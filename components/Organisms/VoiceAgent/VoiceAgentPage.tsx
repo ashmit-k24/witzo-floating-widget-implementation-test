@@ -10,8 +10,10 @@ import VoiceAgentBannerSection from "@/components/Molecules/VoiceAgent/VoiceAgen
 import WhyChoose from "@/components/Molecules/WhyChoose/WhyChoose";
 import { BuiltToPerformContent } from "@/data/content/VoiceAgent/BuiltToPerform";
 import { VoiceAgentFaqs } from "@/data/content/VoiceAgent/Faqs";
+import { featuresData } from "@/data/content/VoiceAgent/FeatureSet";
 import { IndustryProps } from "@/data/content/VoiceAgent/Industry";
 import { OmniChannelcards } from "@/data/content/VoiceAgent/Omnichannel";
+import { procedureSteps } from "@/data/content/VoiceAgent/OurProcedure";
 import { OurProcessContent } from "@/data/content/VoiceAgent/OurProcess";
 import { StrugglingWithSlowSupportContent } from "@/data/content/VoiceAgent/StrugglingWithSlowSupport";
 import { VoiceAgentBannerSectionContent } from "@/data/content/VoiceAgent/VoiceAgentBannerSection";
@@ -31,9 +33,9 @@ const VoiceAgentPage = () => {
 				<OmnichannelAI data={OmniChannelcards} />
 			</div>
 
-			<FeatureSet />
+			<FeatureSet data={featuresData} />
 
-			<OurProcedure />
+			<OurProcedure data={procedureSteps} />
 			<Industry data={IndustryProps} />
 			<WhyChoose data={WhyChooseProps} />
 
