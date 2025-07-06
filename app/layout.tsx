@@ -4,6 +4,7 @@ import { QueryProvider } from "@/providers/QueryProvider";
 import type { Metadata } from "next";
 import { DM_Sans, Nunito } from "next/font/google";
 import "./globals.css";
+import SmoothScrollWrapper from "@/provider/SmoothScrollWrapper";
 
 const nunito = Nunito({
 	subsets: ["latin"],
@@ -35,9 +36,11 @@ export default function RootLayout({
 		<html lang="en">
 			<body cz-shortcut-listen="true" className={`${nunito.className} ${dmSans.className} antialiased`}>
 				<QueryProvider>
-					<Navbar />
-					{children}
-					<Footer />
+					<SmoothScrollWrapper>
+						<Navbar />
+						{children}
+						<Footer />
+					</SmoothScrollWrapper>
 				</QueryProvider>
 			</body>
 		</html>
