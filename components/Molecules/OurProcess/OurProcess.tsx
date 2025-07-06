@@ -11,12 +11,23 @@ import type { Swiper as SwiperClass } from "swiper/types";
 import type { SwiperRef } from "swiper/react";
 import Image from "next/image";
 
-interface OurProcessProps {
-	data: any;
+// Define a type for each process step
+export interface OurProcessStep {
+	id: string | number;
+	step: string;
+	title: string;
+	description: string;
+	image: string;
 }
+
+// Define props for the OurProcess component
+export interface OurProcessProps {
+	data: OurProcessStep[];
+}
+
 const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
-	const [activeStep, setActiveStep] = useState(0);
-	const [isZooming, setIsZooming] = useState(false);
+	const [activeStep, setActiveStep] = useState<number>(0);
+	const [isZooming, setIsZooming] = useState<boolean>(false);
 
 	const swiperRef = useRef<SwiperRef | null>(null);
 
@@ -44,23 +55,15 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 	return (
 		<section className="OurProcess sec-padding">
 			<div className="container mx-auto px-4">
-				<p
-					className="
-                        text-base
-                        font-semibold
-                        bg-clip-text
-                        uppercase
-                        text-transparent
-                        bg-[linear-gradient(0deg,#F9DAC3_-5.59%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)]
-                    "
-				>
+				<p className="text-base font-semibold uppercase bg-clip-text text-transparent bg-[linear-gradient(0deg,#F9DAC3_-5.59%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)]">
 					Our Process
 				</p>
 				<h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3">Our AI Agent Development Process</h2>
+
 				<div className="grid lg:grid-cols-2 gap-12 items-start mt-20">
 					{/* Steps List */}
 					<div className="space-y-2">
-						{data.map((step: any, index: any) => (
+						{data.map((step, index) => (
 							<div
 								key={step.id}
 								onClick={() => handleStepClick(index)}
@@ -117,12 +120,12 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 							effect="fade"
 							fadeEffect={{ crossFade: true }}
 							slidesPerView={1}
-							loop={true}
+							loop
 							autoplay={{ delay: 2000, disableOnInteraction: false }}
 							onSlideChange={handleSlideChange}
 							className="rounded-2xl overflow-hidden"
 						>
-							{data.map((step: any, index: any) => (
+							{data.map((step, index) => (
 								<SwiperSlide key={step.id}>
 									<div className="relative p-10 flex justify-center">
 										<Image
@@ -144,4 +147,5 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 		</section>
 	);
 };
+
 export default OurProcess;

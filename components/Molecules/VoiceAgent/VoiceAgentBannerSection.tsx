@@ -26,8 +26,13 @@ const initialValues: FormValues = {
 	message: "",
 };
 
+export interface VoiceAgentBannerSectionData {
+	heading: string;
+	description: string;
+}
+
 interface VoiceAgentBannerSectionProps {
-	data: any;
+	data: VoiceAgentBannerSectionData;
 }
 
 const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data }) => {
@@ -50,7 +55,7 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 							<Formik
 								initialValues={initialValues}
 								validationSchema={validationSchema}
-								onSubmit={(values: any, { resetForm, setSubmitting }: any) => {
+								onSubmit={(values, { resetForm, setSubmitting }) => {
 									mutate(values, {
 										onSuccess: () => {
 											setStatus("Your request has been submitted. We will be in touch soon!");
@@ -94,7 +99,7 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 													name="email"
 													type="email"
 													as={Input}
-													placeholder="john@company.com"
+													placeholder=""
 													className="py-6 px-3.5 bg-white/5 text-[15px] placeholder:text-white/70 border border-white/20"
 												/>
 												<ErrorMessage name="email" component="div" className="text-red-500 mt-1 text-sm" />

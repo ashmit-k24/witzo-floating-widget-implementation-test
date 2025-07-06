@@ -1,4 +1,3 @@
-import { IMAGE_URLS } from "@/constants/images.constants";
 import Image from "next/image";
 import React from "react";
 
@@ -51,7 +50,7 @@ const OurProcedure: React.FC<OurProcedureProps> = ({ data }) => {
 									<h3 className="text-[24px] font-nunito font-semibold text-midnightBlue leading-[1.2]">
 										{defineObjectives.title}
 									</h3>
-									<p className="text-[#71717A] font-normal mt-6">{defineObjectives.desc}</p>
+									<p className="text-[#71717A] font-normal mt-6 line-clamp-5">{defineObjectives.desc}</p>
 								</div>
 							</div>
 							{/* Requirements Gathering */}
@@ -77,7 +76,7 @@ const OurProcedure: React.FC<OurProcedureProps> = ({ data }) => {
 						{/* Row 2 */}
 						<div className="flex flex-col md:flex-row mt-5 gap-5">
 							{/* Monitoring & Improvements */}
-							<div className="w-full flex sm:gap-5 md:gap-0 sm:flex-row md:flex-col md:w-8/12">
+							<div className="w-full flex sm:gap-5 md:gap-0 flex-col sm:flex-row md:flex-col md:w-8/12">
 								<div
 									className="w-full h-auto lg:h-[324px] rounded-[24px] bg-center bg-no-repeat bg-cover"
 									style={{ backgroundImage: `url('${monitoringImprovements.background}')` }}
@@ -97,7 +96,7 @@ const OurProcedure: React.FC<OurProcedureProps> = ({ data }) => {
 											<h3 className="text-[24px] font-nunito font-semibold text-white leading-[1.2]">
 												{modelSelection.title}
 											</h3>
-											<p className="text-white font-normal mt-3">{modelSelection.desc}</p>
+											<p className="text-white font-normal mt-3 line-clamp-7">{modelSelection.desc}</p>
 										</div>
 									</div>
 									{/* Integration & Development */}
@@ -105,7 +104,7 @@ const OurProcedure: React.FC<OurProcedureProps> = ({ data }) => {
 										<h3 className="text-[24px] font-nunito font-semibold text-white leading-[1.2]">
 											{integrationDevelopment.title}
 										</h3>
-										<p className="text-white font-normal mt-3">{integrationDevelopment.desc}</p>
+										<p className="text-white font-normal mt-3 line-clamp-6">{integrationDevelopment.desc}</p>
 									</div>
 								</div>
 							</div>
