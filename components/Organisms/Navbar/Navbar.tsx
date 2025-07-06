@@ -16,7 +16,7 @@ const navLinks = [
 		dropdown: true,
 		submenu: [
 			{ icon: IMAGE_URLS.VOICE_AGENT, label: "Voice Agent", href: "/voice-agent" },
-			{ icon: IMAGE_URLS.CHAT_AGENT, label: "Chat Agent", href: "#" },
+			{ icon: IMAGE_URLS.CHAT_AGENT, label: "Chat Agent", href: "/ai-chat-agent" },
 			{ icon: IMAGE_URLS.CHAT_AGENT, label: "E-commerce Ai Agent", href: "/ai-agent-ecommerce" },
 		],
 	},
