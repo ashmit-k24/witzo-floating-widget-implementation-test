@@ -4,9 +4,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import logo from "@/public/assets/logo.svg";
-import { ChevronDown } from "lucide-react";
 import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
-import { IMAGE_URLS } from "@/constants/images.constants";
 
 const navLinks = [
 	{ label: "About", href: "/about-us" },

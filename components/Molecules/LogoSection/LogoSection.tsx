@@ -1,10 +1,17 @@
 import { IMAGE_URLS } from "@/constants/images.constants";
-import Image from "next/image";
+import Image, { StaticImageData } from "next/image";
 import React from "react";
 import Marquee from "react-fast-marquee";
 
+interface LogoItem {
+	src: StaticImageData;
+	alt: string;
+	width: number;
+	height: number;
+}
 interface LogoMarqueeProps {
-	data: any;
+	upperLogos: LogoItem[];
+	lowerLogos: LogoItem[];
 }
 
 const LogoMarquee: React.FC<LogoMarqueeProps> = () => {
