@@ -1,0 +1,126 @@
+"use client";
+import React from "react";
+import { motion } from "framer-motion";
+
+import VoiceAgent from "../../../public/assets/json/Voice-Agent.json";
+import ChatAgent from "../../../public/assets/json/Chat-Agent.json";
+import Lottie from "react-lottie-player";
+import AIAGENT from "../../../public/assets/json/AI-Agents.json";
+
+const agents = [
+	{
+		image: VoiceAgent,
+		title: "Voice Agent",
+		description:
+			"Our virtual agent development company, Witzo, builds AI agents in compliance with industry best practices and security standards. From voice AI agents to chat AI agents, our future-proof AI agent development solutions increase your business efficiency.",
+	},
+	{
+		image: ChatAgent,
+		title: "Chat Agent",
+		description:
+			"Reduce business costs and provide customer support 24/7 with our chat-based AI agents. We train the AI agents with your business data, maintaining high security standards, so they can generate responses in your brand’s voice, which helps improve customer interaction.",
+	},
+];
+
+export default function WhatAreAiAgent() {
+	return (
+		<div>
+			<motion.h2
+				className="section-title-h2 text-white text-center mt-16 md:mt-20 lg:mt-30"
+				initial={{ opacity: 0, y: 20 }}
+				whileInView={{ opacity: 1, y: 0 }}
+				viewport={{ once: true, amount: 0.5 }}
+				transition={{ duration: 0.6, ease: "easeOut" }}
+			>
+				What Are AI Agents?
+			</motion.h2>
+			<motion.p
+				className="text-center text-white max-w-[1050px] mx-auto mt-7"
+				initial={{ opacity: 0, y: 20 }}
+				whileInView={{ opacity: 1, y: 0 }}
+				viewport={{ once: true, amount: 0.5 }}
+				transition={{ duration: 0.6, ease: "easeOut" }}
+			>
+				Our virtual agent development company, Witzo, builds AI agents in compliance with industry best practices and
+				security standards. From voice AI agents to chat AI agents, our future-proof AI agent development solutions
+				increase your business efficiency.
+			</motion.p>
+
+			<div>
+				<Lottie
+					loop
+					animationData={AIAGENT}
+					play
+					className="w-[270px] md:w-[370px] object-contain transition mx-auto mt-8"
+				/>
+
+				{/* Vertical line grows top-to-bottom on scroll into view */}
+				<motion.div
+					className="mx-auto w-[2px] h-[118px] bg-[linear-gradient(0deg,_#F9DAC3_-5.59%25,_#FE4D3A_28.89%25,_#BD23A1_62.71%25,_#7908FB_100.44%25,_#471791_129.71%25)]"
+					initial={{ clipPath: "inset(0% 0% 100% 0%)" }}
+					whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
+					transition={{ duration: 0.8, ease: "easeInOut" }}
+				/>
+
+				{/* Connector section: horizontal lines and dots animate on scroll into view */}
+				<motion.div
+					className="flex items-center justify-center max-w-[893px] mx-auto"
+					initial="hidden"
+					whileInView="visible"
+					variants={{ hidden: {}, visible: {} }}
+				>
+					{/* Left line + dot */}
+					<motion.div className="flex-1 flex items-center">
+						<motion.div
+							className="w-full h-px bg-gradient-to-r from-transparent via-white to-white"
+							initial={{ clipPath: "inset(0% 100% 0% 0%)" }}
+							whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
+							transition={{ duration: 0.8, ease: "easeInOut" }}
+						/>
+						<motion.div
+							className="w-3 h-3 bg-white rounded-full flex-shrink-0"
+							initial={{ scale: 0 }}
+							whileInView={{ scale: 1 }}
+							transition={{ duration: 0.5, delay: 0.2 }}
+						/>
+					</motion.div>
+
+					{/* Center button unchanged */}
+					<div className="px-4 md:mx-6">
+						<div className="p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
+							<button className="bg-[#230B40] text-white px-4 md:px-8 py-[6px] md:py-[10px] rounded-full font-normal text-sm md:text-base hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
+								Explore Our AI Agents
+							</button>
+						</div>
+					</div>
+
+					{/* Right line + dot */}
+					<motion.div className="flex-1 flex items-center">
+						<motion.div
+							className="w-3 h-3 bg-white rounded-full flex-shrink-0"
+							initial={{ scale: 0 }}
+							whileInView={{ scale: 1 }}
+							transition={{ duration: 0.5, delay: 0.4 }}
+						/>
+						<motion.div
+							className="w-full h-px bg-gradient-to-l from-transparent via-white to-white"
+							initial={{ clipPath: "inset(0% 0% 0% 100%)" }}
+							whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
+							transition={{ duration: 0.8, ease: "easeInOut" }}
+						/>
+					</motion.div>
+				</motion.div>
+
+				<div className="grid md:grid-cols-2 gap-5 mt-8">
+					{agents.map((agent, idx) => (
+						<div key={idx} className="flex flex-col h-auto border border-white/20 rounded-[20px] p-5 xl:p-7">
+							<Lottie loop animationData={agent.image} play className="h-[121px] w-[121px] object-contain transition" />
+							<h3 className="text-[28px] xl:text-[36px] my-2 text-white">{agent.title}</h3>
+							<p className="text-white">{agent.description}</p>
+						</div>
+					))}
+				</div>
+			</div>
+		</div>
+	);
+}

@@ -1,6 +1,10 @@
+import Footer from "@/components/Molecules/Footer/footer";
+import Navbar from "@/components/Organisms/Navbar/Navbar";
+import { QueryProvider } from "@/providers/QueryProvider";
 import type { Metadata } from "next";
 import { DM_Sans, Nunito } from "next/font/google";
 import "./globals.css";
+import SmoothScrollWrapper from "@/provider/SmoothScrollWrapper";
 
 const nunito = Nunito({
 	subsets: ["latin"],
@@ -13,7 +17,6 @@ const dmSans = DM_Sans({
 	weight: ["400", "500", "700", "900"],
 	variable: "--font-dm-sans",
 });
-
 export const metadata: Metadata = {
 	title: "Witzo AI",
 	icons: {
@@ -31,7 +34,15 @@ export default function RootLayout({
 }>) {
 	return (
 		<html lang="en">
-			<body className={`${nunito.className} ${dmSans.className} antialiased`}>{children}</body>
+			<body cz-shortcut-listen="true" className={`${nunito.className} ${dmSans.className} antialiased`}>
+				<QueryProvider>
+					<SmoothScrollWrapper>
+						<Navbar />
+						{children}
+						<Footer />
+					</SmoothScrollWrapper>
+				</QueryProvider>
+			</body>
 		</html>
 	);
 }

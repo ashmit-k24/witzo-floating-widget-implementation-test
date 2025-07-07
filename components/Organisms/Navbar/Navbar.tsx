@@ -1,0 +1,207 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import logo from "@/public/assets/logo.svg";
+import { ChevronDown } from "lucide-react";
+import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
+import { IMAGE_URLS } from "@/constants/images.constants";
+
+const navLinks = [
+	{ label: "About", href: "/about-us" },
+	{ label: "Voice AI", href: "/voice-agent" },
+	{ label: "Chat AI", href: "/ai-chat-agent" },
+	{ label: "E-commerce AI", href: "/ai-agent-ecommerce" },
+	// {
+	// 	label: "Products",
+	// 	href: "#",
+	// 	dropdown: true,
+	// 	submenu: [
+	// 		{ icon: IMAGE_URLS.VOICE_AGENT, label: "Voice Agent", href: "/voice-agent" },
+	// 		{ icon: IMAGE_URLS.CHAT_AGENT, label: "Chat Agent", href: "/ai-chat-agent" },
+	// 		{ icon: IMAGE_URLS.CHAT_AGENT, label: "E-commerce Ai Agent", href: "/ai-agent-ecommerce" },
+	// 	],
+	// },
+	// { label: "Resources", href: "/resources" },
+];
+
+export default function Navbar() {
+	const [isMenuOpen, setIsMenuOpen] = useState(false);
+	const [isWhiteBg, setIsWhiteBg] = useState(false);
+	const toggleMenu = () => setIsMenuOpen((prev) => !prev);
+	const closeMenu = () => {
+		setIsMenuOpen(false);
+	};
+
+	useEffect(() => {
+		const handleScroll = () => {
+			if (window.scrollY > 200) {
+				setIsWhiteBg(true);
+			} else {
+				setIsWhiteBg(false);
+			}
+		};
+		window.addEventListener("scroll", handleScroll);
+		return () => window.removeEventListener("scroll", handleScroll);
+	}, []);
+	return (
+		<div className="container fixed top-4 left-1/2 -translate-x-1/2 z-[999999]">
+			<div
+				className={`flex items-center justify-between rounded-full px-4 lg:px-8 py-3 lg:py-3  relative transition-colors duration-300
+		  ${isWhiteBg ? "bg-white " : ""}`}
+			>
+				<div
+					className={`sub-menu absolute container h-[63px] md:h-[74px] left-0 rounded-full z-0 transition-colors duration-300
+		  ${isWhiteBg ? "bg-white drop-shadow-xl" : "backdrop-blur-2xl bg-white/10"}`}
+				></div>
+				<Link href="/" className="flex z-50 items-center gap-2" onClick={closeMenu}>
+					<Image src={logo} alt="WITZO Logo" className="w-[100px] md:w-[124px] md:h-[46px]" width={124} height={46} />
+				</Link>
+
+				{/* Desktop Links */}
+				<ul className={`hidden lg:flex items-center lg:gap-6 xl:gap-10 ${isWhiteBg ? "text-black" : "text-white"}`}>
+					{navLinks.map((link) => (
+						<li
+							key={link.label}
+							className={`relative group font-nunito text-base font-semibold ${isWhiteBg ? "text-black" : "text-white"}`}
+						>
+							<Link href={link.href} className="flex items-center gap-1 rounded transition-colors">
+								{link.label}
+								{/* {link.dropdown && (
+									<ChevronDown size={20} strokeWidth={1.5} className="transition-transform group-hover:rotate-180" />
+								)} */}
+							</Link>
+
+							{/* Desktop Dropdown on hover */}
+							{/* {link.dropdown && link.submenu && (
+								<div className="">
+									<ul
+										className={`absolute top-[55px]  left-0 py-2 px-2 w-[250px] rounded-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition duration-200 ease-in-out
+					  ${isWhiteBg ? "bg-white text-black" : "bg-white/10 backdrop-blur-2xl text-black"}
+					`}
+									>
+										{link.submenu.map((item) => (
+											<li key={item.label}>
+												<Link
+													href={item.href}
+													className={`flex items-center gap-x-3 px-3 py-2 rounded-2xl hover:bg-white/20 ${isWhiteBg ? "text-black" : "text-white"}`}
+												>
+													<Image
+														src={item.icon}
+														alt={item.label}
+														width={40}
+														height={40}
+														className="inline-block w-[30px]"
+													/>
+													{item.label}
+												</Link>
+											</li>
+										))}
+									</ul>
+								</div>
+							)} */}
+						</li>
+					))}
+				</ul>
+
+				{/* Desktop Buttons */}
+				<div className="hidden lg:flex items-center gap-2">
+					<AnimatedButton href="/contact-us" variant="filled">
+						Request for Demo
+					</AnimatedButton>
+					<AnimatedButton href="/contact-us" variant="outline" className={isWhiteBg ? "!bg-black !text-white" : ""}>
+						Contact us
+					</AnimatedButton>
+				</div>
+
+				{/* Mobile Hamburger */}
+				<div
+					className={`lg:hidden z-50 flex text-sm py-2 gap-3 px-4 rounded-full border transition-colors duration-300
+			${isWhiteBg ? "text-black border-gray-200 bg-white" : "text-white border-white bg-transparent"}`}
+					aria-expanded={isMenuOpen}
+					onClick={toggleMenu}
+				>
+					Menu
+					<button className="flex flex-col justify-center items-start" aria-label="Toggle menu">
+						<span
+							className={`block w-4 h-[1px] mb-[5px] transition-transform ${isWhiteBg ? "bg-black" : "bg-white"} ${isMenuOpen ? "rotate-45 translate-y-1.5 w-6" : ""}`}
+						></span>
+						<span
+							className={`block w-5 h-[1px] mb-[5px] transition-opacity ${isWhiteBg ? "bg-black" : "bg-white"} ${isMenuOpen ? "opacity-0" : ""}`}
+						></span>
+						<span
+							className={`block w-6 h-[1px] transition-transform ${isWhiteBg ? "bg-black" : "bg-white"} ${isMenuOpen ? "-rotate-45 -translate-y-1" : ""}`}
+						></span>
+					</button>
+				</div>
+
+				{/* Mobile Menu */}
+				{isMenuOpen && (
+					<>
+						{/* Overlay */}
+						<div
+							className="fixed -top-4 left-0 w-full h-[100vh] bg-black/80 z-[-1] overflow-hidden"
+							onClick={closeMenu}
+							aria-label="Close menu overlay"
+						></div>
+						<div
+							className={`fixed submenu top-18 px-5 right-5 w-[70%] border rounded-2xl flex flex-col items-center gap-4 pt-4 pb-6 lg:hidden z-[9999] backdrop-blur-[20px] transition-colors duration-300
+			  ${isWhiteBg ? "bg-white border-gray-200" : "bg-black/10 border-white/20"}
+			`}
+						>
+							<ul className="flex flex-col gap-2 w-full">
+								{navLinks.map((link, idx) => (
+									<li key={link.label} className="w-full">
+										<Link
+											href={link.href}
+											className={`block py-2 text-lg font-light rounded ${isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-gray-100"}`}
+											onClick={closeMenu}
+										>
+											{link.label}
+										</Link>
+
+										{/* Show submenu if exists */}
+										{/* {link.dropdown && link.submenu && (
+											<ul className="ml-0 flex flex-col gap-1">
+												{link.submenu.map((item) => (
+													<li key={item.label}>
+														<Link
+															href={item.href}
+															className={`block px-2 py-1 text-[15px] font-normal rounded ${isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-gray-100"}`}
+															onClick={closeMenu}
+														>
+															{item.label}
+														</Link>
+													</li>
+												))}
+											</ul>
+										)} */}
+										{idx !== navLinks.length - 1 && (
+											<div
+												className={`my-1 h-px w-[70%] ${isWhiteBg ? "bg-gradient-to-r from-black/30 to-transparent" : "bg-gradient-to-r from-white/50 to-transparent"}`}
+											/>
+										)}
+									</li>
+								))}
+							</ul>
+
+							<div className="flex flex-col gap-4 w-full items-start lg:items-center">
+								<AnimatedButton href="/contact-us" variant="filled">
+									Request for Demo
+								</AnimatedButton>
+								<AnimatedButton
+									href="/contact-us"
+									variant="outline"
+									className={isWhiteBg ? "!bg-black !text-white" : ""}
+								>
+									Contact us
+								</AnimatedButton>
+							</div>
+						</div>
+					</>
+				)}
+			</div>
+		</div>
+	);
+}
