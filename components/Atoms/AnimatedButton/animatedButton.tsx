@@ -94,7 +94,7 @@ const AnimatedButton: React.FC<AnimatedButtonProps> = (props) => {
 
 	const filledStyles = [
 		"text-white text-sm",
-		"py-[24px] h-[48px] px-8",
+		"py-[24px] h-[48px] px-4 xl:px-8",
 		"rounded-full",
 		"bg-[linear-gradient(270.6deg,_#f9dac3_0.12%,_#fe4d3a_15.57%,_#bd23a1_30.54%,_#7908fb_58.39%)]",
 	].join(" ");

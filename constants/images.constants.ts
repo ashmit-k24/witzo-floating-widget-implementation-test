@@ -49,4 +49,15 @@ export enum IMAGE_URLS {
 	DEPLOYMENT = "/assets/Deployment.webp",
 	CONVERSATION_FLOW_DESIGN = "/assets/Conversation-Flow-Design.svg",
 	DATA_COLLECTION = "/assets/Data-Collection-Preparation.png",
+	GLITCH_BG = "/assets/glitch-bg.svg",
+	BIRTH_OF_WITZO = "/assets/bithofwitzo.webp",
+	VIDEO = "/assets/video.webp",
+
+	// logo
+	BRITISH_LOGO = "/assets/logo/British_Council_logo.png",
+	EMBASSY_LOGO = "/assets/logo/Embassy_Group_Logo.png",
+	EROS_LOGO = "/assets/logo/eros_innovation_logo.webp",
+	PRESTIGE_LOGO = "/assets/logo/Prestige_Group.png",
+	RED_CROSS_LOGO = "/assets/logo/redcross.png",
+	ZYCUS_LOGO = "/assets/logo/Zycus.jpg",
 }

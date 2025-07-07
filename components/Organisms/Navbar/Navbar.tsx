@@ -9,18 +9,21 @@ import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 import { IMAGE_URLS } from "@/constants/images.constants";
 
 const navLinks = [
-	{ label: "About", href: "/about" },
-	{
-		label: "Products",
-		href: "#",
-		dropdown: true,
-		submenu: [
-			{ icon: IMAGE_URLS.VOICE_AGENT, label: "Voice Agent", href: "/voice-agent" },
-			{ icon: IMAGE_URLS.CHAT_AGENT, label: "Chat Agent", href: "/ai-chat-agent" },
-			{ icon: IMAGE_URLS.CHAT_AGENT, label: "E-commerce Ai Agent", href: "/ai-agent-ecommerce" },
-		],
-	},
-	{ label: "Resources", href: "/resources" },
+	{ label: "About", href: "/about-us" },
+	{ label: "Voice AI", href: "/voice-agent" },
+	{ label: "Chat AI", href: "/ai-chat-agent" },
+	{ label: "E-commerce AI", href: "/ai-agent-ecommerce" },
+	// {
+	// 	label: "Products",
+	// 	href: "#",
+	// 	dropdown: true,
+	// 	submenu: [
+	// 		{ icon: IMAGE_URLS.VOICE_AGENT, label: "Voice Agent", href: "/voice-agent" },
+	// 		{ icon: IMAGE_URLS.CHAT_AGENT, label: "Chat Agent", href: "/ai-chat-agent" },
+	// 		{ icon: IMAGE_URLS.CHAT_AGENT, label: "E-commerce Ai Agent", href: "/ai-agent-ecommerce" },
+	// 	],
+	// },
+	// { label: "Resources", href: "/resources" },
 ];
 
 export default function Navbar() {
@@ -57,7 +60,7 @@ export default function Navbar() {
 				</Link>
 
 				{/* Desktop Links */}
-				<ul className={`hidden md:flex items-center gap-14 ${isWhiteBg ? "text-black" : "text-white"}`}>
+				<ul className={`hidden lg:flex items-center lg:gap-6 xl:gap-10 ${isWhiteBg ? "text-black" : "text-white"}`}>
 					{navLinks.map((link) => (
 						<li
 							key={link.label}
@@ -65,13 +68,13 @@ export default function Navbar() {
 						>
 							<Link href={link.href} className="flex items-center gap-1 rounded transition-colors">
 								{link.label}
-								{link.dropdown && (
+								{/* {link.dropdown && (
 									<ChevronDown size={20} strokeWidth={1.5} className="transition-transform group-hover:rotate-180" />
-								)}
+								)} */}
 							</Link>
 
 							{/* Desktop Dropdown on hover */}
-							{link.dropdown && link.submenu && (
+							{/* {link.dropdown && link.submenu && (
 								<div className="">
 									<ul
 										className={`absolute top-[55px]  left-0 py-2 px-2 w-[250px] rounded-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition duration-200 ease-in-out
@@ -97,22 +100,24 @@ export default function Navbar() {
 										))}
 									</ul>
 								</div>
-							)}
+							)} */}
 						</li>
 					))}
 				</ul>
 
 				{/* Desktop Buttons */}
-				<div className="hidden md:flex items-center gap-2">
-					<AnimatedButton variant="filled">Request for Demo</AnimatedButton>
-					<AnimatedButton variant="outline" className={isWhiteBg ? "!bg-black !text-white" : ""}>
+				<div className="hidden lg:flex items-center gap-2">
+					<AnimatedButton href="/contact-us" variant="filled">
+						Request for Demo
+					</AnimatedButton>
+					<AnimatedButton href="/contact-us" variant="outline" className={isWhiteBg ? "!bg-black !text-white" : ""}>
 						Contact us
 					</AnimatedButton>
 				</div>
 
 				{/* Mobile Hamburger */}
 				<div
-					className={`md:hidden z-50 flex text-sm py-2 gap-3 px-4 rounded-full border transition-colors duration-300
+					className={`lg:hidden z-50 flex text-sm py-2 gap-3 px-4 rounded-full border transition-colors duration-300
 			${isWhiteBg ? "text-black border-gray-200 bg-white" : "text-white border-white bg-transparent"}`}
 					aria-expanded={isMenuOpen}
 					onClick={toggleMenu}
@@ -157,7 +162,7 @@ export default function Navbar() {
 										</Link>
 
 										{/* Show submenu if exists */}
-										{link.dropdown && link.submenu && (
+										{/* {link.dropdown && link.submenu && (
 											<ul className="ml-0 flex flex-col gap-1">
 												{link.submenu.map((item) => (
 													<li key={item.label}>
@@ -171,7 +176,7 @@ export default function Navbar() {
 													</li>
 												))}
 											</ul>
-										)}
+										)} */}
 										{idx !== navLinks.length - 1 && (
 											<div
 												className={`my-1 h-px w-[70%] ${isWhiteBg ? "bg-gradient-to-r from-black/30 to-transparent" : "bg-gradient-to-r from-white/50 to-transparent"}`}
@@ -182,8 +187,14 @@ export default function Navbar() {
 							</ul>
 
 							<div className="flex flex-col gap-4 w-full items-start lg:items-center">
-								<AnimatedButton variant="filled">Request for Demo</AnimatedButton>
-								<AnimatedButton variant="outline" className={isWhiteBg ? "!bg-black !text-white" : ""}>
+								<AnimatedButton href="/contact-us" variant="filled">
+									Request for Demo
+								</AnimatedButton>
+								<AnimatedButton
+									href="/contact-us"
+									variant="outline"
+									className={isWhiteBg ? "!bg-black !text-white" : ""}
+								>
 									Contact us
 								</AnimatedButton>
 							</div>

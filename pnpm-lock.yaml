@@ -76,6 +76,9 @@ importers:
       react-dom:
         specifier: ^19.0.0
         version: 19.1.0(react@19.1.0)
+      react-fast-marquee:
+        specifier: ^1.6.5
+        version: 1.6.5(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       react-lottie-player:
         specifier: ^2.1.0
         version: 2.1.0(react@19.1.0)
@@ -3281,6 +3284,13 @@ packages:
   react-fast-compare@2.0.4:
     resolution:
       { integrity: sha512-suNP+J1VU1MWFKcyt7RtjiSWUjvidmQSlqu+eHslq+342xCbGTYmC0mEhPCOHxlW0CywylOC1u2DFAT+bv4dBw== }
+
+  react-fast-marquee@1.6.5:
+    resolution:
+      { integrity: sha512-swDnPqrT2XISAih0o74zQVE2wQJFMvkx+9VZXYYNSLb/CUcAzU9pNj637Ar2+hyRw6b4tP6xh4GQZip2ZCpQpg== }
+    peerDependencies:
+      react: ">= 16.8.0 || ^18.0.0"
+      react-dom: ">= 16.8.0 || ^18.0.0"
 
   react-is@16.13.1:
     resolution:
@@ -6613,6 +6623,11 @@ snapshots:
       scheduler: 0.26.0
 
   react-fast-compare@2.0.4: {}
+
+  react-fast-marquee@1.6.5(react-dom@19.1.0(react@19.1.0))(react@19.1.0):
+    dependencies:
+      react: 19.1.0
+      react-dom: 19.1.0(react@19.1.0)
 
   react-is@16.13.1: {}
 
