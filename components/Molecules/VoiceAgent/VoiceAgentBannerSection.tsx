@@ -98,7 +98,7 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 												name="email"
 												type="email"
 												as={Input}
-												placeholder=""
+												placeholder="email"
 												className="py-6 px-3.5 bg-white/5 text-[15px] text-white placeholder:text-white/70 border border-white/20"
 											/>
 											<ErrorMessage name="email" component="div" className="text-red-500 mt-1 text-sm" />

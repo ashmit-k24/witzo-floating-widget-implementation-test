@@ -34,7 +34,7 @@ export default function RootLayout({
 }>) {
 	return (
 		<html lang="en">
-			<body cz-shortcut-listen="true" className={`${nunito.className} ${dmSans.className} antialiased`}>
+			<body cz-shortcut-listen="true" className={`${nunito.className} ${dmSans.className} antialiased overflow-hidden`}>
 				<QueryProvider>
 					<SmoothScrollWrapper>
 						<Navbar />
