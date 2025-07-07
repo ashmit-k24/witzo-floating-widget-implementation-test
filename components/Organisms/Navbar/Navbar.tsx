@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import NavLogo from "@/public/assets/Logo.svg";
+import NavLogo from "@/public/assets/logo.svg";
 import BlackLogo from "@/public/assets/black-logo.svg";
 import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 
