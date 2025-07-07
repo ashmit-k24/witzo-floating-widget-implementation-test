@@ -8,9 +8,9 @@ export default function HeroSection() {
 	return (
 		<section
 			className="h-auto 
-         bg-[url('/assets/Banner_image.webp')] bg-center bg-no-repeat bg-cover sec-padding"
+         bg-[url('/assets/Banner_image.webp')] bg-center bg-no-repeat bg-cover sec-padding block md:hidden"
 		>
-			<div className="container relative block md:hidden">
+			<div className="container relative ">
 				<h1 className="text-white text-center mt-16 !text-[32px] font-bold">AI Agent Development Company</h1>
 				<Lottie
 					loop
@@ -38,7 +38,7 @@ export default function HeroSection() {
 				</div>
 			</div>
 
-			<div className="container relative hidden md:block">
+			{/* <div className="container relative hidden md:block">
 				<Lottie
 					loop
 					animationData={BannerJson}
@@ -69,7 +69,7 @@ export default function HeroSection() {
 						</div>
 					</div>
 				</div>
-			</div>
+			</div> */}
 		</section>
 	);
 }

@@ -2,7 +2,7 @@
 
 import { useThree, useFrame } from "@react-three/fiber";
 import { useRef, useMemo, useEffect } from "react";
-import { getPulseBandPosition } from "./utils/movement";
+import { getSurfaceSpiralPulseEffect } from "./utils/movement";
 import { CapsuleRingsPointCloud } from "./utils/shapes";
 import * as THREE from "three";
 
@@ -75,7 +75,7 @@ export function Particles({ size, style, isVisible }: ParticlesProps) {
 			for (let i = 0; i < posAttr.count; i++) {
 				currentPos.set(posAttr.getX(i), posAttr.getY(i), posAttr.getZ(i));
 
-				const nextPos = getPulseBandPosition(currentPos, new THREE.Vector3(0, 0, 0), elapsed);
+				const nextPos = getSurfaceSpiralPulseEffect(currentPos, new THREE.Vector3(0, 0, 0), elapsed, 0.04, 1, 50, 0.1);
 
 				posAttr.setXYZ(i, nextPos.x, nextPos.y, nextPos.z);
 			}

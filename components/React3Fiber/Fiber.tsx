@@ -63,7 +63,7 @@ export default function Fiber() {
 					<Particles size={0.01} style={{ colorHexCode: "#ffffff", opacity: 0.3 }} isVisible={isVisible} />
 					{isVisible && (
 						<EffectComposer>
-							<Bloom intensity={0.8} luminanceThreshold={0.1} luminanceSmoothing={0.9} />
+							<Bloom intensity={0.6} luminanceThreshold={0.1} luminanceSmoothing={0.9} />
 						</EffectComposer>
 					)}
 				</Suspense>
