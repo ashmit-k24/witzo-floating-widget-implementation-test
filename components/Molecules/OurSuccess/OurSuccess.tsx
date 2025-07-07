@@ -1,7 +1,5 @@
 "use client";
 
-import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
-import AboutBanner from "@/components/Molecules/AboutBanner/AboutBanner";
 import { useEffect, useRef, useState } from "react";
 import CountUp from "react-countup";
 

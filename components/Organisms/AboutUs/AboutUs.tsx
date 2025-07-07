@@ -12,7 +12,7 @@ const AboutUsPage = () => {
 			<AboutBanner />
 			<OurSuccess />
 			<BirthOfWitzo />
-			<LogoMarquee data={undefined} />
+			<LogoMarquee upperLogos={[]} lowerLogos={[]} />
 			<OurSolution />
 			<WhyChooseUs />
 			<CtaSection />

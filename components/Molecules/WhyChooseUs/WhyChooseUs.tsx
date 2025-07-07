@@ -1,9 +1,5 @@
 "use client";
 import React from "react";
-import VoiceAgent from "../../../public/assets/json/Voice-Agent.json";
-import ChatAgent from "../../../public/assets/json/Chat-Agent.json";
-import Lottie from "react-lottie-player";
-import AIAGENT from "../../../public/assets/json/AI-Agents.json";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import Image from "next/image";
 
