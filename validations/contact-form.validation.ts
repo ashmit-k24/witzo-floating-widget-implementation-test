@@ -6,5 +6,5 @@ export const validationSchema = Yup.object().shape({
 	email: Yup.string().email("Invalid email address").required("Email is required"),
 	phone: Yup.string().required("Phone number is required"),
 	industry: Yup.string().required("Industry is required"),
-	message: Yup.string().required("Message is required"),
+	message: Yup.string().required("Message is requireds"),
 });
