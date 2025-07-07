@@ -443,3 +443,6 @@ h1 {
 .swiper-pagination-horizontal.swiper-pagination-bullets .swiper-pagination-bullet {
 	background: rgba(255, 255, 255, 0.858) !important;
 }
+.rfm-child {
+	margin-right: 16px !important;
+}

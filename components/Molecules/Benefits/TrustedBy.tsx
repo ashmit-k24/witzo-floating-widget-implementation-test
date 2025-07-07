@@ -1,4 +1,6 @@
 import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import Image from "next/image";
 import React from "react";
 
 export default function TrustedBy() {
@@ -28,8 +30,8 @@ export default function TrustedBy() {
 							<div className="w-full h-[0.5px] md:h-[1px] bg-gradient-to-l from-transparent via-white to-white"></div>
 						</div>
 					</div>
-					<div className="flex flex-col py-14 md:px-6">
-						<div className="md:w-1/2">
+					<div className="flex flex-col md:flex-row justify-between py-14 md:px-6">
+						<div className="md:w-1/2 my-auto">
 							<h2 className="section-title-h2 text-white capitalize mt-5">Trusted by beta testers</h2>
 							<p className="text-white mt-3">
 								Witzo builds AI agents that automatically generate leads, book appointments, and send emails. Ready to
@@ -39,7 +41,15 @@ export default function TrustedBy() {
 								Book Demo
 							</AnimatedButton>
 						</div>
-						<div className="md:w-1/2"></div>
+						<div className="md:w-1/2">
+							<Image
+								src={IMAGE_URLS.VIDEO}
+								alt=""
+								height={318}
+								width={518}
+								className="h-auto w-auto object-cover rounded-[24px]"
+							/>
+						</div>
 					</div>
 				</div>
 			</div>
