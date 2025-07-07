@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { DM_Sans, Nunito } from "next/font/google";
 import "./globals.css";
 import SmoothScrollWrapper from "@/provider/SmoothScrollWrapper";
+import ScrollToTop from "@/provider/ScrollToTop";
 
 const nunito = Nunito({
 	subsets: ["latin"],
@@ -40,6 +41,7 @@ export default function RootLayout({
 			>
 				<QueryProvider>
 					<SmoothScrollWrapper>
+						<ScrollToTop />
 						<Navbar />
 						{children}
 						<Footer />
