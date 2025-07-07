@@ -3,7 +3,7 @@ import React from "react";
 import { motion } from "framer-motion";
 
 import VoiceAgent from "../../../public/assets/json/Voice-Agent.json";
-import ChatAgent from "../../../public/assets/json/Chat-Agent.json";
+import ChatAgent from "../../../public/assets/json/Agent-chat.json";
 import Lottie from "react-lottie-player";
 import AIAGENT from "../../../public/assets/json/AI-Agents.json";
 

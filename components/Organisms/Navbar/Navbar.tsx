@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import logo from "@/public/assets/logo.svg";
+import NavLogo from "@/public/assets/Logo.svg";
 import BlackLogo from "@/public/assets/black-logo.svg";
 import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 
@@ -60,7 +60,7 @@ export default function Navbar() {
 
 				<Link href="/" className="flex z-50 items-center gap-2" onClick={closeMenu}>
 					<Image
-						src={isWhiteBg ? BlackLogo : logo}
+						src={isWhiteBg ? BlackLogo : NavLogo}
 						alt="WITZO Logo"
 						width={124}
 						height={46}

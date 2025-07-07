@@ -4,7 +4,7 @@ import { IMAGE_URLS } from "@/constants/images.constants";
 import Image from "next/image";
 
 import Lottie from "react-lottie-player";
-import Logo from "../../../public/assets/json/logo.json";
+import FooterLogo from "../../../public/assets/json/Footer-logo.json";
 
 const COMPANY_LINKS = [
 	{ label: "About us", href: "#" },
@@ -86,7 +86,7 @@ export default function Footer() {
 								<div className="flex items-center mb-4">
 									<Lottie
 										loop
-										animationData={Logo}
+										animationData={FooterLogo}
 										play
 										className="
 											w-[200px] md:w-[268px]
