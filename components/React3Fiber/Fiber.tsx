@@ -61,9 +61,11 @@ export default function Fiber() {
 					{/* <directionalLight position={[5, 5, 5]} intensity={0.0} /> */}
 					<Model eyeId={eyeId} isVisible={isVisible} />
 					<Particles size={0.01} style={{ colorHexCode: "#ffffff", opacity: 0.3 }} isVisible={isVisible} />
-					<EffectComposer>
-						<Bloom intensity={0.5} luminanceThreshold={0.1} luminanceSmoothing={0.9} />
-					</EffectComposer>
+					{isVisible && (
+						<EffectComposer>
+							<Bloom intensity={0.8} luminanceThreshold={0.1} luminanceSmoothing={0.9} />
+						</EffectComposer>
+					)}
 				</Suspense>
 			</Canvas>
 		</div>

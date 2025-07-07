@@ -1,8 +1,8 @@
 "use client";
 
 import { useGLTF } from "@react-three/drei";
-import { useLoader, useThree } from "@react-three/fiber";
-import { useEffect, useRef, useMemo } from "react";
+import { useLoader, useThree, useFrame } from "@react-three/fiber";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import type { GLTF } from "three-stdlib";
 import { RGBELoader } from "three-stdlib";
@@ -36,7 +36,7 @@ const createBlinkState = (clock: THREE.Clock): BlinkState => {
 	};
 };
 
-const updateEyes = (clock: THREE.Clock, eyeL: THREE.Object3D, eyeR: THREE.Object3D, state: BlinkState): void => {
+const updateEyes = (clock: THREE.Clock, eyeL: THREE.Object3D, eyeR: THREE.Object3D, state: BlinkState) => {
 	const time = clock.getElapsedTime();
 
 	if (!state.isBlinking && time >= state.nextBlinkTime) {
@@ -60,9 +60,10 @@ const updateEyes = (clock: THREE.Clock, eyeL: THREE.Object3D, eyeR: THREE.Object
 	eyeR.scale.set(0.02, 0.1, scaleY);
 };
 
-const applyMaterials = (scene: THREE.Group, exclude: string[], envMap: THREE.Texture): void => {
+const applyMaterials = (scene: THREE.Group, exclude: string[], envMap: THREE.Texture) => {
 	scene.traverse((child) => {
 		if (!(child instanceof THREE.Mesh)) return;
+
 		const mesh = child as THREE.Mesh;
 		const material = mesh.material;
 		if (Array.isArray(material)) return;
@@ -78,7 +79,7 @@ const applyMaterials = (scene: THREE.Group, exclude: string[], envMap: THREE.Tex
 				transmission: 0,
 				envMap,
 				envMapIntensity: 0.05,
-				emissive: 0xff808080,
+				emissive: 0xffffff,
 				emissiveIntensity: 5,
 			});
 			return;
@@ -102,10 +103,10 @@ const applyMaterials = (scene: THREE.Group, exclude: string[], envMap: THREE.Tex
 export function Model({ eyeId, isVisible }: ModelProps) {
 	const gltf = useGLTF("/witzo_remake.glb") as GLTF;
 	const { scene } = gltf;
-	const { viewport, invalidate } = useThree();
+	const { viewport } = useThree();
 	const envMap = useLoader(RGBELoader, "/env.hdr");
 
-	const clock = useMemo(() => new THREE.Clock(), []);
+	const clock = useRef(new THREE.Clock()).current;
 	const blinkState = useRef(createBlinkState(clock));
 
 	const eyeLRef = useRef<THREE.Object3D>(null);
@@ -114,23 +115,23 @@ export function Model({ eyeId, isVisible }: ModelProps) {
 	const mouseRef = useRef({ x: 0, y: 0 });
 	const lastTargetRef = useRef(new THREE.Vector3());
 
-	// Initial scene setup
+	// Initial setup
 	useEffect(() => {
 		scene.position.z = 5;
 		scene.scale.set(-10, 10, 10);
 
 		scene.traverse((child) => {
 			if (child.name === eyeId.l) eyeLRef.current = child;
-			else if (child.name === eyeId.r) eyeRRef.current = child;
+			if (child.name === eyeId.r) eyeRRef.current = child;
 		});
 
 		envMap.mapping = THREE.EquirectangularReflectionMapping;
 		applyMaterials(scene, [eyeId.l, eyeId.r], envMap);
 	}, [scene, envMap, eyeId]);
 
-	// Mouse move tracking
+	// Mouse tracking
 	useEffect(() => {
-		let rafId: number;
+		let rafId: number | null = null;
 
 		const onMouseMove = (e: MouseEvent) => {
 			if (rafId) cancelAnimationFrame(rafId);
@@ -148,41 +149,25 @@ export function Model({ eyeId, isVisible }: ModelProps) {
 		};
 	}, []);
 
-	// Animation loop — only when visible
-	useEffect(() => {
+	// Main animation loop via R3F useFrame
+	useFrame(() => {
 		if (!isVisible) return;
 
-		let animationFrameId: number;
+		targetRef.current.set(
+			mouseRef.current.x * (viewport.width / 2) * 0.1,
+			mouseRef.current.y * (viewport.height / 2) * 0.1,
+			0.8,
+		);
 
-		const animate = () => {
-			// Update target position from mouse
-			targetRef.current.set(
-				mouseRef.current.x * (viewport.width / 2) * 0.1,
-				mouseRef.current.y * (viewport.height / 2) * 0.1,
-				0.8,
-			);
+		if (targetRef.current.distanceToSquared(lastTargetRef.current) > 0.0001) {
+			scene.lookAt(targetRef.current);
+			lastTargetRef.current.copy(targetRef.current);
+		}
 
-			// Throttle lookAt to avoid unnecessary updates
-			if (targetRef.current.distanceToSquared(lastTargetRef.current) > 0.0001) {
-				scene.lookAt(targetRef.current);
-				lastTargetRef.current.copy(targetRef.current);
-			}
-
-			// Blink update
-			if (eyeLRef.current && eyeRRef.current) {
-				updateEyes(clock, eyeLRef.current, eyeRRef.current, blinkState.current);
-			}
-
-			invalidate();
-			animationFrameId = requestAnimationFrame(animate);
-		};
-
-		animate();
-
-		return () => {
-			cancelAnimationFrame(animationFrameId);
-		};
-	}, [isVisible, viewport, invalidate, scene, clock]);
+		if (eyeLRef.current && eyeRRef.current) {
+			updateEyes(clock, eyeLRef.current, eyeRRef.current, blinkState.current);
+		}
+	});
 
 	return <primitive object={scene} />;
 }
