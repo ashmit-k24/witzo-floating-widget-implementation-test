@@ -20,8 +20,8 @@ const dmSans = DM_Sans({
 export const metadata: Metadata = {
 	title: "Witzo AI",
 	icons: {
-		icon: "/favicon.ico",
-		shortcut: "/favicon.ico",
+		icon: "/favicon.png",
+		shortcut: "/favicon.png",
 	},
 	description:
 		"Witzo AI is an advanced platform offering intelligent solutions and tools to enhance productivity and streamline workflows.",
