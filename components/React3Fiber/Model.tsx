@@ -1,7 +1,7 @@
 "use client";
 import { useGLTF } from "@react-three/drei";
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import type { GLTF } from "three-stdlib";
 import { RGBELoader } from "three-stdlib";
@@ -119,33 +119,27 @@ function applyMaterials(scene: THREE.Group, exclusionList: string[], envMap: THR
 export function Model({ eyeId, isVisible }: ModelProps) {
 	const gltf = useGLTF("/witzo_remake.glb") as GLTF;
 	const { scene } = gltf;
-	const { viewport } = useThree();
+	const { viewport, invalidate } = useThree();
+
+	/*Environment Map */
 	const envMap = useLoader(RGBELoader, "/env.hdr");
 
+	/**Blink */
 	const clock = useRef(new THREE.Clock()).current;
 	const blinkState = useRef<BlinkState>(createBlinkState(clock));
 
+	/** */
 	const eyeLRef = useRef<THREE.Object3D>(null);
 	const eyeRRef = useRef<THREE.Object3D>(null);
 	const targetRef = useRef(new THREE.Vector3());
-	const [mouse, setMouse] = useState({ x: 0, y: 0 });
+	const mouseRef = useRef({ x: 0, y: 0 });
 
-	useEffect(() => {
-		const handleMouseMove = (e: MouseEvent) => {
-			const x = (e.clientX / window.innerWidth) * 2 - 1;
-			const y = -(e.clientY / window.innerHeight) * 2 + 1;
-			setMouse({ x: -x, y: -y });
-		};
-		window.addEventListener("mousemove", handleMouseMove);
-		return () => window.removeEventListener("mousemove", handleMouseMove);
-	}, []);
+	/**Optimised frame render */
+	const frameRef = useRef<null | (() => void)>(null);
 
 	useEffect(() => {
 		scene.position.z = 5;
 		scene.scale.set(-10, 10, 10);
-
-		envMap.mapping = THREE.EquirectangularReflectionMapping;
-		applyMaterials(scene, [eyeId.l, eyeId.r], envMap);
 		scene.traverse((child) => {
 			if (child.name === eyeId.l) {
 				eyeLRef.current = child;
@@ -153,17 +147,49 @@ export function Model({ eyeId, isVisible }: ModelProps) {
 				eyeRRef.current = child;
 			}
 		});
+		envMap.mapping = THREE.EquirectangularReflectionMapping;
+		applyMaterials(scene, [eyeId.l, eyeId.r], envMap);
+	}, [scene, envMap]);
+
+	useEffect(() => {
+		//RequestAnimationFrame Id
+		let rafId: number;
+		const handleMouseMove = (e: MouseEvent) => {
+			if (rafId) cancelAnimationFrame(rafId);
+			rafId = requestAnimationFrame(() => {
+				const x = (e.clientX / window.innerWidth) * 2 - 1;
+				const y = -(e.clientY / window.innerHeight) * 2 + 1;
+				mouseRef.current = { x: -x, y: -y };
+			});
+		};
+		window.addEventListener("mousemove", handleMouseMove);
+		return () => window.removeEventListener("mousemove", handleMouseMove);
 	}, []);
 
-	useFrame(() => {
+	useEffect(() => {
 		if (!isVisible) return;
 
-		targetRef.current.set(mouse.x * (viewport.width / 2) * 0.1, mouse.y * (viewport.height / 2) * 0.1, 0.8);
-		scene.lookAt(targetRef.current);
+		frameRef.current = () => {
+			targetRef.current.set(
+				mouseRef.current.x * (viewport.width / 2) * 0.1,
+				mouseRef.current.y * (viewport.height / 2) * 0.1,
+				0.8,
+			);
+			scene.lookAt(targetRef.current);
+			if (blinkState.current && eyeLRef.current && eyeRRef.current) {
+				updateEyes(clock, eyeLRef.current, eyeRRef.current, blinkState.current);
+			}
+		};
 
-		if (blinkState.current && eyeLRef.current && eyeRRef.current) {
-			updateEyes(clock, eyeLRef.current, eyeRRef.current, blinkState.current);
-		}
+		invalidate();
+
+		return () => {
+			frameRef.current = null;
+		};
+	}, [isVisible]);
+
+	useFrame(() => {
+		if (frameRef.current) frameRef.current();
 	});
 
 	return <primitive object={scene} />;

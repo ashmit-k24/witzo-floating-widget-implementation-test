@@ -1,10 +1,10 @@
 "use client";
 
-import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
-import * as THREE from "three";
+import { useThree, useFrame } from "@react-three/fiber";
+import { useRef, useMemo, useEffect } from "react";
 import { getSurfaceWaveTangentialPosition } from "./utils/movement";
 import { CapsuleRingsPointCloud } from "./utils/shapes";
+import * as THREE from "three";
 
 interface ParticlesProps {
 	style: {
@@ -22,7 +22,8 @@ export function Particles({ size, style, isVisible }: ParticlesProps) {
 	const clock = useRef(new THREE.Clock()).current;
 	const pointsRef = useRef<THREE.Points>(null);
 	const geometryRef = useRef<THREE.BufferGeometry>(null);
-	const [mouse, setMouse] = useState({ x: 0, y: 0 });
+	const mouseRef = useRef({ x: 0, y: 0 });
+	const rafIdRef = useRef<number | null>(null);
 	const { viewport } = useThree();
 
 	// Precompute particle positions
@@ -37,8 +38,8 @@ export function Particles({ size, style, isVisible }: ParticlesProps) {
 		// Orient towards cursor
 		if (pointsRef.current) {
 			const target = new THREE.Vector3(
-				mouse.x * (viewport.width / 2) * 0.1,
-				mouse.y * (viewport.height / 2) * 0.1,
+				mouseRef.current.x * (viewport.width / 2) * 0.1,
+				mouseRef.current.y * (viewport.height / 2) * 0.1,
 				0.8,
 			);
 			pointsRef.current.lookAt(target);
@@ -47,16 +48,14 @@ export function Particles({ size, style, isVisible }: ParticlesProps) {
 		// Animate wave movement
 		if (geometryRef.current) {
 			const posAttr = geometryRef.current.attributes.position as THREE.BufferAttribute;
+			const elapsed = clock.getElapsedTime();
+
 			for (let i = 0; i < posAttr.count; i++) {
 				const x = posAttr.getX(i);
 				const y = posAttr.getY(i);
 				const z = posAttr.getZ(i);
 				const currentPos = new THREE.Vector3(x, y, z);
-				const nextPos = getSurfaceWaveTangentialPosition(
-					currentPos,
-					new THREE.Vector3(0, 0, 0),
-					clock.getElapsedTime(),
-				);
+				const nextPos = getSurfaceWaveTangentialPosition(currentPos, new THREE.Vector3(0, 0, 0), elapsed);
 				posAttr.setXYZ(i, nextPos.x, nextPos.y, nextPos.z);
 			}
 			posAttr.needsUpdate = true;
@@ -65,13 +64,19 @@ export function Particles({ size, style, isVisible }: ParticlesProps) {
 
 	useEffect(() => {
 		const handleMouseMove = (e: MouseEvent) => {
-			const x = (e.clientX / window.innerWidth) * 2 - 1;
-			const y = -(e.clientY / window.innerHeight) * 2 + 1;
-			setMouse({ x, y });
+			if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
+			rafIdRef.current = requestAnimationFrame(() => {
+				const x = (e.clientX / window.innerWidth) * 2 - 1;
+				const y = -(e.clientY / window.innerHeight) * 2 + 1;
+				mouseRef.current = { x, y };
+			});
 		};
 
 		window.addEventListener("mousemove", handleMouseMove);
-		return () => window.removeEventListener("mousemove", handleMouseMove);
+		return () => {
+			window.removeEventListener("mousemove", handleMouseMove);
+			if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
+		};
 	}, []);
 
 	return (
