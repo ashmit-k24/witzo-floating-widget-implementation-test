@@ -5,8 +5,8 @@ import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import { Suspense, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import AnimatedButton from "../Atoms/AnimatedButton/animatedButton";
-import { EyeID, Model } from "./Model";
-import { Particles } from "./Particle";
+import { EyeID, Model } from "./Model/Model";
+import { Particles } from "./Particles/Particle";
 
 export default function Fiber() {
 	const eyeId: EyeID = {
@@ -50,6 +50,7 @@ export default function Fiber() {
 				</div>
 			</div>
 			<Canvas
+				dpr={[1, 2]}
 				gl={{
 					toneMapping: THREE.ACESFilmicToneMapping,
 					outputColorSpace: THREE.SRGBColorSpace,
@@ -58,14 +59,14 @@ export default function Fiber() {
 			>
 				<Suspense fallback={null}>
 					<ambientLight intensity={1} />
-					{/* <directionalLight position={[5, 5, 5]} intensity={0.0} /> */}
 					<Model eyeId={eyeId} isVisible={isVisible} />
-					<Particles size={0.01} style={{ colorHexCode: "#ffffff", opacity: 0.3 }} isVisible={isVisible} />
+					<Particles size={0.01} style={{ colorHexCode: "#ffffff", opacity: 0.3 }} isVisible={isVisible} />(
 					{isVisible && (
 						<EffectComposer>
 							<Bloom intensity={0.6} luminanceThreshold={0.1} luminanceSmoothing={0.9} />
 						</EffectComposer>
 					)}
+					)
 				</Suspense>
 			</Canvas>
 		</div>
