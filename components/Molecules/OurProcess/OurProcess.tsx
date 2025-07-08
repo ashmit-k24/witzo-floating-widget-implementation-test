@@ -11,7 +11,6 @@ import type { Swiper as SwiperClass } from "swiper/types";
 import type { SwiperRef } from "swiper/react";
 import Image from "next/image";
 
-// Define a type for each process step
 export interface OurProcessStep {
 	id: string | number;
 	step: string;
@@ -22,7 +21,11 @@ export interface OurProcessStep {
 
 // Define props for the OurProcess component
 export interface OurProcessProps {
-	data: OurProcessStep[];
+	data: {
+		small_heading: string;
+		heading: string;
+		data: OurProcessStep[];
+	};
 }
 
 const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
@@ -30,6 +33,7 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 	const [isZooming, setIsZooming] = useState<boolean>(false);
 
 	const swiperRef = useRef<SwiperRef | null>(null);
+	const { small_heading, heading, data: steps } = data;
 
 	useEffect(() => {
 		if (swiperRef.current) {
@@ -56,14 +60,14 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 		<section className="OurProcess sec-padding">
 			<div className="container mx-auto px-4">
 				<p className="text-base font-semibold uppercase bg-clip-text text-transparent bg-[linear-gradient(0deg,#F9DAC3_-5.59%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)]">
-					Our Process
+					{small_heading}
 				</p>
-				<h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3">Our AI Agent Development Process</h2>
+				<h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3">{heading}</h2>
 
 				<div className="grid lg:grid-cols-2 gap-12 items-start mt-20">
 					{/* Steps List */}
 					<div className="space-y-2">
-						{data.map((step, index) => (
+						{steps.map((step, index) => (
 							<div
 								key={step.id}
 								onClick={() => handleStepClick(index)}
@@ -125,7 +129,7 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 							onSlideChange={handleSlideChange}
 							className="rounded-2xl overflow-hidden"
 						>
-							{data.map((step, index) => (
+							{steps.map((step, index) => (
 								<SwiperSlide key={step.id}>
 									<div className="relative p-10 flex justify-center">
 										<Image
