@@ -37,7 +37,7 @@ export default function TrustedBy() {
 								Witzo builds AI agents that automatically generate leads, book appointments, and send emails. Ready to
 								improve your business efficiency?
 							</p>
-							<AnimatedButton href="/" variant="gradient" className="mt-10 text-white">
+							<AnimatedButton href="/contact-us" variant="gradient" className="mt-10 text-white">
 								Book Demo
 							</AnimatedButton>
 						</div>

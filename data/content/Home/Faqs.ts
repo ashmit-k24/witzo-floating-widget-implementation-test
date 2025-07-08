@@ -9,7 +9,7 @@ export const HomeFaqs = [
 		value: "item-2",
 		question: "What technologies and frameworks do you use to build AI agents ?",
 		answer:
-			"At Widzo, we use cutting-edge technologies like LLMs, databases, web frameworks, cloud frameworks, AI frameworks, Gen AI models like Gemini, Dall-E, Llama, programming languages, and more.",
+			"At Witzo, we use cutting-edge technologies like LLMs, databases, web frameworks, cloud frameworks, AI frameworks, Gen AI models like Gemini, Dall-E, Llama, programming languages, and more.",
 	},
 	{
 		value: "item-3",
@@ -31,7 +31,7 @@ export const HomeFaqs = [
 	},
 	{
 		value: "item-6",
-		question: "How does Widzo update and improve my AI agent after deployment ?",
+		question: "How does Witzo update and improve my AI agent after deployment ?",
 		answer:
 			"We stand behind our products with a comprehensive 30-day return policy. If you're not completely satisfied, simply return the item in its original condition.",
 	},

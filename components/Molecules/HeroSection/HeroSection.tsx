@@ -30,7 +30,7 @@ export default function HeroSection() {
 							<p className="text-white text-[24px]">Built For Smooth Workflow</p>
 						</div>
 						<div className="right-content flex gap-7 mt-5 justify-end">
-							<AnimatedButton href="#" variant="filled" className=" border-none bg-white/13 backdrop-blur-lg">
+							<AnimatedButton href="/contact-us" variant="filled" className=" border-none bg-white/13 backdrop-blur-lg">
 								Build for me
 							</AnimatedButton>
 						</div>
@@ -63,7 +63,7 @@ export default function HeroSection() {
 							<p className="text-white text-[24px] mt-3">Built For Smooth Workflow</p>
 						</div>
 						<div className="right-content  flex gap-7 justify-end">
-							<AnimatedButton href="/" variant="filled" className=" border-none bg-white/13 backdrop-blur-lg">
+							<AnimatedButton href="/contact-us" variant="filled" className=" border-none bg-white/13 backdrop-blur-lg">
 								Build for me
 							</AnimatedButton>
 						</div>

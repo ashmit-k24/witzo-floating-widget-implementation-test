@@ -1,14 +1,13 @@
+import WitzoVoice from "@/components/Chat/Voice-Agent";
 import Footer from "@/components/Molecules/Footer/footer";
 import Navbar from "@/components/Organisms/Navbar/Navbar";
+import ScrollToTop from "@/provider/ScrollToTop";
 import SmoothScrollWrapper from "@/provider/SmoothScrollWrapper";
 import { QueryProvider } from "@/providers/QueryProvider";
 import type { Metadata } from "next";
 import { DM_Sans, Nunito } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
-import WitzoVoice from "@/components/Chat/Voice-Agent";
-
-/// <reference path="../types/global.d.ts" />
 
 const nunito = Nunito({
 	subsets: ["latin"],
@@ -38,9 +37,13 @@ export default function RootLayout({
 }>) {
 	return (
 		<html lang="en">
-			<body cz-shortcut-listen="true" className={`${nunito.className} ${dmSans.className} antialiased`}>
+			<body
+				cz-shortcut-listen="true"
+				className={`${nunito.className} ${dmSans.className} antialiased xl:overflow-hidden`}
+			>
 				<QueryProvider>
 					<SmoothScrollWrapper>
+						<ScrollToTop />
 						<Navbar />
 
 						{children}

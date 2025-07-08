@@ -19,7 +19,7 @@ export default function CtaSection() {
 							level.
 						</p>
 
-						<AnimatedButton variant="gradient" className="text-white">
+						<AnimatedButton href="/contact-us" variant="gradient" className="text-white">
 							Talk To Us!{" "}
 						</AnimatedButton>
 					</div>

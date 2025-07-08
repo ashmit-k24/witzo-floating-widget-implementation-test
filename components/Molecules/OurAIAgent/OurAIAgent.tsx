@@ -66,7 +66,7 @@ export default function OurAIAgent() {
 							</h3>
 							<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
 								<p className="md:text-sm w-[100%] md:w-[60%]">{card.description || ""}</p>
-								<AnimatedButton variant="gradient" className="mt-2 md:mt-0 shrink-0">
+								<AnimatedButton href="/contact-us" variant="gradient" className="mt-2 md:mt-0 shrink-0">
 									Build for me
 								</AnimatedButton>
 							</div>

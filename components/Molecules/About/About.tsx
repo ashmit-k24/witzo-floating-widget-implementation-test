@@ -45,7 +45,7 @@ export default function About() {
 						requirements. With the latest LLMs (Large Language Models) and innovative frameworks, we develop AI agents
 						for healthcare, E-commerce, education, real estate, HR, finance, banking, hospitality, and other industries.
 					</p>
-					<AnimatedButton variant="gradient" className="mt-10 ">
+					<AnimatedButton href="/contact-us" variant="gradient" className="mt-10 ">
 						Build for me
 					</AnimatedButton>
 				</div>

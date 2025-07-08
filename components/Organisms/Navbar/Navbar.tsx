@@ -3,12 +3,13 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import logo from "@/public/assets/logo.svg";
+import NavLogo from "@/public/assets/logo.svg";
+import BlackLogo from "@/public/assets/black-logo.svg";
 import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 
 const navLinks = [
 	{ label: "About", href: "/about-us" },
-	{ label: "Voice AI", href: "/voice-agent" },
+	{ label: "Voice AI", href: "/ai-voice-agent" },
 	{ label: "Chat AI", href: "/ai-chat-agent" },
 	{ label: "E-commerce AI", href: "/ai-agent-ecommerce" },
 	// {
@@ -53,8 +54,18 @@ export default function Navbar() {
 					className={`sub-menu absolute container h-[63px] md:h-[74px] left-0 rounded-full z-0 transition-colors duration-300
 		  ${isWhiteBg ? "bg-white drop-shadow-xl" : "backdrop-blur-2xl bg-white/10"}`}
 				></div>
-				<Link href="/" className="flex z-50 items-center gap-2" onClick={closeMenu}>
+				{/* <Link href="/" className="flex z-50 items-center gap-2" onClick={closeMenu}>
 					<Image src={logo} alt="WITZO Logo" className="w-[100px] md:w-[124px] md:h-[46px]" width={124} height={46} />
+				</Link> */}
+
+				<Link href="/" className="flex z-50 items-center gap-2" onClick={closeMenu}>
+					<Image
+						src={isWhiteBg ? BlackLogo : NavLogo}
+						alt="WITZO Logo"
+						width={124}
+						height={46}
+						className="w-[100px] md:w-[150px]"
+					/>
 				</Link>
 
 				{/* Desktop Links */}
