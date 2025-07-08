@@ -1,4 +1,4 @@
-name: CI & CD Pipeline - Dynamic Branch Deploy
+name: CI & CD Pipeline
 
 on:
   workflow_dispatch:
@@ -8,6 +8,7 @@ on:
         required: true
         default: "development"
         type: string
+
 jobs:
   build:
     name: Build & Push Image
@@ -32,7 +33,6 @@ jobs:
           MAIL_ENCRYPTION=${{ secrets.MAIL_ENCRYPTION }}
           MAIL_FROM_ADDRESS=${{ secrets.MAIL_FROM_ADDRESS }}
           MAIL_FROM_NAME=${{ secrets.MAIL_FROM_NAME }}
-          NEXT_PUBLIC_BASE_URL=${{ secrets.NEXT_PUBLIC_BASE_URL }}
           EOF
 
       - name: Log in to Docker Hub
@@ -90,7 +90,6 @@ jobs:
           MAIL_ENCRYPTION=${{ secrets.MAIL_ENCRYPTION }}
           MAIL_FROM_ADDRESS=${{ secrets.MAIL_FROM_ADDRESS }}
           MAIL_FROM_NAME=${{ secrets.MAIL_FROM_NAME }}
-          NEXT_PUBLIC_BASE_URL=${{ secrets.NEXT_PUBLIC_BASE_URL }}
           EOF
 
       - name: Run new container
