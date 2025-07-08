@@ -5,14 +5,14 @@ import React from "react";
 
 export default function TrustedBy() {
 	return (
-		<section className="mt-40">
+		<section className="sec-padding">
 			<div className="container">
-				<div className="flex flex-col border p-5 md:p-8 border-white/45 rounded-2xl md:rounded-3xl border-t-0">
-					<div className="flex -mt-[36px] md:-mt-[55px]">
+				<div className="flex flex-col border p-5 md:p-8 border-midnightBlue/50 rounded-2xl md:rounded-3xl border-t-0">
+					<div className="flex -mt-[36px] md:-mt-[56px]">
 						{/* Left decorative line */}
 						<div className="w-[50px] md:w-[130px] flex items-center">
-							<div className="w-full h-[0.5px] md:h-[1px] bg-gradient-to-r from-transparent via-white to-white"></div>
-							<div className="w-3 h-3 bg-white rounded-full flex-shrink-0"></div>
+							<div className="w-full h-[1px] md:h-[1px] bg-gradient-to-r from-transparent via-midnightBlue to-midnightBlue"></div>
+							<div className="w-3 h-3 bg-midnightBlue rounded-full flex-shrink-0"></div>
 						</div>
 
 						{/* Central button */}
@@ -26,18 +26,18 @@ export default function TrustedBy() {
 
 						{/* Right decorative line */}
 						<div className="flex-1 flex items-center">
-							<div className="w-3 h-3 bg-white rounded-full flex-shrink-0"></div>
-							<div className="w-full h-[0.5px] md:h-[1px] bg-gradient-to-l from-transparent via-white to-white"></div>
+							<div className="w-3 h-3 bg-midnightBlue rounded-full flex-shrink-0"></div>
+							<div className="w-full h-[1px] md:h-[1px] bg-gradient-to-l from-transparent via-midnightBlue to-midnightBlue"></div>
 						</div>
 					</div>
-					<div className="flex flex-col md:flex-row justify-between py-14 md:px-6">
+					<div className="flex flex-col md:flex-row gap-14 md:justify-between md:py-10 md:px-6">
 						<div className="md:w-1/2 my-auto">
-							<h2 className="section-title-h2 text-white capitalize mt-5">Trusted by beta testers</h2>
-							<p className="text-white mt-3">
+							<h2 className="section-title-h2 text-midnightBlue capitalize mt-5">Trusted by beta testers</h2>
+							<p className="text-midnightBlue mt-3">
 								Witzo builds AI agents that automatically generate leads, book appointments, and send emails. Ready to
-								improve your business efficiency?
+								improve your business efficiency? Contact us today!
 							</p>
-							<AnimatedButton href="/contact-us" variant="gradient" className="mt-10 text-white">
+							<AnimatedButton href="/contact-us" variant="gradient" className="mt-10 ">
 								Book Demo
 							</AnimatedButton>
 						</div>
@@ -47,7 +47,7 @@ export default function TrustedBy() {
 								alt=""
 								height={318}
 								width={518}
-								className="h-auto w-auto object-cover rounded-[24px]"
+								className="h-auto w-auto mt-10 md:mt-0 ml-auto object-cover rounded-[24px]"
 							/>
 						</div>
 					</div>

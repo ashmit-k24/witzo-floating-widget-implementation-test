@@ -5,9 +5,9 @@ import WhatAreAiAgent from "./WhatAreAiAgent";
 
 // Stats entries with numeric values and suffixes
 const stats = [
-	{ value: 10, suffix: "x", description: "Faster Task Automation" },
-	{ value: 68, suffix: "%", description: "Boost In Customer Satisfaction" },
-	{ value: 70, suffix: "%", description: "Reduction In Operational Costs" },
+	{ value: 10, suffix: "x", description: "faster task automation" },
+	{ value: 68, suffix: "%", description: "boost in customer satisfaction" },
+	{ value: 70, suffix: "%", description: "reduction in operational costs" },
 ];
 
 export default function WhoWeAre() {
