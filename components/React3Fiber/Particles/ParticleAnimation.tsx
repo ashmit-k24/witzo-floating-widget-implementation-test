@@ -18,8 +18,6 @@ export function ParticlesAnimation({ pointsRef, geometryRef }: ParticlesAnimatio
 	const lastLookTarget = useRef(new THREE.Vector3());
 	const mouseRef = useRef({ x: 0, y: 0 });
 
-	// console.log("particle animation")
-
 	useEffect(() => {
 		let rafId: number | null = null;
 
@@ -30,8 +28,6 @@ export function ParticlesAnimation({ pointsRef, geometryRef }: ParticlesAnimatio
 				const y = -(e.clientY / window.innerHeight) * 2 + 1;
 				mouseRef.current = { x, y };
 			});
-
-			console.log("particle mouse movement");
 		};
 
 		window.addEventListener("mousemove", handleMouseMove);
@@ -68,8 +64,6 @@ export function ParticlesAnimation({ pointsRef, geometryRef }: ParticlesAnimatio
 
 			posAttr.needsUpdate = true;
 		}
-
-		console.log("particle use frame model");
 	});
 
 	return null;
