@@ -3,13 +3,13 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import NavLogo from "/assets/Logo.svg";
-import BlackLogo from "/assets/black-logo.svg";
+import NavLogo from "@/public/assets/logo.svg";
+import BlackLogo from "@/public/assets/black-logo.svg";
 import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 
 const navLinks = [
 	{ label: "About", href: "/about-us" },
-	{ label: "Voice AI", href: "/voice-agent" },
+	{ label: "Voice AI", href: "/ai-voice-agent" },
 	{ label: "Chat AI", href: "/ai-chat-agent" },
 	{ label: "E-commerce AI", href: "/ai-agent-ecommerce" },
 	// {
