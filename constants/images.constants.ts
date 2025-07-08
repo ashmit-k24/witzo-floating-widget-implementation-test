@@ -1,4 +1,5 @@
 export enum IMAGE_URLS {
+	NO_IMG_PLACEHOLDER = "/assets/no-image.png",
 	BOT_IMAGE = "/assets/Bot-image.webp",
 	AI_AGENTS = "/assets/AI-Agents.svg",
 	VOICE_AGENT = "/assets/Voice-Agent.svg",
