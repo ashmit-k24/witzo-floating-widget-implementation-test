@@ -1,12 +1,14 @@
+// app/ai-chat-agent/page.tsx
 import AiChatAgentPage from "@/components/Organisms/AiChatAgent/AiChatAgentPage";
-import React from "react";
+import { aiChatAgentSeo } from "@/data/seo/aiChatAgent.seo";
+import { getMetatags } from "@/lib/getMetaTags";
+import type { Metadata } from "next";
 
-const page = () => {
-	return (
-		<>
-			<AiChatAgentPage />
-		</>
-	);
-};
+export async function generateMetadata(): Promise<Metadata> {
+	const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
+	return getMetatags(aiChatAgentSeo, baseUrl);
+}
 
-export default page;
+export default function Page() {
+	return <AiChatAgentPage />;
+}

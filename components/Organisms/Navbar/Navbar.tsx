@@ -9,7 +9,7 @@ import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 
 const navLinks = [
 	{ label: "About", href: "/about-us" },
-	{ label: "Voice AI", href: "/voice-agent" },
+	{ label: "Voice AI", href: "/ai-voice-agent" },
 	{ label: "Chat AI", href: "/ai-chat-agent" },
 	{ label: "E-commerce AI", href: "/ai-agent-ecommerce" },
 	// {
