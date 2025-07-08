@@ -1,9 +1,13 @@
-name: CI & CD Pipeline Development
+name: CI & CD Pipeline - Dynamic Branch Deploy
 
 on:
-  push:
-    branches: [development]
-
+  workflow_dispatch:
+    inputs:
+      branch_name:
+        description: "Branch name to deploy"
+        required: true
+        default: "development"
+        type: string
 jobs:
   build:
     name: Build & Push Image
