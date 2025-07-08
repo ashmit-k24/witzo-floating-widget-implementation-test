@@ -16,17 +16,20 @@ interface OmnichannelCard {
 }
 
 interface OmnichannelAIProps {
-	data: OmnichannelCard[];
+	data: {
+		heading: string;
+		data: OmnichannelCard[];
+	};
 }
 
 const OmnichannelAI: React.FC<OmnichannelAIProps> = ({ data }) => {
+	const { heading, data: cards } = data;
+
 	return (
 		<section className="OmnichannelAI essential_mobile sec-padding !pt-0 relative">
 			<div className="container">
 				<div className="top-section max-w-[1000px] mx-auto">
-					<h2 className="section-title-h2 text-center">
-						Omnichannel AI Chatbot Agent for Consistent Customer Engagement
-					</h2>
+					<h2 className="section-title-h2 text-center">{heading}</h2>
 				</div>
 
 				<div className="card-container mt-10 md:mt-20">
@@ -43,7 +46,7 @@ const OmnichannelAI: React.FC<OmnichannelAIProps> = ({ data }) => {
 						}}
 						className="!pb-15 sm:!pb-20 lg:!pb-0"
 					>
-						{data.map((card, index) => (
+						{cards.map((card, index) => (
 							<SwiperSlide key={index}>
 								<div className="card h-full flex flex-col">
 									<Link href={card.link}>
