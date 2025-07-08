@@ -1,10 +1,11 @@
 import Footer from "@/components/Molecules/Footer/footer";
 import Navbar from "@/components/Organisms/Navbar/Navbar";
+import SmoothScrollWrapper from "@/provider/SmoothScrollWrapper";
 import { QueryProvider } from "@/providers/QueryProvider";
 import type { Metadata } from "next";
 import { DM_Sans, Nunito } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
-import SmoothScrollWrapper from "@/provider/SmoothScrollWrapper";
 
 const nunito = Nunito({
 	subsets: ["latin"],
@@ -38,10 +39,14 @@ export default function RootLayout({
 				<QueryProvider>
 					<SmoothScrollWrapper>
 						<Navbar />
+
 						{children}
 						<Footer />
+						<witzo-voice agent-id="agent_01jypnab4beq8br78mqrnqn3c5"></witzo-voice>
 					</SmoothScrollWrapper>
 				</QueryProvider>
+				{/* Load Witzo Chat Widget Script */}
+				<Script src="https://unpkg.com/@witzo-ai/chat-widget-embed@0.0.10/dist/index.js" strategy="afterInteractive" />
 			</body>
 		</html>
 	);
