@@ -12,7 +12,6 @@ export function getMetatags(
 	},
 	baseUrl?: string,
 ): Metadata {
-	// Consider both APP_ENV and NODE_ENV for production check
 	const isProd =
 		process.env.APP_ENV === "prod" || process.env.APP_ENV === "production" || process.env.NODE_ENV === "production";
 
@@ -27,7 +26,7 @@ export function getMetatags(
 			index: isProd ? true : false,
 			follow: true,
 		},
-		// Only include these tags in production
+
 		...(isProd && {
 			alternates: {
 				canonical: canonicalUrl,
