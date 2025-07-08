@@ -4,7 +4,7 @@ import { getMetatags } from "@/lib/getMetaTags";
 import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
-	const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
+	const baseUrl = process.env.BASE_URL || "";
 	return getMetatags(aboutUsSeo, baseUrl);
 }
 
