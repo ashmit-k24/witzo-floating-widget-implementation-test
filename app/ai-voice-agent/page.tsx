@@ -1,7 +1,6 @@
-// app/voice-agent/page.tsx
 import VoiceAgentPage from "@/components/Organisms/VoiceAgent/VoiceAgentPage";
-import { getMetatags } from "@/lib/getMetaTags";
 import { voiceAgentSeo } from "@/data/seo/voiceAgent.seo";
+import { getMetatags } from "@/lib/getMetaTags";
 import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {

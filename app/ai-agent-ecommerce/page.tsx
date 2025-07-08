@@ -1,4 +1,3 @@
-// app/ai-agent-ecommerce/page.tsx
 import AiAgentEcommerce from "@/components/Organisms/AiAgentEcommerce/AiAgentEcommerce";
 import { aiAgentEcommerceSeo } from "@/data/seo/aiAgentEcommerce.seo";
 import { getMetatags } from "@/lib/getMetaTags";

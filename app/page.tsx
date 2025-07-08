@@ -1,4 +1,3 @@
-// app/page.tsx
 import HomePage from "@/components/Organisms/Home/HomePage";
 import { homePageSeo } from "@/data/seo/homePage.seo";
 import { getMetatags } from "@/lib/getMetaTags";

@@ -1,4 +1,3 @@
-// app/ai-chat-agent/page.tsx
 import AiChatAgentPage from "@/components/Organisms/AiChatAgent/AiChatAgentPage";
 import { aiChatAgentSeo } from "@/data/seo/aiChatAgent.seo";
 import { getMetatags } from "@/lib/getMetaTags";

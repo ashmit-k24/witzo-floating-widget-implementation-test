@@ -1,4 +1,3 @@
-// app/about-us/page.tsx
 import AboutUsPage from "@/components/Organisms/AboutUs/AboutUs";
 import { aboutUsSeo } from "@/data/seo/aboutUs.seo";
 import { getMetatags } from "@/lib/getMetaTags";
@@ -10,9 +9,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-	return;
-
-	<>
-		<AboutUsPage />
-	</>;
+	return <AboutUsPage />;
 }
