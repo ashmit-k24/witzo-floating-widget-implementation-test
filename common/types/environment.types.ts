@@ -10,6 +10,7 @@ declare global {
 			MAIL_ENCRYPTION: string;
 			MAIL_FROM_ADDRESS: string;
 			MAIL_FROM_NAME: string;
+      NEXT_PUBLIC_BASE_URL: string;
 		}
 	}
 }
