@@ -20,15 +20,15 @@ export default function WhatAreAiAgent() {
 				What Are AI Agents?
 			</motion.h2>
 			<motion.p
-				className="text-center text-white max-w-[1050px] mx-auto mt-7"
+				className="text-center text-white  mx-auto mt-7"
 				initial={{ opacity: 0, y: 20 }}
 				whileInView={{ opacity: 1, y: 0 }}
 				viewport={{ once: true, amount: 0.5 }}
 				transition={{ duration: 0.6, ease: "easeOut" }}
 			>
-				Our virtual agent development company, Witzo, builds AI agents in compliance with industry best practices and
-				security standards. From voice AI agents to chat AI agents, our future-proof AI agent development solutions
-				increase your business efficiency.
+				AI agents have the capability of automating tasks in various business workflows. These agents use LLMs and other
+				technologies to act on a user’s behalf in a consistent and reliable way. Businesses like yours can be more
+				efficient with the help of AI agents because they operate with advanced intelligence.
 			</motion.p>
 
 			<div>
@@ -71,9 +71,9 @@ export default function WhatAreAiAgent() {
 
 					<div className="px-4 md:mx-6">
 						<div className="p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
-							<button className="bg-[#230B40] text-white px-4 md:px-8 py-[6px] md:py-[10px] rounded-full font-normal text-sm md:text-base hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
+							<h2 className="bg-[#230B40] text-white px-4 md:px-8 py-[6px] md:py-[10px] rounded-full font-normal text-sm md:text-base hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
 								Explore Our AI Agents
-							</button>
+							</h2>
 						</div>
 					</div>
 
@@ -100,9 +100,9 @@ export default function WhatAreAiAgent() {
 						<Lottie loop animationData={VoiceAgent} play className="h-[121px] w-[121px] object-contain transition" />
 						<h3 className="text-[28px] xl:text-[36px] my-2 text-white">Voice Agent</h3>
 						<p className="text-white">
-							Our virtual agent development company, Witzo, builds AI agents in compliance with industry best practices
-							and security standards. From voice AI agents to chat AI agents, our future-proof AI agent development
-							solutions increase your business efficiency.
+							Our voice AI agents recognize human speech and understand customer queries using natural language
+							processing (NLP). They are able to easily address concerns and respond with human-like speech in various
+							languages as per the user’s preferences.
 						</p>
 					</div>
 

@@ -38,7 +38,7 @@ export default function OurAIAgent() {
 					Our AI Agent
 				</p>
 				<h2 className="section-title-h2 text-center max-w-3xl mx-auto mb-3 mt-3">
-					AI Product Demos You Can Interact With Right Now
+					Live AI Product Demos You Can Interact With Right Now
 				</h2>
 			</div>
 

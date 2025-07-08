@@ -1,8 +1,5 @@
 "use client";
 import React, { useRef, useState, useEffect } from "react";
-// import Image from "next/image";
-// import { IMAGE_URLS } from "@/constants/images.constants";
-import TrustedBy from "./TrustedBy";
 import Lottie from "react-lottie-player";
 import lottieJson from "../../../public/assets/json/Benefits.json";
 
@@ -253,7 +250,7 @@ export default function Benefits() {
 							data-side="left"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>Smarter Business Decisions.</p>
+							<p>Smarter Business Decisions</p>
 						</div>
 						<div
 							data-side="left"
@@ -265,13 +262,13 @@ export default function Benefits() {
 							data-side="left"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl md:mr-[33px] text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>Goodbye to Repetitive Work.</p>
+							<p>Say Goodbye to Repetitive Work</p>
 						</div>
 						<div
 							data-side="left"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>Personalized Customer Experience.</p>
+							<p>Personalized Customer Experience</p>
 						</div>
 					</div>
 
@@ -311,19 +308,17 @@ export default function Benefits() {
 							data-side="right"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl md:ml-[33px] text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>Provide 24/7 Customer Support.</p>
+							<p>Provide 24/7 Customer Support</p>
 						</div>
 						<div
 							data-side="right"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>Personalized Customer Experience.</p>
+							<p>Reduce Errors, Improve Accuracy</p>
 						</div>
 					</div>
 				</div>
 			</div>
-
-			<TrustedBy />
 		</section>
 	);
 }

@@ -39,7 +39,7 @@ const Faq: React.FC<FaqProps> = ({ data }) => {
 							<AccordionTrigger className="text-lg cursor-pointer md:text-xl xl:text-2xl font-normal leading-[130%] text-[#1E1E1E]">
 								{question}
 							</AccordionTrigger>
-							<AccordionContent className="flex flex-col gap-4 text-balance text-base font-normal text-[#4C4C4C]">
+							<AccordionContent className="flex flex-col gap-4 text-balance text-lg font-normal text-[#4C4C4C]">
 								{answer}
 							</AccordionContent>
 						</AccordionItem>
