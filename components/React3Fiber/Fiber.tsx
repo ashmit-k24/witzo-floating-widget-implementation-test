@@ -50,7 +50,7 @@ export default function Fiber() {
 			</div>
 			<Canvas
 				dpr={[1, 2]}
-				onCreated={({ gl, invalidate }) => {
+				onCreated={({ invalidate }) => {
 					setInterval(() => invalidate(), 1000 / 30); // 30 FPS
 				}}
 				gl={{
