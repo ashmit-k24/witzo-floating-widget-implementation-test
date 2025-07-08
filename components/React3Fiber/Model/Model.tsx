@@ -24,19 +24,21 @@ const applyMaterials = (scene: THREE.Group, exclude: string[], envMap: THREE.Tex
 		if (Array.isArray(material)) return;
 
 		if (exclude.includes(mesh.name)) {
-			mesh.material = new THREE.MeshPhysicalMaterial({
+			const eyeMaterial = new THREE.MeshPhysicalMaterial({
 				color: 0xffffff,
 				metalness: 0,
-				roughness: 1,
+				roughness: 0.2,
 				clearcoat: 1,
 				clearcoatRoughness: 0.05,
 				ior: 1.4,
 				transmission: 0,
-				envMap,
-				envMapIntensity: 0.05,
+				envMap: envMap,
+				envMapIntensity: 0.1,
 				emissive: 0xffffff,
-				emissiveIntensity: 5,
+				emissiveIntensity: 1,
 			});
+
+			mesh.material = eyeMaterial;
 			return;
 		}
 
@@ -83,6 +85,9 @@ export function Model({ eyeId, isVisible }: ModelProps) {
 				<>
 					<primitive object={scene} />
 					<ModelAnimation scene={scene} eyeLRef={eyeLRef} eyeRRef={eyeRRef} clock={clock} />
+					{/* <EffectComposer enabled={isVisible}>
+						<Bloom intensity={0.6} luminanceThreshold={0.1} luminanceSmoothing={0.5} enabled={isVisible} />
+					</EffectComposer> */}
 				</>
 			)}
 		</>
