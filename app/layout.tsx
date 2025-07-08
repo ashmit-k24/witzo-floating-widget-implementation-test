@@ -6,6 +6,9 @@ import type { Metadata } from "next";
 import { DM_Sans, Nunito } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import WitzoVoice from "@/components/Chat/Voice-Agent";
+
+/// <reference path="../types/global.d.ts" />
 
 const nunito = Nunito({
 	subsets: ["latin"],
@@ -42,10 +45,9 @@ export default function RootLayout({
 
 						{children}
 						<Footer />
-						<witzo-voice agent-id="agent_01jypnab4beq8br78mqrnqn3c5"></witzo-voice>
+						<WitzoVoice />
 					</SmoothScrollWrapper>
 				</QueryProvider>
-				{/* Load Witzo Chat Widget Script */}
 				<Script src="https://unpkg.com/@witzo-ai/chat-widget-embed@0.0.10/dist/index.js" strategy="afterInteractive" />
 			</body>
 		</html>
