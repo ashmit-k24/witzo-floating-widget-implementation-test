@@ -9,7 +9,7 @@ import * as THREE from "three";
  * @param time      Elapsed time
  * @returns New position Vector3
  */
-export const getDistanceBasedCircularSwarmEffect = (position: THREE.Vector3, origin: THREE.Vector3, time: number) => {
+export const getDistanceBasedCircularSwarmEffect = (position: THREE.Vector3, origin: THREE.Vector3) => {
 	const dir = position.clone().sub(origin);
 	const spherical = new THREE.Spherical().setFromVector3(dir);
 

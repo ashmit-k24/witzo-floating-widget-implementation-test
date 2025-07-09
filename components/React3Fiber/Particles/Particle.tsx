@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { CapsuleRingsPointCloud } from "../utils/shapes";
 import { ParticlesAnimation } from "./ParticleAnimation";
@@ -43,7 +43,7 @@ const fragmentShader = `
 
 `;
 
-export function Particles({ size, style, isVisible }: ParticlesProps) {
+export function Particles({ isVisible }: ParticlesProps) {
 	const pointsRef = useRef<THREE.Points>(null);
 	const geometryRef = useRef<THREE.BufferGeometry>(null);
 

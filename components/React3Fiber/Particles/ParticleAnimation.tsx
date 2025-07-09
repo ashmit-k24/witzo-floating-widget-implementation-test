@@ -1,6 +1,6 @@
 "use client";
 
-import { useThree, useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getDistanceBasedCircularSwarmEffect } from "../utils/movement";
@@ -11,7 +11,6 @@ interface ParticlesAnimationProps {
 }
 
 export function ParticlesAnimation({ pointsRef, geometryRef }: ParticlesAnimationProps) {
-	const clock = useRef(new THREE.Clock()).current;
 	const { viewport } = useThree();
 	const targetVec = useRef(new THREE.Vector3());
 	const currentPos = useRef(new THREE.Vector3());
@@ -38,8 +37,6 @@ export function ParticlesAnimation({ pointsRef, geometryRef }: ParticlesAnimatio
 	}, []);
 
 	useFrame(() => {
-		const elapsed = clock.getElapsedTime();
-
 		targetVec.current.set(
 			mouseRef.current.x * (viewport.width / 2) * 0.1,
 			mouseRef.current.y * (viewport.height / 2) * 0.1,
@@ -57,7 +54,7 @@ export function ParticlesAnimation({ pointsRef, geometryRef }: ParticlesAnimatio
 			for (let i = 0; i < posAttr.count; i++) {
 				currentPos.current.set(posAttr.getX(i), posAttr.getY(i), posAttr.getZ(i));
 
-				const nextPos = getDistanceBasedCircularSwarmEffect(currentPos.current, new THREE.Vector3(0, 0, 0), elapsed);
+				const nextPos = getDistanceBasedCircularSwarmEffect(currentPos.current, new THREE.Vector3(0, 0, 0));
 
 				posAttr.setXYZ(i, nextPos.x, nextPos.y, nextPos.z);
 			}
