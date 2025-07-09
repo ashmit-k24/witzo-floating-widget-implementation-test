@@ -9,7 +9,7 @@ export const OurProcessContent = {
 			step: "01.",
 			title: "Discovery & Requirements",
 			description:
-				"We begin by understanding your business needs, objectives, and specific requirements for the AI agent. This phase involves stakeholder interviews, workflow analysis, and defining success metrics.",
+				"Our AI agent development process starts with an industry-specific roadmap, where we understand your business needs and areas of improvement, which helps us identify the goals to build AI agents.",
 			image: IMAGE_URLS.DISCOVERY_REQUIREMENTS,
 		},
 		{
@@ -17,7 +17,7 @@ export const OurProcessContent = {
 			step: "02.",
 			title: "Design & Prototyping",
 			description:
-				"Next, the UX and AI expert team at Witco designs a user-focused interface. This includes optimizing the AI agents so they can improve user interaction and experience.",
+				"Next, the UX and AI expert team at Witzo designs a user-focused interface. This includes optimizing the AI agents so they can improve user interaction and experience.",
 			image: IMAGE_URLS.DESIGN_PROTOTYPING,
 		},
 		{
@@ -25,7 +25,7 @@ export const OurProcessContent = {
 			step: "03.",
 			title: "Model Development & Training",
 			description:
-				"Our AI engineers develop and train custom models tailored to your specific use case. We utilize advanced machine learning techniques and fine-tune models for optimal performance.",
+				"Our AI agent development company uses advanced technologies like LLMs, Machine Learning, and Natural Language Processing to develop and conduct real-time testing of the agent.",
 			image: IMAGE_URLS.MODEL_DEVELOPMENT_TRAINING,
 		},
 		{
@@ -33,7 +33,7 @@ export const OurProcessContent = {
 			step: "04.",
 			title: "Integration & Testing",
 			description:
-				"We integrate the AI agent into your existing systems and conduct comprehensive testing. This includes performance testing, security audits, and user acceptance testing.",
+				"Our experienced team integrates the AI agent with your existing business tech stack, like databases, third-party applications, etc., using secure APIs, and then runs tests to check their performance.",
 			image: IMAGE_URLS.INTEGRATION_TESTING,
 		},
 		{
@@ -41,7 +41,7 @@ export const OurProcessContent = {
 			step: "05.",
 			title: "Deployment & Launch",
 			description:
-				"After thorough testing, we deploy the AI agent to your production environment. We ensure smooth rollout with minimal disruption to your operations.",
+				"After testing, our AI agent builder launches the AI agent as per your business needs. We measure its performance by tracking its data in the analytics dashboard continuously.",
 			image: IMAGE_URLS.DEPLOYMENT_LAUNCH,
 		},
 		{
@@ -49,7 +49,7 @@ export const OurProcessContent = {
 			step: "06.",
 			title: "Ongoing Optimization",
 			description:
-				"Post-launch, we continuously monitor performance and optimize the AI agent based on real-world usage data and feedback to ensure sustained improvement.",
+				"At Witzo, we don’t just develop AI agents and launch them. We offer continuous updates, optimization, and support to make sure the agent’s performance and functionality are smooth.",
 			image: IMAGE_URLS.ONGOING_OPTIMIZATION,
 		},
 	],

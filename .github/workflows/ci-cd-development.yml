@@ -19,7 +19,7 @@ jobs:
       - name: Generate .env from secrets
         run: |
           cat <<EOF > .env
-          APP_ENV=${{ secrets.APP_ENV }}
+          APP_ENV=development
           MAIL_MAILER=${{ secrets.MAIL_MAILER }}
           MAIL_HOST=${{ secrets.MAIL_HOST }}
           MAIL_PORT=${{ secrets.MAIL_PORT }}
@@ -28,6 +28,7 @@ jobs:
           MAIL_ENCRYPTION=${{ secrets.MAIL_ENCRYPTION }}
           MAIL_FROM_ADDRESS=${{ secrets.MAIL_FROM_ADDRESS }}
           MAIL_FROM_NAME=${{ secrets.MAIL_FROM_NAME }}
+          NEXT_PUBLIC_TESTING_ENV=${{ secrets.NEXT_PUBLIC_TESTING_ENV }}
           EOF
 
       - name: Log in to Docker Hub
@@ -76,7 +77,7 @@ jobs:
       - name: Generate .env on deploy‐host
         run: |
           cat <<EOF > .env
-          APP_ENV=${{ secrets.APP_ENV }}
+          APP_ENV=development
           MAIL_MAILER=${{ secrets.MAIL_MAILER }}
           MAIL_HOST=${{ secrets.MAIL_HOST }}
           MAIL_PORT=${{ secrets.MAIL_PORT }}
@@ -85,6 +86,7 @@ jobs:
           MAIL_ENCRYPTION=${{ secrets.MAIL_ENCRYPTION }}
           MAIL_FROM_ADDRESS=${{ secrets.MAIL_FROM_ADDRESS }}
           MAIL_FROM_NAME=${{ secrets.MAIL_FROM_NAME }}
+          NEXT_PUBLIC_TESTING_ENV=${{ secrets.NEXT_PUBLIC_TESTING_ENV }}
           EOF
 
       - name: Run new container

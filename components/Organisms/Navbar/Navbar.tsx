@@ -6,23 +6,25 @@ import Link from "next/link";
 import NavLogo from "@/public/assets/logo.svg";
 import BlackLogo from "@/public/assets/black-logo.svg";
 import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import { ChevronDown } from "lucide-react";
 
 const navLinks = [
 	{ label: "About", href: "/about-us" },
-	{ label: "Voice AI", href: "/ai-voice-agent" },
-	{ label: "Chat AI", href: "/ai-chat-agent" },
-	{ label: "E-commerce AI", href: "/ai-agent-ecommerce" },
-	// {
-	// 	label: "Products",
-	// 	href: "#",
-	// 	dropdown: true,
-	// 	submenu: [
-	// 		{ icon: IMAGE_URLS.VOICE_AGENT, label: "Voice Agent", href: "/voice-agent" },
-	// 		{ icon: IMAGE_URLS.CHAT_AGENT, label: "Chat Agent", href: "/ai-chat-agent" },
-	// 		{ icon: IMAGE_URLS.CHAT_AGENT, label: "E-commerce Ai Agent", href: "/ai-agent-ecommerce" },
-	// 	],
-	// },
-	// { label: "Resources", href: "/resources" },
+	// { label: "Voice AI", href: "/ai-voice-agent" },
+	// { label: "Chat AI", href: "/ai-chat-agent" },
+	// { label: "E-commerce AI", href: "/ai-agent-ecommerce" },
+	{
+		label: "Products",
+		href: "#",
+		dropdown: true,
+		submenu: [
+			{ icon: IMAGE_URLS.VOICE_AGENT, label: "Voice Agent", href: "/ai-voice-agent" },
+			{ icon: IMAGE_URLS.CHAT_AGENT, label: "Chat Agent", href: "/ai-chat-agent" },
+			{ icon: IMAGE_URLS.CHAT_AGENT, label: "E-commerce Ai Agent", href: "/ai-agent-ecommerce" },
+		],
+	},
+	{ label: "Resources", href: "/#" },
 ];
 
 export default function Navbar() {
@@ -77,13 +79,13 @@ export default function Navbar() {
 						>
 							<Link href={link.href} className="flex items-center gap-1 rounded transition-colors">
 								{link.label}
-								{/* {link.dropdown && (
+								{link.dropdown && (
 									<ChevronDown size={20} strokeWidth={1.5} className="transition-transform group-hover:rotate-180" />
-								)} */}
+								)}
 							</Link>
 
 							{/* Desktop Dropdown on hover */}
-							{/* {link.dropdown && link.submenu && (
+							{link.dropdown && link.submenu && (
 								<div className="">
 									<ul
 										className={`absolute top-[55px]  left-0 py-2 px-2 w-[250px] rounded-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition duration-200 ease-in-out
@@ -109,7 +111,7 @@ export default function Navbar() {
 										))}
 									</ul>
 								</div>
-							)} */}
+							)}
 						</li>
 					))}
 				</ul>

@@ -4,101 +4,148 @@ import Image from "next/image";
 import React from "react";
 
 export default function Comparison() {
+	// Define feature labels
+	const features = [
+		"Custom AI Strategy per Client",
+		"End-to-End Support",
+		"Product Demo Access",
+		"Cross-Industry Agent Expertise",
+		"Real-Time Data + Integration Focus",
+	];
+
+	// Manually specify yes/no values for each feature (true = Yes, false = No)
+	const ourData = [true, true, true, true, true];
+	const inoruData = [false, false, false, true, false];
+	const bluebashData = [true, true, false, false, false];
+	const ampcomeData = [true, false, false, false, true];
+
+	// Renders the icon based on the boolean value
+	const renderIcon = (value: boolean) =>
+		value ? (
+			<span
+				className={
+					"w-5 h-5 lg:w-7 lg:h-7 rounded-full flex items-center justify-center " +
+					"text-white text-[14px] lg:text-[18px] font-bold " +
+					"bg-[linear-gradient(135deg,#F9DAC3_0%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)]"
+				}
+			>
+				✓
+			</span>
+		) : (
+			<Image
+				src={IMAGE_URLS.VECTORNO}
+				height={24}
+				width={24}
+				className="object-contain w-5 h-5 lg:w-7 lg:h-7 "
+				alt="No icon"
+			/>
+		);
+
+	// Renders the text based on the boolean value
+	const renderText = (value: boolean) => (
+		<span className={`text-[20px] font-medium ${value ? "text-[#01091a]" : "text-[#9e9e9e]"}`}>
+			{value ? "Yes" : "No"}
+		</span>
+	);
+
 	return (
 		<section className="sec-padding !pt-0">
 			<div className="container">
 				<p
-					className="
-            text-base
-            font-semibold
-            bg-clip-text
-            uppercase
-            text-center
-            text-transparent
-            bg-[linear-gradient(0deg,#F9DAC3_-5.59%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)]
-          "
+					className={
+						"text-base font-semibold bg-clip-text uppercase text-center text-transparent " +
+						"bg-[linear-gradient(0deg,#F9DAC3_-5.59%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)]"
+					}
 				>
 					Comparison
 				</p>
-				<h2 className="section-title-h2 text-center mt-3">What Makes Our Witzo Different?</h2>
+				<h2 className="section-title-h2 text-center mt-3">What Makes Our AI Agents Different?</h2>
 
-				{/* Horizontal scroll wrapper */}
 				<div className="mx-auto overflow-x-auto overscroll-x-auto px-4">
-					<div className="flex flex-col">
-						<div className="inline-grid grid-cols-[40%_30%_30%] min-w-max mt-10 lg:mt-20 items-center">
+					<div className="flex  flex-col">
+						{/* Header Row */}
+						<div className="inline-grid gap-8 md:gap-0 grid-cols-[35%_20%_15%_15%_15%] min-w-max mt-10 lg:mt-20 items-center">
 							<div>
-								<h3 className="text-[18px] md:text-[20px] lg:text-[24px] text-center font-semibold">FEATURES</h3>
+								<h3 className="text-[16px] md:text-[20px] lg:text-[24px] text-left md:text-center font-semibold">
+									Feature / USP
+								</h3>
 							</div>
 							<div>
-								<Image className="mx-auto" src={IMAGE_URLS.COMPARISON_LOGO} height={48} width={140} alt="" />
+								<Image
+									className="mx-auto w-[90px] md:w-[140px]"
+									src={IMAGE_URLS.COMPARISON_LOGO}
+									height={48}
+									width={140}
+									alt="Our Logo"
+								/>
 							</div>
 							<div>
-								<h3 className="text-[18px] md:text-[20px] lg:text-[24px] text-center font-semibold">OTHER PLATFORMS</h3>
+								<h3 className="text-[16px] md:text-[20px] lg:text-[24px] text-center md:text-center font-semibold">
+									Inoru
+								</h3>
+							</div>
+							<div>
+								<h3 className="text-[16px] md:text-[20px] lg:text-[24px] text-center md:text-center font-semibold">
+									Bluebash
+								</h3>
+							</div>
+							<div>
+								<h3 className="text-[16px] md:text-[20px] lg:text-[24px] text-center md:text-center font-semibold">
+									Ampcome
+								</h3>
 							</div>
 						</div>
 
-						<div className="inline-grid grid-cols-[40%_30%_30%] min-w-max border border-[#D7D7D7] rounded-3xl mt-5 items-center">
-							<div className="border-r border-[#D7D7D7]">
-								<ul>
-									{[
-										"Custom AI Strategy per Client",
-										"End-to-End Support",
-										"Product Demo Access",
-										"Cross-Industry Agent Expertise",
-										"Real-Time Data + Integration Focus",
-									].map((text, i) => (
-										<li
-											key={i}
-											className={`h-[80px] lg:h-[90px] flex items-center px-3 md:px-7 lg:px-10 font-medium text-base md:text-[18px] lg:text-[20px] text-[#222222] font-DMSans ${i < 4 ? "border-b border-[#D7d7d7]" : ""}`}
-										>
-											{text || ""}
-										</li>
-									))}
-								</ul>
-							</div>
-
-							<div className="border-r border-[#D7D7D7]">
-								<ul>
-									{[...Array(5)].map((_, i) => (
-										<li
-											key={i}
-											className={`h-[80px] lg:h-[90px] px-10 font-medium text-[20px] font-DMSans flex gap-5 justify-center items-center ${i < 4 ? "border-b border-[#D7d7d7]" : ""}`}
-										>
-											<span
-												className="
-                        w-7 h-7 rounded-full
-                        flex items-center justify-center
-                        text-white text-[16px] font-bold
-                        bg-[linear-gradient(135deg,#F9DAC3_0%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)]
-                      "
-											>
-												✓
-											</span>
-											<span className="text-[20px] font-medium text-[#01091a]">Yes</span>
-										</li>
-									))}
-								</ul>
-							</div>
-
-							<div>
-								<ul>
-									{[...Array(5)].map((_, i) => (
-										<li
-											key={i}
-											className={`h-[80px] lg:h-[90px] px-10 font-medium text-[20px] font-DMSans flex items-center justify-center gap-5 ${i < 4 ? "border-b border-[#D7d7d7]" : ""}`}
-										>
-											<Image
-												src={IMAGE_URLS.VECTORNO}
-												height={30}
-												width={30}
-												className="h-[24px] w-[24px] object-contain"
-												alt="No icon"
-											/>
-											<span className="text-[20px] font-medium text-[#9e9e9e]">No</span>
-										</li>
-									))}
-								</ul>
-							</div>
+						{/* Data Rows */}
+						<div className="inline-grid grid-cols-[35%_20%_15%_15%_15%] min-w-max border border-[#D7D7D7] rounded-3xl mt-5 items-center">
+							{features.map((feature, i) => (
+								<React.Fragment key={feature}>
+									{/* Feature Label */}
+									<div
+										className={` h-[80px] lg:h-[90px] flex items-center px-3 md:px-7 lg:px-10 { font-medium text-base md:text-[18px] lg:text-[20px] text-[#222222] ${
+											i < features.length - 1 ? "border-r border-b border-[#D7D7D7]" : "border-r"
+										}`}
+									>
+										{feature}
+									</div>
+									{/* Our Data */}
+									<div
+										className={` h-[80px] lg:h-[90px] flex justify-center items-center px-0 md:px-0 gap-2 md:gap-3 { ${
+											i < features.length - 1 ? "border-r border-b border-[#D7D7D7]" : "border-r border-[#D7D7D7]"
+										}`}
+									>
+										{renderIcon(ourData[i])}
+										{renderText(ourData[i])}
+									</div>
+									{/* Inoru Data */}
+									<div
+										className={` h-[80px] lg:h-[90px] flex justify-center items-center px-5 md:px-0 gap-2 md:gap-3 { ${
+											i < features.length - 1 ? "border-r border-b border-[#D7D7D7]" : "border-r border-[#D7D7D7]"
+										}`}
+									>
+										{renderIcon(inoruData[i])}
+										{renderText(inoruData[i])}
+									</div>
+									{/* Bluebash Data */}
+									<div
+										className={` h-[80px] lg:h-[90px] flex justify-center items-center px-5 md:px-0 gap-2 md:gap-3 { ${
+											i < features.length - 1 ? "border-r border-b border-[#D7D7D7]" : "border-r border-[#D7D7D7]"
+										}`}
+									>
+										{renderIcon(bluebashData[i])}
+										{renderText(bluebashData[i])}
+									</div>
+									{/* Ampcome Data */}
+									<div
+										className={` h-[80px] lg:h-[90px] flex justify-center items-center px-5 md:px-0 gap-2 md:gap-3 { ${
+											i < features.length - 1 ? "border-b border-[#D7D7D7]" : ""
+										}`}
+									>
+										{renderIcon(ampcomeData[i])}
+										{renderText(ampcomeData[i])}
+									</div>
+								</React.Fragment>
+							))}
 						</div>
 					</div>
 				</div>
