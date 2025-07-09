@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
 	const baseUrl = process.env.BASE_URL || "";
+	console.log(process.env, "process.env");
 	return getMetatags(homePageSeo, baseUrl);
 }
 

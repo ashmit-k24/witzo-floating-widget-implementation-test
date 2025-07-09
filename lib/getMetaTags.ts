@@ -12,8 +12,7 @@ export function getMetatags(
 	},
 	baseUrl?: string,
 ): Metadata {
-	const isProd =
-		process.env.APP_ENV === "prod" || process.env.APP_ENV === "production" || process.env.NODE_ENV === "production";
+	const isProd = process.env.APP_ENV === "prod" || process.env.APP_ENV === "production";
 
 	const canonicalUrl = `${baseUrl?.replace(/\/$/, "")}/${seoData.slug}`.replace(/\/+$/, "");
 
