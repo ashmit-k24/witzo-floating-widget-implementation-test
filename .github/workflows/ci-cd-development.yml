@@ -1,13 +1,8 @@
 name: CI & CD Pipeline Development
 
 on:
-  workflow_dispatch:
-    inputs:
-      branch_name:
-        description: "Branch name to deploy"
-        required: true
-        default: "development"
-        type: string
+  push:
+    branches: [development]
 
 jobs:
   build:
