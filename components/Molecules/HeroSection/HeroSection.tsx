@@ -1,6 +1,5 @@
 "use client";
 import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
-import React from "react";
 import Lottie from "react-lottie-player";
 import BannerJson from "../../../public/assets/json/banner.json";
 
@@ -20,11 +19,11 @@ export default function HeroSection() {
 						h-auto w-full
 						object-contain
 						transition
-						p-10
+						p-8
 					"
 				/>
 
-				<div className="content static md:absolute -bottom-[50px] left-0 container overflow-x-hidden">
+				<div className="content pb-14 overflow-x-hidden">
 					<div className="flex flex-col md:flex-row justify-between items-center w-full">
 						<div className="left-content">
 							<p className="text-white text-[24px]">Built For Smooth Workflow</p>

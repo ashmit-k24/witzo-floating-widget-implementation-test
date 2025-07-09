@@ -1,5 +1,6 @@
 import About from "@/components/Molecules/About/About";
 import Benefits from "@/components/Molecules/Benefits/Benefits";
+import TrustedBy from "@/components/Molecules/Benefits/TrustedBy";
 import Comparison from "@/components/Molecules/Comparison/Comparison";
 import Faq from "@/components/Molecules/Faq/Faq";
 import HeroSection from "@/components/Molecules/HeroSection/HeroSection";
@@ -23,6 +24,7 @@ export default function HomePage() {
 			<WhoWeAre />
 
 			<Service />
+			<TrustedBy />
 			<WaveGoodBye />
 			<OurProcess data={OurProcessContent} />
 			<Benefits />

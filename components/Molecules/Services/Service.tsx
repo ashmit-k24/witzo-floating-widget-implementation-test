@@ -106,11 +106,11 @@ export default function Service() {
 				className="
 				right-shape
 				absolute
-				left-[42%] -bottom-[34%]
+				left-[0%] -bottom-[14%] md:-bottom-[34%]
 				w-[317px] h-[437px]
 				-z-1 rotate-[70deg]
-				hidden md:block
-				opacity-40
+				
+				opacity-30 md:opacity-40
 				blur-[100px]
 				bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
 			"

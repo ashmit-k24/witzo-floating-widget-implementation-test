@@ -48,6 +48,7 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 		const swiper = swiperRef.current?.swiper;
 		if (!swiper) return;
 		swiper.slideTo(index);
+		swiper.slideToLoop(index);
 		swiper.autoplay.stop();
 		swiper.autoplay.start();
 	};
@@ -62,7 +63,7 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 				<p className="text-base font-semibold uppercase bg-clip-text text-transparent bg-[linear-gradient(0deg,#F9DAC3_-5.59%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)]">
 					{small_heading}
 				</p>
-				<h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3">{heading}</h2>
+				<h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3">{heading || ""}</h2>
 
 				<div className="grid lg:grid-cols-2 gap-12 items-start mt-20">
 					{/* Steps List */}
