@@ -64,7 +64,7 @@ export default function Comparison() {
 				<div className="mx-auto overflow-x-auto overscroll-x-auto px-4">
 					<div className="flex  flex-col">
 						{/* Header Row */}
-						<div className="inline-grid gap-8 grid-cols-[35%_20%_15%_15%_15%] min-w-max mt-10 lg:mt-20 items-center">
+						<div className="inline-grid gap-8 md:gap-0 grid-cols-[35%_20%_15%_15%_15%] min-w-max mt-10 lg:mt-20 items-center">
 							<div>
 								<h3 className="text-[16px] md:text-[20px] lg:text-[24px] text-left md:text-center font-semibold">
 									Feature / USP
