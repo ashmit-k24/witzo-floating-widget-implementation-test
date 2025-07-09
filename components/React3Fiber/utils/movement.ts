@@ -1,33 +1,26 @@
 import * as THREE from "three";
 
 /**
- * Shooting star effect.
- * Particles near a moving theta band streak rapidly across the sphere.
+ * XZ-plane circular orbit with distance-based speed.
+ * Particles orbit the Y-axis, speed depending on their XZ-plane distance from Y-axis.
  *
  * @param position  Particle's current position
  * @param origin    Sphere center
  * @param time      Elapsed time
  * @returns New position Vector3
  */
-export const getShootingStarEffect = (position: THREE.Vector3, origin: THREE.Vector3, time: number) => {
+export const getDistanceBasedCircularSwarmEffect = (position: THREE.Vector3, origin: THREE.Vector3) => {
 	const dir = position.clone().sub(origin);
 	const spherical = new THREE.Spherical().setFromVector3(dir);
 
-	const shootingBandCenter = (time * 0.8) % (Math.PI * 2);
-	const bandWidth = 0.25;
+	const baseSpeed = 1.5; // base orbit speed factor
 
-	// Compute angular distance to shooting band
-	let thetaDistance = Math.abs(spherical.theta - shootingBandCenter);
-	if (thetaDistance > Math.PI) thetaDistance = Math.abs(thetaDistance - Math.PI * 2);
+	// Compute XZ-plane distance factor (sin(phi))
+	const distanceFactor = Math.sin(spherical.phi); // 0 at poles, 1 at equator
 
-	if (thetaDistance < bandWidth * 0.5) {
-		// Within shooting band — move radially outward quickly
-		spherical.radius += 3.0 * (1.0 - thetaDistance / (bandWidth * 0.5));
-	} else {
-		// Subtle breathing effect for idle particles
-		const radialOffset = Math.sin(spherical.phi * 4 + time * 1.5) * 0.1;
-		spherical.radius += radialOffset;
-	}
+	// Apply speed based on XZ distance
+	spherical.theta += baseSpeed * distanceFactor * 0.016; // assuming ~60fps
 
+	// No radius or phi change — shape preserved
 	return origin.clone().add(new THREE.Vector3().setFromSpherical(spherical));
 };
