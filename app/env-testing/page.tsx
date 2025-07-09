@@ -11,6 +11,7 @@ const page = () => {
 			<div>MAIL_ENCRYPTION: {process.env.MAIL_ENCRYPTION}</div>
 			<div>MAIL_FROM_ADDRESS: {process.env.MAIL_FROM_ADDRESS}</div>
 			<div>MAIL_FROM_NAME: {process.env.MAIL_FROM_NAME}</div>
+			<div>NEXT_PUBLIC_TESTING_ENV: {process.env.NEXT_PUBLIC_TESTING_ENV}</div>
 		</div>
 	);
 };
