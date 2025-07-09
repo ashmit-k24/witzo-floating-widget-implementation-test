@@ -11,6 +11,7 @@ declare global {
 			MAIL_FROM_ADDRESS: string;
 			MAIL_FROM_NAME: string;
 			BASE_URL: string;
+			NODE: string;
 		}
 	}
 }
