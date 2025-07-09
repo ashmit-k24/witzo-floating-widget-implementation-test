@@ -67,11 +67,11 @@ const SERVICES = [
 		image: IMAGE_URLS.LEARN_IMPROVE,
 		title: (
 			<>
-				Useful in <br /> Any Industry
+				Learn & Improve With <br /> Every Conversation
 			</>
 		),
 		description:
-			"Whether you run a clinic, e-commerce store, HR firm, or a SaaS business, our domain-specific AI agents adapt to your industry workflows.",
+			"The more your customers interact with our AI agents, the more personalized suggestions are provided to them using behavioral learning.",
 	},
 	{
 		image: IMAGE_URLS.USEFUL_IN_ANY_INDUSTRY,
