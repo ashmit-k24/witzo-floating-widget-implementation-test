@@ -24,7 +24,7 @@ export function getMetatags(
 		description: seoData.description,
 		robots: {
 			index: isProd ? true : false,
-			follow: true,
+			follow: isProd ? true : false,
 		},
 
 		...(isProd && {
