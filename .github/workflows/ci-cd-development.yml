@@ -65,5 +65,4 @@ jobs:
             --name cicd-pipeline-container \
             -p 3050:3050 \
             --restart always \
-            --env-file .env \
             webomindapps1/witzo-development:latest
