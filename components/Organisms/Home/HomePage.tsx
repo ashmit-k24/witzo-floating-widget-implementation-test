@@ -19,7 +19,7 @@ export default function HomePage() {
 	return (
 		<>
 			<Fiber />
-			<HeroSection />
+			{/* <HeroSection /> */}
 			<About />
 			<WhoWeAre />
 
