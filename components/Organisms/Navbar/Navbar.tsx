@@ -19,9 +19,9 @@ const navLinks = [
 		href: "#",
 		dropdown: true,
 		submenu: [
-			{ icon: IMAGE_URLS.VOICE_AGENT, label: "Voice Agent", href: "/ai-voice-agent" },
-			{ icon: IMAGE_URLS.CHAT_AGENT, label: "Chat Agent", href: "/ai-chat-agent" },
-			{ icon: IMAGE_URLS.CHAT_AGENT, label: "E-commerce Ai Agent", href: "/ai-agent-ecommerce" },
+			{ icon: IMAGE_URLS.VOICE, label: "Voice Agent", href: "/ai-voice-agent" },
+			{ icon: IMAGE_URLS.CHATAGENT, label: "Chat Agent", href: "/ai-chat-agent" },
+			{ icon: IMAGE_URLS.E_COM, label: "E-commerce Ai Agent", href: "/ai-agent-ecommerce" },
 		],
 	},
 	{ label: "Resources", href: "/#" },

@@ -106,7 +106,7 @@ export default function Service() {
 				className="
 				right-shape
 				absolute
-				left-[0%] -bottom-[14%] md:-bottom-[34%]
+				left-[-15%] -bottom-[14%] md:-bottom-[34%]
 				w-[317px] h-[437px]
 				-z-1 rotate-[70deg]
 				
@@ -117,7 +117,7 @@ export default function Service() {
 			></div>
 
 			<div className="container">
-				<p
+				{/* <p
 					className="
                     text-center
                         text-base
@@ -129,7 +129,7 @@ export default function Service() {
                     "
 				>
 					Our services
-				</p>
+				</p> */}
 
 				<h2 className="section-title-h2 max-w-[741px] mx-auto text-center mt-5">
 					What Our AI Agents Can Do For Your Business Growth

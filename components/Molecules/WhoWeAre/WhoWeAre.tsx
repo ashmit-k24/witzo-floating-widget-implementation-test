@@ -79,7 +79,7 @@ export default function WhoWeAre() {
 									<>0{stat.suffix}</>
 								)}
 							</h3>
-							<p className="mt-2 text-base xl:text-xl font-medium text-white/60">{stat.description}</p>
+							<h3 className="mt-2 text-base xl:text-xl font-medium text-white/60">{stat.description}</h3>
 						</div>
 					))}
 				</div>
