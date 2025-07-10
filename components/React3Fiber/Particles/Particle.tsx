@@ -48,7 +48,7 @@ export function Particles({ isVisible }: ParticlesProps) {
 	const geometryRef = useRef<THREE.BufferGeometry>(null);
 
 	const { particles, colors } = useMemo(() => {
-		const positions = CapsuleRingsPointCloud(4, 20, 2.5, 50, 5);
+		const positions = CapsuleRingsPointCloud(4, 20, 2, 50, 5);
 		const particlesArray = new Float32Array(positions);
 		const colorsArray = generateGradientColors(particlesArray);
 		return { particles: particlesArray, colors: colorsArray };

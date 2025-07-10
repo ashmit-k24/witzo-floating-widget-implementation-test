@@ -7,23 +7,23 @@ import Lottie from "react-lottie-player";
 import FooterLogo from "../../../public/assets/json/Footer-logo.json";
 
 const COMPANY_LINKS = [
-	{ label: "About us", href: "#" },
+	{ label: "About us", href: "/about-us" },
 	{ label: "Resources", href: "#" },
 ];
 const PRODUCT_LINKS = [
-	{ label: "AI Voice Bot", href: "#" },
-	{ label: "AI Chat Bot", href: "#" },
+	{ label: "AI Voice Agent", href: "/ai-voice-agent" },
+	{ label: "AI Chat Agent", href: "/ai-chat-agent" },
 ];
 const SOCIAL_LINKS = [
 	{
 		label: "Instagram",
-		href: "https://instagram.com/witzoai",
+		href: "https://www.instagram.com/witzo.ai",
 		icon: "/assets/Instagram.png",
 		alt: "Instagram",
 	},
 	{
 		label: "LinkedIn",
-		href: "https://linkedin.com/company/witzoai",
+		href: "https://www.linkedin.com/company/witzo-ai/",
 		icon: "/assets/LinkedIn.png",
 		alt: "LinkedIn",
 	},
@@ -95,7 +95,7 @@ export default function Footer() {
 									/>
 								</div>
 								<p className="text-sm leading-relaxed text-gray-300 mb-8 max-w-[320px]">
-									WItzo - AI agent development company builds custom multi-agent systems &amp; AI chatbots for sales,
+									Witzo - AI agent development company builds custom multi-agent systems &amp; AI chatbots for sales,
 									marketing, lead generation, bookings, and content creation.
 								</p>
 							</div>
