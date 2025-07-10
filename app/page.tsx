@@ -4,7 +4,7 @@ import { getMetatags } from "@/lib/getMetaTags";
 import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
-	const baseUrl = process.env.BASE_URL || "";
+	const baseUrl = process.env.BASE_URL || "https://www.witzo.ai";
 
 	return getMetatags(homePageSeo, baseUrl);
 }
