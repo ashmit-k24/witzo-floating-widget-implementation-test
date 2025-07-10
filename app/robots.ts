@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
 			process.env.WITZO_APPLICATION_ENV !== "development");
 
 	const baseUrl = process.env.BASE_URL || "https://witzo.ai";
-	console.log(process.env, "process.env");
+
 	if (isProduction) {
 		return {
 			rules: {
