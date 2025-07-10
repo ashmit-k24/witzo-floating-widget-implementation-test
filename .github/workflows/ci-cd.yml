@@ -44,6 +44,9 @@ jobs:
           file: Dockerfile
           push: true
           tags: webomindapps1/witzo-main:latest
+          build-args: |
+            WITZO_APPLICATION_ENV=${{ secrets.WITZO_APPLICATION_ENV }}
+            BASE_URL=${{ secrets.BASE_URL }}
 
   deploy:
     name: Deploy to Self-Hosted
