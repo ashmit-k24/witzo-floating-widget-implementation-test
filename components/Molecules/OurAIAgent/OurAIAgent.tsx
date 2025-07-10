@@ -7,12 +7,12 @@ const demoCards = [
 	{
 		title: "Customer Call Service Agent",
 		description: "Experience our AI voice bot Handling customer queries in real time",
-		image: "/assets/Untitled-1.png",
+		image: "/assets/Customer-Call-Service-Agent.webp",
 	},
 	{
 		title: "Customer Chat Service Agent",
 		description: "Experience our AI Chat bot Handling customer queries in real time",
-		image: "/assets/Untitled-2.png",
+		image: "/assets/Customer-Chat-Service-Agent.webp",
 	},
 ];
 

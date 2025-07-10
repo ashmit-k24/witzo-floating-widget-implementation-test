@@ -32,7 +32,7 @@ export default function TrustedBy() {
 					</div>
 					<div className="flex flex-col md:flex-row gap-14 md:justify-between md:py-10 md:px-6">
 						<div className="md:w-1/2 my-auto">
-							<h2 className="section-title-h2 text-midnightBlue capitalize mt-5">Trusted by beta testers</h2>
+							<h4 className="section-title-h2 text-midnightBlue capitalize mt-5">Trusted by beta testers</h4>
 							<p className="text-midnightBlue mt-3">
 								Witzo builds AI agents that automatically generate leads, book appointments, and send emails. Ready to
 								improve your business efficiency? Contact us today!

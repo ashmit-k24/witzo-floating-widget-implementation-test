@@ -52,7 +52,7 @@ export default function WhoWeAre() {
 	return (
 		<section
 			ref={sectionRef}
-			className="sec-padding bg-cover bg-center"
+			className="sec-padding bg-cover bg-center Boost_Productivity"
 			style={{ backgroundImage: "url('/assets/who-we-are.webp')" }}
 		>
 			<div className="container">
@@ -67,19 +67,22 @@ export default function WhoWeAre() {
 					{stats.map((stat, idx) => (
 						<div key={idx}>
 							<h3
-								className="text-5xl lg:text-6xl xl:text-7xl font-normal w-fit mx-auto uppercase bg-clip-text text-transparent"
+								className="text-5xl lg:text-6xl xl:text-7xl  font-normal w-fit mx-auto uppercase bg-clip-text text-transparent"
 								style={{
 									backgroundImage:
 										"linear-gradient(292.01deg, #F9DAC3 3.52%, #FE4D3A 25.14%, #BD23A1 46.34%, #7908FB 69.99%, #471791 88.35%)",
 								}}
 							>
-								{hasCounted ? (
-									<CountUp start={0} end={stat.value} suffix={stat.suffix} duration={2} />
-								) : (
-									<>0{stat.suffix}</>
-								)}
+								<span>
+									{hasCounted ? (
+										<CountUp start={0} end={stat.value} suffix={stat.suffix} duration={2} />
+									) : (
+										<>0{stat.suffix}</>
+									)}
+								</span>
+								<br />
+								<span className="text-base xl:text-lg font-medium text-white">{stat.description}</span>
 							</h3>
-							<p className="mt-2 text-base xl:text-xl font-medium text-white/60">{stat.description}</p>
 						</div>
 					))}
 				</div>

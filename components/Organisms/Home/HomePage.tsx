@@ -3,7 +3,6 @@ import Benefits from "@/components/Molecules/Benefits/Benefits";
 import TrustedBy from "@/components/Molecules/Benefits/TrustedBy";
 import Comparison from "@/components/Molecules/Comparison/Comparison";
 import Faq from "@/components/Molecules/Faq/Faq";
-import HeroSection from "@/components/Molecules/HeroSection/HeroSection";
 import Industry from "@/components/Molecules/Industry/Industry";
 import OurAIAgent from "@/components/Molecules/OurAIAgent/OurAIAgent";
 import OurProcess from "@/components/Molecules/OurProcess/OurProcess";
@@ -19,7 +18,6 @@ export default function HomePage() {
 	return (
 		<>
 			<Fiber />
-			<HeroSection />
 			<About />
 			<WhoWeAre />
 

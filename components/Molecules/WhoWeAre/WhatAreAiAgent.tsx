@@ -6,6 +6,7 @@ import VoiceAgent from "../../../public/assets/json/Voice-Agent.json";
 import ChatAgent from "../../../public/assets/json/Agent-chat.json";
 import Lottie from "react-lottie-player";
 import AIAGENT from "../../../public/assets/json/AI-Agents.json";
+import Link from "next/link";
 
 export default function WhatAreAiAgent() {
 	return (
@@ -98,7 +99,9 @@ export default function WhatAreAiAgent() {
 					{/* Voice Agent Card */}
 					<div className="flex flex-col h-auto border border-white/20 rounded-[20px] p-5 xl:p-7">
 						<Lottie loop animationData={VoiceAgent} play className="h-[121px] w-[121px] object-contain transition" />
-						<h3 className="text-[28px] xl:text-[36px] my-2 text-white">Voice Agent</h3>
+						<h3 className="text-[28px] xl:text-[36px] my-2 text-white hover:text-red-400">
+							<Link href="ai-voice-agent">Ai Voice Agent</Link>
+						</h3>
 						<p className="text-white">
 							Our voice AI agents recognize human speech and understand customer queries using natural language
 							processing (NLP). They are able to easily address concerns and respond with human-like speech in various
@@ -109,7 +112,9 @@ export default function WhatAreAiAgent() {
 					{/* Chat Agent Card */}
 					<div className="flex flex-col h-auto border border-white/20 rounded-[20px] p-5 xl:p-7">
 						<Lottie loop animationData={ChatAgent} play className="h-[121px] w-[121px] object-contain p-4 transition" />
-						<h3 className="text-[28px] xl:text-[36px] my-2 text-white">Chat Agent</h3>
+						<h3 className="text-[28px] xl:text-[36px] my-2 text-white hover:text-red-400">
+							<Link href="/ai-chat-agent">Ai Chat Agent</Link>
+						</h3>
 						<p className="text-white">
 							Reduce business costs and provide customer support 24/7 with our chat-based AI agents. We train the AI
 							agents with your business data, maintaining high security standards, so they can generate responses in

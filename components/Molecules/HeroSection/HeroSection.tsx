@@ -10,7 +10,7 @@ export default function HeroSection() {
          bg-[url('/assets/Banner_image.webp')] bg-center bg-no-repeat bg-cover sec-padding block md:hidden"
 		>
 			<div className="container relative ">
-				<h1 className="text-white text-center mt-16 !text-[32px] font-bold">AI Agent Development Company</h1>
+				<h1 className="text-white text-center mt-8 !text-[32px] font-bold">AI Agent Development Company</h1>
 				<Lottie
 					loop
 					animationData={BannerJson}
@@ -23,10 +23,14 @@ export default function HeroSection() {
 					"
 				/>
 
-				<div className="content pb-14 overflow-x-hidden">
+				<div className="content overflow-x-hidden">
 					<div className="flex flex-col md:flex-row justify-between items-center w-full">
 						<div className="left-content">
-							<p className="text-white text-[24px]">Built For Smooth Workflow</p>
+							<p className="text-white text-base text-center">
+								Ready to power your business with smart AI agents? Join Witzo’s waitlist today and be among the first to
+								experience innovation that is shaping the future of business operations. Don’t miss out - join the
+								waitlist today!
+							</p>
 						</div>
 						<div className="right-content flex gap-7 mt-5 justify-end">
 							<AnimatedButton href="/contact-us" variant="filled" className=" border-none bg-white/13 backdrop-blur-lg">
