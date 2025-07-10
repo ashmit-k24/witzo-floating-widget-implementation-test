@@ -8,6 +8,10 @@ import { validationSchema } from "@/validations/contact-form.validation";
 import { ErrorMessage, Field, FieldProps, Form, Formik } from "formik";
 import { useState } from "react";
 
+import ChatAgent from "../../../public/assets/json/Agent-chat.json";
+import Lottie from "react-lottie-player";
+import { Label } from "@/components/ui/label";
+
 interface FormValues {
 	firstName: string;
 	lastName: string;
@@ -42,15 +46,41 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 	return (
 		<section className="VoiceAgentBannerSection sec-padding relative z-20">
 			<div className="container">
-				<div className="flex items-center flex-wrap lg:flex-nowrap gap-10 lg:gap-16">
+				<div className="flex  flex-wrap lg:flex-nowrap gap-10 lg:gap-16">
 					<div className="w-full lg:w-7/12">
 						<div className="content pt-10 md:pt-20 lg:pt-0">
+							<Lottie
+								loop
+								animationData={ChatAgent}
+								play
+								className="h-[121px] w-[121px] object-contain p-4 transition"
+							/>
 							<h1 className="text-white text-3xl font-bold mb-2 ">{data?.heading}</h1>
 							<p className="text-white">{data?.description}</p>
 						</div>
 					</div>
 
-					<div className="form-container relative w-full lg:w-[548px] md:mt-10 lg:my-20 z-0 p-8  h-fit rounded-[20px] border border-white/20 bg-[#ffffff04] backdrop-blur-xl">
+					<div className="form-container relative w-full lg:w-[548px] md:mt-10 lg:my-14 z-0 p-8  h-fit rounded-[20px] border border-white/20 bg-[#ffffff04] backdrop-blur-xl">
+						<div className="flex items-center justify-center max-w-[893px] mx-auto mb-14">
+							<div className="flex-1 flex items-center">
+								<div className="w-full h-px bg-gradient-to-r from-transparent via-white to-white"></div>
+								<div className="w-2 h-2 bg-white rounded-full flex-shrink-0"></div>
+							</div>
+
+							<div className="mx-[16px]">
+								<div className="p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
+									<button className="bg-black text-white px-[20px] py-[8px] rounded-full font-normal text-sm hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
+										Book a demo to see Our AI Agent in action
+									</button>
+								</div>
+							</div>
+
+							<div className="flex-1 flex items-center">
+								<div className="w-2 h-2 bg-white rounded-full flex-shrink-0"></div>
+								<div className="w-full h-px bg-gradient-to-l from-transparent via-white to-white"></div>
+							</div>
+						</div>
+
 						<Formik
 							initialValues={initialValues}
 							validationSchema={validationSchema}
@@ -73,19 +103,25 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 								<Form>
 									<div className="form-group flex gap-3 mb-[30px]">
 										<div className="w-1/2">
+											<Label htmlFor="" className="text-white/80 mb-3">
+												First Name
+											</Label>
 											<Field
 												name="firstName"
 												as={Input}
-												placeholder="John"
+												placeholder="First Name"
 												className="py-6 px-3.5 bg-white/5 text-[15px] text-white placeholder:text-white/70 border border-white/20"
 											/>
 											<ErrorMessage name="firstName" component="div" className="text-red-500 mt-1 text-sm" />
 										</div>
 										<div className="w-1/2">
+											<Label htmlFor="" className="text-white/80 mb-3">
+												Last Name
+											</Label>
 											<Field
 												name="lastName"
 												as={Input}
-												placeholder="Doe"
+												placeholder="Last Name"
 												className="py-6 px-3.5 bg-white/5 text-[15px] text-white placeholder:text-white/70 border border-white/20"
 											/>
 											<ErrorMessage name="lastName" component="div" className="text-red-500 mt-1 text-sm" />

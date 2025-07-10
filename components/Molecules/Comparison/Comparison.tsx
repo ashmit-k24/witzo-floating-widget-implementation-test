@@ -66,9 +66,9 @@ export default function Comparison() {
 						{/* Header Row */}
 						<div className="inline-grid gap-8 md:gap-0 grid-cols-[35%_20%_15%_15%_15%] min-w-max mt-10 lg:mt-20 items-center">
 							<div>
-								<h3 className="text-[16px] md:text-[20px] lg:text-[24px] text-left md:text-center font-semibold">
+								<p className="text-[16px] md:text-[20px] lg:text-[24px] text-left md:text-center font-semibold">
 									Feature / USP
-								</h3>
+								</p>
 							</div>
 							<div>
 								<Image
@@ -80,19 +80,19 @@ export default function Comparison() {
 								/>
 							</div>
 							<div>
-								<h3 className="text-[16px] md:text-[20px] lg:text-[24px] text-center md:text-center font-semibold">
+								<p className="text-[16px] md:text-[20px] lg:text-[24px] text-center md:text-center font-semibold">
 									Inoru
-								</h3>
+								</p>
 							</div>
 							<div>
-								<h3 className="text-[16px] md:text-[20px] lg:text-[24px] text-center md:text-center font-semibold">
+								<p className="text-[16px] md:text-[20px] lg:text-[24px] text-center md:text-center font-semibold">
 									Bluebash
-								</h3>
+								</p>
 							</div>
 							<div>
-								<h3 className="text-[16px] md:text-[20px] lg:text-[24px] text-center md:text-center font-semibold">
+								<p className="text-[16px] md:text-[20px] lg:text-[24px] text-center md:text-center font-semibold">
 									Ampcome
-								</h3>
+								</p>
 							</div>
 						</div>
 

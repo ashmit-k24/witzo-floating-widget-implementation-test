@@ -61,4 +61,18 @@ export enum IMAGE_URLS {
 	PRESTIGE_LOGO = "/assets/logo/Prestige_Group.png",
 	RED_CROSS_LOGO = "/assets/logo/redcross.png",
 	ZYCUS_LOGO = "/assets/logo/Zycus.jpg",
+
+	// Industry home page
+
+	CUSTOMER_SUPPORT_HOME = "/assets/industry/Customer-support.webp",
+	E_COMMERCE_HOME = "/assets/industry/ecommerce.webp",
+	EDUCATION_HOME = "/assets/industry/Education.webp",
+	FINANCIAL_BANKING_HOME = "/assets/industry/Finance&banking.webp",
+	HEALTHCARE_HOME = "/assets/industry/Healthcare.webp",
+	HR_HOME = "/assets/industry/Hr-and-recruitment.webp",
+	SUPPLY_CHAIN_HOME = "/assets/industry/Supply-chain-logistics.webp",
+
+	CHATAGENT = "/assets/Chat_Agent.svg",
+	VOICE = "/assets/Voice.svg",
+	E_COM = "/assets/Ecom.svg",
 }

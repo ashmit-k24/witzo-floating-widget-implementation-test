@@ -1,37 +1,26 @@
 import * as THREE from "three";
 
 /**
- * Moves a particle tangentially along the surface — preserving shape and size.
- * Generates a wave-like motion by modifying angular position while keeping distance from origin constant.
+ * XZ-plane circular orbit with distance-based speed.
+ * Particles orbit the Y-axis, speed depending on their XZ-plane distance from Y-axis.
  *
- * @param position Current position of the particle
- * @param origin Central origin point
- * @param time Elapsed time (from useFrame)
- * @param angleAmplitude Max angular displacement in radians
- * @param waveFrequency Frequency of oscillation
- * @returns Updated position Vector3
+ * @param position  Particle's current position
+ * @param origin    Sphere center
+ * @param time      Elapsed time
+ * @returns New position Vector3
  */
-export const getSurfaceWaveTangentialPosition = (
-	position: THREE.Vector3,
-	origin: THREE.Vector3,
-	time: number,
-	angleAmplitude = 0.05, // radians
-	waveFrequency = 2,
-) => {
+export const getDistanceBasedCircularSwarmEffect = (position: THREE.Vector3, origin: THREE.Vector3) => {
 	const dir = position.clone().sub(origin);
-	const distance = dir.length();
+	const spherical = new THREE.Spherical().setFromVector3(dir);
 
-	if (distance === 0) return position; // don't touch origin point
+	const baseSpeed = 1.5; // base orbit speed factor
 
-	// Convert to spherical coordinates
-	const spherical = new THREE.Spherical();
-	spherical.setFromVector3(dir);
+	// Compute XZ-plane distance factor (sin(phi))
+	const distanceFactor = Math.sin(spherical.phi); // 0 at poles, 1 at equator
 
-	// Apply smooth angular offset along theta (azimuthal) and/or phi (polar) for wave-like motion
-	spherical.theta += Math.sin(time * waveFrequency + spherical.phi * 3.0) * angleAmplitude;
+	// Apply speed based on XZ distance
+	spherical.theta += baseSpeed * distanceFactor * 0.016; // assuming ~60fps
 
-	// Recompute new position while keeping radius constant
-	const newPos = origin.clone().add(new THREE.Vector3().setFromSpherical(spherical));
-
-	return newPos;
+	// No radius or phi change — shape preserved
+	return origin.clone().add(new THREE.Vector3().setFromSpherical(spherical));
 };

@@ -41,7 +41,7 @@ export default function WaveGoodBye() {
 				<div className="flex flex-col lg:flex-row">
 					{/* Left: Hand + Bot + Arrow */}
 					<div className="w-full lg:w-1/2 pr-0 lg:pr-10 mb-8 lg:mb-0">
-						<div className="flex relative ml-auto lg:ml-[18%] items-end justify-end md:justify-between">
+						<div className="flex relative ml-auto lg:ml-[20%] items-end justify-end md:justify-between">
 							<div className="flex items-center">
 								<div className="hand-wrapper">
 									<Image
@@ -64,9 +64,7 @@ export default function WaveGoodBye() {
 								<Image src={IMAGE_URLS.ARROW_VECTOR} height={104} width={114} alt="arrow vector" />
 							</div>
 						</div>
-						<h2 className="text-[36px] md:section-title-h2 text-white text-start md:text-end md:mt-6">
-							Wave goodbye to
-						</h2>
+						<p className="text-[36px] md:section-title-h2 text-white text-start md:text-end md:mt-6">Wave goodbye to</p>
 					</div>
 
 					{/* Right: Vertical ticker */}
