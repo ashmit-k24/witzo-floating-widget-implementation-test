@@ -19,7 +19,7 @@ jobs:
       - name: Generate .env from secrets
         run: |
           cat <<EOF > .env
-          APP_ENV=${{ secrets.APP_ENV }}
+          WITZO_APPLICATION_ENV=${{ secrets.WITZO_APPLICATION_ENV }}
           BASE_URL=${{ secrets.BASE_URL }}
           MAIL_MAILER=${{ secrets.MAIL_MAILER }}
           MAIL_HOST=${{ secrets.MAIL_HOST }}
@@ -44,6 +44,9 @@ jobs:
           file: Dockerfile
           push: true
           tags: webomindapps1/witzo-development:latest
+          build-args: |
+            WITZO_APPLICATION_ENV=${{ secrets.WITZO_APPLICATION_ENV }}
+            BASE_URL=${{ secrets.BASE_URL }}
 
   deploy:
     name: Deploy to Self-Hosted
@@ -70,10 +73,14 @@ jobs:
         run: |
           docker pull webomindapps1/witzo-development:latest
 
+      - name: Remove any existing container
+        run: |
+          sudo docker rm -f cicd-pipeline-container || true
+
       - name: Generate .env on deploy‐host
         run: |
           cat <<EOF > .env
-          APP_ENV=${{ secrets.APP_ENV }}
+          WITZO_APPLICATION_ENV=${{ secrets.WITZO_APPLICATION_ENV }}
           BASE_URL=${{ secrets.BASE_URL }}
           MAIL_MAILER=${{ secrets.MAIL_MAILER }}
           MAIL_HOST=${{ secrets.MAIL_HOST }}
@@ -84,10 +91,6 @@ jobs:
           MAIL_FROM_ADDRESS=${{ secrets.MAIL_FROM_ADDRESS }}
           MAIL_FROM_NAME=${{ secrets.MAIL_FROM_NAME }}
           EOF
-
-      - name: Remove any existing container
-        run: |
-          sudo docker rm -f cicd-pipeline-container || true
 
       - name: Run new container
         run: |
