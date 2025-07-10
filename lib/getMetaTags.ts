@@ -12,7 +12,7 @@ export function getMetatags(
 	},
 	baseUrl?: string,
 ): Metadata {
-	const isProd = process.env.APP_ENV === "prod" || process.env.APP_ENV === "production";
+	const isProd = process.env.WITZO_APPLICATION_ENV === "prod" || process.env.WITZO_APPLICATION_ENV === "production";
 
 	const canonicalUrl = `${baseUrl?.replace(/\/$/, "")}/${seoData.slug}`.replace(/\/+$/, "");
 

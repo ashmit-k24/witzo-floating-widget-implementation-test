@@ -1,7 +1,7 @@
 declare global {
 	namespace NodeJS {
 		interface ProcessEnv {
-			APP_ENV: string;
+			WITZO_APPLICATION_ENV: string;
 			MAIL_MAILER: string;
 			MAIL_HOST: string;
 			MAIL_PORT: string;
