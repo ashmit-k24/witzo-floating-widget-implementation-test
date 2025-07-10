@@ -18,6 +18,14 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
+# Accept build arguments for environment variables
+ARG WITZO_APPLICATION_ENV
+ARG BASE_URL
+
+# Set environment variables for build time
+ENV WITZO_APPLICATION_ENV=$WITZO_APPLICATION_ENV
+ENV BASE_URL=$BASE_URL
+
 # Build the application
 RUN yarn run build
 
