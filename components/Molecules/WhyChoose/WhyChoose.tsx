@@ -1,7 +1,6 @@
 import React from "react";
 import Image from "next/image";
 import { IMAGE_URLS } from "@/constants/images.constants";
-import WhyChooseMobile from "./WhyChooseMobile";
 
 interface WhyChooseProps {
 	data: {
@@ -151,9 +150,9 @@ const WhyChoose: React.FC<WhyChooseProps> = ({ data }) => {
 					)}
 				</div>
 
-				<div className="block xl:hidden">
-					<WhyChooseMobile />
-				</div>
+				{/* <div className="">
+					<WhyChooseMobile  />
+				</div> */}
 			</div>
 		</section>
 	);

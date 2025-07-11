@@ -48,7 +48,7 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 			<div className="container">
 				<div className="flex  flex-wrap lg:flex-nowrap gap-10 lg:gap-16">
 					<div className="w-full lg:w-7/12">
-						<div className="content pt-10 md:pt-20 lg:pt-0">
+						<div className="content pt-10 md:pt-20 lg:pt-16">
 							<Lottie
 								loop
 								animationData={ChatAgent}
@@ -60,7 +60,7 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 						</div>
 					</div>
 
-					<div className="form-container relative w-full lg:w-[548px] md:mt-10 lg:my-14 z-0 p-8  h-fit rounded-[20px] border border-white/20 bg-[#ffffff04] backdrop-blur-xl">
+					<div className="form-container relative w-full lg:w-[548px] md:mt-10 lg:my-14 z-0 p-4 lg:p-8  h-fit rounded-[20px] border border-white/20 bg-[#ffffff04] backdrop-blur-xl">
 						<div className="flex items-center justify-center max-w-[893px] mx-auto mb-14">
 							<div className="flex-1 flex items-center">
 								<div className="w-full h-px bg-gradient-to-r from-transparent via-white to-white"></div>
@@ -69,7 +69,7 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 
 							<div className="mx-[16px]">
 								<div className="p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
-									<button className="bg-black text-white px-[20px] py-[8px] rounded-full font-normal text-sm hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
+									<button className="bg-black text-white px-[12px] md:px-[20px] py-[8px] rounded-full font-normal text-[12px] md:text-sm hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
 										Book a demo to see Our AI Agent in action
 									</button>
 								</div>
@@ -101,7 +101,7 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 						>
 							{({ isSubmitting }: { isSubmitting: boolean }) => (
 								<Form>
-									<div className="form-group flex gap-3 mb-[30px]">
+									<div className="form-group flex gap-3 mb-[20px]">
 										<div className="w-1/2">
 											<Label htmlFor="" className="text-white/80 mb-3">
 												First Name
@@ -128,8 +128,11 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 										</div>
 									</div>
 
-									<div className="form-group flex gap-3 mb-[30px]">
+									<div className="form-group flex gap-3 mb-[20px]">
 										<div className="w-1/2">
+											<Label htmlFor="" className="text-white/80 mb-3">
+												Email
+											</Label>
 											<Field
 												name="email"
 												type="email"
@@ -140,6 +143,9 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 											<ErrorMessage name="email" component="div" className="text-red-500 mt-1 text-sm" />
 										</div>
 										<div className="w-1/2">
+											<Label htmlFor="" className="text-white/80 mb-3">
+												Phone
+											</Label>
 											<Field
 												name="phone"
 												type="tel"
@@ -151,7 +157,10 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 										</div>
 									</div>
 
-									<div className="form-group mb-[30px]">
+									<div className="form-group mb-[20px]">
+										<Label htmlFor="" className="text-white/80 mb-3">
+											Choose an industry
+										</Label>
 										<Field name="industry">
 											{({ field, form }: FieldProps<FormValues>) => (
 												<Select
@@ -178,6 +187,9 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 									</div>
 
 									<div className="form-group mb-4">
+										<Label htmlFor="" className="text-white/80 mb-3">
+											Message
+										</Label>
 										<Field
 											name="message"
 											as={Textarea}

@@ -75,4 +75,12 @@ export enum IMAGE_URLS {
 	CHATAGENT = "/assets/Chat_Agent.svg",
 	VOICE = "/assets/Voice.svg",
 	E_COM = "/assets/Ecom.svg",
+
+	// chat agent pprocess
+
+	DISCOVERY_AND_REQUIREMENTS = "/assets/ai-voice-process/AI Chat Agent for Customer Support.webp",
+	VOICE_UI_AND_CONVERSATION_DESIGN = "/assets/ai-voice-process/AI Chat Agent for Internal Teams.webp",
+	AI_MODEL_DEVELOPMENT_TRAINING = "/assets/ai-voice-process/Omnichannel Chatbot Integration.webp",
+	Testing_QA_Tuning = "/assets/ai-voice-process/LLM-Based Custom Knowledge Bot.webp",
+	Deployment_Continuous_Optimization = "/assets/ai-voice-process/E-commerce Chat Agent for Sales & Support.webp",
 }

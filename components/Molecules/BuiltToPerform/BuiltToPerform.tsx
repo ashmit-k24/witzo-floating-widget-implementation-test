@@ -48,7 +48,7 @@ const BuiltToPerform: React.FC<BuiltToPerformProps> = ({ data }) => {
 	}, []);
 
 	return (
-		<section className="BuiltToPerform sec-padding !pb-0 relative overflow-hidden">
+		<section className="BuiltToPerform sec-padding relative overflow-hidden">
 			<div className="container">
 				<h2 className="text-center section-title-h2">{heading}</h2>
 
@@ -59,12 +59,12 @@ const BuiltToPerform: React.FC<BuiltToPerformProps> = ({ data }) => {
 						return (
 							<div
 								key={index}
-								className="card rounded-[50%] w-[238px] h-[238px] flex flex-col justify-center border border-[#8F8F8F] items-center"
+								className="card rounded-[50%] w-[180px] md:w-[200px] xl:w-[230px] h-[180px] md:h-[200px] xl:h-[230px] flex flex-col justify-center border border-[#8F8F8F] items-center"
 							>
-								<h3 className="text-[60px] font-normal leading-[110%] tracking-[-0.03em] text-transparent bg-clip-text bg-[linear-gradient(292.01deg,#F9DAC3_3.52%,#FE4D3A_25.14%,#BD23A1_46.34%,#7908FB_69.99%,#471791_88.35%)]">
+								<h3 className="text-[34px] lg:text-[40px] xl:text-[48px] font-normal  leading-[110%] tracking-[-0.03em] text-transparent bg-clip-text bg-[linear-gradient(292.01deg,#F9DAC3_3.52%,#FE4D3A_25.14%,#BD23A1_46.34%,#7908FB_69.99%,#471791_88.35%)]">
 									{hasCounted && num > 0 ? <CountUp start={0} end={num} suffix={suffix} duration={2} /> : item.value}
 								</h3>
-								<p className="text-[#8F8F8F] w-7/12 text-center text-[18px] font-medium leading-[150%] tracking-[-0.01em]">
+								<p className="text-[#8F8F8F] w-10/12 min-h-[50px] mt-4 text-center text-base md:text-[18px] font-medium leading-[150%] tracking-[-0.01em]">
 									{item.label}
 								</p>
 							</div>
