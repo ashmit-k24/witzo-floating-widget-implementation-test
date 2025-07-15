@@ -100,7 +100,7 @@ export default function WhatAreAiAgent() {
 					<div className="flex flex-col h-auto border border-white/20 rounded-[20px] p-5 xl:p-7">
 						<Lottie loop animationData={VoiceAgent} play className="h-[121px] w-[121px] object-contain transition" />
 						<h3 className="text-[28px] xl:text-[36px] my-2 text-white hover:text-red-400">
-							<Link href="ai-voice-agent">Ai Voice Agent</Link>
+							<Link href="ai-voice-agent">AI Voice Agent</Link>
 						</h3>
 						<p className="text-white">
 							Our voice AI agents recognize human speech and understand customer queries using natural language
@@ -113,7 +113,7 @@ export default function WhatAreAiAgent() {
 					<div className="flex flex-col h-auto border border-white/20 rounded-[20px] p-5 xl:p-7">
 						<Lottie loop animationData={ChatAgent} play className="h-[121px] w-[121px] object-contain p-4 transition" />
 						<h3 className="text-[28px] xl:text-[36px] my-2 text-white hover:text-red-400">
-							<Link href="/ai-chat-agent">Ai Chat Agent</Link>
+							<Link href="/ai-chat-agent">AI Chat Agent</Link>
 						</h3>
 						<p className="text-white">
 							Reduce business costs and provide customer support 24/7 with our chat-based AI agents. We train the AI

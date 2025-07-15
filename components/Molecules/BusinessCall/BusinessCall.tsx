@@ -36,7 +36,7 @@ export default function BusinessCall() {
 					</div>
 					<div className="md:w-1/2">
 						<Image
-							src={IMAGE_URLS.DISCOVERY_REQUIREMENTS}
+							src={IMAGE_URLS.STREAMLINE_BUSINESS}
 							width={600}
 							height={600}
 							alt=""

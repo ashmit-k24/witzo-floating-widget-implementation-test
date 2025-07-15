@@ -83,4 +83,20 @@ export enum IMAGE_URLS {
 	AI_MODEL_DEVELOPMENT_TRAINING = "/assets/ai-voice-process/Omnichannel Chatbot Integration.webp",
 	Testing_QA_Tuning = "/assets/ai-voice-process/LLM-Based Custom Knowledge Bot.webp",
 	Deployment_Continuous_Optimization = "/assets/ai-voice-process/E-commerce Chat Agent for Sales & Support.webp",
+
+	// ai voice agent page
+
+	STREAMLINE_BUSINESS = "/assets/VoiceAgent/Streamline Business Calls & Customer Support with 247 AI Voice Agents.png",
+	QUERY_HANDLE = "/assets/VoiceAgent/Key_benefit/3x Boost in Lead Qualification Efficiency.svg",
+	MULTILINGUAL_SUPPORT_1 = "/assets/VoiceAgent/Key_benefit/24_7 Multilingual Support.svg",
+	DROP_IN_CALL_B = "/assets/VoiceAgent/Key_benefit/Drop-in-Call-Center.svg",
+	AUTOMATION_RATE_B = "/assets/VoiceAgent/Key_benefit/85-Automation-Rate.svg",
+	RECOVER_CARTS = "/assets/VoiceAgent/Key_benefit/Recover Abandoned Carts Before You Lose the Sale.svg",
+	REDUCE_CUSTOMER_B = "/assets/VoiceAgent/Key_benefit/Reduce-Customer-Support.svg",
+
+	AL_MODEL_DEVELOPMENT_AND_TRAINING = "/assets/VoiceAgent/development_proces/Al Model Development_and_training.png",
+	DEPLOYMENT_AND_CONTINUOUS_OPTIMIZATION = "/assets/VoiceAgent/development_proces/Deployment _and_continuous_optimization.png",
+	DISCOVERY_AND_REQUIREMENT_ANALYSIS = "/assets/VoiceAgent/development_proces/Discovery & Requirement Analysis.png",
+	TESTING_QA_AND_TUNING = "/assets/VoiceAgent/development_proces/Testing QA_and_tuning.png",
+	VOICE_UI_AND_CONVERSATION_DESIGN_1 = "/assets/VoiceAgent/development_proces/Voice ui & conversation design.png",
 }

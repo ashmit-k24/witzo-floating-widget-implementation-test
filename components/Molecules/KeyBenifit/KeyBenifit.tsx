@@ -1,3 +1,4 @@
+import { IMAGE_URLS } from "@/constants/images.constants";
 import Image from "next/image";
 import React from "react";
 
@@ -13,27 +14,27 @@ type KeyBenefitProps = {
 export default function KeyBenefit({
 	benefits = [
 		{
-			icon: "/assets/icons/StrugglingWithSlowSupport/Delayed Replies.svg",
+			icon: IMAGE_URLS.QUERY_HANDLE,
 			title: "10x More Query Handling",
 		},
 		{
-			icon: "/assets/icons/StrugglingWithSlowSupport/Delayed Replies.svg",
+			icon: IMAGE_URLS.REDUCE_CUSTOMER_B,
 			title: "Reduce Customer Support Costs by up to 70%",
 		},
 		{
-			icon: "/assets/icons/StrugglingWithSlowSupport/Delayed Replies.svg",
+			icon: IMAGE_URLS.MULTILINGUAL_SUPPORT_1,
 			title: "24/7 Multilingual Support",
 		},
 		{
-			icon: "/assets/icons/StrugglingWithSlowSupport/Delayed Replies.svg",
+			icon: IMAGE_URLS.DROP_IN_CALL_B,
 			title: "40% Drop in Call Center Wait Times",
 		},
 		{
-			icon: "/assets/icons/StrugglingWithSlowSupport/Delayed Replies.svg",
+			icon: IMAGE_URLS.AUTOMATION_RATE_B,
 			title: "85%+ Automation Rate for repetitive queries",
 		},
 		{
-			icon: "/assets/icons/StrugglingWithSlowSupport/Delayed Replies.svg",
+			icon: IMAGE_URLS.RECOVER_CARTS,
 			title: "3x Boost in Lead Qualification Efficiency",
 		},
 	],

@@ -10,7 +10,7 @@ export const OurProcessContent = {
 			title: "Discovery & Requirement Analysis",
 			description:
 				"Every project starts with a clear understanding of your objectives, customer needs, and technical setup. This stage helps define clear applications and establishes a strong foundation for a successful voice solution.",
-			image: IMAGE_URLS.DISCOVERY_AND_REQUIREMENTS,
+			image: IMAGE_URLS.DISCOVERY_AND_REQUIREMENT_ANALYSIS,
 		},
 		{
 			id: 2,
@@ -18,7 +18,7 @@ export const OurProcessContent = {
 			title: "Voice UI & Conversation Design",
 			description:
 				"Our experts craft effective voice interactions, designing flows that feel natural and user-friendly. This includes defining intents, responses, tone, and fallback strategies to experience seamless conversation.",
-			image: IMAGE_URLS.VOICE_UI_AND_CONVERSATION_DESIGN,
+			image: IMAGE_URLS.VOICE_UI_AND_CONVERSATION_DESIGN_1,
 		},
 		{
 			id: 3,
@@ -26,7 +26,7 @@ export const OurProcessContent = {
 			title: "AI Model Development & Training",
 			description:
 				"Custom AI models are developed and refined using targeted data that reflects your industry environment and use cases. This enables accurate intent recognition, natural responses, and smarter automation tailored to your unique needs.",
-			image: IMAGE_URLS.AI_MODEL_DEVELOPMENT_TRAINING,
+			image: IMAGE_URLS.AL_MODEL_DEVELOPMENT_AND_TRAINING,
 		},
 		{
 			id: 4,
@@ -34,7 +34,7 @@ export const OurProcessContent = {
 			title: "Testing, QA & Tuning",
 			description:
 				"We thoroughly test the voice agent for accuracy, responsiveness, and stability. Tuning is performed to refine behavior, tone, and performance before live deployment to confirm  high-quality interactions.",
-			image: IMAGE_URLS.Testing_QA_Tuning,
+			image: IMAGE_URLS.TESTING_QA_AND_TUNING,
 		},
 		{
 			id: 5,
@@ -42,7 +42,7 @@ export const OurProcessContent = {
 			title: "Deployment & Continuous Optimization",
 			description:
 				"Your AI Voice Agent for Businesses is deployed across chosen platforms. We continuously monitor performance, update models, and optimize based on analytics to improve results and user satisfaction over time.",
-			image: IMAGE_URLS.Deployment_Continuous_Optimization,
+			image: IMAGE_URLS.DEPLOYMENT_AND_CONTINUOUS_OPTIMIZATION,
 		},
 	],
 };
