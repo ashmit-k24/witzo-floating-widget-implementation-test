@@ -1,7 +1,7 @@
 export const StrugglingWithSlowSupportContent = {
-	heading: "AI Voice Agent Development Services We Offer",
+	heading: "Our AI Voice Agent Features for Fast, Human-Like, 24/7 Conversations",
 	button: {
-		label: "Our AI Chat Agents Fix's",
+		label: "",
 	},
 	cards: [
 		{

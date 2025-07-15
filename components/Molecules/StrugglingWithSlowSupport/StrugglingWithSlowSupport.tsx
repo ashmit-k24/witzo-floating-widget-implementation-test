@@ -36,7 +36,7 @@ const StrugglingWithSlowSupport: React.FC<StrugglingWithSlowSupportProps> = ({ d
 	const { heading, button, cards } = data;
 	return (
 		<section
-			className="StrugglingWithSlowSupport sec-padding !pt-0 relative z-10 bg-black
+			className="StrugglingWithSlowSupport sec-padding relative z-10 bg-black
             before:content-[''] before:absolute before:w-full before:-top-[70%] before:h-[170%]
             before:bg-[url('/assets/VoiceAgent/bg-element.webp')] before:bg-no-repeat before:bg-top before:bg-cover before:z-[-10]"
 		>
