@@ -42,7 +42,7 @@ export function CapsuleRingsPointCloud(
 	cylinderLength: number,
 	basePointsPerRing: number,
 	cylinderRingCount?: number,
-	heightOffset = 0,
+	heightOffset = 0.5,
 ): number[] {
 	const positions: number[] = [];
 

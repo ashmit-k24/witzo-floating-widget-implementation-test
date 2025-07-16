@@ -68,7 +68,8 @@ export function Model({ eyeId, isVisible }: ModelProps) {
 
 	useEffect(() => {
 		scene.position.z = 5;
-		scene.scale.set(-10, 10, 10);
+		scene.position.y = 0.3;
+		scene.scale.set(-9.5, 9.5, 9.5);
 
 		scene.traverse((child) => {
 			if (child.name === eyeId.l) eyeLRef.current = child;
