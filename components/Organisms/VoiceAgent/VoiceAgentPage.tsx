@@ -4,7 +4,6 @@ import Faq from "@/components/Molecules/Faq/Faq";
 import FeatureSet from "@/components/Molecules/FeatureSet/FeatureSet";
 import Industry from "@/components/Molecules/Industry/Industry";
 import KeyBenefit from "@/components/Molecules/KeyBenifit/KeyBenifit";
-import KeyBenifit from "@/components/Molecules/KeyBenifit/KeyBenifit";
 import OurProcess from "@/components/Molecules/OurProcess/OurProcess";
 import StrugglingWithSlowSupport from "@/components/Molecules/StrugglingWithSlowSupport/StrugglingWithSlowSupport";
 import VoiceAgentBannerSection from "@/components/Molecules/VoiceAgent/VoiceAgentBannerSection";

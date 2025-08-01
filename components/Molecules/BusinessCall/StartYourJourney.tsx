@@ -1,4 +1,3 @@
-import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { Activity, AudioWaveform, PackageSearch, Ticket } from "lucide-react";
 import Image from "next/image";
