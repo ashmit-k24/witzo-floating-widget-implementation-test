@@ -1,57 +1,41 @@
 export const featuresData = {
-	heading: "Features That Set Our AI Chat Agents Apart",
+	heading: "Our Procedure on Building AI Chat Agent Based on Your Needs",
 	features: [
 		{
-			title: "Instant Order Management",
-			desc: "Help customers place, track, or modify orders instantly—boosting satisfaction and operational efficiency.",
+			title: "Define Objectives & Scope",
+			desc: "First, we understand your AI agent needs and define the main objective or scope. This helps us create a custom plan for the chat AI agents to build for your business.",
 		},
 		{
-			title: "Personalized Product Recommendations",
-			desc: "AI chat agents understand customer preferences and suggest the right products or services to drive engagement and conversions.",
+			title: "Requirements Gathering",
+			desc: "Once we define the objective of your AI agent, we gather all the requirements to start building the agent. Here, we consider specific requirements that can help make your AI chat agent stand out.",
 		},
 		{
-			title: "Seamless Booking & Scheduling",
-			desc: "From hotel reservations to doctor appointments, automate bookings and boost revenue by up to 40%.",
+			title: "Conversation Flow Design",
+			desc: "With the main objective, scope, and requirements, our team designs a user-friendly and easily understandable conversational flow that matches your business’s target audience.",
 		},
 		{
-			title: "Automated Payment Processing",
-			desc: "Enable secure in-chat payments with seamless gateway integrations for frictionless customer transactions.",
+			title: "Data Collection & Preparation",
+			desc: "Next, we collect your required business data and prepare it for the training. This step helps in feeding information to the AI agents on your business products or services.",
 		},
 		{
-			title: "Multi-Industry Support",
-			desc: "AI chat agents built for healthcare, banking, e-commerce, and more—each tailored to its industry standards.",
+			title: "Model Selection & Training",
+			desc: "We choose the best large language models and other AI frameworks to train the AI chat agent on your business data, which can make it provide custom and smart responses.",
 		},
 		{
-			title: "Contextual Understanding",
-			desc: "Chatbots understand conversation context and intent, delivering smart, natural, and relevant responses every time.",
+			title: "Integration & Development",
+			desc: "Our conversational AI chatbot specialists integrate the AI agent in various channels of your business and develop it to match your brand’s tone and guidelines.",
 		},
 		{
-			title: "Real-Time Confirmation & Notifications",
-			desc: "Send real-time updates, confirmations, and alerts that strengthen customer trust and communication.",
+			title: "Testing & Validation",
+			desc: "Once we integrate the AI chatbot agent into your website, app, or social media platforms, we perform rigorous testing to validate the accuracy, reliability, and usability of the chat agent.",
 		},
 		{
-			title: "Automated Email Handling",
-			desc: "Automatically read, generate, and respond to emails—improving response time and reducing support workload.",
+			title: "Deployment",
+			desc: "The chat AI agent is then deployed on channels as per your preferences, where they are ready to start providing responses to customer queries or help your internal teams with their productivity.",
 		},
 		{
-			title: "Smart Upselling & Cross-Selling",
-			desc: "Analyze customer behavior to recommend upsell and cross-sell opportunities, increasing average order value.",
-		},
-		{
-			title: "Integrated Inventory & Listings Search",
-			desc: "Sync with your inventory to help users search, filter, and buy products directly via chat.",
-		},
-		{
-			title: "Automated Coupon & Offer Application",
-			desc: "Apply offers and promo codes in-chat to boost conversions without manual setup.",
-		},
-		{
-			title: "Multi-Channel Communication",
-			desc: "Deploy AI chat agents across WhatsApp, Instagram, websites, and apps for unified experiences.",
-		},
-		{
-			title: "Secure Data Handling",
-			desc: "Ensure encrypted, GDPR-compliant conversations that protect your customer data and maintain trust.",
+			title: "Monitoring & Improvements",
+			desc: "We continue to monitor your AI chat agent after we deploy it. Our team tracks the performance of the AI agent and implements necessary improvements to make it better.",
 		},
 	],
 };

@@ -1,3 +1,5 @@
+import BusinessCall from "@/components/Molecules/BusinessCall/BusinessCall";
+import StartYourJourney from "@/components/Molecules/BusinessCall/StartYourJourney";
 import Faq from "@/components/Molecules/Faq/Faq";
 import OmnichannelAI from "@/components/Molecules/OmnichannelAI/OmnichannelAI";
 import OurProcedure from "@/components/Molecules/OurProcedure/OurProcedure";
@@ -19,6 +21,7 @@ export default function AiAgentEcommerce() {
 		<>
 			<div className="relative bg-black">
 				<VoiceAgentBannerSection data={EcommerceBannerData} />
+				<StartYourJourney />
 				<StrugglingWithSlowSupport data={StrugglingWithSlowSupportContent} />
 			</div>
 			<div className="sec-padding pb-0">
