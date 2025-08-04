@@ -7,47 +7,47 @@ export const StrugglingWithSlowSupportContent = {
 		{
 			icon: "/assets/icons/StrugglingWithSlowSupport/Delayed Replies.svg",
 			title: "Delayed Replies",
-			description: "Respond in under 1 second—your AI agent stays available 24/7, even after hours.",
+			description: "Respond in <1 second—always on, even after hours.",
 		},
 		{
 			icon: "/assets/icons/StrugglingWithSlowSupport/Repetitive Tickets.svg",
 			title: "Repetitive Tickets",
-			description: "Automatically resolve 60–70% of Tier 0/Tier 1 queries without human intervention.",
+			description: "Handle 60–70% of Tier 0/Tier 1 queries automatically.",
 		},
 		{
 			icon: "/assets/icons/StrugglingWithSlowSupport/Missed Leads at Night.svg",
 			title: "Missed Leads at Night",
-			description: "Capture leads 24/7—your AI never sleeps, so you never miss an opportunity.",
+			description: "AI runs 24/7—capture leads while your team sleeps.",
 		},
 		{
 			icon: "/assets/icons/StrugglingWithSlowSupport/Low Engagement.svg",
 			title: "Low Engagement",
-			description: "Trigger smart nudges to re-engage drop-offs and extend meaningful chat time.",
+			description: "Use triggers to re-engage drop-offs and boost chat time.",
 		},
 		{
 			icon: "/assets/icons/StrugglingWithSlowSupport/Language Barriers.svg",
 			title: "Generic Bots, Low Conversions",
-			description: "AI trained with NLP and intent recognition delivers human-like, high-converting chats.",
+			description: "NLP + intent identification = human-like conversations for conversions.",
 		},
 		{
 			icon: "/assets/icons/StrugglingWithSlowSupport/High Support Costs.svg",
 			title: "High Support Costs",
-			description: "Cut up to 70% of support costs through intelligent automation and self-service.",
+			description: "Cut support costs by up to 70% with smart automation.",
 		},
 		{
 			icon: "/assets/icons/StrugglingWithSlowSupport/No Chat Insights.svg",
 			title: "No Chat Insights",
-			description: "Use built-in analytics to see what’s working—and what needs fixing.",
+			description: "Built-in analytics show what’s working—and what’s not.",
 		},
 		{
 			icon: "/assets/icons/StrugglingWithSlowSupport/No Tool Integration.svg",
 			title: "No Tool Integration",
-			description: "Seamlessly connect with tools like HubSpot, Salesforce, Zendesk, and more.",
+			description: "Works with HubSpot, Zendesk, Salesforce, and more.",
 		},
 		{
 			icon: "/assets/icons/StrugglingWithSlowSupport/Unscalable Teams.svg",
 			title: "Unscalable Teams",
-			description: "AI agents scale effortlessly—handling 10K+ chats per month without extra hires.",
+			description: "Our bots handle 10K+ chats/month without breaking a sweat.",
 		},
 	],
 };
