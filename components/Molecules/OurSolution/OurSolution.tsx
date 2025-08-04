@@ -28,11 +28,11 @@ export default function OurSolution() {
 					</div>
 					<div className="w-full md:w-1/2">
 						<Image
-							src={IMAGE_URLS.BIRTH_OF_WITZO}
+							src={IMAGE_URLS.OUR_SOLUTIONS}
 							alt=""
 							height={1000}
 							width={1000}
-							className="h-[300px] md:h-[500px] mt-5 md:mt-0 w-auto object-cover rounded-[24px]"
+							className="w-full mt-5 md:mt-0 object-cover rounded-[24px]"
 						/>
 					</div>
 				</div>

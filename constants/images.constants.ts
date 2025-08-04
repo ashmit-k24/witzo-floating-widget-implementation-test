@@ -52,6 +52,7 @@ export enum IMAGE_URLS {
 	DATA_COLLECTION = "/assets/Data-Collection-Preparation.png",
 	GLITCH_BG = "/assets/glitch-bg.svg",
 	BIRTH_OF_WITZO = "/assets/bithofwitzo.webp",
+	OUR_SOLUTIONS = "/assets/Our-Solutions.webp",
 	VIDEO = "/assets/video.webp",
 
 	// logo
@@ -99,4 +100,8 @@ export enum IMAGE_URLS {
 	DISCOVERY_AND_REQUIREMENT_ANALYSIS = "/assets/VoiceAgent/development_proces/Discovery & Requirement Analysis.png",
 	TESTING_QA_AND_TUNING = "/assets/VoiceAgent/development_proces/Testing QA_and_tuning.png",
 	VOICE_UI_AND_CONVERSATION_DESIGN_1 = "/assets/VoiceAgent/development_proces/Voice ui & conversation design.png",
+	CUSTOMIZED_DEVELOPMENT = "/assets/What-Are-AI-Agents/Customized-Development.svg",
+	END_TO_END_SERVICES = "/assets/What-Are-AI-Agents/End-to-End-Services.svg",
+	INNOVATIVE_SOLUTIONS = "/assets/What-Are-AI-Agents/Innovative Solutions.svg",
+	PROFESSIONAL_EXPERTISE = "/assets/What-Are-AI-Agents/Professional Expertise.svg",
 }

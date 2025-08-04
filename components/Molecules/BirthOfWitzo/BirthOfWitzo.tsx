@@ -13,7 +13,7 @@ export default function BirthOfWitzo() {
 							alt=""
 							height={1000}
 							width={1000}
-							className="h-[300px] md:h-[500px] w-auto object-cover rounded-[24px]"
+							className="w-full object-cover rounded-[24px]"
 						/>
 					</div>
 					<div className="w-full md:w-1/2 my-auto">
