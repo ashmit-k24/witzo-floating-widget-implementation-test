@@ -101,7 +101,7 @@ export enum IMAGE_URLS {
 	TESTING_QA_AND_TUNING = "/assets/VoiceAgent/development_proces/Testing QA_and_tuning.png",
 	VOICE_UI_AND_CONVERSATION_DESIGN_1 = "/assets/VoiceAgent/development_proces/Voice ui & conversation design.png",
 	CUSTOMIZED_DEVELOPMENT = "/assets/What-Are-AI-Agents/Customized-Development.svg",
-	END_TO_END_SERVICES = "/assets/What-Are-AI-Agents/End-to-End-Services.svg",
+	END_TO_END_SERVICES = "/assets/What-Are-AI-Agents/End-to-End Services.svg",
 	INNOVATIVE_SOLUTIONS = "/assets/What-Are-AI-Agents/Innovative Solutions.svg",
 	PROFESSIONAL_EXPERTISE = "/assets/What-Are-AI-Agents/Professional Expertise.svg",
 }

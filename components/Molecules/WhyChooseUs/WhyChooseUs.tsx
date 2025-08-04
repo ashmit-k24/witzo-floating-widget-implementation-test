@@ -5,25 +5,25 @@ import Image from "next/image";
 
 const agents = [
 	{
-		image: IMAGE_URLS.CUSTOMER_SUPPORT,
+		image: IMAGE_URLS.CUSTOMIZED_DEVELOPMENT,
 		title: "Customized Development",
 		description:
 			"To develop an AI agent, we focus on integrating specific aspects of your business to make it a customized solution, designed just for your operations.",
 	},
 	{
-		image: IMAGE_URLS.AUTOMATE_REPETITIVE_TASKS,
+		image: IMAGE_URLS.PROFESSIONAL_EXPERTISE,
 		title: "Professional Expertise",
 		description:
 			"Our team at Witzo consists of AI specialists and experienced developers who use their expertise to build your AI agents. ",
 	},
 	{
-		image: IMAGE_URLS.AUTOMATE_REPETITIVE_TASKS,
+		image: IMAGE_URLS.INNOVATIVE_SOLUTIONS,
 		title: "Innovative Solutions",
 		description:
 			"Every AI agent project that we undertake is built with the latest technologies and tools to provide innovative solutions to businesses.",
 	},
 	{
-		image: IMAGE_URLS.AUTOMATE_REPETITIVE_TASKS,
+		image: IMAGE_URLS.END_TO_END_SERVICES,
 		title: "End-to-End Services",
 		description:
 			"From identifying the AI agent needs and development to the integration and support, our team provides end-to-end services.",
