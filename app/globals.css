@@ -124,7 +124,9 @@
 		@apply bg-background text-foreground;
 	}
 }
-
+html {
+	overflow-x: hidden;
+}
 body {
 	font-family: var(--font-DMSans);
 }

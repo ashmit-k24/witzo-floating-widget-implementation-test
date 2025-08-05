@@ -20,7 +20,6 @@ export default function HomePage() {
 			<Fiber />
 			<About />
 			<WhoWeAre />
-
 			<Service />
 			<TrustedBy />
 			<WaveGoodBye />

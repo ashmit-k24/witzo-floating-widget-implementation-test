@@ -2,6 +2,11 @@ import fs from "fs";
 import path from "path";
 import type { MetadataRoute } from "next";
 
+function joinUrl(base: string, path: string): string {
+	// Remove trailing slash from base and leading slash from path, then join
+	return `${base.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
 	const baseUrl = process.env.BASE_URL || "https://witzo.ai";
 	const now = new Date().toISOString();
@@ -23,7 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 	});
 
 	return routes.map((route) => ({
-		url: `${baseUrl}${route}`,
+		url: joinUrl(baseUrl, route),
 		lastModified: now,
 		priority: route === "/" ? 1.0 : 0.8,
 	}));
