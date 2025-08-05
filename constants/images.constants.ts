@@ -97,9 +97,9 @@ export enum IMAGE_URLS {
 
 	AL_MODEL_DEVELOPMENT_AND_TRAINING = "/assets/VoiceAgent/development_proces/Al-Model-Development_and_training.png",
 	DEPLOYMENT_AND_CONTINUOUS_OPTIMIZATION = "/assets/VoiceAgent/development_proces/Deployment _and_continuous_optimization.png",
-	DISCOVERY_AND_REQUIREMENT_ANALYSIS = "/assets/VoiceAgent/development_proces/Discovery & Requirement Analysis.png",
-	TESTING_QA_AND_TUNING = "/assets/VoiceAgent/development_proces/Testing QA_and_tuning.png",
-	VOICE_UI_AND_CONVERSATION_DESIGN_1 = "/assets/VoiceAgent/development_proces/Voice ui & conversation design.png",
+	DISCOVERY_AND_REQUIREMENT_ANALYSIS = "/assets/VoiceAgent/development_proces/Discovery-Requirement-Analysis.png",
+	TESTING_QA_AND_TUNING = "/assets/VoiceAgent/development_proces/Testing-QA_and_tuning.png",
+	VOICE_UI_AND_CONVERSATION_DESIGN_1 = "/assets/VoiceAgent/development_proces/Voice-ui-conversation-design.png",
 	CUSTOMIZED_DEVELOPMENT = "/assets/What-Are-AI-Agents/Customized-Development.svg",
 	END_TO_END_SERVICES = "/assets/What-Are-AI-Agents/End-to-End Services.svg",
 	INNOVATIVE_SOLUTIONS = "/assets/What-Are-AI-Agents/Innovative Solutions.svg",
