@@ -1,7 +1,18 @@
 import React from "react";
 
+interface BlogMeta {
+	description?: string;
+}
+
+interface BlogData {
+	title: string;
+	meta?: BlogMeta;
+	date: string;
+	timeToRead: string;
+}
+
 interface BlogDetailBannerProps {
-	data: any;
+	data: BlogData;
 }
 
 const BlogDetailBanner: React.FC<BlogDetailBannerProps> = ({ data }) => {

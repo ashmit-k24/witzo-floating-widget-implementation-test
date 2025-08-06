@@ -1,10 +1,12 @@
 import BlogListing from "@/components/Organisms/BlogListing/BlogListing";
-import React from "react";
+import React, { Suspense } from "react";
 
 const page = () => {
 	return (
 		<>
-			<BlogListing />
+			<Suspense fallback={<div className="h-screen flex items-center justify-center">Loading...</div>}>
+				<BlogListing />
+			</Suspense>
 		</>
 	);
 };

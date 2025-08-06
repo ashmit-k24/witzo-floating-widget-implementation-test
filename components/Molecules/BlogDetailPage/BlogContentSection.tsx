@@ -1,7 +1,11 @@
 import React from "react";
 
+interface BlogContentData {
+	content: React.ReactNode;
+}
+
 interface BlogContentSectionProps {
-	data: any;
+	data: BlogContentData;
 }
 
 const BlogContentSection: React.FC<BlogContentSectionProps> = ({ data }) => {

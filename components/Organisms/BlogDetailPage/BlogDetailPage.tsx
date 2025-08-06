@@ -1,14 +1,14 @@
 import React from "react";
 import BlogDetailBanner from "../../Molecules/BlogDetailPage/BlogDetailBanner";
 import BlogContentSection from "@/components/Molecules/BlogDetailPage/BlogContentSection";
-import { useBlogDetail } from "@/providers/useBlogDetail";
+import { UseBlogDetail } from "@/providers/useBlogDetail";
 
 interface BlogDetailOrgPageProps {
-	params: any;
+	params: string;
 }
 
 const BlogDetailPageOrg: React.FC<BlogDetailOrgPageProps> = ({ params }) => {
-	const blogData = useBlogDetail(params);
+	const blogData = UseBlogDetail(params);
 
 	if (!blogData) {
 		return <p>Blog not found</p>; // or use `notFound()`

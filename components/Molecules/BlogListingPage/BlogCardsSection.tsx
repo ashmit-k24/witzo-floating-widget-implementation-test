@@ -6,8 +6,19 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useSearchParams, useRouter } from "next/navigation";
 import React, { useMemo, useRef, useTransition } from "react";
 
+interface BlogCardData {
+	title: string;
+	slug: string;
+	featuredImage: string;
+	meta?: {
+		description?: string;
+	};
+	date: string;
+	timeToRead: string;
+}
+
 interface BlogCardsSectionProps {
-	data: any[];
+	data: BlogCardData[];
 }
 
 const ITEMS_PER_PAGE = 6;
@@ -54,7 +65,7 @@ const BlogCardsSection: React.FC<BlogCardsSectionProps> = ({ data }) => {
 									<Skeleton className="h-4 w-3/6" />
 								</div>
 							))
-						: paginatedData.map((post: any, index: number) => (
+						: paginatedData.map((post: BlogCardData, index: number) => (
 								<div key={post.slug || index}>
 									<BlogCard
 										title={post.title}

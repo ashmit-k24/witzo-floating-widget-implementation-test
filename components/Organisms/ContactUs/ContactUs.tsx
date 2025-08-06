@@ -1,28 +1,10 @@
 "use client";
 import ContactUsBanner from "@/components/Molecules/ContactUsBanner/ContactUsBanner";
-import { ArrowRight, Briefcase, Headphones, Mail, Phone, Sparkles, Star } from "lucide-react";
-import { useEffect, useState } from "react";
-
-const NUM_DOTS = 20;
+import { ArrowRight, Briefcase, Headphones, Mail, Phone, Star } from "lucide-react";
+import { useState } from "react";
 
 const ContactPage = () => {
-	const [isVisible, setIsVisible] = useState(false);
-	const [dotPositions, setDotPositions] = useState<{ left: string; top: string; delay: string; duration: string }[]>(
-		[],
-	);
-
-	useEffect(() => {
-		setIsVisible(true);
-
-		// Only generate once on mount (client-side)
-		const positions = Array.from({ length: NUM_DOTS }).map(() => ({
-			left: `${Math.random() * 100}%`,
-			top: `${Math.random() * 100}%`,
-			delay: `${Math.random() * 3}s`,
-			duration: `${2 + Math.random() * 2}s`,
-		}));
-		setDotPositions(positions);
-	}, []);
+	const [isVisible] = useState(false);
 
 	const contactSections = [
 		{

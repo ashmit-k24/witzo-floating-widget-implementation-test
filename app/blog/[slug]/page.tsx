@@ -1,17 +1,18 @@
 import BlogDetailPageOrg from "@/components/Organisms/BlogDetailPage/BlogDetailPage";
 import { getMetatags } from "@/lib/getMetaTags";
-import { useBlogDetail } from "@/providers/useBlogDetail";
+import { UseBlogDetail } from "@/providers/useBlogDetail";
 import { Metadata } from "next";
 import React from "react";
 
 interface blogDetailPageProps {
-	params: any;
+	params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata({ params }: { params: any }): Promise<Metadata> {
-	const slug = params?.slug;
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+	const { slug } = await params;
 	const baseUrl = process.env.BASE_URL || "https://witzo.ai" + "/blog";
-	const blogData = useBlogDetail(slug);
+
+	const blogData = UseBlogDetail(slug);
 	const blogMeta = blogData?.meta;
 
 	console.log(blogMeta, "blogMeta");
@@ -19,8 +20,8 @@ export async function generateMetadata({ params }: { params: any }): Promise<Met
 	return getMetatags(blogMeta, baseUrl);
 }
 
-const blogDetailPage: React.FC<blogDetailPageProps> = ({ params }) => {
-	const slug = params?.slug;
+const blogDetailPage: React.FC<blogDetailPageProps> = async ({ params }) => {
+	const { slug } = await params;
 	return (
 		<>
 			<BlogDetailPageOrg params={slug} />
