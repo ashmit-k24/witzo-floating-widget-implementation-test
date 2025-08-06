@@ -72,6 +72,8 @@ export enum IMAGE_URLS {
 	HEALTHCARE_HOME = "/assets/industry/Healthcare.webp",
 	HR_HOME = "/assets/industry/Hr-and-recruitment.webp",
 	SUPPLY_CHAIN_HOME = "/assets/industry/Supply-chain-logistics.webp",
+	HOSPITALITY = "/assets/industry/Hospitality.webp",
+	REAL_ESTATE = "/assets/industry/Real-estate.webp",
 
 	CHATAGENT = "/assets/Chat_Agent.svg",
 	VOICE = "/assets/Voice.svg",
@@ -104,4 +106,22 @@ export enum IMAGE_URLS {
 	END_TO_END_SERVICES = "/assets/What-Are-AI-Agents/End-to-End Services.svg",
 	INNOVATIVE_SOLUTIONS = "/assets/What-Are-AI-Agents/Innovative Solutions.svg",
 	PROFESSIONAL_EXPERTISE = "/assets/What-Are-AI-Agents/Professional Expertise.svg",
+
+	// e-commerce Integrations
+
+	E_COMMERCE_PLATFORMS = "/assets/e-commerce/AI-Agent-Integration/E-commerce-platforms.jpg",
+	CRMS_AND_MARKETING = "/assets/e-commerce/AI-Agent-Integration/CRM-AND-MARKETING.jpg",
+	ORDER_AND_INVENTORY_SYSTEMS = "/assets/e-commerce/AI-Agent-Integration/Order-and-inventory-system.jpg",
+	LOGISTICS_AND_SHIPPING = "/assets/e-commerce/AI-Agent-Integration/Logistics-and-shipping.jpg",
+	PAYMENT_GATEWAYS = "/assets/e-commerce/AI-Agent-Integration/Payment.jpg",
+	SUPPORT_AND_TICKETING = "/assets/e-commerce/AI-Agent-Integration/E-commerce-platforms-1.jpg",
+
+	// Services We Offer
+
+	AI_CHAT_AGENT_FOR_CUSTOMER_SUPPORT = "/assets/Ai-chat/Service-we-offer/AI-Chat-Agent-for-Customer-Support.png",
+	LEAD_GENERATION_AND_QUALIFICATION_BOTS = "/assets/Ai-chat/Service-we-offer/Lead-Generation-Qualification-Bots.png",
+	AI_CHAT_AGENT_FOR_INTERNAL_TEAMS = "/assets/Ai-chat/Service-we-offer/AI-Chat-Agent-for-Internal-Teams.png",
+	LLM_BASED_CUSTOM_KNOWLEDGE_BOT = "/assets/Ai-chat/Service-we-offer/LLM-Based-Custom-Knowledge-Bot.png",
+	E_COMMERCE_CHAT_AGENT_FOR_SALES_AND_SUPPORT = "/assets/Ai-chat/Service-we-offer/E-commerce-Chat-Agent-for-Sales-Support.png",
+	OMNICHANNEL_CHATBOT_INTEGRATION = "/assets/Ai-chat/Service-we-offer/Omnichannel-Chatbot-Integration.png",
 }

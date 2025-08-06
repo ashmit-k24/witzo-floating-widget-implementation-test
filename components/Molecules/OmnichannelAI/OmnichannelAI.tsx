@@ -6,10 +6,8 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
-import Link from "next/link";
 
 interface OmnichannelCard {
-	link: string;
 	image: string;
 	title: string;
 	desc: string;
@@ -49,17 +47,15 @@ const OmnichannelAI: React.FC<OmnichannelAIProps> = ({ data }) => {
 						{cards.map((card, index) => (
 							<SwiperSlide key={index}>
 								<div className="card h-full flex flex-col">
-									<Link href={card.link}>
-										<Image
-											src={card.image}
-											width={400}
-											height={400}
-											alt={card.title}
-											className="mb-4 rounded-lg w-full"
-										/>
-										<h3 className="text-[24px] font-nunito font-semibold mb-4 leading-[28px]">{card.title}</h3>
-										{card.desc && <p className="font-[300] text-[16px] text-[#71717A]">{card.desc}</p>}
-									</Link>
+									<Image
+										src={card.image}
+										width={400}
+										height={400}
+										alt={card.title}
+										className="mb-4 rounded-lg w-full"
+									/>
+									<h3 className="text-[24px] font-nunito font-semibold mb-4 leading-[28px]">{card.title}</h3>
+									{card.desc && <p className="font-[300] text-[16px] text-[#71717A]">{card.desc}</p>}
 								</div>
 							</SwiperSlide>
 						))}

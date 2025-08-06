@@ -11,7 +11,7 @@ export const IndustryProps = {
 		},
 		{
 			title: "Travel & Hospitality",
-			image: IMAGE_URLS.E_COMMERCE_HOME,
+			image: IMAGE_URLS.HOSPITALITY,
 			alt: "Travel & Hospitality",
 		},
 		{
@@ -26,7 +26,7 @@ export const IndustryProps = {
 		},
 		{
 			title: "Real Estate",
-			image: IMAGE_URLS.REALESTATE,
+			image: IMAGE_URLS.REAL_ESTATE,
 			alt: "Real Estate",
 		},
 		{
