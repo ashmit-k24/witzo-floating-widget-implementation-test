@@ -120,9 +120,14 @@
 	* {
 		@apply border-border outline-ring/50;
 	}
+
 	body {
 		@apply bg-background text-foreground;
 	}
+}
+
+html {
+	overflow-x: hidden;
 }
 
 body {
@@ -157,10 +162,108 @@ h1 {
 	max-width: 1440px !important;
 	padding: 0 60px !important;
 }
+
+.blog-content-rendered {
+	line-height: 1.7;
+	color: var(--color-midnightBlue);
+}
+
+.blog-content-rendered section {
+	margin-bottom: 44px;
+}
+
+.blog-content-rendered h1,
+.blog-content-rendered h2,
+.blog-content-rendered h3,
+.blog-content-rendered h4,
+.blog-content-rendered h5,
+.blog-content-rendered h6 {
+	color: var(--color-midnightBlue);
+}
+
+/* Proper visual hierarchy from H1 → H6 */
+.blog-content-rendered h1 {
+	font-size: 48px;
+	font-weight: 700;
+	margin-bottom: 20px;
+}
+
+.blog-content-rendered h2 {
+	font-size: 44px;
+	font-weight: 600;
+	margin-bottom: 16px;
+	line-height: 1.3;
+}
+
+.blog-content-rendered h3 {
+	font-size: 28px;
+	font-weight: 500;
+	margin-bottom: 4px;
+	margin-top: 24px;
+}
+
+.blog-content-rendered h4 {
+	font-size: 22px;
+	font-weight: 500;
+	margin-bottom: 6px;
+}
+
+.blog-content-rendered h2 + h3 {
+	margin-top: 0;
+}
+
+.blog-content-rendered ul,
+.blog-content-rendered ol {
+	padding-left: 30px;
+	margin-bottom: 1.25rem;
+	margin-top: 20px;
+}
+
+.blog-content-rendered ol li,
+.blog-content-rendered ul li {
+	position: relative;
+	padding-bottom: 6px;
+}
+
+.blog-content-rendered ol li::before,
+.blog-content-rendered ul li::before {
+	content: "";
+	position: absolute;
+	width: 12px;
+	height: 12px;
+	background-color: #5d156d8f;
+	border-radius: 4px 0 4px 4px;
+	left: -26px;
+	top: 50%;
+	transform: translateY(-50%);
+}
+
+.blog-content-rendered a {
+	color: #390c43;
+	text-decoration: underline;
+}
+
+.blog-content-rendered th,
+.blog-content-rendered td {
+	border: 1px solid #cccccce3;
+	padding: 16px 12px;
+	text-align: left;
+	font-size: 16px;
+}
+
+.blog-content-rendered img {
+	max-width: 100%;
+	height: auto;
+	max-height: 600px;
+	margin: 2rem 0;
+	border-radius: 8px;
+}
+
 @media all and (min-width: 1024px) and (max-width: 1279px) {
 	.container {
 		padding: 0 40px !important;
 	}
+
 	h1 {
 		font-size: 48px;
 		font-family: var(--font-nunito);
@@ -173,22 +276,66 @@ h1 {
 	.container {
 		padding: 0 30px !important;
 	}
+
 	h1 {
 		font-size: 40px;
 		font-family: var(--font-nunito);
 		font-weight: 600;
 		line-height: 1.3;
 	}
+
+	/* blog-content-rendered */
+	.blog-content-rendered h1 {
+		font-size: 48px;
+		font-weight: 700;
+		margin-bottom: 20px;
+	}
+
+	.blog-content-rendered h2 {
+		font-size: 36px;
+		line-height: 1.3;
+	}
+
+	.blog-content-rendered h3 {
+		font-size: 24px;
+		font-weight: 500;
+	}
+
+	.blog-content-rendered h4 {
+		font-size: 20px;
+	}
 }
+
 @media all and (max-width: 767px) {
 	.container {
 		padding: 0 16px !important;
 	}
+
 	h1 {
 		font-size: 32px;
 		font-family: var(--font-nunito);
 		font-weight: 600;
 		line-height: 1.3;
+	}
+	/* blog-content-rendered */
+	.blog-content-rendered h1 {
+		font-size: 48px;
+		font-weight: 700;
+		margin-bottom: 20px;
+	}
+
+	.blog-content-rendered h2 {
+		font-size: 36px;
+		line-height: 1.3;
+	}
+
+	.blog-content-rendered h3 {
+		font-size: 24px;
+		font-weight: 500;
+	}
+
+	.blog-content-rendered h4 {
+		font-size: 20px;
 	}
 }
 
@@ -208,6 +355,7 @@ h1 {
 		line-height: 56.6px;
 	}
 }
+
 @media all and (min-width: 1025px) and (max-width: 1279px) {
 	.section-title-h2 {
 		font-family: var(--font-nunito);
@@ -236,8 +384,33 @@ h1 {
 		line-height: 1.3;
 		letter-spacing: 0em;
 	}
+
 	br {
 		display: none;
+	}
+}
+@media all and (max-width: 576px) {
+	.blog-content-rendered h1 {
+		font-size: 48px;
+		font-weight: 700;
+		margin-bottom: 20px;
+	}
+
+	.blog-content-rendered h2 {
+		font-size: 32px;
+		line-height: 1.3;
+	}
+
+	.blog-content-rendered h3 {
+		font-size: 24px;
+		font-weight: 500;
+	}
+	.blog-content-rendered section {
+		margin-bottom: 40px;
+	}
+
+	.blog-content-rendered h4 {
+		font-size: 20px;
 	}
 }
 
@@ -246,25 +419,32 @@ h1 {
 	transform-origin: bottom center;
 	animation: wave 2s ease-in-out infinite;
 }
+
 @keyframes wave {
 	0% {
 		transform: rotate(0deg);
 	}
+
 	15% {
 		transform: rotate(20deg);
 	}
+
 	30% {
 		transform: rotate(-20deg);
 	}
+
 	45% {
 		transform: rotate(20deg);
 	}
+
 	60% {
 		transform: rotate(-20deg);
 	}
+
 	75% {
 		transform: rotate(20deg);
 	}
+
 	100% {
 		transform: rotate(0deg);
 	}
@@ -273,9 +453,11 @@ h1 {
 .arrow-wrapper {
 	clip-path: inset(0 100% 0 0);
 }
+
 .arrow-wrapper.animate-clip {
 	animation: revealArrow 1s ease-out forwards;
 }
+
 @keyframes revealArrow {
 	to {
 		clip-path: inset(0 0 0 0);
@@ -327,6 +509,7 @@ h1 {
 	pointer-events: none;
 	z-index: 99;
 }
+
 .eye {
 	width: 8px;
 	height: 14px;
@@ -340,6 +523,7 @@ h1 {
 	.vertical_slide::before {
 		display: none;
 	}
+
 	.vertical_slide::after {
 		display: none;
 	}
@@ -354,6 +538,7 @@ h1 {
 
 		transform: scale(0.4);
 	}
+
 	50% {
 		/* width: 12px;
 		height: 16px;
@@ -371,9 +556,11 @@ h1 {
 	0% {
 		filter: drop-shadow(0px 0px 6px #fe4e3a3a);
 	}
+
 	50% {
 		filter: drop-shadow(0px 0px 20px #ff7464);
 	}
+
 	100% {
 		filter: drop-shadow(0px 0px 6px #fe4e3a35);
 	}
@@ -399,6 +586,7 @@ h1 {
 	background: linear-gradient(270.6deg, #f9dac3 0.12%, #fe4d3a 15.57%, #bd23a1 30.54%, #7908fb 58.39%, #471791 69.99%);
 	opacity: 1;
 }
+
 @media (max-width: 767px) {
 	.wave_goodbye .vertical_slide .swiper-slide {
 		transition: transform 0.3s ease;
@@ -414,18 +602,22 @@ h1 {
 	.wave_goodbye .vertical_slide .swiper-slide-active {
 		transform: scale(1.1);
 	}
+
 	.wave_goodbye .vertical_slide .swiper-slide-active + .swiper-slide {
 		transform: scale(1);
 		opacity: 0.8;
 	}
+
 	.wave_goodbye .vertical_slide .swiper-slide-active + .swiper-slide + .swiper-slide {
 		transform: scale(0.9);
 		opacity: 0.6;
 	}
+
 	.wave_goodbye .vertical_slide .swiper-slide-active + .swiper-slide + .swiper-slide + .swiper-slide {
 		transform: scale(0.8);
 		opacity: 0.5;
 	}
+
 	.wave_goodbye .vertical_slide .swiper-slide-active + .swiper-slide + .swiper-slide + .swiper-slide + .swiper-slide {
 		transform: scale(0.7);
 		opacity: 0.3;
@@ -443,6 +635,7 @@ h1 {
 .swiper-pagination-horizontal.swiper-pagination-bullets .swiper-pagination-bullet {
 	background: rgba(255, 255, 255, 0.858) !important;
 }
+
 .rfm-child {
 	margin-right: 16px !important;
 }

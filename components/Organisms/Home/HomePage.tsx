@@ -20,12 +20,11 @@ export default function HomePage() {
 			<Fiber />
 			<About />
 			<WhoWeAre />
-
 			<Service />
 			<TrustedBy />
-			<WaveGoodBye />
-			<OurProcess data={OurProcessContent} />
 			<Benefits />
+			<OurProcess data={OurProcessContent} />
+			<WaveGoodBye />
 			<Industry data={IndustryProps} />
 			<Comparison />
 			<OurAIAgent />

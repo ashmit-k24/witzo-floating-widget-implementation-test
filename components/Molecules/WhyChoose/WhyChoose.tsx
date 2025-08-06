@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import WhyChooseMobile from "./WhyChooseMobile";
 
 interface WhyChooseProps {
 	data: {
@@ -16,20 +17,11 @@ const WhyChoose: React.FC<WhyChooseProps> = ({ data }) => {
 
 	return (
 		<section className="why-choose relative md:overflow-hidden">
-			<div
-				className="
-          right-shape w-[187px] h-[707px] -z-0 rotate-[45deg] opacity-[0.4]
-          absolute -left-[12%] -top-[10%] md:top-[20%] blur-[100px] hidden xl:block
-          bg-[linear-gradient(180.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
-        "
-			/>
-			<div
-				className="
-          right-shape w-[217px] h-[707px] z-0 rotate-[45deg] opacity-[0.4]
-          absolute -right-[12%] top-[80%] md:top-[10%] blur-[100px] hidden xl:block
-          bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
-        "
-			/>
+			{/* Gradient Shapes */}
+			<div className="right-shape w-[187px] h-[707px] -z-0 rotate-[45deg] opacity-[0.4] absolute -left-[12%] -top-[10%] md:top-[20%] blur-[100px] hidden xl:block bg-[linear-gradient(180.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]" />
+			<div className="right-shape w-[217px] h-[707px] z-0 rotate-[45deg] opacity-[0.4] absolute -right-[12%] top-[80%] md:top-[10%] blur-[100px] hidden xl:block bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]" />
+
+			{/* Heading */}
 			<div className="container">
 				<h2
 					className="section-title-h2 text-center mb-10"
@@ -37,63 +29,69 @@ const WhyChoose: React.FC<WhyChooseProps> = ({ data }) => {
 						__html: data.Heading || "Why Choose Witzo for Your AI Voice Assistant Development?",
 					}}
 				/>
+			</div>
 
-				<div className="hidden xl:block">
-					{/* First Grid - 3 items */}
-					<div
-						className="
-              grid sm:grid-cols-2 md:grid-cols-3 max-w-[1100px] mx-auto mt-12
-              border-b-[1.87px] border-solid border-transparent
-              [border-image-slice:1]
-              [border-image-source:radial-gradient(42.59%_32235792.51%_at_50.05%_0%,_#000000_0%,_rgba(29,59,64,0)_100%)]
-            "
-					>
-						{firstGridFeatures.map((item, idx) => (
-							<div key={idx} className="col group">
-								<div className="relative why-choose-card h-auto lg:h-[320px] text-center px-3 lg:px-6 py-7">
-									<div
-										aria-hidden="true"
-										className="
-                      absolute inset-y-0 right-0 w-[2px]
-                      [background-image:linear-gradient(to_top,_#000000_4.63%,_rgba(29,59,64,0)_90.62%)]
-                      group-last:hidden
-                    "
-									/>
-									<Image
-										src={item.icon || IMAGE_URLS.AUTOMATE_REPETITIVE_TASKS}
-										height={47}
-										width={47}
-										alt=""
-										className="h-[47px] w-[47px] mx-auto object-contain"
-									/>
-									<h3 className="mt-4 text-[18px] lg:text-[22px] leading-[1.2] text-midnightBlue font-nunito font-semibold">
-										{item.title}
-									</h3>
-									<p className="mt-2 text-[#363636] text-sm lg:text-base">{item.description}</p>
-								</div>
+			{/* Desktop View */}
+			<div className="hidden xl:block container">
+				{/* Grid 1 */}
+				<div className="grid sm:grid-cols-2 md:grid-cols-3 max-w-[1100px] mx-auto mt-12 border-b-[1.87px] border-solid border-transparent [border-image-slice:1] [border-image-source:radial-gradient(42.59%_32235792.51%_at_50.05%_0%,_#000000_0%,_rgba(29,59,64,0)_100%)]">
+					{firstGridFeatures.map((item, idx) => (
+						<div key={idx} className="col group">
+							<div className="relative why-choose-card h-auto lg:h-[320px] text-center px-3 lg:px-6 py-7">
+								<div
+									aria-hidden="true"
+									className="absolute inset-y-0 right-0 w-[2px] [background-image:linear-gradient(to_top,_#000000_4.63%,_rgba(29,59,64,0)_90.62%)] group-last:hidden"
+								/>
+								<Image
+									src={item.icon || IMAGE_URLS.AUTOMATE_REPETITIVE_TASKS}
+									height={60}
+									width={60}
+									alt=""
+									className="h-[60px] w-[60px] mx-auto object-contain"
+								/>
+								<h3 className="mt-4 text-[18px] lg:text-[22px] leading-[1.2] text-midnightBlue font-nunito font-semibold">
+									{item.title}
+								</h3>
+								<p className="mt-2 text-[#363636] text-sm lg:text-base">{item.description}</p>
 							</div>
-						))}
-					</div>
+						</div>
+					))}
+				</div>
 
-					{/* Second Grid - 4 items */}
-					<div
-						className="
-              grid sm:grid-cols-2 lg:grid-cols-4 mt-12
-              border-b-[1.87px] border-solid border-transparent
-              [border-image-slice:1]
-              [border-image-source:radial-gradient(42.59%_32235792.51%_at_50.05%_0%,_#000000_0%,_rgba(29,59,64,0)_100%)]
-            "
-					>
-						{secondGridFeatures.map((item, idx) => (
+				{/* Grid 2 */}
+				<div className="grid sm:grid-cols-2 lg:grid-cols-4 mt-12 border-b-[1.87px] border-solid border-transparent [border-image-slice:1] [border-image-source:radial-gradient(42.59%_32235792.51%_at_50.05%_0%,_#000000_0%,_rgba(29,59,64,0)_100%)]">
+					{secondGridFeatures.map((item, idx) => (
+						<div key={idx} className="col group">
+							<div className="relative why-choose-card h-[340px] text-center px-6 py-7">
+								<div
+									aria-hidden="true"
+									className="absolute inset-y-0 right-0 w-[2px] [background-image:linear-gradient(to_top,_#000000_4.63%,_rgba(29,59,64,0)_90.62%)] group-last:hidden"
+								/>
+								<Image
+									src={item.icon || IMAGE_URLS.AUTOMATE_REPETITIVE_TASKS}
+									height={47}
+									width={47}
+									alt=""
+									className="h-[47px] w-[47px] mx-auto object-contain"
+								/>
+								<h3 className="mt-4 text-[18px] lg:text-[22px]  leading-[1.2] text-midnightBlue font-nunito font-semibold">
+									{item.title}
+								</h3>
+								<p className="mt-2 text-[#363636] text-base">{item.description}</p>
+							</div>
+						</div>
+					))}
+				</div>
+
+				{/* Grid 3 */}
+				{thirdGridFeatures.length > 0 && (
+					<div className="grid sm:grid-cols-2 md:grid-cols-3 max-w-[1100px] mx-auto mt-12 border-b-[1.87px] border-solid border-transparent [border-image-slice:1] [border-image-source:radial-gradient(42.59%_32235792.51%_at_50.05%_0%,_#000000_0%,_rgba(29,59,64,0)_100%)]">
+						{thirdGridFeatures.map((item, idx) => (
 							<div key={idx} className="col group">
-								<div className="relative why-choose-card h-[340px] text-center px-6 py-7">
+								<div className="relative why-choose-card h-auto md:h-[340px] text-center px-3 lg:px-6 py-7">
 									<div
 										aria-hidden="true"
-										className="
-                      absolute inset-y-0 right-0 w-[2px]
-                      [background-image:linear-gradient(to_top,_#000000_4.63%,_rgba(29,59,64,0)_90.62%)]
-                      group-last:hidden
-                    "
+										className="absolute inset-y-0 right-0 w-[2px] [background-image:linear-gradient(to_top,_#000000_4.63%,_rgba(29,59,64,0)_90.62%)] group-last:hidden"
 									/>
 									<Image
 										src={item.icon || IMAGE_URLS.AUTOMATE_REPETITIVE_TASKS}
@@ -105,55 +103,16 @@ const WhyChoose: React.FC<WhyChooseProps> = ({ data }) => {
 									<h3 className="mt-4 text-[18px] lg:text-[22px]  leading-[1.2] text-midnightBlue font-nunito font-semibold">
 										{item.title}
 									</h3>
-									<p className="mt-2 text-[#363636] text-base">{item.description}</p>
+									<p className="mt-2 text-[#363636] text-sm lg:text-base">{item.description}</p>
 								</div>
 							</div>
 						))}
 					</div>
-
-					{/* Third Grid - only if there are items */}
-					{thirdGridFeatures.length > 0 && (
-						<div
-							className="
-                grid sm:grid-cols-2 md:grid-cols-3 max-w-[1100px] mx-auto mt-12
-                border-b-[1.87px] border-solid border-transparent
-                [border-image-slice:1]
-                [border-image-source:radial-gradient(42.59%_32235792.51%_at_50.05%_0%,_#000000_0%,_rgba(29,59,64,0)_100%)]
-              "
-						>
-							{thirdGridFeatures.map((item, idx) => (
-								<div key={idx} className="col group">
-									<div className="relative why-choose-card h-auto md:h-[340px] text-center px-3 lg:px-6 py-7">
-										<div
-											aria-hidden="true"
-											className="
-                        absolute inset-y-0 right-0 w-[2px]
-                        [background-image:linear-gradient(to_top,_#000000_4.63%,_rgba(29,59,64,0)_90.62%)]
-                        group-last:hidden
-                      "
-										/>
-										<Image
-											src={item.icon || IMAGE_URLS.AUTOMATE_REPETITIVE_TASKS}
-											height={47}
-											width={47}
-											alt=""
-											className="h-[47px] w-[47px] mx-auto object-contain"
-										/>
-										<h3 className="mt-4 text-[18px] lg:text-[22px]  leading-[1.2] text-midnightBlue font-nunito font-semibold">
-											{item.title}
-										</h3>
-										<p className="mt-2 text-[#363636] text-sm lg:text-base">{item.description}</p>
-									</div>
-								</div>
-							))}
-						</div>
-					)}
-				</div>
-
-				{/* <div className="">
-					<WhyChooseMobile  />
-				</div> */}
+				)}
 			</div>
+
+			{/* Mobile View */}
+			<WhyChooseMobile data={data} />
 		</section>
 	);
 };

@@ -24,7 +24,7 @@ const navLinks = [
 			{ icon: IMAGE_URLS.E_COM, label: "E-commerce Ai Agent", href: "/ai-agent-ecommerce" },
 		],
 	},
-	{ label: "Resources", href: "/#" },
+	{ label: "Blog", href: "/blog" },
 ];
 
 export default function Navbar() {
@@ -173,7 +173,7 @@ export default function Navbar() {
 										</Link>
 
 										{/* Show submenu if exists */}
-										{/* {link.dropdown && link.submenu && (
+										{link.dropdown && link.submenu && (
 											<ul className="ml-0 flex flex-col gap-1">
 												{link.submenu.map((item) => (
 													<li key={item.label}>
@@ -187,7 +187,7 @@ export default function Navbar() {
 													</li>
 												))}
 											</ul>
-										)} */}
+										)}
 										{idx !== navLinks.length - 1 && (
 											<div
 												className={`my-1 h-px w-[70%] ${isWhiteBg ? "bg-gradient-to-r from-black/30 to-transparent" : "bg-gradient-to-r from-white/50 to-transparent"}`}
