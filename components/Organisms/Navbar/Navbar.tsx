@@ -24,7 +24,7 @@ const navLinks = [
 			{ icon: IMAGE_URLS.E_COM, label: "E-commerce Ai Agent", href: "/ai-agent-ecommerce" },
 		],
 	},
-	{ label: "Blog", href: "#" },
+	{ label: "Blog", href: "/blog" },
 ];
 
 export default function Navbar() {

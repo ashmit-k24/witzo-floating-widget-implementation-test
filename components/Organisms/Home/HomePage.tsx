@@ -22,9 +22,9 @@ export default function HomePage() {
 			<WhoWeAre />
 			<Service />
 			<TrustedBy />
-			<WaveGoodBye />
-			<OurProcess data={OurProcessContent} />
 			<Benefits />
+			<OurProcess data={OurProcessContent} />
+			<WaveGoodBye />
 			<Industry data={IndustryProps} />
 			<Comparison />
 			<OurAIAgent />
