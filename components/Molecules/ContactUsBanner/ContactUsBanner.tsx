@@ -1,4 +1,3 @@
-import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 import React from "react";
 
 export default function ContactUsBanner() {
@@ -32,11 +31,6 @@ export default function ContactUsBanner() {
 				<h2 className="section-title-h2 text-center text-white mt-10">
 					Ready to grow your business with AI agents? Reach out to our team to get started!
 				</h2>
-				<div className="flex justify-center mt-10">
-					<AnimatedButton variant="filled" href="/contact-us" className="text-white">
-						Get Free Demo!
-					</AnimatedButton>
-				</div>
 			</div>
 		</section>
 	);

@@ -1,10 +1,15 @@
 "use client";
 import ContactUsBanner from "@/components/Molecules/ContactUsBanner/ContactUsBanner";
 import { ArrowRight, Briefcase, Headphones, Mail, Phone, Star } from "lucide-react";
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 const ContactPage = () => {
-	const [isVisible] = useState(false);
+	const [isVisible, setIsVisible] = useState(false);
+
+	useEffect(() => {
+		setIsVisible(true);
+	}, []);
 
 	const contactSections = [
 		{
@@ -82,7 +87,9 @@ const ContactPage = () => {
 												>
 													<Phone className="w-4 h-4 text-white" />
 												</div>
-												<span className="text-gray-700 font-medium text-lg">{section.phone}</span>
+												<span className="text-gray-700 font-medium text-lg">
+													<Link href={`tel:${section.phone}`}>{section.phone}</Link>
+												</span>
 											</div>
 											<div className="flex items-center space-x-3 group-hover:translate-x-2 transition-transform duration-300 delay-100">
 												<div
@@ -90,7 +97,9 @@ const ContactPage = () => {
 												>
 													<Mail className="w-4 h-4 text-white" />
 												</div>
-												<span className="text-gray-700 font-medium text-lg">{section.email}</span>
+												<span className="text-gray-700 font-medium text-lg">
+													<Link href={`mailto:${section.email}`}>{section.email}</Link>
+												</span>
 											</div>
 										</div>
 									</div>
