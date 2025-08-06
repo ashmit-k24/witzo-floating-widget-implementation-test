@@ -1,57 +1,66 @@
 "use client";
 
-import * as React from "react";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
+import * as React from "react";
 import { cn } from "@/lib/utils";
 
-function Accordion({ ...props }: React.ComponentProps<typeof AccordionPrimitive.Root>) {
-	return <AccordionPrimitive.Root data-slot="accordion" {...props} />;
-}
+const Accordion = AccordionPrimitive.Root;
 
-function AccordionItem({ className, ...props }: React.ComponentProps<typeof AccordionPrimitive.Item>) {
-	return (
-		<AccordionPrimitive.Item
-			data-slot="accordion-item"
-			className={cn("border-b last:border-b-0", className)}
-			{...props}
-		/>
-	);
-}
+const AccordionItem = React.forwardRef<
+	React.ElementRef<typeof AccordionPrimitive.Item>,
+	React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item>
+>(({ className, ...props }, ref) => (
+	<AccordionPrimitive.Item
+		ref={ref}
+		className={cn(
+			"bg-[#efeeef] md:py-6 py-5 md:px-10 px-5 rounded-2xl md:rounded-3xl transition-shadow shadow-sm hover:shadow-md duration-300",
+			"mt-4 text-left",
+			className,
+		)}
+		{...props}
+	/>
+));
+AccordionItem.displayName = "AccordionItem";
 
-function AccordionTrigger({ className, children, ...props }: React.ComponentProps<typeof AccordionPrimitive.Trigger>) {
-	return (
-		<AccordionPrimitive.Header className="flex w-full">
-			<AccordionPrimitive.Trigger
-				data-slot="accordion-trigger"
-				className={cn(
-					"group flex flex-1 items-start justify-between gap-4 rounded-md py-4 text-left text-base font-medium transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-50",
-					className,
-				)}
-				{...props}
-			>
-				{children}
-				<span className="text-3xl font-bold transition-transform duration-200">
-					<span className="group-data-[state=open]:hidden">+</span>
-					<span className="hidden group-data-[state=open]:inline">−</span>
-				</span>
-			</AccordionPrimitive.Trigger>
-		</AccordionPrimitive.Header>
-	);
-}
-
-function AccordionContent({ className, children, ...props }: React.ComponentProps<typeof AccordionPrimitive.Content>) {
-	return (
-		<AccordionPrimitive.Content
-			data-slot="accordion-content"
+const AccordionTrigger = React.forwardRef<
+	React.ElementRef<typeof AccordionPrimitive.Trigger>,
+	React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>
+>(({ className, children, ...props }, ref) => (
+	<AccordionPrimitive.Header className="flex w-full items-center !mt-2">
+		<AccordionPrimitive.Trigger
+			ref={ref}
 			className={cn(
-				"overflow-hidden text-sm transition-all data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down",
+				"group flex w-full items-center !mt-0 justify-between text-left font-medium text-[18px] md:text-[20px] tracking-tight cursor-pointer text-midnightBlue focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all duration-300",
 				className,
 			)}
 			{...props}
 		>
-			<div className={cn("pt-0 pb-4", className)}>{children}</div>
-		</AccordionPrimitive.Content>
-	);
-}
+			<span className="max-w-[85%]">{children}</span>
+			<div className="h-[42px] w-[42px] shrink-0 bg-white rounded-full shadow-sm flex items-center justify-center transition-transform duration-300 group-data-[state=open]:rotate-180">
+				<svg width="16" height="10" viewBox="0 0 16 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+					<path d="M2 2L8 8L14 2" stroke="#01091a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+				</svg>
+			</div>
+		</AccordionPrimitive.Trigger>
+	</AccordionPrimitive.Header>
+));
+AccordionTrigger.displayName = "AccordionTrigger";
+
+const AccordionContent = React.forwardRef<
+	React.ElementRef<typeof AccordionPrimitive.Content>,
+	React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content>
+>(({ className, children, ...props }, ref) => (
+	<AccordionPrimitive.Content
+		ref={ref}
+		className={cn(
+			"overflow-hidden text-base leading-relaxed text-muted-foreground transition-all duration-300 data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down",
+			className,
+		)}
+		{...props}
+	>
+		<div className="pt-4">{children}</div>
+	</AccordionPrimitive.Content>
+));
+AccordionContent.displayName = "AccordionContent";
 
 export { Accordion, AccordionItem, AccordionTrigger, AccordionContent };

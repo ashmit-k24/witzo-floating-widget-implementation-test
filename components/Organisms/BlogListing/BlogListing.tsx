@@ -1,10 +1,14 @@
+import BlogBanner from "@/components/Molecules/BlogBanner/BlogBanner";
+import BlogCardsSection from "@/components/Molecules/BlogListingPage/BlogCardsSection";
+import { blogPosts } from "@/data/content/Blogs/BlogsJson";
 import React from "react";
 
 const BlogListing = () => {
 	return (
-		<div className="mt-9 h-screen">
-			<h1>BlogListing</h1>
-		</div>
+		<>
+			<BlogBanner />
+			<BlogCardsSection data={blogPosts} />
+		</>
 	);
 };
 
