@@ -10,7 +10,7 @@ export const OurProcessContent = {
 			title: "E-commerce Platforms",
 			description:
 				"We integrate an ecommerce conversational agent into your e-commerce platforms, like Shopify, Wix Stores, WooCommerce, Salesforce Commerce Cloud, Magento, & BigCommerce.",
-			image: IMAGE_URLS.DISCOVERY_REQUIREMENTS,
+			image: IMAGE_URLS.E_COMMERCE_PLATFORMS,
 		},
 		{
 			id: 2,
@@ -18,7 +18,7 @@ export const OurProcessContent = {
 			title: "CRMs & Marketing",
 			description:
 				"AI agents can also be integrated into your marketing and CRM platforms, like Klaviyo, HubSpot, Salesforce, ActiveCampaign, and much more for smooth data flow.",
-			image: IMAGE_URLS.DESIGN_PROTOTYPING,
+			image: IMAGE_URLS.CRMS_AND_MARKETING,
 		},
 		{
 			id: 3,
@@ -26,7 +26,7 @@ export const OurProcessContent = {
 			title: "Order & Inventory Systems",
 			description:
 				"Our team integrates AI agents for e-commerce businesses into the Unicommerce, Orderhive, Linnworks, Zoho Inventory, and other order and inventory management systems.",
-			image: IMAGE_URLS.MODEL_DEVELOPMENT_TRAINING,
+			image: IMAGE_URLS.ORDER_AND_INVENTORY_SYSTEMS,
 		},
 		{
 			id: 4,
@@ -34,7 +34,7 @@ export const OurProcessContent = {
 			title: "Logistics & Shipping",
 			description:
 				"For accurate tracking of logistics and shipping for dispatched orders, we integrate AI agents into existing tools like Shiprocket, ShipStation, EasyPost, and AfterShip.",
-			image: IMAGE_URLS.INTEGRATION_TESTING,
+			image: IMAGE_URLS.LOGISTICS_AND_SHIPPING,
 		},
 		{
 			id: 5,
@@ -42,7 +42,7 @@ export const OurProcessContent = {
 			title: "Payment Gateways",
 			description:
 				"We focus on building and integrating AI agents that help in secure payments while protecting customer details. Razorpay, Stripe, PayPal, Cashfree, Authorize.Net, etc., are some of the gateways we integrate with.",
-			image: IMAGE_URLS.DEPLOYMENT_LAUNCH,
+			image: IMAGE_URLS.PAYMENT_GATEWAYS,
 		},
 		{
 			id: 6,
@@ -50,7 +50,7 @@ export const OurProcessContent = {
 			title: "Support & Ticketing",
 			description:
 				"To help your e-commerce business provide a seamless customer experience, we integrate the AI agent into your ticketing systems like Gorgias, Zendesk, Freshdesk, & Zoho Desk.",
-			image: IMAGE_URLS.ONGOING_OPTIMIZATION,
+			image: IMAGE_URLS.SUPPORT_AND_TICKETING,
 		},
 	],
 };
