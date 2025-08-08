@@ -1,3 +1,8 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { useMediaQuery } from "react-responsive";
+
 import BuiltToPerform from "@/components/Molecules/BuiltToPerform/BuiltToPerform";
 import Faq from "@/components/Molecules/Faq/Faq";
 import FeatureSet from "@/components/Molecules/FeatureSet/FeatureSet";
@@ -9,6 +14,7 @@ import VoiceAgentBannerSection from "@/components/Molecules/VoiceAgent/VoiceAgen
 import WhyChoose from "@/components/Molecules/WhyChoose/WhyChoose";
 import YourNeed from "@/components/Molecules/YourNeeds/YourNeed";
 import YourNeedMobile from "@/components/Molecules/YourNeeds/YourNeedMobile";
+
 import { BuiltToPerformContent } from "@/data/content/AiChatAgent/BuiltToPerform";
 import { VoiceAgentFaqs } from "@/data/content/AiChatAgent/Faqs";
 import { featuresData } from "@/data/content/AiChatAgent/FeatureSet";
@@ -19,9 +25,16 @@ import { StrugglingWithSlowSupportContent } from "@/data/content/AiChatAgent/Str
 import { VoiceAgentBannerSectionContent } from "@/data/content/AiChatAgent/VoiceAgentBannerSection";
 import { WhyChooseProps } from "@/data/content/AiChatAgent/WhyChoose";
 import { YourNeedContent } from "@/data/content/AiChatAgent/YourNeed";
-import React from "react";
 
 const AiChatAgentPage = () => {
+	const [mounted, setMounted] = useState(false);
+
+	useEffect(() => {
+		setMounted(true);
+	}, []);
+
+	const isMobile = useMediaQuery({ query: "(max-width: 1024px)" });
+
 	return (
 		<>
 			<div className="relative bg-black">
@@ -30,16 +43,24 @@ const AiChatAgentPage = () => {
 					<StrugglingWithSlowSupport data={StrugglingWithSlowSupportContent} />
 				</div>
 			</div>
+
 			<BuiltToPerform data={BuiltToPerformContent} />
+
 			<div className="-mt-24">
-				<KeyBenefit data={{ heading: ServiceOffer.heading, features: ServiceOffer.KeyBenefitsContent }} />
+				<KeyBenefit
+					data={{
+						heading: ServiceOffer.heading,
+						features: ServiceOffer.KeyBenefitsContent,
+					}}
+				/>
 			</div>
+
 			<div className="overflow-hidden">
 				<OmnichannelAI data={OmniChannelcards} />
 			</div>
 
-			<YourNeed data={YourNeedContent} />
-			<YourNeedMobile data={YourNeedContent} />
+			{/* ✅ Fixed conditional render */}
+			{mounted && (isMobile ? <YourNeedMobile data={YourNeedContent} /> : <YourNeed data={YourNeedContent} />)}
 
 			<Industry data={IndustryProps} />
 			<FeatureSet data={featuresData} />

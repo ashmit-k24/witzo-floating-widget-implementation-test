@@ -1,7 +1,9 @@
+"use client";
 import React from "react";
 import Image from "next/image";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import WhyChooseMobile from "./WhyChooseMobile";
+import { useMediaQuery } from "react-responsive";
 
 interface WhyChooseProps {
 	data: {
@@ -15,6 +17,10 @@ const WhyChoose: React.FC<WhyChooseProps> = ({ data, customPadding }) => {
 	const firstGridFeatures = data.card.slice(0, 3);
 	const secondGridFeatures = data.card.slice(3, 7);
 	const thirdGridFeatures = data.card.slice(7, 10);
+
+	const isMobile = useMediaQuery({
+		query: "(max-width: 768px)",
+	});
 
 	return (
 		<section className={`why-choose relative md:overflow-hidden sec-padding !pt-0 ${customPadding}`}>
@@ -112,8 +118,11 @@ const WhyChoose: React.FC<WhyChooseProps> = ({ data, customPadding }) => {
 				)}
 			</div>
 
-			{/* Mobile View */}
-			<WhyChooseMobile data={data} />
+			{isMobile && (
+				<>
+					<WhyChooseMobile data={data} />
+				</>
+			)}
 		</section>
 	);
 };

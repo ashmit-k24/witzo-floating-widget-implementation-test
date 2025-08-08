@@ -45,9 +45,9 @@ export default function TrustedBy() {
 							<Image
 								src={IMAGE_URLS.VIDEO}
 								alt=""
-								height={318}
+								height={500}
 								width={518}
-								className="h-auto w-auto mt-10 md:mt-0 md:ml-auto object-cover rounded-[24px]"
+								className="h-auto lg:h-[400px] w-auto mt-10 md:mt-0 md:ml-auto object-cover rounded-[24px]"
 							/>
 						</div>
 					</div>

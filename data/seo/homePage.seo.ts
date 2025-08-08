@@ -1,8 +1,8 @@
 // data/homepage.seo.ts
 export const homePageSeo = {
 	slug: "", // empty for homepage
-	title: "AI Agent Development company  -  Witzo Ai",
+	title: "AI Agent Development company - Witzo Ai",
 	description:
-		"Witzo builds custom AI voice and chat agents that match your business needs and make it easy to connect and communicate with your customers",
+		"Witzo, a leading AI agent development company, builds custom Ai voice agent and chat agents to help businesses connect and communicate effortlessly with customers.",
 	image: "https://example.com/og-image.jpg", // fallback image
 };

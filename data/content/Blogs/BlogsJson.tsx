@@ -4,7 +4,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 export const blogPosts: BlogPost[] = [
 	{
 		title: "What is an AI Agent? Meaning, Examples & Use Cases",
-		featuredImage: "/assets/img/OmniChannel/instagram-ai-Chatbot.webp",
+		featuredImage: "/assets/blog/What-is-an-AI-Agent.webp",
 		date: "2025-08-06",
 		timeToRead: "9 min read",
 		slug: "what-are-ai-agent",
@@ -17,7 +17,6 @@ export const blogPosts: BlogPost[] = [
 		content: (
 			<>
 				<section>
-					<h1>What is an AI Agent? Meaning, Examples & Use Cases</h1>
 					<p>
 						Artificial intelligence (AI) agents are software programs/systems that can complete tasks and goals by
 						making autonomous decisions, interacting with their environment, and utilizing available tools. These agents
@@ -316,7 +315,7 @@ export const blogPosts: BlogPost[] = [
 		slug: "types-of-ai-agents",
 		date: "2025-08-06",
 		timeToRead: "10 min read",
-		featuredImage: "/assets/img/OmniChannel/instagram-ai-Chatbot.webp",
+		featuredImage: "/assets/blog/Types-of-AI-Agents.webp",
 		meta: {
 			title: "Types of AI Agents: Understanding Their Roles and Functions",
 			description:
@@ -560,7 +559,7 @@ export const blogPosts: BlogPost[] = [
 
 	{
 		title: "AI agent vs chatbot: What's the key differences",
-		featuredImage: "/assets/img/OmniChannel/instagram-ai-Chatbot.webp",
+		featuredImage: "/assets/blog/AI-agent-vs-chatbot.webp",
 		date: "2025-08-06",
 		timeToRead: "8 min read",
 		slug: "ai-agent-vs-chatbot",
@@ -573,7 +572,6 @@ export const blogPosts: BlogPost[] = [
 		content: (
 			<>
 				<section>
-					<h1>AI Agents vs Chatbots: Beyond Conversation to Intelligent Action</h1>
 					<p>
 						In this age of digital innovation, our day-to-day lives often depend on various technologies like the
 						internet, IoT, VR & AR, blockchain, and, of course, Artificial Intelligence (AI). In fact, more than 70% of
@@ -779,7 +777,7 @@ export const blogPosts: BlogPost[] = [
 	{
 		title: "How AI Voice Agent Automates Hiring with Pre-Screening Calls",
 		slug: "ai-voice-agent-candidate-screening",
-		featuredImage: "/assets/img/OmniChannel/instagram-ai-Chatbot.webp",
+		featuredImage: "/assets/blog/How-AI-Voice-Agent-Automates-Hiring-with-Pre-Screening-Calls.webp",
 		date: "2025-08-06",
 		timeToRead: "7 min read",
 		meta: {
@@ -1005,10 +1003,11 @@ export const blogPosts: BlogPost[] = [
 			</>
 		),
 	},
+
 	{
 		title: "AI Chat Agents for E-commerce Task Automation",
 		slug: "ai-chat-agents-ecommerce-task-automation",
-		featuredImage: "/assets/img/OmniChannel/instagram-ai-Chatbot.webp",
+		featuredImage: "/assets/blog/AI-Chat-Agents-for-E-commerce.webp",
 		date: "2025-08-06",
 		timeToRead: "10 min read",
 		meta: {
@@ -1228,10 +1227,11 @@ export const blogPosts: BlogPost[] = [
 			</>
 		),
 	},
+
 	{
 		title: "AI Voice Agents for Tracking, Payments & Cart Recovery Support",
 		slug: "ai-voice-agents-tracking-payments-cart-recovery",
-		featuredImage: "/assets/img/OmniChannel/instagram-ai-Chatbot.webp",
+		featuredImage: "/assets/blog/AI-Voice-Agents-for-Tracking.webp",
 		date: "2025-08-06",
 		timeToRead: "10 min read",
 		meta: {
@@ -1409,7 +1409,7 @@ export const blogPosts: BlogPost[] = [
 	{
 		title: "How AI Chatbots Streamline Hotel Booking and Guest Support",
 		slug: "ai-chatbots-hotel-booking-guest-support",
-		featuredImage: "/assets/img/OmniChannel/instagram-ai-Chatbot.webp",
+		featuredImage: "/assets/blog/How-AI-Chatbots-Streamline-Hotel.webp",
 		date: "2025-08-06",
 		timeToRead: "10 min read",
 		meta: {
@@ -1586,7 +1586,7 @@ export const blogPosts: BlogPost[] = [
 	{
 		title: "How AI Chat Agents Qualify Leads and Close Deals Faster",
 		slug: "how-ai-chat-agents-helps-in-deal-closures",
-		featuredImage: "/assets/img/OmniChannel/instagram-ai-Chatbot.webp",
+		featuredImage: "/assets/blog/How-AI-Chat-Agents-Qualify-Leads-and-Close-Deals-Faster.webp",
 		date: "2025-08-06",
 		timeToRead: "10 min read",
 		meta: {
@@ -1598,7 +1598,6 @@ export const blogPosts: BlogPost[] = [
 		content: (
 			<>
 				<section>
-					<h1>How AI Chat Agents Are Qualifying Leads and Closing Deals Faster</h1>
 					<p>
 						Online shopping is no longer just about browsing, it's about speed, personalization, and making quick,
 						confident buying decisions. Customers expect quick replies, personal conversations, and smooth experiences
@@ -1826,10 +1825,11 @@ export const blogPosts: BlogPost[] = [
 			</>
 		),
 	},
+
 	{
 		title: "Top 10 Real-World Agentic AI Use Cases with Examples",
 		slug: "agentic-ai-use-cases-real-world-examples",
-		featuredImage: "/assets/img/OmniChannel/instagram-ai-Chatbot.webp",
+		featuredImage: "/assets/blog/Top-10-Real-World-Agentic-AI-Use-Cases.webp",
 		date: "2025-08-06",
 		timeToRead: "10 min read",
 		meta: {
@@ -1995,10 +1995,11 @@ export const blogPosts: BlogPost[] = [
 			</>
 		),
 	},
+
 	{
 		title: "Top Use Cases Driving Online Buyer Journey with AI Chat Agent",
 
-		featuredImage: "/assets/img/OmniChannel/instagram-ai-Chatbot.webp",
+		featuredImage: "/assets/blog/Top-Use-Cases-Driving-Online-Buyer-Journey-with-AI-Chat-Agent.webp",
 		slug: "ai-chat-agent-use-cases-online-buying-journey",
 		date: "2025-08-06",
 		timeToRead: "8 min",
