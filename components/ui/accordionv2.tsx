@@ -28,7 +28,7 @@ function AccordionTriggerV2({
 			<AccordionPrimitive.Trigger
 				data-slot="accordion-trigger"
 				className={cn(
-					"group flex flex-1 cursor-pointer items-start justify-between gap-4 rounded-md py-4 text-left text-base font-medium transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-50",
+					"group flex flex-1 cursor-pointer items-start justify-between gap-4 rounded-md py-4 md:py-6 text-left text-base lg:text-xl font-medium transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-50",
 					className,
 				)}
 				{...props}
@@ -52,7 +52,7 @@ function AccordionContentV2({
 		<AccordionPrimitive.Content
 			data-slot="accordion-content"
 			className={cn(
-				"overflow-hidden text-sm transition-all data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down",
+				"overflow-hidden text-base transition-all data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down",
 				className,
 			)}
 			{...props}

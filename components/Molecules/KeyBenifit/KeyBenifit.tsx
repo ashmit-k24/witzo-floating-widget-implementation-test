@@ -33,7 +33,7 @@ const KeyBenefit: React.FC<KeyBenefitProps> = ({ data }) => {
 			></div>
 			<div className="container">
 				<h2 className="section-title-h2 mb-14 text-midnightBlue text-center">{data.heading || ""}</h2>
-				<div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+				<div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6">
 					{data.features.map(({ icon, title, description }, idx) => (
 						<div
 							key={idx}
@@ -42,16 +42,16 @@ const KeyBenefit: React.FC<KeyBenefitProps> = ({ data }) => {
 									bg-center bg-cover
 									border border-white/40
 									rounded-2xl
-									flex gap-4 sm:gap-7 
+									flex flex-col lg:flex-row gap-4 sm:gap-7 
 									${description ? "items-start" : "items-center"}
 									relative
 									py-5
-									px-4 sm:px-7
+									px-4 lg:px-7
 									overflow-clip`}
 						>
 							<Image src={icon} height={100} width={100} alt={title} className="h-[50px] w-[50px] object-contain" />
 							<div>
-								<h3 className="text-lg md:text-xl text-white">{title || ""}</h3>
+								<h3 className="text-lg lg:text-xl text-white">{title || ""}</h3>
 
 								{description && (
 									<p className="font-[300] text-[16px] leading-[150%] text-white/70 mt-3">{description || ""}</p>

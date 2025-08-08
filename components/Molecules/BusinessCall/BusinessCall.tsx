@@ -5,7 +5,7 @@ import React from "react";
 
 export default function BusinessCall() {
 	return (
-		<section className="relative z-50 pb-30">
+		<section className="relative z-50 pb-20 lg:pb-30">
 			<div
 				className="
 					right-shape w-[240px] md:w-[317px] h-[437px] -z-0 rotate-[45deg] opacity-[0.4]
@@ -21,7 +21,7 @@ export default function BusinessCall() {
 				"
 			></div>
 			<div className="container">
-				<div className="flex flex-col md:flex-row gap-10 md:gap-30">
+				<div className="flex flex-col md:flex-row gap-10 lg:gap-30">
 					<div className="md:w-1/2 my-auto">
 						<h2 className="section-title-h2 text-white">
 							Streamline Business Calls & Customer Support with 24/7 AI Voice Agents
@@ -34,7 +34,7 @@ export default function BusinessCall() {
 						</p>
 						<AnimatedButton variant="filled">Get in touch</AnimatedButton>
 					</div>
-					<div className="md:w-1/2">
+					<div className="md:w-1/2 sticky top-10">
 						<Image
 							src={IMAGE_URLS.STREAMLINE_BUSINESS}
 							width={600}

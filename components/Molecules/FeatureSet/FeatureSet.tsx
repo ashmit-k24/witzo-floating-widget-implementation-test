@@ -77,8 +77,10 @@ const FeatureSet: React.FC<FeatureSetProps> = ({ data }) => {
 						loop
 						onSwiper={setSwiperInstance}
 						breakpoints={{
-							768: { slidesPerView: 2, spaceBetween: 30 },
-							1024: { slidesPerView: 4, spaceBetween: 40 },
+							0: { slidesPerView: 1 },
+							640: { slidesPerView: 2 },
+							1024: { slidesPerView: 3, pagination: false },
+							1280: { slidesPerView: 4, pagination: false },
 						}}
 						className="!pb-10 sm:!pb-20"
 					>

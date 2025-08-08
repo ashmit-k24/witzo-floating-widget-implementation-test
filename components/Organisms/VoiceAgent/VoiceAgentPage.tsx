@@ -8,7 +8,6 @@ import OurProcess from "@/components/Molecules/OurProcess/OurProcess";
 import StrugglingWithSlowSupport from "@/components/Molecules/StrugglingWithSlowSupport/StrugglingWithSlowSupport";
 import VoiceAgentBannerSection from "@/components/Molecules/VoiceAgent/VoiceAgentBannerSection";
 import WhyChoose from "@/components/Molecules/WhyChoose/WhyChoose";
-import WhyChooseMobile from "@/components/Molecules/WhyChoose/WhyChooseMobile";
 import { BuiltToPerformContent } from "@/data/content/VoiceAgent/BuiltToPerform";
 import { VoiceAgentFaqs } from "@/data/content/VoiceAgent/Faqs";
 import { featuresData } from "@/data/content/VoiceAgent/FeatureSet";
@@ -37,17 +36,13 @@ const VoiceAgentPage = () => {
 
 			<div className="overflow-hidden">
 				<OurProcess data={OurProcessContent} />
-				{/* <OmnichannelAI data={OmniChannelcards} /> */}
 			</div>
 
 			<div className="mt-[-120px]">
 				<Industry data={IndustryProps} />
 			</div>
 
-			{/* <OurProcedure data={procedureSteps} /> */}
-
 			<WhyChoose data={WhyChooseProps} />
-			<WhyChooseMobile data={WhyChooseProps} />
 
 			<Faq data={VoiceAgentFaqs} />
 		</>

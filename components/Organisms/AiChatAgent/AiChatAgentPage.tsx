@@ -8,6 +8,7 @@ import StrugglingWithSlowSupport from "@/components/Molecules/StrugglingWithSlow
 import VoiceAgentBannerSection from "@/components/Molecules/VoiceAgent/VoiceAgentBannerSection";
 import WhyChoose from "@/components/Molecules/WhyChoose/WhyChoose";
 import YourNeed from "@/components/Molecules/YourNeeds/YourNeed";
+import YourNeedMobile from "@/components/Molecules/YourNeeds/YourNeedMobile";
 import { BuiltToPerformContent } from "@/data/content/AiChatAgent/BuiltToPerform";
 import { VoiceAgentFaqs } from "@/data/content/AiChatAgent/Faqs";
 import { featuresData } from "@/data/content/AiChatAgent/FeatureSet";
@@ -36,21 +37,20 @@ const AiChatAgentPage = () => {
 			<div className="overflow-hidden">
 				<OmnichannelAI data={OmniChannelcards} />
 			</div>
-			{/* <div className="overflow-hidden">
-				<div className="-mt-10">
-					<OurProcess data={OurProcessContent} />
-				</div>
-			</div> */}
+
 			<YourNeed data={YourNeedContent} />
+			<YourNeedMobile data={YourNeedContent} />
 
 			<Industry data={IndustryProps} />
 			<FeatureSet data={featuresData} />
-			{/* <OurProcedure data={procedureSteps} />	 */}
+
 			<div className="sec-padding !pb-0">
 				<WhyChoose data={WhyChooseProps} />
 			</div>
 
-			<Faq data={VoiceAgentFaqs} />
+			<div className="mt-14 md:mt-0">
+				<Faq data={VoiceAgentFaqs} />
+			</div>
 		</>
 	);
 };

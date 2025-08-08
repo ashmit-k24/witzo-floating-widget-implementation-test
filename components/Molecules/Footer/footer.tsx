@@ -39,7 +39,7 @@ export default function Footer() {
 			<div className="container">
 				<main className="text-white mx-auto w-full">
 					<div className="flex justify-center items-center  w-full mb-10">
-						<div className="w-[60px] md:w-[300px] flex items-center">
+						<div className="w-[60px] md:w-[150px] lg:w-[300px] flex items-center">
 							<div className="w-full h-[1px] bg-gradient-to-r from-transparent via-white to-white" />
 							<div className="w-3 h-3 bg-white rounded-full flex-shrink-0" />
 						</div>
@@ -52,7 +52,7 @@ export default function Footer() {
 							</div>
 						</div>
 
-						<div className="w-[60px] md:w-[300px] flex items-center">
+						<div className="w-[60px] md:w-[150px] lg:w-[300px]  flex items-center">
 							<div className="w-3 h-3 bg-white rounded-full flex-shrink-0" />
 							<div className="w-full h-[1px] bg-gradient-to-l from-transparent via-white to-white" />
 						</div>
@@ -81,7 +81,7 @@ export default function Footer() {
 							  pointer-events-none select-none top-[5%] opacity-20 left-1/2 transform -translate-x-1/2 md:-translate-y-1/2"
 						/>
 
-						<div className="relative z-10 flex flex-col md:flex-row justify-between gap-12">
+						<div className="relative z-10 flex flex-col md:flex-row justify-between gap-5 lg:gap-12">
 							<div className="max-w-sm">
 								<div className="flex items-center mb-4">
 									<Lottie
@@ -100,7 +100,7 @@ export default function Footer() {
 								</p>
 							</div>
 
-							<div className="flex flex-row gap-4 flex-wrap justify-between sm:gap-10 lg:gap-20 ">
+							<div className="flex flex-row gap-4 flex-wrap justify-between sm:gap-10 md:gap-7 lg:gap-20 ">
 								<div>
 									<h3 className="mb-4 text-lg md:text-xl font-normal text-white">Company</h3>
 									<ul className="space-y-2">
