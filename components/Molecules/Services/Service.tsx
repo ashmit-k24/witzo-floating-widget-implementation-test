@@ -146,7 +146,7 @@ export default function Service() {
 								height={53}
 								width={53}
 								alt=""
-								className="ml-auto w-[53px] h-[53px] object-contain"
+								className="md:ml-auto mb-6 md:mb-0 w-[53px] h-[53px] object-contain"
 							/>
 							<h3 className="text-midnightBlue text-xl font-semibold font-nunito leading-[23px]">{service.title}</h3>
 							<p className="text-[#4c4c4c] text-sm mt-[6px]">{service.description}</p>
