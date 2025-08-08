@@ -2,7 +2,6 @@ import React from "react";
 import Image from "next/image";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import WhyChooseMobile from "./WhyChooseMobile";
-import { cn } from "@/lib/utils";
 
 interface WhyChooseProps {
 	data: {
@@ -16,8 +15,6 @@ const WhyChoose: React.FC<WhyChooseProps> = ({ data, customPadding }) => {
 	const firstGridFeatures = data.card.slice(0, 3);
 	const secondGridFeatures = data.card.slice(3, 7);
 	const thirdGridFeatures = data.card.slice(7, 10);
-
-	console.log(customPadding, "customPadding");
 
 	return (
 		<section className={`why-choose relative md:overflow-hidden sec-padding !pt-0 ${customPadding}`}>
