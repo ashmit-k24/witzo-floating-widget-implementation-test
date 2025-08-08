@@ -41,7 +41,7 @@ export const WhyChooseProps = {
 			title: "Seamless Live Agent Transfer",
 			description:
 				"When human support is needed, AI agents pass the conversation—along with full context—to your internal team without disruption.",
-			icon: "/assets/icons/Why-Choose-Witzo-for-AI-Chat-Agent-Development/Captures leads 247.svg",
+			icon: "/assets/icons/Why-Choose-Witzo-for-AI-Chat-Agent-Development/Seamless Live Agent Transfer (2).svg",
 		},
 		{
 			title: "Customizable for Every Industry",
