@@ -30,7 +30,7 @@ export default function TrustedBy() {
 							<div className="w-full h-[1px] md:h-[1px] bg-gradient-to-l from-transparent via-midnightBlue to-midnightBlue"></div>
 						</div>
 					</div>
-					<div className="flex flex-col md:flex-row gap-14 md:justify-between md:py-10 md:px-6">
+					<div className="flex flex-col md:flex-row gap-1 md:gap-14 md:justify-between md:py-10 md:px-6">
 						<div className="md:w-1/2 my-auto">
 							<h4 className="section-title-h2 text-midnightBlue capitalize mt-5">Trusted by beta testers</h4>
 							<p className="text-midnightBlue mt-3">
@@ -47,7 +47,7 @@ export default function TrustedBy() {
 								alt=""
 								height={318}
 								width={518}
-								className="h-auto w-auto mt-10 md:mt-0 ml-auto object-cover rounded-[24px]"
+								className="h-auto w-auto mt-10 md:mt-0 md:ml-auto object-cover rounded-[24px]"
 							/>
 						</div>
 					</div>

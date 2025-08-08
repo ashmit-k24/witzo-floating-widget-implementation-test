@@ -160,7 +160,7 @@ const Industry: React.FC<IndustryProps> = ({ data }) => {
 						</SwiperSlide>
 					))}
 
-					<div className="swiper-pagination block md:hidden" />
+					<div className="swiper-pagination block md:hidden relative -mb-1" />
 				</Swiper>
 			</div>
 		</section>

@@ -100,7 +100,7 @@ export default function Footer() {
 								</p>
 							</div>
 
-							<div className="flex flex-row gap-0 justify-between sm:gap-20 ">
+							<div className="flex flex-row gap-4 flex-wrap justify-between sm:gap-10 lg:gap-20 ">
 								<div>
 									<h3 className="mb-4 text-lg md:text-xl font-normal text-white">Company</h3>
 									<ul className="space-y-2">
