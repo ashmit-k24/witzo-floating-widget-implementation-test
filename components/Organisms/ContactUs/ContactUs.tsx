@@ -65,8 +65,8 @@ const ContactPage = () => {
 								{/* Shine effect */}
 								<div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
 
-								<div className="relative p-8 flex items-center space-x-6">
-									<div className="flex-shrink-0">
+								<div className="relative p-8 flex flex-col md:flex-row md:items-center space-x-6">
+									<div className="flex-shrink-0 mb-6 md:mb-0">
 										<div
 											className={`w-16 h-16 bg-gradient-to-r ${section.gradient} rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:rotate-12 transition-all duration-500 shadow-lg`}
 										>
@@ -127,91 +127,6 @@ const ContactPage = () => {
 					<p className="text-gray-600 mt-4 text-lg">We typically respond within 24 hours</p>
 				</div>
 			</div>
-
-			<style>{`
-				@keyframes float-1 {
-					0%,
-					100% {
-						transform: translateY(0px) rotate(0deg);
-					}
-					50% {
-						transform: translateY(-20px) rotate(180deg);
-					}
-				}
-
-				@keyframes float-2 {
-					0%,
-					100% {
-						transform: translateY(0px) rotate(0deg);
-					}
-					50% {
-						transform: translateY(-25px) rotate(-180deg);
-					}
-				}
-
-				@keyframes float-3 {
-					0%,
-					100% {
-						transform: translateY(0px) rotate(0deg);
-					}
-					50% {
-						transform: translateY(-15px) rotate(360deg);
-					}
-				}
-
-				@keyframes twinkle {
-					0%,
-					100% {
-						opacity: 0.3;
-						transform: scale(1);
-					}
-					50% {
-						opacity: 1;
-						transform: scale(1.5);
-					}
-				}
-
-				@keyframes spin-slow {
-					from {
-						transform: rotate(0deg);
-					}
-					to {
-						transform: rotate(360deg);
-					}
-				}
-
-				.animate-float-1 {
-					animation: float-1 6s ease-in-out infinite;
-				}
-
-				.animate-float-2 {
-					animation: float-2 8s ease-in-out infinite;
-				}
-
-				.animate-float-3 {
-					animation: float-3 10s ease-in-out infinite;
-				}
-
-				.animate-twinkle {
-					animation: twinkle 2s ease-in-out infinite;
-				}
-
-				.animate-spin-slow {
-					animation: spin-slow 3s linear infinite;
-				}
-
-				.delay-100 {
-					animation-delay: 0.1s;
-				}
-
-				.delay-200 {
-					animation-delay: 0.2s;
-				}
-
-				.delay-300 {
-					animation-delay: 0.3s;
-				}
-			`}</style>
 		</div>
 	);
 };
