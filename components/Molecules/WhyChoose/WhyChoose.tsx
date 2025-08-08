@@ -2,7 +2,6 @@ import React from "react";
 import Image from "next/image";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import WhyChooseMobile from "./WhyChooseMobile";
-import { cn } from "@/lib/utils";
 
 interface WhyChooseProps {
 	data: {
