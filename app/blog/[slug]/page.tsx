@@ -15,8 +15,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 	const blogData = UseBlogDetail(slug);
 	const blogMeta = blogData?.meta;
 
-	console.log(blogMeta, "blogMeta");
-
 	return getMetatags(blogMeta, baseUrl);
 }
 
