@@ -19,9 +19,9 @@ const BlogCard: React.FC<BlogCardProps> = ({ title, featuredImage, slug, timeToR
 					<Image
 						src={featuredImage}
 						width={350}
-						height={200}
+						height={500}
 						alt={title}
-						className="h-auto max-h-[250px] w-full object-cover group-hover:scale-105 transition-all duration-700"
+						className="h-auto max-h-[300px] md:max-h-[384px] w-full object-cover group-hover:scale-105 transition-all duration-700"
 					/>
 				</div>
 				<h3 className="text-xl font-semibold mt-4 text-black group-hover:underline">{title}</h3>

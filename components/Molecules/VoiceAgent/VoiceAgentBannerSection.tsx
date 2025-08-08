@@ -48,12 +48,12 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 			<div className="container">
 				<div className="flex  flex-wrap lg:flex-nowrap gap-10 lg:gap-16">
 					<div className="w-full lg:w-7/12">
-						<div className="content pt-10 md:pt-20 lg:pt-16">
+						<div className="content pt-10 md:pt-10 lg:pt-16">
 							<Lottie
 								loop
 								animationData={ChatAgent}
 								play
-								className="h-[121px] w-[121px] object-contain p-4 transition"
+								className="h-[121px] w-[121px] object-contain py-4 md:p-4 transition"
 							/>
 							<h1 className="text-white text-3xl font-bold mb-2 ">{data?.heading}</h1>
 							<p className="text-white">{data?.description}</p>

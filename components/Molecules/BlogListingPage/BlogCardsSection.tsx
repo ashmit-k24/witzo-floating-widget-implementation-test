@@ -54,11 +54,11 @@ const BlogCardsSection: React.FC<BlogCardsSectionProps> = ({ data }) => {
 	return (
 		<section ref={sectionRef} className="BlogCardsSection sec-padding">
 			<div className="container">
-				<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-10 mb-12">
+				<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-12">
 					{isPending
 						? Array.from({ length: ITEMS_PER_PAGE }).map((_, index) => (
 								<div key={index} className="flex flex-col gap-4 min-h-[320px]">
-									<Skeleton className="w-full h-[250px] rounded-lg" />
+									<Skeleton className="w-full h-[384px] rounded-lg" />
 									<Skeleton className="h-8 mt-4 w-3/4" />
 									<Skeleton className="h-4 w-full" />
 									<Skeleton className="h-4 w-5/6" />

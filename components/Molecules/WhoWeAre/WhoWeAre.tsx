@@ -63,11 +63,11 @@ export default function WhoWeAre() {
 				</div>
 
 				{/* Stats grid: observe via statsRef */}
-				<div ref={statsRef} className="mt-20 grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
+				<div ref={statsRef} className="mt-20 grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-9 xl:gap-8 text-center">
 					{stats.map((stat, idx) => (
 						<div key={idx}>
 							<h3
-								className="text-5xl lg:text-6xl xl:text-7xl  font-normal w-fit mx-auto uppercase bg-clip-text text-transparent"
+								className="text-5xl flex flex-col  lg:block gap-4 md:gap-0 lg:text-6xl xl:text-7xl  font-normal w-fit mx-auto uppercase bg-clip-text text-transparent"
 								style={{
 									backgroundImage:
 										"linear-gradient(292.01deg, #F9DAC3 3.52%, #FE4D3A 25.14%, #BD23A1 46.34%, #7908FB 69.99%, #471791 88.35%)",
@@ -81,7 +81,7 @@ export default function WhoWeAre() {
 									)}
 								</span>
 								<br />
-								<span className="text-base xl:text-lg font-medium text-white">{stat.description}</span>
+								<span className="text-base xl:text-lg font-medium  text-white">{stat.description}</span>
 							</h3>
 						</div>
 					))}

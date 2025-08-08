@@ -101,8 +101,10 @@ const Industry: React.FC<IndustryProps> = ({ data }) => {
 					loop
 					speed={400}
 					breakpoints={{
+						0: { slidesPerView: 1 },
 						640: { slidesPerView: 2 },
-						1024: { slidesPerView: 4, pagination: false },
+						1024: { slidesPerView: 3, pagination: false },
+						1280: { slidesPerView: 4, pagination: false },
 					}}
 					pagination={{ clickable: true, el: ".swiper-pagination" }}
 					onSwiper={setSwiperInstance}
@@ -160,7 +162,7 @@ const Industry: React.FC<IndustryProps> = ({ data }) => {
 						</SwiperSlide>
 					))}
 
-					<div className="swiper-pagination block md:hidden" />
+					<div className="swiper-pagination block md:hidden relative -mb-1" />
 				</Swiper>
 			</div>
 		</section>

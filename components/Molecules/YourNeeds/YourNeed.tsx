@@ -30,7 +30,7 @@ const YourNeed: React.FC<YourNeedProps> = ({ data }) => {
 
 	return (
 		<section
-			className="sec-padding bg-cover bg-center relative"
+			className="sec-padding bg-cover bg-center hidden xl:block relative"
 			style={{ backgroundImage: "url('/assets/Benefits-bg.webp')" }}
 		>
 			<div className="container">

@@ -53,7 +53,7 @@ export enum IMAGE_URLS {
 	GLITCH_BG = "/assets/glitch-bg.svg",
 	BIRTH_OF_WITZO = "/assets/bithofwitzo.webp",
 	OUR_SOLUTIONS = "/assets/Our-Solutions.webp",
-	VIDEO = "/assets/video.webp",
+	VIDEO = "/assets/Trust-By-beta-Testers.webp",
 
 	// logo
 	BRITISH_LOGO = "/assets/logo/British_Council_logo.png",

@@ -71,7 +71,7 @@ const StrugglingWithSlowSupport: React.FC<StrugglingWithSlowSupportProps> = ({ d
 					{cards.map((item, index) => (
 						<div key={index} className="card px-6 sm:px-0 text-white w-full min-w-[340px] sm:max-w-[270px]">
 							<Image src={item.icon} width={60} height={60} alt={item.title} />
-							<h3 className="font-semibold text-[24px] leading-[1.3] mt-4">{item.title}</h3>
+							<h3 className="font-semibold text-[20px] lg:text-[24px] leading-[1.3] mt-4">{item.title}</h3>
 							<p className="font-[300] text-white/90 text-[16px] leading-[20px] mt-4">{item.description}</p>
 						</div>
 					))}

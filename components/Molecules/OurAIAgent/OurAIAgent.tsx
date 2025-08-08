@@ -18,7 +18,7 @@ const demoCards = [
 
 export default function OurAIAgent() {
 	return (
-		<section className="w-full py-16 bg-white relative md:overflow-hidden">
+		<section className="w-full sec-padding !pt-0 bg-white relative md:overflow-hidden">
 			<div
 				className="
 					right-shape w-[187px] h-[489px] -z-0 rotate-[45deg] opacity-[0.4]
@@ -33,15 +33,16 @@ export default function OurAIAgent() {
 				bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
 				"
 			></div>
-			<div className="text-center mb-12">
-				<p className="text-base font-semibold bg-clip-text uppercase text-transparent bg-[linear-gradient(0deg,#F9DAC3_-5.59%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)]">
-					Our AI Agent
-				</p>
-				<h2 className="section-title-h2 text-center max-w-3xl mx-auto mb-3 mt-3">
-					Live AI Product Demos You Can Interact With Right Now
-				</h2>
+			<div className="container">
+				<div className="text-center mb-12">
+					<p className="text-base font-semibold bg-clip-text uppercase text-transparent bg-[linear-gradient(0deg,#F9DAC3_-5.59%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)]">
+						Our AI Agent
+					</p>
+					<h2 className="section-title-h2 text-center max-w-3xl mx-auto mb-3 mt-3">
+						Live AI Product Demos You Can Interact With Right Now
+					</h2>
+				</div>
 			</div>
-
 			<div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-6 z-30">
 				{demoCards.map((card, idx) => (
 					<div key={idx} className="rounded-xl overflow-hidden bg-white shadow-2xl">
@@ -64,8 +65,8 @@ export default function OurAIAgent() {
 							<h3 className="text-[24px] md:text-[28px] xl:text-[32px] font-normal mb-4 leading-[130%]">
 								{card.title}
 							</h3>
-							<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-								<p className="md:text-sm w-[100%] md:w-[60%]">{card.description || ""}</p>
+							<div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+								<p className="md:text-sm w-[100%] lg:w-[60%]">{card.description || ""}</p>
 								<AnimatedButton href="/contact-us" variant="gradient" className="mt-2 md:mt-0 shrink-0">
 									Build for me
 								</AnimatedButton>

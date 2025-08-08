@@ -1,7 +1,7 @@
 export const StrugglingWithSlowSupportContent = {
-	heading: "Struggling With Slow Support, Missed Leads, and High Costs? Our AI Chat Agents Fix's",
+	heading: "Struggling With Slow Support, Missed Leads, and High Costs? Our AI Chat Agents Fix",
 	button: {
-		label: "Our AI Chat Agents Fix's",
+		label: "Our AI Chat Agents Fix",
 	},
 	cards: [
 		{
