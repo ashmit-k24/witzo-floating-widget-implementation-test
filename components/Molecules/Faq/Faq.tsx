@@ -1,4 +1,4 @@
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { AccordionV2, AccordionItemV2, AccordionTriggerV2, AccordionContentV2 } from "@/components/ui/accordionv2";
 
 export interface FaqItem {
 	value: string;
@@ -8,11 +8,12 @@ export interface FaqItem {
 
 interface FaqProps {
 	data: FaqItem[];
+	customPadding?: string;
 }
 
-const Faq: React.FC<FaqProps> = ({ data }) => {
+const Faq: React.FC<FaqProps> = ({ data, customPadding = "!pt-0" }) => {
 	return (
-		<section className="sec-padding relative">
+		<section className={`sec-padding relative ${customPadding}`}>
 			<div className="container">
 				<p
 					className="
@@ -33,18 +34,14 @@ const Faq: React.FC<FaqProps> = ({ data }) => {
 				>
 					Frequently Asked Questions ?
 				</h2>
-				<Accordion type="single" collapsible defaultValue="item-2" className="w-full">
-					{data.map(({ value, question, answer }: { value: string; question: string; answer: string }) => (
-						<AccordionItem className="py-2 md:py-5 px-2 md:px-3" value={value} key={value}>
-							<AccordionTrigger className="text-lg cursor-pointer md:text-xl xl:text-2xl font-normal leading-[130%] text-[#1E1E1E]">
-								{question}
-							</AccordionTrigger>
-							<AccordionContent className="flex flex-col gap-4 text-balance text-lg font-normal text-[#4C4C4C]">
-								{answer}
-							</AccordionContent>
-						</AccordionItem>
+				<AccordionV2 type="single" collapsible className="w-full">
+					{data.map(({ value, question, answer }) => (
+						<AccordionItemV2 value={value} key={value}>
+							<AccordionTriggerV2>{question}</AccordionTriggerV2>
+							<AccordionContentV2>{answer}</AccordionContentV2>
+						</AccordionItemV2>
 					))}
-				</Accordion>
+				</AccordionV2>
 			</div>
 		</section>
 	);
