@@ -56,7 +56,7 @@ export default function Navbar() {
 			const timeout = setTimeout(() => setShowMenu(false), 300); // match duration
 			return () => clearTimeout(timeout);
 		}
-	}, [isMenuOpen]);
+	}, [isMenuOpen, showMenu]);
 	return (
 		<div className="container fixed top-4 left-1/2 -translate-x-1/2 z-[999999]">
 			<div
