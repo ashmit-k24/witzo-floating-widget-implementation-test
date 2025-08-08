@@ -62,9 +62,6 @@ const YourNeedMobile: React.FC<YourNeedMobileProps> = ({ data }) => {
 						prevEl: prevRef.current!,
 						nextEl: nextRef.current!,
 					}}
-					pagination={{
-						clickable: false,
-					}}
 					breakpoints={{
 						640: { slidesPerView: 1 },
 						768: { slidesPerView: 2 },

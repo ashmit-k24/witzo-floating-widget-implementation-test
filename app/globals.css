@@ -639,3 +639,8 @@ h1 {
 .rfm-child {
 	margin-right: 16px !important;
 }
+
+.swiper-horizontal > .swiper-pagination-bullets .swiper-pagination-bullet,
+.swiper-pagination-horizontal.swiper-pagination-bullets .swiper-pagination-bullet {
+	transition: all 0.5s !important;
+}

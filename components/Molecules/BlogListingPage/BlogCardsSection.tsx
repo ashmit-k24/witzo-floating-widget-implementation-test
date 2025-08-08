@@ -58,7 +58,7 @@ const BlogCardsSection: React.FC<BlogCardsSectionProps> = ({ data }) => {
 					{isPending
 						? Array.from({ length: ITEMS_PER_PAGE }).map((_, index) => (
 								<div key={index} className="flex flex-col gap-4 min-h-[320px]">
-									<Skeleton className="w-full h-[384px] rounded-lg" />
+									<Skeleton className="w-full h-[300px] md:h-[384px] rounded-lg" />
 									<Skeleton className="h-8 mt-4 w-3/4" />
 									<Skeleton className="h-4 w-full" />
 									<Skeleton className="h-4 w-5/6" />

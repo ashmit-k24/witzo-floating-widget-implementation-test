@@ -65,7 +65,7 @@ const BuiltToPerform: React.FC<BuiltToPerformProps> = ({ data }) => {
 									{hasCounted && num > 0 ? <CountUp start={0} end={num} suffix={suffix} duration={2} /> : item.value}{" "}
 									<br />
 									<p
-										className="text-[#8F8F8F] h-[50px] mt-5 px-4 leading-[130%] text-center text-base md:text-[18px] font-medium tracking-[-0.01em]"
+										className="text-[#8F8F8F] h-[50px] mt-2 md:mt-5 px-4 leading-[130%] text-center text-base md:text-[18px] font-medium tracking-[-0.01em]"
 										dangerouslySetInnerHTML={{ __html: item.label }}
 									/>
 								</h3>
