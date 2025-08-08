@@ -8,11 +8,12 @@ export interface FaqItem {
 
 interface FaqProps {
 	data: FaqItem[];
+	customPadding?: string;
 }
 
-const Faq: React.FC<FaqProps> = ({ data }) => {
+const Faq: React.FC<FaqProps> = ({ data, customPadding = "!pt-0" }) => {
 	return (
-		<section className="sec-padding relative">
+		<section className={`sec-padding relative ${customPadding}`}>
 			<div className="container">
 				<p
 					className="

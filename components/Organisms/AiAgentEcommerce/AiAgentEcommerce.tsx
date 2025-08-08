@@ -26,7 +26,7 @@ export default function AiAgentEcommerce() {
 				</div>
 			</div>
 			<div className="sec-padding pb-0">
-				<WhyChoose data={WhyChooseProps} />
+				<WhyChoose data={WhyChooseProps} customPadding={"!pb-0"} />
 			</div>
 
 			<div className="overflow-hidden -mt-20">
@@ -36,7 +36,7 @@ export default function AiAgentEcommerce() {
 
 			<YourNeed data={YourNeedContent} />
 
-			<Faq data={EcommerceFaqs} />
+			<Faq data={EcommerceFaqs} customPadding={""} />
 		</>
 	);
 }

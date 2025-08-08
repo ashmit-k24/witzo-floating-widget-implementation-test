@@ -5,7 +5,7 @@ import React from "react";
 
 export default function TrustedBy() {
 	return (
-		<section className="sec-padding">
+		<section className="TrustedBy sec-padding !pt-0">
 			<div className="container">
 				<div className="flex flex-col border p-5 md:p-8 border-midnightBlue/50 rounded-2xl md:rounded-3xl border-t-0">
 					<div className="flex -mt-[36px] md:-mt-[56px]">

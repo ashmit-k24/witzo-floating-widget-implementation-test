@@ -18,7 +18,7 @@ const demoCards = [
 
 export default function OurAIAgent() {
 	return (
-		<section className="w-full py-16 bg-white relative md:overflow-hidden">
+		<section className="w-full sec-padding !pt-0 bg-white relative md:overflow-hidden">
 			<div
 				className="
 					right-shape w-[187px] h-[489px] -z-0 rotate-[45deg] opacity-[0.4]

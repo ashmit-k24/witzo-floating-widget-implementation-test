@@ -2,21 +2,25 @@ import React from "react";
 import Image from "next/image";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import WhyChooseMobile from "./WhyChooseMobile";
+import { cn } from "@/lib/utils";
 
 interface WhyChooseProps {
 	data: {
 		Heading: string;
 		card: { title: string; description: string; icon?: string }[];
 	};
+	customPadding?: string;
 }
 
-const WhyChoose: React.FC<WhyChooseProps> = ({ data }) => {
+const WhyChoose: React.FC<WhyChooseProps> = ({ data, customPadding }) => {
 	const firstGridFeatures = data.card.slice(0, 3);
 	const secondGridFeatures = data.card.slice(3, 7);
 	const thirdGridFeatures = data.card.slice(7, 10);
 
+	console.log(customPadding, "customPadding");
+
 	return (
-		<section className="why-choose relative md:overflow-hidden">
+		<section className={`why-choose relative md:overflow-hidden sec-padding !pt-0 ${customPadding}`}>
 			{/* Gradient Shapes */}
 			<div className="right-shape w-[187px] h-[707px] -z-0 rotate-[45deg] opacity-[0.4] absolute -left-[12%] -top-[10%] md:top-[20%] blur-[100px] hidden xl:block bg-[linear-gradient(180.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]" />
 			<div className="right-shape w-[217px] h-[707px] z-0 rotate-[45deg] opacity-[0.4] absolute -right-[12%] top-[80%] md:top-[10%] blur-[100px] hidden xl:block bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]" />
