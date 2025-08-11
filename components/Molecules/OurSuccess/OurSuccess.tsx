@@ -33,7 +33,7 @@ export default function OurSuccess() {
          bg-[url('/assets/glitch-bg.svg')] bg-center bg-repeat bg-contain"
 		>
 			<div className="container">
-				<div className="flex md:max-w-[500px] mx-auto">
+				<div className="flex md:max-w-[500px] justify-center mx-auto">
 					<div className="w-[80px] md:w-[130px] flex items-center">
 						<div className="w-full h-[1px] md:h-[2px] bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB]"></div>
 						<div className="w-3 h-3 bg-midnightBlue rounded-full flex-shrink-0"></div>
