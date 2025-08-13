@@ -18,7 +18,7 @@ const demoCards = [
 
 export default function OurAIAgent() {
 	return (
-		<section className="w-full sec-padding !pt-0 bg-white relative md:overflow-hidden">
+		<section className="w-full sec-padding lg:!pt-0 bg-white relative md:overflow-hidden">
 			<div
 				className="
 					right-shape w-[187px] h-[489px] -z-0 rotate-[45deg] opacity-[0.4]
@@ -52,7 +52,7 @@ export default function OurAIAgent() {
 								alt={card.title}
 								height={315}
 								width={630}
-								className="w-full h-auto object-cover"
+								className="w-full h-[300px] md:h-auto object-cover"
 							/>
 							<div className="absolute top-4 left-4 p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
 								<button className="bg-[#230B40] text-white px-8 py-[5px] rounded-full font-normal text-sm hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform  w-full">
@@ -66,7 +66,7 @@ export default function OurAIAgent() {
 								{card.title}
 							</h3>
 							<div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-								<p className="md:text-sm w-[100%] lg:w-[60%]">{card.description || ""}</p>
+								<p className=" w-[100%] text-content-body-text lg:w-[60%]">{card.description || ""}</p>
 								<AnimatedButton href="/contact-us" variant="gradient" className="mt-2 md:mt-0 shrink-0">
 									Build for me
 								</AnimatedButton>

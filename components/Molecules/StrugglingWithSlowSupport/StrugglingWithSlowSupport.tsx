@@ -67,12 +67,12 @@ const StrugglingWithSlowSupport: React.FC<StrugglingWithSlowSupportProps> = ({ d
 					)}
 				</div>
 
-				<div className="flex overflow-x-scroll sm:overflow-x-visible pb-10 sm:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-[24px] sm:gap-x-[60px] md:gap-x-[80px] lg:gap-x-[100px] gap-y-[60px] pt-15 xl:w-11/12 mx-auto place-items-center">
+				<div className="flex overflow-x-scroll sm:overflow-x-visible pb-10 sm:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-[24px] sm:gap-x-[60px] md:gap-x-[80px] lg:gap-x-[100px] gap-y-[60px] pt-15 xl:w-11/12 mx-auto ">
 					{cards.map((item, index) => (
 						<div key={index} className="card px-6 sm:px-0 text-white w-full min-w-[340px] sm:max-w-[270px]">
 							<Image src={item.icon} width={60} height={60} alt={item.title} />
 							<h3 className="font-semibold text-[20px] lg:text-[24px] leading-[1.3] mt-4">{item.title}</h3>
-							<p className="font-[300] text-white/90 text-[16px] leading-[20px] mt-4">{item.description}</p>
+							<p className="font-[300] text-white/90 text-base mt-4">{item.description || ""}</p>
 						</div>
 					))}
 				</div>

@@ -5,7 +5,7 @@ import React from "react";
 
 export default function TrustedBy() {
 	return (
-		<section className="TrustedBy sec-padding !pt-0">
+		<section className="TrustedBy sec-padding !pt-0 mt-10 md:mt-0">
 			<div className="container">
 				<div className="flex flex-col border p-5 md:p-8 border-midnightBlue/50 rounded-2xl md:rounded-3xl border-t-0">
 					<div className="flex -mt-[36px] md:-mt-[56px]">
@@ -33,9 +33,10 @@ export default function TrustedBy() {
 					<div className="flex flex-col md:flex-row gap-1 md:gap-14 md:justify-between md:py-10 md:px-6">
 						<div className="md:w-1/2 my-auto">
 							<h4 className="section-title-h2 text-midnightBlue capitalize mt-5">Trusted by beta testers</h4>
-							<p className="text-midnightBlue mt-3">
+							<p className="text-content-body-text mt-3">
 								Witzo builds AI agents that automatically generate leads, book appointments, and send emails. Ready to
-								improve your business efficiency? Contact us today!
+								improve your business efficiency?
+								<br /> <b>Contact us today!</b>
 							</p>
 							<AnimatedButton href="/contact-us" variant="gradient" className="mt-10 ">
 								Book Demo

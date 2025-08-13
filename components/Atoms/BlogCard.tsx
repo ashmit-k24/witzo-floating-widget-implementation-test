@@ -25,7 +25,7 @@ const BlogCard: React.FC<BlogCardProps> = ({ title, featuredImage, slug, timeToR
 					/>
 				</div>
 				<h3 className="text-xl font-semibold mt-4 text-black group-hover:underline">{title}</h3>
-				<p className="text-gray-600 mt-2 line-clamp-2">{description}</p>
+				<p className="text-content-body-text mt-2 line-clamp-2">{description}</p>
 			</Link>
 			<p className="text-sm text-gray-500 font-medium mt-4">
 				{timeToRead} |{" "}

@@ -155,7 +155,7 @@ export default function Navbar() {
 							className={`block w-5 h-[1px] mb-[5px] transition-opacity ${isWhiteBg ? "bg-black" : "bg-white"} ${isMenuOpen ? "opacity-0" : ""}`}
 						></span>
 						<span
-							className={`block w-6 h-[1px] transition-transform ${isWhiteBg ? "bg-black" : "bg-white"} ${isMenuOpen ? "-rotate-45 -translate-y-1" : ""}`}
+							className={`block w-6 h-[1px] transition-transform ${isWhiteBg ? "bg-black" : "bg-white"} ${isMenuOpen ? "-rotate-45 -translate-y-1.5" : ""}`}
 						></span>
 					</button>
 				</div>
@@ -204,7 +204,7 @@ export default function Navbar() {
 									)}
 									{idx !== navLinks.length - 1 && (
 										<div
-											className={`my-1 h-px w-[70%] ${isWhiteBg ? "bg-gradient-to-r from-black/30 to-transparent" : "bg-gradient-to-r from-white/50 to-transparent"}`}
+											className={`my-1 h-px w-[70%] ${isWhiteBg ? "bg-gradient-to-r from-black/30 to-transparent " : "bg-gradient-to-r from-white/50 to-transparent "}`}
 										/>
 									)}
 								</li>
@@ -215,7 +215,11 @@ export default function Navbar() {
 							<AnimatedButton href="/contact-us" variant="filled">
 								Request for Demo
 							</AnimatedButton>
-							<AnimatedButton href="/contact-us" variant="outline" className={isWhiteBg ? "!bg-black !text-white" : ""}>
+							<AnimatedButton
+								href="/contact-us"
+								variant="outline"
+								className={isWhiteBg ? "!bg-black !text-white w-[191px] justify-center" : "w-[191px] justify-center"}
+							>
 								Contact us
 							</AnimatedButton>
 						</div>

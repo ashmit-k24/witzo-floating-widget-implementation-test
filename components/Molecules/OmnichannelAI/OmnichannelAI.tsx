@@ -55,7 +55,7 @@ const OmnichannelAI: React.FC<OmnichannelAIProps> = ({ data }) => {
 										className="mb-4 rounded-lg w-full"
 									/>
 									<h3 className="text-[24px] font-nunito font-semibold mb-4 leading-[28px]">{card.title}</h3>
-									{card.desc && <p className="font-[300] text-[16px] text-[#71717A]">{card.desc}</p>}
+									{card.desc && <p className="font-[300] text-[16px] text-content-body-text">{card.desc}</p>}
 								</div>
 							</SwiperSlide>
 						))}

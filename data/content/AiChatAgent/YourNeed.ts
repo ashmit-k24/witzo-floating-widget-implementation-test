@@ -1,5 +1,5 @@
 export const YourNeedContent = {
-	heading: "Features That Set Our AI Chat Agents Apart",
+	heading: "Features That Set <br/> Our AI Chat Agents Apart",
 	features: [
 		{
 			number: "01",
@@ -67,14 +67,9 @@ export const YourNeedContent = {
 			description:
 				"Add custom coupons and offers automatically to customer orders through chat and increase conversion rates without any manual coupon creation.",
 		},
+
 		{
 			number: "12",
-			title: "Multi-Channel Communication",
-			description:
-				"Witzo builds AI agent chatbots that can seamlessly handle multi-channel communication across platforms like websites, WhatsApp, Instagram, apps, and more.",
-		},
-		{
-			number: "13",
 			title: "Secure Data Handling",
 			description:
 				"With secure AI chat agents, customer conversations are encrypted to protect their data. Our chat AI agents are built with compliance in mind, so you don’t have to worry about data security.",

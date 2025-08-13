@@ -1,5 +1,5 @@
 export const WhyChooseProps = {
-	Heading: "Why Choose Witzo for AI Chat Agent Development?",
+	Heading: "Why Choose Witzo for <br /> AI Chat Agent Development?",
 	card: [
 		{
 			title: "Saves 70% Support Expenses",

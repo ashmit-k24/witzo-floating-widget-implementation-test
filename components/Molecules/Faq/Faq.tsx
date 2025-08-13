@@ -11,7 +11,7 @@ interface FaqProps {
 	customPadding?: string;
 }
 
-const Faq: React.FC<FaqProps> = ({ data, customPadding = "!pt-0" }) => {
+const Faq: React.FC<FaqProps> = ({ data, customPadding = "md:!pt-0" }) => {
 	return (
 		<section className={`sec-padding relative ${customPadding}`}>
 			<div className="container">
