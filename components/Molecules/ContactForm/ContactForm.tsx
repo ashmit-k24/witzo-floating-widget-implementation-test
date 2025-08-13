@@ -105,8 +105,9 @@ const ContactForm = () => {
 							</Label>
 							<Field
 								name="phone"
-								type="number"
+								type="tel"
 								as={Input}
+								placeholder="+91 9876543210"
 								className="py-6 px-3.5 bg-white/5 text-[15px] text-white placeholder:text-white/70 border border-white/20"
 							/>
 							<ErrorMessage name="phone" component="div" className="text-red-500 mt-1 text-sm" />

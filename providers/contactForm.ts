@@ -38,14 +38,16 @@ const createContact = async (formData: ContactFormDetails): Promise<ContactFormD
 	try {
 		const { data } = await axios.post<ContactFormDetailsResponse>("/api/contact-form", formData);
 		return data;
-	} catch (error: any) {
-		if (error.response) {
-			if (error.response.status === 429) {
-				throw new Error("Too many requests. Please try again later.");
+	} catch (error) {
+		if (axios.isAxiosError(error)) {
+			if (error.response) {
+				if (error.response.status === 429) {
+					throw new Error("Too many requests. Please try again later.");
+				}
+				throw new Error(
+					`Error creating Contact Form: ${error.response.status} - ${error.response.data?.message || "Unknown error"}`,
+				);
 			}
-			throw new Error(
-				`Error creating Contact Form: ${error.response.status} - ${error.response.data?.message || "Unknown error"}`,
-			);
 		}
 		throw error;
 	}
