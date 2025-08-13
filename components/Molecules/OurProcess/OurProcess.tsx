@@ -61,11 +61,12 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 		<section className="OurProcess sec-padding">
 			<div className="container mx-auto px-4">
 				<p className="text-base font-semibold uppercase bg-clip-text text-transparent bg-[linear-gradient(0deg,#F9DAC3_-5.59%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)]">
-					{small_heading}
+					{small_heading || ""}
 				</p>
-				<h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3">{heading || ""}</h2>
 
-				<div className="grid lg:grid-cols-2 gap-12 items-start mt-20">
+				<h2 className="mt-3 section-title-h2" dangerouslySetInnerHTML={{ __html: heading || "" }} />
+
+				<div className="grid lg:grid-cols-2 gap-12 items-start mt-10 lg:mt-20">
 					{/* Steps List */}
 					<div className="space-y-2">
 						{steps.map((step, index) => (
@@ -89,8 +90,8 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 												{step.step}
 											</span>
 											<h3
-												className={`text-[20px] md:text-[24px] transition-colors duration-300 ${
-													activeStep === index ? "text-midnightBlue font-medium" : "text-[#A0A0A0] font-normal"
+												className={`text-[20px] md:text-[24px] font-nunito transition-colors duration-300 ${
+													activeStep === index ? "text-midnightBlue font-medium" : "text-content-body-text font-normal"
 												}`}
 											>
 												{step.title}
@@ -132,7 +133,7 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 						>
 							{steps.map((step, index) => (
 								<SwiperSlide key={step.id}>
-									<div className="relative p-10 flex justify-center">
+									<div className="relative px-10 flex justify-center">
 										<Image
 											src={step.image}
 											height={550}

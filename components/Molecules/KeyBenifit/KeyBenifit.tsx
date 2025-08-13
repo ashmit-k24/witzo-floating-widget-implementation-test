@@ -32,7 +32,10 @@ const KeyBenefit: React.FC<KeyBenefitProps> = ({ data }) => {
 					"
 			></div>
 			<div className="container">
-				<h2 className="section-title-h2 mb-14 text-midnightBlue text-center">{data.heading || ""}</h2>
+				<h2
+					className="section-title-h2 mb-14 text-midnightBlue text-center"
+					dangerouslySetInnerHTML={{ __html: data.heading || "" }}
+				/>
 				<div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6">
 					{data.features.map(({ icon, title, description }, idx) => (
 						<div

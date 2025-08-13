@@ -6,6 +6,7 @@ import { QueryProvider } from "@/providers/QueryProvider";
 import type { Metadata } from "next";
 import { DM_Sans, Nunito } from "next/font/google";
 import "./globals.css";
+import SidebarForm from "@/components/Atoms/SidebarForm/SidebarForm";
 
 const nunito = Nunito({
 	subsets: ["latin"],
@@ -40,6 +41,7 @@ export default function RootLayout({
 				className={`${nunito.className} ${dmSans.className} antialiased xl:overflow-hidden`}
 			>
 				<QueryProvider>
+					<SidebarForm />
 					<SmoothScrollWrapper>
 						<ScrollToTop />
 						<Navbar />

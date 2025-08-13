@@ -135,7 +135,7 @@ export default function Service() {
 					What Our AI Agents Can Do For Your Business Growth
 				</h2>
 
-				<div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 mt-16">
+				<div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 mt-10 lg:mt-16">
 					{SERVICES.map((service, idx) => (
 						<div
 							key={idx}
@@ -146,10 +146,10 @@ export default function Service() {
 								height={53}
 								width={53}
 								alt=""
-								className="md:ml-auto mb-6 md:mb-0 w-[53px] h-[53px] object-contain"
+								className="md:ml-auto mb-6 md:mb-3 w-[53px] h-[53px] object-contain"
 							/>
 							<h3 className="text-midnightBlue text-xl font-semibold font-nunito leading-[23px]">{service.title}</h3>
-							<p className="text-[#4c4c4c] text-sm mt-[6px]">{service.description}</p>
+							<p className="text-content-body-text text-base mt-[6px]">{service.description}</p>
 						</div>
 					))}
 				</div>

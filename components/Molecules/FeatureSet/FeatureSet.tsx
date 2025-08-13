@@ -47,19 +47,19 @@ const FeatureSet: React.FC<FeatureSetProps> = ({ data }) => {
 		<section className="FeatureSet sec-padding relative before:absolute before:inset-0 before:bg-[url('/assets/img/FeatureSet/FeatureSet-bg.webp')] before:bg-no-repeat before:bg-[length:100%_100%] before:z-[-1]">
 			<div className="container">
 				<div className="top-section flex gap-10 justify-between items-center">
-					<h2 className="section-title-h2 text-white">{heading}</h2>
+					<h2 className="section-title-h2 text-white max-w-[800px]">{heading || ""}</h2>
 
 					{/* Navigation buttons */}
 					<div className="navigation-buttons hidden md:flex gap-[18px]">
 						<button
 							ref={prevRef}
-							className="w-15 h-15 cursor-pointer flex justify-center items-center border border-white rounded-full z-10 transition-colors duration-300 ease-in-out"
+							className="w-15 h-15 cursor-pointer flex justify-center items-center border border-white hover:bg-midnightBlue hover:border-midnightBlue rounded-full z-10 transition-colors duration-300 ease-in-out"
 						>
 							<ArrowLeft color="white" className="hover:scale-110 duration-200" />
 						</button>
 						<button
 							ref={nextRef}
-							className="w-15 h-15 flex cursor-pointer justify-center items-center border border-white rounded-full z-10 transition-colors duration-300 ease-in-out"
+							className="w-15 h-15 flex cursor-pointer justify-center items-center border border-white hover:bg-midnightBlue hover:border-midnightBlue rounded-full z-10 transition-colors duration-300 ease-in-out"
 						>
 							<ArrowRight color="white" className="hover:scale-110 duration-200" />
 						</button>

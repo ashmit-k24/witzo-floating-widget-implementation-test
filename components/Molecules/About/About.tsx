@@ -38,14 +38,14 @@ export default function About() {
 						Meet Witzo <br /> Your AI Agent Development Agency
 					</h2>
 
-					<p className="mt-7 max-w-[1174px] text-[#455066] font-medium mx-auto">
+					<p className="mt-7 max-w-[1174px] text-content-body-text font-medium mx-auto">
 						Witzo specializes in building custom AI agents for businesses across industries using cutting-edge tools
 						that automate and simplify complex operations. Our dedicated team of AI specialists brings their expertise
 						in developing fast, intelligent, and autonomous AI-powered agents that are personalized to your business
 						requirements. With the latest LLMs (Large Language Models) and innovative frameworks, we develop AI agents
 						for healthcare, E-commerce, education, real estate, HR, finance, banking, hospitality, and other industries.
 					</p>
-					<p className="mt-3 max-w-[1174px] text-[#455066] font-medium mx-auto">
+					<p className="mt-3 max-w-[1174px] text-content-body-text font-medium mx-auto">
 						Our virtual agent development company, Witzo, builds AI agents in compliance with industry best practices
 						and security standards. From voice AI agents to chat AI agents, our future-proof AI agent development
 						solutions increase your business efficiency.

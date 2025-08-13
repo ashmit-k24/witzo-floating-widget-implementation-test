@@ -1,5 +1,5 @@
 export const WhyChooseProps = {
-	Heading: "Reasons to Choose Witzo for Your AI Voice Assistant Development",
+	Heading: "Reasons to Choose Witzo for Your <br/> AI Voice Assistant Development",
 	card: [
 		{
 			title: "Proven AI & NLP Expertise",

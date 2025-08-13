@@ -9,7 +9,7 @@ export default function CtaSection() {
 		<section className="sec-padding">
 			<div className="container">
 				<div
-					className="flex flex-col md:flex-row gap-10 justify-center p-6 md:p-0 rounded-[40px] bg-cover bg-center"
+					className="flex flex-col md:flex-row gap-5 md:gap-10 justify-center p-6 md:p-0 rounded-[24px] lg:rounded-[40px] bg-cover bg-center"
 					style={{ backgroundImage: "url('/assets/who-we-are.webp')" }}
 				>
 					<div className="w-full md:w-6/12 my-auto">
