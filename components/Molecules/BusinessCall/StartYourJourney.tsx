@@ -5,7 +5,7 @@ import React from "react";
 
 export default function StartYourJourney() {
 	return (
-		<section className="relative z-50 pb-30">
+		<section className="relative z-50 pb-30 pt-7 md:pt-0">
 			<div
 				className="
 					right-shape w-[240px] md:w-[317px] h-[437px] -z-0 rotate-[45deg] opacity-[0.4]
