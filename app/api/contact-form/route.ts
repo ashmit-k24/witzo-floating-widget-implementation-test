@@ -5,10 +5,10 @@ import nodemailer from "nodemailer";
 // Types
 interface EmailRequest {
 	firstName: string;
-	lastName: string;
+	lastName?: string;
 	email: string;
 	phone: string;
-	industry: string;
+	industry?: string;
 	message: string;
 }
 
@@ -93,10 +93,10 @@ export async function POST(request: NextRequest) {
 
 		const sanitizedData = {
 			firstName: sanitizeHtml(firstName.trim()),
-			lastName: sanitizeHtml(lastName.trim()),
+			lastName: sanitizeHtml(lastName?.trim() || ""),
 			email: email.trim().toLowerCase(),
 			phone: sanitizeHtml(phone.trim()),
-			industry: sanitizeHtml(industry.trim()),
+			industry: sanitizeHtml(industry?.trim() || ""),
 			message: sanitizeHtml(message.trim()),
 		};
 

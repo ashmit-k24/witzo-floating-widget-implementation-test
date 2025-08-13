@@ -13,10 +13,10 @@ import axios from "axios";
  */
 export interface ContactFormDetails {
 	firstName: string;
-	lastName: string;
+	lastName?: string;
 	email: string;
 	phone: string;
-	industry: "ecommerce" | "finance" | "education" | "healthcare" | "real-estate";
+	industry?: "ecommerce" | "finance" | "education" | "healthcare" | "real-estate";
 	message: string;
 }
 
