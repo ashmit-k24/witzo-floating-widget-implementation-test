@@ -84,7 +84,7 @@ export default function Benefits() {
 
 	return (
 		<section
-			className="sec-padding rounded-t-[40px] md:rounded-t-[60px] bg-cover bg-center relative"
+			className="sec-padding rounded-t-[24px] md:rounded-t-[60px] bg-cover bg-center relative"
 			style={{ backgroundImage: "url('/assets/Benefits-bg.webp')" }}
 		>
 			<div ref={containerRef} className="container relative max-w-[1279px] mx-auto">

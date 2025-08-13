@@ -32,7 +32,7 @@ const YourNeedMobile: React.FC<YourNeedMobileProps> = ({ data }) => {
 		>
 			<div className="container relative">
 				<div className="top-section mb-16">
-					<h2 className="section-title-h2 text-white">{data.heading || ""}</h2>
+					<h2 className="section-title-h2 text-white" dangerouslySetInnerHTML={{ __html: data.heading || "" }} />
 				</div>
 
 				<button

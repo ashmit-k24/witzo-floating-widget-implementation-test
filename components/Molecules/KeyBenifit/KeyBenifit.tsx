@@ -46,7 +46,7 @@ const KeyBenefit: React.FC<KeyBenefitProps> = ({ data }) => {
 									border border-white/40
 									rounded-2xl
 									flex flex-col lg:flex-row gap-4 sm:gap-7 
-									${description ? "items-start" : "items-center"}
+									${description ? "items-start" : "items-center text-center"}
 									relative
 									py-5
 									px-4 lg:px-7

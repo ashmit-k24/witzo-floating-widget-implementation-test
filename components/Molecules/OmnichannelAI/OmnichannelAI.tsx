@@ -24,7 +24,7 @@ const OmnichannelAI: React.FC<OmnichannelAIProps> = ({ data }) => {
 	const { heading, data: cards } = data;
 
 	return (
-		<section className="OmnichannelAI essential_mobile sec-padding !pt-0 relative">
+		<section className="OmnichannelAI essential_mobile sec-padding  !pt-0 relative" id="industry-section">
 			<div className="container">
 				<div className="top-section max-w-[1000px] mx-auto">
 					<h2 className="section-title-h2 text-center">{heading}</h2>

@@ -314,7 +314,9 @@ h1 {
 	.container {
 		padding: 0 16px !important;
 	}
-
+	br {
+		display: none !important;
+	}
 	h1 {
 		font-size: 32px;
 		font-family: var(--font-nunito);
@@ -672,6 +674,27 @@ h1 {
 	width: 16px !important;
 	transition: all 0.2s !important;
 	background-color: var(--color-midnightBlue) !important;
+	opacity: 1 !important;
+}
+
+#FeatureSet .swiper-wrapper {
+	padding-bottom: 20px !important;
+}
+
+#FeatureSet .swiper-pagination-bullet {
+	height: 7px !important;
+	width: 7px !important;
+	transition: all 0.2s;
+	background-color: #fff !important;
+	opacity: 0.4 !important;
+	border-radius: 50px !important;
+}
+
+#FeatureSet .swiper-pagination-bullet.swiper-pagination-bullet-active {
+	height: 7px !important;
+	width: 16px !important;
+	transition: all 0.2s !important;
+	background-color: #fff !important;
 	opacity: 1 !important;
 }
 
