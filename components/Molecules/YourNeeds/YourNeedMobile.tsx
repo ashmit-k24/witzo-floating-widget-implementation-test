@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination, Autoplay } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { NavigationOptions } from "swiper/types";
 
 interface Feature {
 	number: string;
@@ -22,8 +23,24 @@ interface YourNeedMobileProps {
 }
 
 const YourNeedMobile: React.FC<YourNeedMobileProps> = ({ data }) => {
-	const prevRef = useRef<HTMLButtonElement>(null);
-	const nextRef = useRef<HTMLButtonElement>(null);
+	const prevRef = useRef<HTMLButtonElement | null>(null);
+	const nextRef = useRef<HTMLButtonElement | null>(null);
+	const [swiperInstance, setSwiperInstance] = useState<import("swiper").Swiper | null>(null);
+
+	useEffect(() => {
+		if (
+			swiperInstance &&
+			prevRef.current &&
+			nextRef.current &&
+			swiperInstance.params.navigation &&
+			typeof swiperInstance.params.navigation === "object"
+		) {
+			(swiperInstance.params.navigation as NavigationOptions).prevEl = prevRef.current;
+			(swiperInstance.params.navigation as NavigationOptions).nextEl = nextRef.current;
+			swiperInstance.navigation.init();
+			swiperInstance.navigation.update();
+		}
+	}, [swiperInstance]);
 
 	return (
 		<section
@@ -37,13 +54,13 @@ const YourNeedMobile: React.FC<YourNeedMobileProps> = ({ data }) => {
 
 				<button
 					ref={prevRef}
-					className="w-10 h-10 cursor-pointer flex justify-center items-center border border-[#fff] rounded-full shadow absolute right-20 top-20 z-10"
+					className="w-10 h-10 cursor-pointer flex justify-center items-center border border-[#fff] rounded-full shadow absolute right-20 bottom-0 z-10"
 				>
 					<ArrowLeft color="#fff" />
 				</button>
 				<button
 					ref={nextRef}
-					className="w-10 h-10 cursor-pointer flex justify-center items-center border border-[#fff] rounded-full shadow absolute right-5 top-20 z-10"
+					className="w-10 h-10 cursor-pointer flex justify-center items-center border border-[#fff] rounded-full shadow absolute right-5 bottom-0 z-10"
 				>
 					<ArrowRight color="#fff" />
 				</button>
@@ -67,17 +84,11 @@ const YourNeedMobile: React.FC<YourNeedMobileProps> = ({ data }) => {
 						768: { slidesPerView: 2 },
 						1024: { slidesPerView: 3 },
 					}}
-					onBeforeInit={(swiper) => {
-						// bind navigation elements before init
-						if (typeof swiper.params.navigation === "object") {
-							swiper.params.navigation.prevEl = prevRef.current;
-							swiper.params.navigation.nextEl = nextRef.current;
-						}
-					}}
+					onSwiper={setSwiperInstance}
 				>
 					{data.features.map((feature, index) => (
 						<SwiperSlide key={index}>
-							<div className="cards flex flex-col">
+							<div className="cards flex flex-col pb-10">
 								<p className="text-[#fffefdc0] text-[20px] mb-14">{feature.number}</p>
 								<h3 className="text-white mb-3 text-[20px]">{feature.title}</h3>
 								<p className="text-[#fffefd95]">{feature.description}</p>

@@ -38,7 +38,7 @@ export default function OurAIAgent() {
 					<p className="text-base font-semibold bg-clip-text uppercase text-transparent bg-[linear-gradient(0deg,#F9DAC3_-5.59%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)]">
 						Our AI Agent
 					</p>
-					<h2 className="section-title-h2 text-center max-w-3xl mx-auto mb-3 mt-3">
+					<h2 className="section-title-h2 text-center max-w-3xl mx-auto md:mb-3 mt-3">
 						Live AI Product Demos You Can Interact With Right Now
 					</h2>
 				</div>

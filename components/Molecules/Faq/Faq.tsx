@@ -32,7 +32,7 @@ const Faq: React.FC<FaqProps> = ({ data, customPadding = "md:!pt-0" }) => {
 					className="section-title-h2 text-center mt-3 mb-8 md:mb-14
 			"
 				>
-					Frequently Asked Questions ?
+					Frequently asked questions ?
 				</h2>
 				<AccordionV2 type="single" collapsible className="w-full">
 					{data.map(({ value, question, answer }) => (

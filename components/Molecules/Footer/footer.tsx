@@ -35,7 +35,7 @@ const LEGAL_LINKS = [
 
 export default function Footer() {
 	return (
-		<footer className="sec-padding bg-cover bg-center bg-[url('/assets/footer-bg-mobile.webp')] md:bg-[url('/assets/Benefits-bg.webp')] h-full !pb-0">
+		<footer className="sec-padding bg-cover bg-center bg-[url('/assets/footer-bg-mobile.webp')] md:bg-[url('/assets/Benefits-bg.webp')] h-full pb-16 md:!pb-0">
 			<div className="container">
 				<main className="text-white mx-auto w-full">
 					<div className="flex justify-center items-center  w-full mb-10">

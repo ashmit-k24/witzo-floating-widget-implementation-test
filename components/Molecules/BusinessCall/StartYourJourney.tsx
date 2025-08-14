@@ -24,7 +24,7 @@ export default function StartYourJourney() {
 				<div className="flex flex-col md:flex-row gap-10 md:gap-30">
 					<div className="md:w-1/2 my-auto">
 						<h2 className="section-title-h2 text-white">
-							Start Your Journey With a Custom AI Agent Built for Your E-Commerce Success
+							Start your journey with a custom AI agent built for your e-commerce success
 						</h2>
 						<p className="text-white mx-auto my-6">
 							Witzo is a leading company that specializes in developing AI agent for Ecommerce businesses to help them

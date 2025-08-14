@@ -2,15 +2,15 @@ import { IMAGE_URLS } from "@/constants/images.constants";
 
 export const IndustryProps = {
 	SmallHeading: "Industries",
-	Heading: "Industry Solutions & Applications",
+	Heading: "Industry solutions & applications",
 	card: [
 		{
-			title: "E-commerce & Retail",
+			title: "E-commerce & retail",
 			image: IMAGE_URLS.E_COMMERCE_HOME,
 			alt: "E-commerce & Retail",
 		},
 		{
-			title: "Travel & Hospitality",
+			title: "Travel & hospitality",
 			image: IMAGE_URLS.HOSPITALITY,
 			alt: "Travel & Hospitality",
 		},
@@ -20,12 +20,12 @@ export const IndustryProps = {
 			alt: "Healthcare",
 		},
 		{
-			title: "Finance & Banking",
+			title: "Finance & banking",
 			image: IMAGE_URLS.FINANCIAL_BANKING_HOME,
 			alt: "Finance & Banking",
 		},
 		{
-			title: "Real Estate",
+			title: "Real estate",
 			image: IMAGE_URLS.REAL_ESTATE,
 			alt: "Real Estate",
 		},
@@ -35,17 +35,17 @@ export const IndustryProps = {
 			alt: "Education",
 		},
 		{
-			title: "Supply Chain & Logistics",
+			title: "Supply chain & logistics",
 			image: IMAGE_URLS.SUPPLY_CHAIN_HOME,
 			alt: "Supply Chain & Logistics",
 		},
 		{
-			title: "HR and Recruitment",
+			title: "HR and recruitment",
 			image: IMAGE_URLS.HR_HOME,
 			alt: "HR and Recruitment",
 		},
 		{
-			title: "Customer Support",
+			title: "Customer support",
 			image: IMAGE_URLS.CUSTOMER_SUPPORT_HOME,
 			alt: "Customer Support",
 		},

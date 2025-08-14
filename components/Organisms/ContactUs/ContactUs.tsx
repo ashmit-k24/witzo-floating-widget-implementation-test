@@ -1,7 +1,7 @@
 "use client";
 import ContactForm from "@/components/Molecules/ContactForm/ContactForm";
 import ContactUsBanner from "@/components/Molecules/ContactUsBanner/ContactUsBanner";
-import { ArrowRight, Briefcase, Mail, Phone, Star } from "lucide-react";
+import { Briefcase, Mail, Phone, Star } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -31,7 +31,7 @@ const ContactPage = () => {
 		<div className="bg-gradient-to-br from-slate-50 via-white to-blue-50 relative overflow-hidden">
 			<ContactUsBanner />
 			{/* Main Content */}
-			<div className="sec-padding relative z-10">
+			<div className="sec-padding relative z-10" id="contact-us-form">
 				<div className=" flex flex-col lg:flex-row gap-10 container">
 					<div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 						<div className="mb-10 md:mb-16">

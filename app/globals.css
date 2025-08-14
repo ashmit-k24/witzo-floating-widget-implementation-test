@@ -727,12 +727,33 @@ h1 {
 	opacity: 1 !important;
 }
 
+#OmnichannelAI-section .swiper-wrapper {
+	padding-bottom: 20px !important;
+}
+
+#OmnichannelAI-section .swiper-pagination-bullet {
+	height: 7px !important;
+	width: 7px !important;
+	transition: all 0.2s;
+	background-color: var(--color-midnightBlue) !important;
+	opacity: 0.4 !important;
+	border-radius: 50px !important;
+}
+
+#OmnichannelAI-section .swiper-pagination-bullet.swiper-pagination-bullet-active {
+	height: 7px !important;
+	width: 16px !important;
+	transition: all 0.2s !important;
+	background-color: var(--color-midnightBlue) !important;
+	opacity: 1 !important;
+}
+
 .rc_trigger {
 	transform: rotate(90deg) translateY(-50%);
 	color: rgb(255, 255, 255);
-	/* background: var(--color-midnightBlue); */
 	border-radius: 0px;
 	padding: 10px 20px;
+	z-index: 999999;
 }
 /* .contact-form-container label {
 		color: var(--color-midnightBlue);
@@ -752,5 +773,28 @@ h1 {
 @media all and (max-width: 767px) {
 	#industry-section .swiper-wrapper {
 		padding-bottom: 40px !important;
+	}
+	.rc_trigger {
+		transform: rotate(0deg) translateY(0%);
+		color: rgb(255, 255, 255);
+		border-radius: 0px;
+		left: 0;
+		bottom: 0;
+		width: 100%;
+		padding: 10px 20px;
+		font-size: 14px;
+		border-radius: 12px 12px 0 0;
+	}
+	.rfm-overlay::before,
+	.rfm-overlay::after {
+		background: linear-gradient(to right, var(--gradient-color), rgba(255, 255, 255, 0));
+		content: "";
+		height: 100%;
+		position: absolute;
+		width: 15% !important;
+		z-index: 2;
+		right: -5px !important;
+		pointer-events: none;
+		touch-action: none;
 	}
 }
