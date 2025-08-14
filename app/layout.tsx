@@ -43,7 +43,6 @@ export default function RootLayout({
 			>
 				<QueryProvider>
 					<SidebarForm />
-					<ScrollLockSync />
 					<SmoothScrollWrapper>
 						<ScrollToTop />
 						<Navbar />
