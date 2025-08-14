@@ -7,7 +7,6 @@ import type { Metadata } from "next";
 import { DM_Sans, Nunito } from "next/font/google";
 import "./globals.css";
 import SidebarForm from "@/components/Atoms/SidebarForm/SidebarForm";
-import ScrollLockSync from "@/providers/ScrollLockSync";
 
 const nunito = Nunito({
 	subsets: ["latin"],
