@@ -99,7 +99,7 @@ const WhyChooseMobile: React.FC<WhyChooseMobileProps> = ({ data }) => {
 										height={47}
 										width={47}
 										alt=""
-										className="h-[47px] w-[47px] mx-auto object-contain"
+										className="h-[60px] w-[60px] mx-auto object-contain"
 									/>
 									<h3 className="mt-4 text-[18px] lg:text-[22px] leading-[1.2] text-midnightBlue font-nunito font-semibold">
 										{item.title}

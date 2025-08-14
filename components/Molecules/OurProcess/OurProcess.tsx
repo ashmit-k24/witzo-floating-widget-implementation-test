@@ -74,12 +74,12 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 								key={step.id}
 								onClick={() => handleStepClick(index)}
 								className={`px-6 py-4 rounded-xl cursor-pointer border transition-all duration-300 ${
-									activeStep === index ? "bg-white border-[#E4E4E7] transform scale-105" : "border-transparent"
+									activeStep === index ? "bg-white border-[#E4E4E7] transform md:scale-105" : "border-transparent"
 								}`}
 							>
 								<div className="flex items-start gap-[10px]">
 									<div className="flex-1">
-										<div className="flex gap-4 items-start lg:items-center mb-2">
+										<div className="flex gap-4 items-center mb-2">
 											<span
 												className={`text-[20px] md:text-2xl mt-0.5 transition-colors duration-300 ${
 													activeStep === index
@@ -100,7 +100,7 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 										<div className="w-full md:w-[91%] ml-auto">
 											{activeStep === index && (
 												<>
-													<p className="text-base leading-relaxed text-[#71717A]">{step.description}</p>
+													<p className="text-base text-content-body-text">{step.description || ""}</p>
 													<Image
 														src={step.image}
 														height={550}

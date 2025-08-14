@@ -20,7 +20,7 @@ export default function StartYourJourney() {
 				bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
 				"
 			></div>
-			<div className="container">
+			<div className="container relative z-[99999]">
 				<div className="flex flex-col md:flex-row gap-10 md:gap-30">
 					<div className="md:w-1/2 my-auto">
 						<h2 className="section-title-h2 text-white">

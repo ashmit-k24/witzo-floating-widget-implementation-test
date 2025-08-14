@@ -36,7 +36,7 @@ const Faq: React.FC<FaqProps> = ({ data, customPadding = "md:!pt-0" }) => {
 				</h2>
 				<AccordionV2 type="single" collapsible className="w-full">
 					{data.map(({ value, question, answer }) => (
-						<AccordionItemV2 value={value} key={value}>
+						<AccordionItemV2 value={value} key={value} className="my-3">
 							<AccordionTriggerV2>{question}</AccordionTriggerV2>
 							<AccordionContentV2>{answer}</AccordionContentV2>
 						</AccordionItemV2>

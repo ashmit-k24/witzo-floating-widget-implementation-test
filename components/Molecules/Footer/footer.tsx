@@ -173,11 +173,11 @@ export default function Footer() {
 					<hr className="border-gray-700" />
 				</main>
 
-				<div className="text-gray-400 text-base py-7  w-full flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-0">
-					<span>&copy; WITZO 2025</span>
+				<div className="text-base py-7 w-full flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-0">
+					<span className="text-white">&copy; WITZO {new Date().getFullYear()}</span>
 					<div className="flex gap-6 text-base">
 						{LEGAL_LINKS.map((link) => (
-							<a key={link.label} href={link.href} className="text-white/60 font-normal hover:text-white transition">
+							<a key={link.label} href={link.href} className="text-white font-normal hover:text-white transition">
 								{link.label}
 							</a>
 						))}
