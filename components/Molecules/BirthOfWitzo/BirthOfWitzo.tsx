@@ -17,7 +17,7 @@ export default function BirthOfWitzo() {
 						/>
 					</div>
 					<div className="w-full md:w-1/2 my-auto order-1 md:order-2">
-						<h2 className="section-title-h2 mb-3 md:mb-5 mt-5 md:mt-auto">The Birth of Witzo </h2>
+						<h2 className="section-title-h2 mb-3 md:mb-5 mt-5 md:mt-auto">The birth of Witzo </h2>
 						<p className="text-content-body-text mb-2">
 							Since 2013, our goal has been to help businesses like yours in their digital transformation journey, hence
 							we started Webomindapps. In the past 12 years, we have built our expertise in services ranging from web

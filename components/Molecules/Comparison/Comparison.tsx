@@ -59,7 +59,7 @@ export default function Comparison() {
 				>
 					Comparison
 				</p>
-				<h2 className="section-title-h2 text-center mt-3">What Makes Our AI Agents Different?</h2>
+				<h2 className="section-title-h2 text-center mt-3">What makes our AI agents different?</h2>
 
 				<div className="mx-auto overflow-x-auto overscroll-x-auto px-4">
 					<div className="flex  flex-col">

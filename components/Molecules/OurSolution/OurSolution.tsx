@@ -8,7 +8,7 @@ export default function OurSolution() {
 			<div className="container">
 				<div className="flex flex-col md:flex-row gap-x-20">
 					<div className="w-full md:w-1/2 my-auto">
-						<h2 className="section-title-h2 mb-5">Our Solutions</h2>
+						<h2 className="section-title-h2 mb-5">Our solutions</h2>
 						<p className="text-content-body-text mb-2">
 							At Witzo, our solutions include voice-based, chat-based, and e-commerce AI agents that simplify complex
 							workflows, increase productivity, and save countless hours in repetitive tasks. Our AI agents are powered

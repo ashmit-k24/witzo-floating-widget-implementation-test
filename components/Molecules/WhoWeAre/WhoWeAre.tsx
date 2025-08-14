@@ -58,7 +58,7 @@ export default function WhoWeAre() {
 			<div className="container">
 				<div className="max-w-4xl mx-auto text-center">
 					<h2 className="section-title-h2 text-white">
-						Boost Productivity, Drive Growth & Cut Costs With Our AI Agents
+						Boost productivity, drive growth & cut costs with our AI agents
 					</h2>
 				</div>
 

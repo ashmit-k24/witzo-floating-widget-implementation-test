@@ -1,5 +1,5 @@
 export const StrugglingWithSlowSupportContent = {
-	heading: "Key Benefits of E-commerce AI Agents",
+	heading: "Key benefits of E-commerce AI agents",
 	button: {
 		label: "",
 	},
