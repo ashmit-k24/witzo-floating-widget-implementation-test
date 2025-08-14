@@ -6,7 +6,7 @@ export default function PrivacyPolicyPage() {
 	return (
 		<div className="sec-padding bg-midnightBlue">
 			<div className="container text-white/80">
-				<div className="w-9/12 mx-auto">
+				<div className="md:w-9/12 mx-auto pt-20 md:pt-0 px-3">
 					<h1 className="text-3xl font-bold mb-4">Privacy Policy</h1>
 					<p className="text-sm text-gray-500 mb-8">Last updated: August 14, 2025</p>
 
