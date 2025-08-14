@@ -1,26 +1,7 @@
 "use client";
-import { ContactFormDetails, useCreateContact } from "@/providers/contactForm";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Lottie from "react-lottie-player";
 import ContactForm from "../ContactForm/ContactForm";
-
-interface FormValues {
-	firstName: string;
-	lastName: string;
-	email: string;
-	phone: string;
-	industry: ContactFormDetails["industry"];
-	message: string;
-}
-
-const initialValues: FormValues = {
-	firstName: "",
-	lastName: "",
-	email: "",
-	phone: "",
-	industry: "" as ContactFormDetails["industry"],
-	message: "",
-};
 
 export interface VoiceAgentBannerSectionData {
 	heading: string;
@@ -33,9 +14,7 @@ interface VoiceAgentBannerSectionProps {
 }
 
 const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data }) => {
-	const { mutate } = useCreateContact();
-	const [status, setStatus] = useState<string>("");
-	const [lottieData, setLottieData] = useState<any>(null);
+	const [lottieData, setLottieData] = useState(null);
 
 	useEffect(() => {
 		if (data.lottie_image) {

@@ -1,7 +1,7 @@
 "use client";
 import ContactForm from "@/components/Molecules/ContactForm/ContactForm";
 import ContactUsBanner from "@/components/Molecules/ContactUsBanner/ContactUsBanner";
-import { ArrowRight, Briefcase, Mail, Phone, Star } from "lucide-react";
+import { Briefcase, Mail, Phone, Star } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
