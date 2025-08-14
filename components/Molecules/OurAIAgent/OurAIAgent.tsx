@@ -5,12 +5,12 @@ import Image from "next/image";
 
 const demoCards = [
 	{
-		title: "Customer Call Service Agent",
+		title: "Customer call service agent",
 		description: "Experience our AI voice bot Handling customer queries in real time",
 		image: "/assets/Customer-Call-Service-Agent.webp",
 	},
 	{
-		title: "Customer Chat Service Agent",
+		title: "Customer chat service agent",
 		description: "Experience our AI Chat bot Handling customer queries in real time",
 		image: "/assets/Customer-Chat-Service-Agent.webp",
 	},
@@ -39,7 +39,7 @@ export default function OurAIAgent() {
 						Our AI Agent
 					</p>
 					<h2 className="section-title-h2 text-center max-w-3xl mx-auto mb-3 mt-3">
-						Live AI Product Demos You Can Interact With Right Now
+						Live AI product demos you can interact with right now
 					</h2>
 				</div>
 			</div>

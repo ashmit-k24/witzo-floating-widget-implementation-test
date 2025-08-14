@@ -18,7 +18,7 @@ const LogoMarquee: React.FC<LogoMarqueeProps> = () => {
 	return (
 		<section className="logo_marquee relative">
 			<div className="container rounded-[80px]">
-				<h2 className="section-title-h2">Trusted By Leading Brands</h2>
+				<h2 className="section-title-h2">Trusted by leading brands</h2>
 
 				<div className="w-full relative mt-10 xl:mt-15">
 					<div className="flex justify-end">

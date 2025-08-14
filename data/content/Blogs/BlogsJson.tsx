@@ -339,7 +339,7 @@ export const blogPosts: BlogPost[] = [
 				</section>
 
 				<section>
-					<h2>What Are AI Agents?</h2>
+					<h2>What are aI agents?</h2>
 					<p>
 						AI agents are the core of every intelligent system. It is a software system designed to understand its
 						environment, process that information, and take actions that help in achieving some particular goals.

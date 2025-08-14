@@ -2,7 +2,7 @@ import { IMAGE_URLS } from "@/constants/images.constants";
 
 export const IndustryProps = {
 	SmallHeading: "Industries",
-	Heading: "AI Agents For Every Industry",
+	Heading: "AI agents for every industry",
 	card: [
 		{
 			title: "Healthcare",
