@@ -31,7 +31,7 @@ const WhyChoose: React.FC<WhyChooseProps> = ({ data, customPadding }) => {
 			{/* Heading */}
 			<div className="container">
 				<h2
-					className="section-title-h2 text-center mb-10"
+					className="section-title-h2 text-center md:mb-10"
 					dangerouslySetInnerHTML={{
 						__html: data.Heading || "",
 					}}

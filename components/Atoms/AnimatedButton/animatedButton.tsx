@@ -88,12 +88,12 @@ const AnimatedButton: React.FC<AnimatedButtonProps> = (props) => {
 	].join(" ");
 
 	const outlineStyles2 = [
-		"border-1 border-midnightBlue text-midnightBlue text-sm bg-transparent py-[23px] !px-8 rounded-full",
+		"border-1 border-midnightBlue text-midnightBlue  bg-transparent py-[23px] !px-8 rounded-full",
 		"hover:bg-midnightBlue hover:text-white",
 	].join(" ");
 
 	const filledStyles = [
-		"text-white text-sm",
+		"text-white ",
 		"py-[24px] h-[48px] px-4 xl:px-8",
 		"rounded-full",
 		"bg-[linear-gradient(270.6deg,_#f9dac3_0.12%,_#fe4d3a_15.57%,_#bd23a1_30.54%,_#7908fb_58.39%)]",

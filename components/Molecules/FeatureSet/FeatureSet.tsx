@@ -69,7 +69,7 @@ const FeatureSet: React.FC<FeatureSetProps> = ({ data }) => {
 					</div>
 				</div>
 
-				<div className="card-container mt-15 p-6 md:p-10 bg-[#C5C5C51A] rounded-[14px] border border-white/20 backdrop-blur-[20px]">
+				<div className="card-container mt-8 md:mt-15 p-6 md:p-10 bg-[#C5C5C51A] rounded-[14px] border border-white/20 backdrop-blur-[20px]">
 					<Swiper
 						spaceBetween={30}
 						slidesPerView={1}
@@ -85,12 +85,12 @@ const FeatureSet: React.FC<FeatureSetProps> = ({ data }) => {
 							1024: { slidesPerView: 3, pagination: false },
 							1280: { slidesPerView: 4, pagination: false },
 						}}
-						className="!pb-10 sm:!pb-20"
+						className="!pb-10 sm:!pb-0"
 					>
 						{features.map((item, index) => (
 							<SwiperSlide key={index}>
 								<div className="card h-full">
-									<h3 className="text-[20px] leading-[26px] font-semibold mb-5 h-[50px] text-white">{item.title}</h3>
+									<h3 className="text-[20px] leading-[26px] font-semibold mb-2 md:h-[40px] text-white">{item.title}</h3>
 									<p className="font-[300] text-[16px] leading-[20px] text-white/90">{item.desc}</p>
 								</div>
 							</SwiperSlide>

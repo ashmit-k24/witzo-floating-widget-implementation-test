@@ -24,7 +24,7 @@ const BlogDetailBanner: React.FC<BlogDetailBannerProps> = ({ data }) => {
 		>
 			<div className="container">
 				<div className="content pt-10 max-w-4xl">
-					<h1 className="text-white/90 text-3xl font-bold mb-4">{data?.title}</h1>
+					<h1 className="text-white/90 font-bold mb-4 mt-7 md:mt-0 !leading-[1.1]">{data?.title}</h1>
 
 					{data?.meta?.description && <p className="text-white/70 text-base mb-6">{data.meta.description}</p>}
 

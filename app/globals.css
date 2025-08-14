@@ -146,6 +146,19 @@ body {
 	}
 }
 
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	font-family: var(--font-nunito) !important;
+	line-height: 1.2;
+}
+
+p {
+	margin-bottom: 12px;
+}
 h1 {
 	font-size: 64px;
 	font-family: var(--font-nunito);
@@ -185,17 +198,23 @@ h1 {
 	color: var(--color-midnightBlue);
 }
 
+.blog-content-rendered p {
+	margin-bottom: 12px;
+	line-height: 1.4;
+}
 /* Proper visual hierarchy from H1 → H6 */
-.blog-content-rendered h1 {
-	font-size: 48px;
-	font-weight: 700;
+.blog-content-rendered h1,
+.BlogDetailBanner h1 {
+	font-size: 48px !important;
+	font-weight: 500;
 	margin-bottom: 20px;
+	line-height: 1.3;
 }
 
 .blog-content-rendered h2 {
-	font-size: 44px;
+	font-size: 36px;
 	font-weight: 600;
-	margin-bottom: 16px;
+	margin-bottom: 20px;
 	line-height: 1.3;
 }
 
@@ -204,12 +223,14 @@ h1 {
 	font-weight: 500;
 	margin-bottom: 4px;
 	margin-top: 24px;
+	line-height: 1.3;
 }
 
 .blog-content-rendered h4 {
 	font-size: 22px;
 	font-weight: 500;
 	margin-bottom: 6px;
+	line-height: 1.3;
 }
 
 .blog-content-rendered h2 + h3 {
@@ -226,7 +247,8 @@ h1 {
 .blog-content-rendered ol li,
 .blog-content-rendered ul li {
 	position: relative;
-	padding-bottom: 6px;
+	padding-bottom: 12px;
+	line-height: 1.4;
 }
 
 .blog-content-rendered ol li::before,
@@ -238,7 +260,7 @@ h1 {
 	background-color: #5d156d8f;
 	border-radius: 4px 0 4px 4px;
 	left: -26px;
-	top: 50%;
+	top: 12px;
 	transform: translateY(-50%);
 }
 
@@ -274,6 +296,34 @@ h1 {
 		font-weight: 600;
 		line-height: 1.3;
 	}
+	.blog-content-rendered h1 {
+		font-size: 48px;
+		font-weight: 700;
+		margin-bottom: 20px;
+		line-height: 1.3;
+	}
+
+	.blog-content-rendered h2 {
+		font-size: 44px;
+		font-weight: 600;
+		margin-bottom: 16px;
+		line-height: 1.3;
+	}
+
+	.blog-content-rendered h3 {
+		font-size: 28px;
+		font-weight: 500;
+		margin-bottom: 4px;
+		margin-top: 24px;
+		line-height: 1.3;
+	}
+
+	.blog-content-rendered h4 {
+		font-size: 22px;
+		font-weight: 500;
+		margin-bottom: 6px;
+		line-height: 1.3;
+	}
 }
 
 @media all and (min-width: 768px) and (max-width: 1023px) {
@@ -286,27 +336,6 @@ h1 {
 		font-family: var(--font-nunito);
 		font-weight: 600;
 		line-height: 1.3;
-	}
-
-	/* blog-content-rendered */
-	.blog-content-rendered h1 {
-		font-size: 48px;
-		font-weight: 700;
-		margin-bottom: 20px;
-	}
-
-	.blog-content-rendered h2 {
-		font-size: 36px;
-		line-height: 1.3;
-	}
-
-	.blog-content-rendered h3 {
-		font-size: 24px;
-		font-weight: 500;
-	}
-
-	.blog-content-rendered h4 {
-		font-size: 20px;
 	}
 }
 
@@ -718,4 +747,10 @@ h1 {
 .contact-form-container textarea,
 .contact-form-container select {
 	padding: 20px 6px !important;
+}
+
+@media all and (max-width: 767px) {
+	#industry-section .swiper-wrapper {
+		padding-bottom: 40px !important;
+	}
 }

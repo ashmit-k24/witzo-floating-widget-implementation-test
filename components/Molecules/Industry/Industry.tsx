@@ -74,7 +74,7 @@ const Industry: React.FC<IndustryProps> = ({ data }) => {
 				>
 					{data?.SmallHeading || ""}
 				</p>
-				<h2 className="section-title-h2 font-medium mb-14 text-midnightBlue mt-3">{data?.Heading || ""}</h2>
+				<h2 className="section-title-h2 font-medium mb-8 md:mb-14 text-midnightBlue mt-3">{data?.Heading || ""}</h2>
 
 				<div className="relative hidden md:block">
 					<button

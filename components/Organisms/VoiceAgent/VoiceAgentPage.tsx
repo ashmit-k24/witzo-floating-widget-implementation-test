@@ -38,7 +38,7 @@ const VoiceAgentPage = () => {
 				<OurProcess data={OurProcessContent} />
 			</div>
 
-			<div className="mt-[-120px]">
+			<div className=" -mt-10 md:mt-[-120px]">
 				<Industry data={IndustryProps} />
 			</div>
 

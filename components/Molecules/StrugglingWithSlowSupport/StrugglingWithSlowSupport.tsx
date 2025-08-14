@@ -42,10 +42,10 @@ const StrugglingWithSlowSupport: React.FC<StrugglingWithSlowSupportProps> = ({ d
 		>
 			<div className="container">
 				<div className="top-section max-w-[1073px] mx-auto">
-					<h2 className="section-title-h2 text-white text-center mb-[30px] whitespace-pre-line">{heading}</h2>
+					<h2 className="section-title-h2 text-white text-center  mb-10 md:mb-[30px] whitespace-pre-line">{heading}</h2>
 
 					{button.label && (
-						<div className="flex items-center justify-center max-w-[893px] mx-auto mb-15">
+						<div className="flex items-center justify-center max-w-[893px] mx-auto mb-8 md:mb-15">
 							<div className="flex-1 flex items-center">
 								<div className="w-full h-px bg-gradient-to-r from-transparent via-white to-white"></div>
 								<div className="w-2 h-2 bg-white rounded-full flex-shrink-0"></div>
@@ -67,9 +67,9 @@ const StrugglingWithSlowSupport: React.FC<StrugglingWithSlowSupportProps> = ({ d
 					)}
 				</div>
 
-				<div className="flex overflow-x-scroll sm:overflow-x-visible pb-10 sm:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-[24px] sm:gap-x-[60px] md:gap-x-[80px] lg:gap-x-[100px] gap-y-[60px] pt-15 xl:w-11/12 mx-auto ">
+				<div className="flex overflow-x-scroll sm:overflow-x-visible pb-10 sm:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-[14px] sm:gap-x-[60px] md:gap-x-[80px] lg:gap-x-[100px] gap-y-[60px] pt-15 xl:w-11/12 mx-auto ">
 					{cards.map((item, index) => (
-						<div key={index} className="card px-6 sm:px-0 text-white w-full min-w-[340px] sm:max-w-[270px]">
+						<div key={index} className="card px-2 sm:px-0 text-white w-full min-w-[300px] sm:max-w-[270px]">
 							<Image src={item.icon} width={60} height={60} alt={item.title} />
 							<h3 className="font-semibold text-[20px] lg:text-[24px] leading-[1.3] mt-4">{item.title}</h3>
 							<p className="font-[300] text-white/90 text-base mt-4">{item.description || ""}</p>
