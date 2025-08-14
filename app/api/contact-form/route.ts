@@ -106,7 +106,7 @@ export async function POST(request: NextRequest) {
 		const emailPromises = [
 			transporter.sendMail({
 				from: `"${process.env.MAIL_FROM_NAME || "Demo Requests"}" <${process.env.MAIL_FROM_ADDRESS}>`,
-				to: process.env.ADMIN_EMAIL || "info@witzo.ai",
+				to: ["mani@webomindapps.com", "ramya@webomindapps.com", "sales@webomindapps.com", "info@witzo.ai"].join(", "),
 				subject: `New Demo Request from ${sanitizedData.firstName} ${sanitizedData.lastName}`,
 				html: sendEmailToAdmin(
 					sanitizedData.firstName,
