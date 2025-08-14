@@ -9,7 +9,7 @@ declare global {
 			MAIL_PASSWORD: string; 
 			MAIL_ENCRYPTION: string;
 			MAIL_FROM_ADDRESS: string; 
-			MAIL_FROM_NAME: string;
+			MAIL_FROM_NAME: string;//
 			BASE_URL: string;
 		}
 	}
