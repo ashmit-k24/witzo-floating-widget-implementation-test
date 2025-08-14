@@ -58,12 +58,15 @@ export default function WhoWeAre() {
 			<div className="container">
 				<div className="max-w-4xl mx-auto text-center">
 					<h2 className="section-title-h2 text-white">
-						Boost Productivity, Drive Growth & Cut Costs With Our AI Agents
+						Boost productivity, drive growth & cut costs with our AI agents
 					</h2>
 				</div>
 
 				{/* Stats grid: observe via statsRef */}
-				<div ref={statsRef} className="mt-20 grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-9 xl:gap-8 text-center">
+				<div
+					ref={statsRef}
+					className="mt-10 md:mt-20 grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-9 xl:gap-8 text-center"
+				>
 					{stats.map((stat, idx) => (
 						<div key={idx}>
 							<h3

@@ -171,7 +171,7 @@ export default function Navbar() {
 						aria-label="Close menu overlay"
 					></div>
 					<div
-						className={`fixed submenu top-18 origin-top-right px-5 right-5 w-[70%] border rounded-2xl flex flex-col items-center gap-4 pt-4 pb-6 lg:hidden z-[9999] backdrop-blur-[20px] transition-all duration-500  transform
+						className={`fixed submenu top-18 origin-top-right px-5 right-5 w-[90%] border rounded-2xl flex flex-col items-center gap-4 pt-4 pb-6 lg:hidden z-[9999] backdrop-blur-[20px] transition-all duration-500  transform
 			${isMenuOpen ? "opacity-100 scale-100 pointer-events-auto visible ease-out" : "opacity-0 invisible scale-[0.3] pointer-events-none ease-in"}
 			${isWhiteBg ? "bg-white border-gray-200" : "bg-black/10 border-white/20"}`}
 					>
@@ -218,7 +218,7 @@ export default function Navbar() {
 							<AnimatedButton
 								href="/contact-us"
 								variant="outline"
-								className={isWhiteBg ? "!bg-black !text-white w-[191px] justify-center" : "w-[191px] justify-center"}
+								className={isWhiteBg ? "!bg-black !text-white w-[208px] justify-center" : "w-[208px] justify-center"}
 							>
 								Contact us
 							</AnimatedButton>

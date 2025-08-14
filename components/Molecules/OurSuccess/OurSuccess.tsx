@@ -55,7 +55,7 @@ export default function OurSuccess() {
 					</div>
 				</div>
 
-				<div ref={statsRef} className="mt-20 flex justify-center gap-14 xl:gap-24 text-center">
+				<div ref={statsRef} className="mt-10 md:mt-20 flex justify-center gap-14 xl:gap-24 text-center">
 					{stats.map((stat, idx) => (
 						<div key={idx}>
 							<h3

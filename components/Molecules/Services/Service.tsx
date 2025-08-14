@@ -7,7 +7,7 @@ const SERVICES = [
 		image: IMAGE_URLS.CUSTOMER_SUPPORT,
 		title: (
 			<>
-				24/7 <br /> Customer Support
+				24/7 <br /> Customer support
 			</>
 		),
 		description:
@@ -17,7 +17,7 @@ const SERVICES = [
 		image: IMAGE_URLS.TURN_WEBSITE_VISITORS,
 		title: (
 			<>
-				Turn Website Visitors <br /> Into Qualified Leads
+				Turn website visitors <br /> into qualified leads
 			</>
 		),
 		description:
@@ -27,7 +27,7 @@ const SERVICES = [
 		image: IMAGE_URLS.AUTOMATE_REPETITIVE_TASKS,
 		title: (
 			<>
-				Automate <br /> Repetitive Tasks
+				Automate <br /> repetitive tasks
 			</>
 		),
 		description:
@@ -37,7 +37,7 @@ const SERVICES = [
 		image: IMAGE_URLS.SMART_FOLLOW_UPS,
 		title: (
 			<>
-				Smart Follow-ups To <br /> Drive Conversions
+				Smart follow-ups to <br /> drive conversions
 			</>
 		),
 		description:
@@ -47,7 +47,7 @@ const SERVICES = [
 		image: IMAGE_URLS.MULTILINGUAL_SUPPORT,
 		title: (
 			<>
-				Multilingual Support <br /> For Customers
+				Multilingual support <br /> for customers
 			</>
 		),
 		description:
@@ -57,7 +57,7 @@ const SERVICES = [
 		image: IMAGE_URLS.HUMAN_ESCALATION,
 		title: (
 			<>
-				Human Escalation <br /> When Needed
+				Human escalation <br /> when needed
 			</>
 		),
 		description:
@@ -67,7 +67,7 @@ const SERVICES = [
 		image: IMAGE_URLS.LEARN_IMPROVE,
 		title: (
 			<>
-				Learn & Improve With <br /> Every Conversation
+				Learn & improve with <br /> every conversation
 			</>
 		),
 		description:
@@ -77,7 +77,7 @@ const SERVICES = [
 		image: IMAGE_URLS.USEFUL_IN_ANY_INDUSTRY,
 		title: (
 			<>
-				Useful in <br /> Any Industry
+				Useful in <br /> any industry
 			</>
 		),
 		description:
@@ -132,7 +132,7 @@ export default function Service() {
 				</p> */}
 
 				<h2 className="section-title-h2 max-w-[741px] mx-auto text-center mt-5">
-					What Our AI Agents Can Do For Your Business Growth
+					What our AI agents can do for your business growth
 				</h2>
 
 				<div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 mt-10 lg:mt-16">

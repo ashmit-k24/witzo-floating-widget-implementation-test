@@ -24,7 +24,7 @@ const OmnichannelAI: React.FC<OmnichannelAIProps> = ({ data }) => {
 	const { heading, data: cards } = data;
 
 	return (
-		<section className="OmnichannelAI essential_mobile sec-padding  !pt-0 relative" id="industry-section">
+		<section className="OmnichannelAI essential_mobile sec-padding  !pt-0 relative" id="OmnichannelAI-section">
 			<div className="container">
 				<div className="top-section max-w-[1000px] mx-auto">
 					<h2 className="section-title-h2 text-center">{heading}</h2>
@@ -38,11 +38,12 @@ const OmnichannelAI: React.FC<OmnichannelAIProps> = ({ data }) => {
 						modules={[Pagination, Autoplay]}
 						speed={1000}
 						autoplay
+						loop={true}
 						breakpoints={{
 							768: { slidesPerView: 2 },
 							1024: { slidesPerView: 3 },
 						}}
-						className="!pb-15 sm:!pb-20 lg:!pb-0"
+						className="!pb-5 sm:!pb-20 lg:!pb-0"
 					>
 						{cards.map((card, index) => (
 							<SwiperSlide key={index}>

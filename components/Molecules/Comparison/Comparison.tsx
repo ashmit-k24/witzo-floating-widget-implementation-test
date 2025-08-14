@@ -59,20 +59,18 @@ export default function Comparison() {
 				>
 					Comparison
 				</p>
-				<h2 className="section-title-h2 text-center mt-3">What Makes Our AI Agents Different?</h2>
+				<h2 className="section-title-h2 text-center mt-3">What makes our AI agents different?</h2>
 
 				<div className="mx-auto overflow-x-auto overscroll-x-auto px-4">
 					<div className="flex  flex-col">
 						{/* Header Row */}
 						<div className="inline-grid gap-8 md:gap-0 grid-cols-[35%_20%_15%_15%_15%] min-w-max mt-10 lg:mt-20 items-center">
-							<div>
-								<p className="text-[16px] md:text-[20px] lg:text-[24px] text-left md:text-center font-semibold">
-									Feature / USP
-								</p>
+							<div className="">
+								<p className="text-[16px] md:text-[20px] lg:text-[24px] text-center font-semibold">Feature / USP</p>
 							</div>
 							<div>
 								<Image
-									className="mx-auto w-[90px] md:w-[140px] pl-2 md:pl-0"
+									className="mx-auto w-[90px] md:w-[140px] -ml-1.5 md:ml-0"
 									src={IMAGE_URLS.COMPARISON_LOGO}
 									height={48}
 									width={140}
@@ -97,7 +95,7 @@ export default function Comparison() {
 						</div>
 
 						{/* Data Rows */}
-						<div className="inline-grid grid-cols-[35%_20%_15%_15%_15%] min-w-max border border-[#D7D7D7] rounded-3xl mt-5 items-center">
+						<div className="inline-grid grid-cols-[29%_20%_17%_17%_17%] md:grid-cols-[35%_20%_15%_15%_15%] min-w-max border border-[#D7D7D7] rounded-3xl mt-5 items-center">
 							{features.map((feature, i) => (
 								<React.Fragment key={feature}>
 									{/* Feature Label */}
