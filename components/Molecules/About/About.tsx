@@ -35,7 +35,7 @@ export default function About() {
 					</p>
 
 					<h2 className="section-title-h2 mt-7">
-						Meet Witzo <br /> Your AI Agent Development Agency
+						Meet Witzo <br /> your AI agent development agency
 					</h2>
 
 					<p className="mt-7 max-w-[1174px] text-content-body-text font-medium mx-auto">

@@ -18,7 +18,7 @@ export default function WhatAreAiAgent() {
 				viewport={{ once: true, amount: 0.5 }}
 				transition={{ duration: 0.6, ease: "easeOut" }}
 			>
-				What Are AI Agents?
+				What are AI agents?
 			</motion.h2>
 			<motion.p
 				className="text-center text-white  mx-auto mt-7"
@@ -73,7 +73,7 @@ export default function WhatAreAiAgent() {
 					<div className="px-4 md:mx-6">
 						<div className="p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
 							<h2 className="bg-[#230B40] text-white px-4 md:px-8 py-[6px] md:py-[10px] rounded-full font-normal text-sm md:text-base hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
-								Explore Our AI Agents
+								Explore our AI agents
 							</h2>
 						</div>
 					</div>

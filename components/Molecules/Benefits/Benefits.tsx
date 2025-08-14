@@ -240,7 +240,7 @@ export default function Benefits() {
 				</div>
 
 				<h2 className="section-title-h2 text-center text-white">
-					Benefits of Our AI Agent <br /> Development Services for Your Business
+					Benefits of our AI agent <br /> development services for your business
 				</h2>
 
 				<div className="flex justify-between flex-col md:flex-row items-center mt-10 md:mt-20">
@@ -250,25 +250,25 @@ export default function Benefits() {
 							data-side="left"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>Smarter Business Decisions</p>
+							<p>Smarter business decisions</p>
 						</div>
 						<div
 							data-side="left"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl md:mr-[33px] text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>1 AI Agent = 6 Roles</p>
+							<p>1 AI agent = 6 roles</p>
 						</div>
 						<div
 							data-side="left"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl md:mr-[33px] text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>Say Goodbye to Repetitive Work</p>
+							<p>Say goodbye to repetitive work</p>
 						</div>
 						<div
 							data-side="left"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>Personalized Customer Experience</p>
+							<p>Personalized customer experience</p>
 						</div>
 					</div>
 
@@ -296,25 +296,25 @@ export default function Benefits() {
 							data-side="right"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>Increase Operational Efficiency</p>
+							<p>Increase operational efficiency</p>
 						</div>
 						<div
 							data-side="right"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl md:ml-[33px] text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>Reduce Labour Costs</p>
+							<p>Reduce labour costs</p>
 						</div>
 						<div
 							data-side="right"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl md:ml-[33px] text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>Provide 24/7 Customer Support</p>
+							<p>Provide 24/7 customer support</p>
 						</div>
 						<div
 							data-side="right"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>Reduce Errors, Improve Accuracy</p>
+							<p>Reduce errors, improve accuracy</p>
 						</div>
 					</div>
 				</div>

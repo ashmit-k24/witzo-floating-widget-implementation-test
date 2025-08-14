@@ -54,7 +54,7 @@ export default function Fiber() {
 			<div className="content static md:absolute bottom-[40px] left-0 right-0 mx-auto container overflow-x-hidden z-50">
 				<div className="flex flex-col w-full">
 					<div className="left-content text-center">
-						<h1 className="text-white mt-28 md:mt-0 font-bold">AI Agent Development Company</h1>
+						<h1 className="text-white mt-28 md:mt-0 font-bold">AI agent development company</h1>
 						<Lottie
 							loop
 							animationData={BannerJson}

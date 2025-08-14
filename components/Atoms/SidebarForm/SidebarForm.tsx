@@ -36,8 +36,8 @@ export default function SidebarForm() {
 
 					<div className="mx-[16px]">
 						<div className="p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
-							<button className="bg-black text-white px-[12px] md:px-[20px] py-[8px] rounded-full font-normal text-[12px] md:text-[14px] hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
-								Book a demo to see Our AI Agent in action
+							<button className="bg-black text-white px-[12px] md:px-[16px] py-[8px] rounded-full font-normal text-[12px] hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
+								Book a demo to see our AI agent in action
 							</button>
 						</div>
 					</div>

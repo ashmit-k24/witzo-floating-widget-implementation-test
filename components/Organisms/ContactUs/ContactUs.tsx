@@ -15,7 +15,7 @@ const ContactPage = () => {
 	const contactSections = [
 		{
 			icon: Briefcase,
-			title: "Projects & Collaborations",
+			title: "Projects & collaborations",
 			description: "Let's build something amazing together",
 			phone: "+91 9353-370-081",
 			email: "info@witzo.ai",
@@ -38,7 +38,7 @@ const ContactPage = () => {
 							<h2 className="text-4xl md:text-5xl font-bold text-gray-800 mb-3">
 								Get in{" "}
 								<span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-									Touch
+									touch
 								</span>
 							</h2>
 							<p className="text-xl text-content-body-text max-w-3xl mx-auto">
@@ -133,7 +133,7 @@ const ContactPage = () => {
 							<div className="mx-[16px]">
 								<div className="p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
 									<button className="bg-black text-white px-[12px] md:px-[20px] py-[8px] rounded-full font-normal text-[12px] md:text-sm hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
-										Book a demo to see Our AI Agent in action
+										Book a demo to see our AI agent in action
 									</button>
 								</div>
 							</div>

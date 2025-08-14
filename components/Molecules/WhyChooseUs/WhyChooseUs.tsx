@@ -6,25 +6,25 @@ import Image from "next/image";
 const agents = [
 	{
 		image: IMAGE_URLS.CUSTOMIZED_DEVELOPMENT,
-		title: "Customized Development",
+		title: "Customized development",
 		description:
 			"To develop an AI agent, we focus on integrating specific aspects of your business to make it a customized solution, designed just for your operations.",
 	},
 	{
 		image: IMAGE_URLS.PROFESSIONAL_EXPERTISE,
-		title: "Professional Expertise",
+		title: "Professional expertise",
 		description:
 			"Our team at Witzo consists of AI specialists and experienced developers who use their expertise to build your AI agents. ",
 	},
 	{
 		image: IMAGE_URLS.INNOVATIVE_SOLUTIONS,
-		title: "Innovative Solutions",
+		title: "Innovative solutions",
 		description:
 			"Every AI agent project that we undertake is built with the latest technologies and tools to provide innovative solutions to businesses.",
 	},
 	{
 		image: IMAGE_URLS.END_TO_END_SERVICES,
-		title: "End-to-End Services",
+		title: "End-to-End services",
 		description:
 			"From identifying the AI agent needs and development to the integration and support, our team provides end-to-end services.",
 	},
@@ -34,7 +34,7 @@ export default function WhyChooseUs() {
 	return (
 		<section className="sec-padding bg-cover bg-center" style={{ backgroundImage: "url('/assets/who-we-are.webp')" }}>
 			<div className="container">
-				<h2 className="section-title-h2 text-white text-center">What Are AI Agents?</h2>
+				<h2 className="section-title-h2 text-white text-center">What are AI agents?</h2>
 				<p className="text-center text-white max-w-[1050px] mx-auto mt-7">
 					Our virtual agent development company, Witzo, builds AI agents in compliance with industry best practices and
 					security standards. From voice AI agents to chat AI agents, our future-proof AI agent development solutions

@@ -24,7 +24,7 @@ export default function BusinessCall() {
 				<div className="flex flex-col md:flex-row gap-10 lg:gap-30">
 					<div className="md:w-1/2 my-auto">
 						<h2 className="section-title-h2 text-white">
-							Streamline Business Calls & Customer Support with 24/7 AI Voice Agents
+							Streamline business calls & customer support with 24/7 AI voice agents
 						</h2>
 						<p className="text-white mx-auto my-6">
 							Businesses can respond quickly to calls, questions, and support requests simply because of AI voice agent
