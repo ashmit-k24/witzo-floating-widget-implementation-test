@@ -47,7 +47,7 @@ const BlogCardsSection: React.FC<BlogCardsSectionProps> = ({ data }) => {
 
 		startTransition(() => {
 			router.replace(`?${params.toString()}`, { scroll: false });
-			// No scroll or scrollIntoView
+			sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 		});
 	};
 
