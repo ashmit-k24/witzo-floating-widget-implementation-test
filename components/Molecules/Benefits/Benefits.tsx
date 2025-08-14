@@ -250,25 +250,25 @@ export default function Benefits() {
 							data-side="left"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>Smarter business decisions</p>
+							<p className="!mb-0">Smarter business decisions</p>
 						</div>
 						<div
 							data-side="left"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl md:mr-[33px] text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>1 AI agent = 6 roles</p>
+							<p className="!mb-0">1 AI agent = 6 roles</p>
 						</div>
 						<div
 							data-side="left"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl md:mr-[33px] text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>Say goodbye to repetitive work</p>
+							<p className="!mb-0">Say goodbye to repetitive work</p>
 						</div>
 						<div
 							data-side="left"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>Personalized customer experience</p>
+							<p className="!mb-0">Personalized customer experience</p>
 						</div>
 					</div>
 
@@ -296,25 +296,25 @@ export default function Benefits() {
 							data-side="right"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>Increase operational efficiency</p>
+							<p className="!mb-0">Increase operational efficiency</p>
 						</div>
 						<div
 							data-side="right"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl md:ml-[33px] text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>Reduce labour costs</p>
+							<p className="!mb-0">Reduce labour costs</p>
 						</div>
 						<div
 							data-side="right"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl md:ml-[33px] text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>Provide 24/7 customer support</p>
+							<p className="!mb-0">Provide 24/7 customer support</p>
 						</div>
 						<div
 							data-side="right"
 							className="pills w-fit text-sm md:text-[12px] lg:text-lg xl:text-xl text-white rounded-full backdrop-blur-[28px] bg-[#6E6E6E1A] border border-white/20 py-[9px] lg:py-[13px] px-4 lg:px-[25px]"
 						>
-							<p>Reduce errors, improve accuracy</p>
+							<p className="!mb-0">Reduce errors, improve accuracy</p>
 						</div>
 					</div>
 				</div>
