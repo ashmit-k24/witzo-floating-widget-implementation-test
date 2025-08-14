@@ -8,7 +8,7 @@ import FooterLogo from "../../../public/assets/json/Footer-logo.json";
 
 const COMPANY_LINKS = [
 	{ label: "About us", href: "/about-us" },
-	{ label: "Resources", href: "#" },
+	{ label: "Blog", href: "/blog" },
 ];
 const PRODUCT_LINKS = [
 	{ label: "AI Voice Agent", href: "/ai-voice-agent" },
@@ -29,8 +29,8 @@ const SOCIAL_LINKS = [
 	},
 ];
 const LEGAL_LINKS = [
-	{ label: "Privacy Policy", href: "#" },
-	{ label: "Terms Of Use", href: "#" },
+	{ label: "Privacy Policy", href: "/privacy-policy" },
+	{ label: "Terms Of Use", href: "/terms-and-conditions" },
 ];
 
 export default function Footer() {
