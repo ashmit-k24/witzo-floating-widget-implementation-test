@@ -1,7 +1,7 @@
 import { IMAGE_URLS } from "@/constants/images.constants";
 
 export const ServiceOffer = {
-	heading: "AI Chatbot Development Services We Offer",
+	heading: "AI Chatbot Development <Br /> Services We Offer",
 	KeyBenefitsContent: [
 		{
 			icon: IMAGE_URLS.AI_CHAT_AGENT_FOR_CUSTOMER_SUPPORT,

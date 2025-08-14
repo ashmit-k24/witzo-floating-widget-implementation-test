@@ -1,4 +1,3 @@
-// data/seo/voiceAgent.seo.ts
 export const voiceAgentSeo = {
 	slug: "ai-voice-agent",
 	title: "Custom AI Voice Agent Development Company | Witzo AI",

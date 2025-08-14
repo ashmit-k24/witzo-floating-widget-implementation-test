@@ -2,26 +2,26 @@ import { sendEmailToAdmin, sendEmailToUser } from "@/email-template/contact-form
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 
-// Types for better type safety
+// Types
 interface EmailRequest {
 	firstName: string;
-	lastName: string;
+	lastName?: string;
 	email: string;
 	phone: string;
-	industry: string;
+	industry?: string;
 	message: string;
 }
 
-// Validation function
-function validateEmailRequest(data: Partial<EmailRequest>): data is EmailRequest {
+// Enhanced validation
+function validateEmailRequest(data: Partial<EmailRequest>): { isValid: boolean; missingFields: string[] } {
 	const requiredFields = ["firstName", "lastName", "email", "phone", "industry", "message"];
-
-	return requiredFields.every(
+	const missingFields = requiredFields.filter(
 		(field) =>
-			data[field as keyof EmailRequest] &&
-			typeof data[field as keyof EmailRequest] === "string" &&
-			(data[field as keyof EmailRequest] as string).trim().length > 0,
+			!data[field as keyof EmailRequest] ||
+			typeof data[field as keyof EmailRequest] !== "string" ||
+			(data[field as keyof EmailRequest] as string).trim().length === 0,
 	);
+	return { isValid: missingFields.length === 0, missingFields };
 }
 
 // Email validation
@@ -30,7 +30,7 @@ function isValidEmail(email: string): boolean {
 	return emailRegex.test(email);
 }
 
-// Sanitize HTML to prevent XSS
+// Sanitize HTML
 function sanitizeHtml(str: string): string {
 	return str
 		.replace(/&/g, "&amp;")
@@ -41,28 +41,33 @@ function sanitizeHtml(str: string): string {
 		.replace(/\//g, "&#x2F;");
 }
 
-// Create transporter with better error handling
-function createTransporter() {
-	const requiredEnvVars = ["MAIL_HOST", "MAIL_PORT", "MAIL_USERNAME", "MAIL_PASSWORD", "MAIL_FROM_ADDRESS"];
-
-	for (const envVar of requiredEnvVars) {
-		if (!process.env[envVar]) {
-			throw new Error(`Missing required environment variable: ${envVar}`);
+// Env var checker
+function checkRequiredEnvVars(vars: string[]) {
+	const missingVars: string[] = [];
+	for (const envVar of vars) {
+		const value = process.env[envVar];
+		if (!value || value.trim().length === 0) {
+			missingVars.push(envVar);
 		}
 	}
+	if (missingVars.length > 0) {
+		throw new Error(`Missing required environment variables: ${missingVars.join(", ")}`);
+	}
+}
+
+// Create transporter
+function createTransporter() {
+	checkRequiredEnvVars(["MAIL_HOST", "MAIL_PORT", "MAIL_USERNAME", "MAIL_PASSWORD", "MAIL_FROM_ADDRESS"]);
 
 	return nodemailer.createTransport({
 		host: process.env.MAIL_HOST,
 		port: Number(process.env.MAIL_PORT),
-		secure: Number(process.env.MAIL_PORT) === 465, // Use secure for port 465
+		secure: Number(process.env.MAIL_PORT) === 465,
 		auth: {
 			user: process.env.MAIL_USERNAME,
 			pass: process.env.MAIL_PASSWORD,
 		},
-		tls: {
-			rejectUnauthorized: false,
-		},
-		// Add connection timeout
+		tls: { rejectUnauthorized: false },
 		connectionTimeout: 10000,
 		greetingTimeout: 5000,
 	});
@@ -70,42 +75,34 @@ function createTransporter() {
 
 export async function POST(request: NextRequest) {
 	try {
-		// Parse and validate request body
 		const body = await request.json();
+		const { isValid, missingFields } = validateEmailRequest(body);
 
-		if (!validateEmailRequest(body)) {
-			return NextResponse.json({ error: "Missing or invalid required fields" }, { status: 400 });
+		if (!isValid) {
+			return NextResponse.json(
+				{ error: `Missing or invalid required fields: ${missingFields.join(", ")}` },
+				{ status: 400 },
+			);
 		}
 
 		const { firstName, lastName, email, phone, industry, message } = body as EmailRequest;
 
-		// Validate email format
 		if (!isValidEmail(email)) {
 			return NextResponse.json({ error: "Invalid email format" }, { status: 400 });
 		}
 
-		// Sanitize input data
 		const sanitizedData = {
 			firstName: sanitizeHtml(firstName.trim()),
-			lastName: sanitizeHtml(lastName.trim()),
+			lastName: sanitizeHtml(lastName?.trim() || ""),
 			email: email.trim().toLowerCase(),
 			phone: sanitizeHtml(phone.trim()),
-			industry: sanitizeHtml(industry.trim()),
+			industry: sanitizeHtml(industry?.trim() || ""),
 			message: sanitizeHtml(message.trim()),
 		};
 
-		// Create transporter
 		const transporter = createTransporter();
+		await transporter.verify();
 
-		// Verify transporter configuration
-		try {
-			await transporter.verify();
-		} catch (verifyError) {
-			console.error("SMTP configuration error:", verifyError);
-			return NextResponse.json({ error: "Email service configuration error" }, { status: 500 });
-		}
-
-		// Send emails with Promise.allSettled for better error handling
 		const emailPromises = [
 			transporter.sendMail({
 				from: `"${process.env.MAIL_FROM_NAME || "Demo Requests"}" <${process.env.MAIL_FROM_ADDRESS}>`,
@@ -122,40 +119,24 @@ export async function POST(request: NextRequest) {
 			}),
 			transporter.sendMail({
 				from: `"${process.env.MAIL_FROM_NAME || "Demo Requests"}" <${process.env.MAIL_FROM_ADDRESS}>`,
-				to: sanitizedData.email, // Send to actual user email
+				to: sanitizedData.email,
 				subject: "Your Demo Request Has Been Received",
 				html: sendEmailToUser(`${sanitizedData.firstName} ${sanitizedData.lastName}`),
 			}),
 		];
 
 		const results = await Promise.allSettled(emailPromises);
-
-		// Check if any emails failed
 		const failedEmails = results.filter((result) => result.status === "rejected");
 
-		if (failedEmails.length > 0) {
-			console.error("Some emails failed to send:", failedEmails);
-			// Still return success if at least one email was sent
-			if (failedEmails.length === results.length) {
-				return NextResponse.json({ error: "Failed to send emails" }, { status: 500 });
-			}
+		if (failedEmails.length === results.length) {
+			return NextResponse.json({ error: "Failed to send emails" }, { status: 500 });
 		}
 
-		// Close transporter
 		transporter.close();
 
-		return NextResponse.json({
-			success: true,
-			message: "Demo request submitted successfully",
-		});
+		return NextResponse.json({ success: true, message: "Demo request submitted successfully" });
 	} catch (error) {
 		console.error("API error:", error);
-
-		// Return different error messages based on error type
-		if (error instanceof SyntaxError) {
-			return NextResponse.json({ error: "Invalid JSON in request body" }, { status: 400 });
-		}
-
 		return NextResponse.json({ error: "Internal server error" }, { status: 500 });
 	}
 }

@@ -54,7 +54,7 @@ const BlogCardsSection: React.FC<BlogCardsSectionProps> = ({ data }) => {
 	return (
 		<section ref={sectionRef} className="BlogCardsSection sec-padding">
 			<div className="container">
-				<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-12">
+				<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-14 mb-12">
 					{isPending
 						? Array.from({ length: ITEMS_PER_PAGE }).map((_, index) => (
 								<div key={index} className="flex flex-col gap-4 min-h-[320px]">

@@ -29,7 +29,7 @@ export default function AiAgentEcommerce() {
 				<WhyChoose data={WhyChooseProps} customPadding={"!pb-0"} />
 			</div>
 
-			<div className="overflow-hidden -mt-20">
+			<div className="overflow-hidden md:-mt-20">
 				<OurProcess data={OurProcessContent} />
 				<OmnichannelAI data={EcommerceOmniChannelcards} />
 			</div>

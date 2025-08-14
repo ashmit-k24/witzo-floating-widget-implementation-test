@@ -68,7 +68,7 @@ const AnimatedButton: React.FC<AnimatedButtonProps> = (props) => {
 		"z-10",
 		"cursor-pointer",
 		"text-decoration-none",
-		"font-inherit",
+		"font-nunito",
 	];
 
 	const gradientStyles = [

@@ -33,7 +33,7 @@ const WhyChoose: React.FC<WhyChooseProps> = ({ data, customPadding }) => {
 				<h2
 					className="section-title-h2 text-center mb-10"
 					dangerouslySetInnerHTML={{
-						__html: data.Heading || "Why Choose Witzo for Your AI Voice Assistant Development?",
+						__html: data.Heading || "",
 					}}
 				/>
 			</div>
@@ -59,7 +59,7 @@ const WhyChoose: React.FC<WhyChooseProps> = ({ data, customPadding }) => {
 								<h3 className="mt-4 text-[18px] lg:text-[22px] leading-[1.2] text-midnightBlue font-nunito font-semibold">
 									{item.title}
 								</h3>
-								<p className="mt-2 text-[#363636] text-sm lg:text-base">{item.description}</p>
+								<p className="mt-2 text-content-body-text text-sm lg:text-base">{item.description}</p>
 							</div>
 						</div>
 					))}
@@ -84,7 +84,7 @@ const WhyChoose: React.FC<WhyChooseProps> = ({ data, customPadding }) => {
 								<h3 className="mt-4 text-[18px] lg:text-[22px]  leading-[1.2] text-midnightBlue font-nunito font-semibold">
 									{item.title}
 								</h3>
-								<p className="mt-2 text-[#363636] text-base">{item.description}</p>
+								<p className="mt-2 text-content-body-text text-base">{item.description}</p>
 							</div>
 						</div>
 					))}
@@ -110,7 +110,7 @@ const WhyChoose: React.FC<WhyChooseProps> = ({ data, customPadding }) => {
 									<h3 className="mt-4 text-[18px] lg:text-[22px]  leading-[1.2] text-midnightBlue font-nunito font-semibold">
 										{item.title}
 									</h3>
-									<p className="mt-2 text-[#363636] text-sm lg:text-base">{item.description}</p>
+									<p className="mt-2 text-content-body-text text-sm lg:text-base">{item.description}</p>
 								</div>
 							</div>
 						))}

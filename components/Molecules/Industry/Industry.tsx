@@ -51,7 +51,7 @@ const Industry: React.FC<IndustryProps> = ({ data }) => {
 	}, [swiperInstance]);
 
 	return (
-		<section className="sec-padding essential_mobile relative">
+		<section className="sec-padding essential_mobile relative " id="industry-section">
 			<div
 				className="
                 right-shape
@@ -79,13 +79,13 @@ const Industry: React.FC<IndustryProps> = ({ data }) => {
 				<div className="relative hidden md:block">
 					<button
 						ref={prevRef}
-						className="w-15 h-15 cursor-pointer flex justify-center items-center border border-[#000000] rounded-full shadow absolute right-20 -top-[120px] z-10 transition-colors duration-300 ease-in-out"
+						className="w-15 h-15 cursor-pointer flex justify-center hover:bg-midnightBlue hover:text-white items-center border border-[#000000] rounded-full shadow absolute right-20 -top-[120px] z-10 transition-colors duration-300 ease-in-out"
 					>
 						<ArrowLeft />
 					</button>
 					<button
 						ref={nextRef}
-						className="w-15 h-15 flex cursor-pointer justify-center items-center border border-[#000000] rounded-full shadow absolute right-0 -top-[120px]  z-10 transition-colors duration-300 ease-in-out"
+						className="w-15 h-15 flex cursor-pointer justify-center items-center border hover:bg-midnightBlue hover:text-white border-[#000000] rounded-full shadow absolute right-0 -top-[120px]  z-10 transition-colors duration-300 ease-in-out"
 					>
 						<ArrowRight />
 					</button>

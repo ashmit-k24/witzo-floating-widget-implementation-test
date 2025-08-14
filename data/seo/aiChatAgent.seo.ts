@@ -1,4 +1,3 @@
-// data/seo/aiChatAgent.seo.ts
 export const aiChatAgentSeo = {
 	slug: "ai-chat-agent",
 	title: "Custom AI Chat Agent Development | Witzo AI",

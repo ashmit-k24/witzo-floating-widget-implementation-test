@@ -49,7 +49,7 @@ export default function Comparison() {
 	);
 
 	return (
-		<section className="sec-padding !pt-0">
+		<section className="sec-padding lg:!pt-0">
 			<div className="container">
 				<p
 					className={
@@ -72,7 +72,7 @@ export default function Comparison() {
 							</div>
 							<div>
 								<Image
-									className="mx-auto w-[90px] md:w-[140px]"
+									className="mx-auto w-[90px] md:w-[140px] pl-2 md:pl-0"
 									src={IMAGE_URLS.COMPARISON_LOGO}
 									height={48}
 									width={140}

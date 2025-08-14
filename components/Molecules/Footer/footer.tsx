@@ -102,7 +102,7 @@ export default function Footer() {
 
 							<div className="flex flex-row gap-4 flex-wrap justify-between sm:gap-10 md:gap-7 lg:gap-20 ">
 								<div>
-									<h3 className="mb-4 text-lg md:text-xl font-normal text-white">Company</h3>
+									<h3 className="mb-4 text-lg md:text-xl font-nunito font-normal text-white">Company</h3>
 									<ul className="space-y-2">
 										{COMPANY_LINKS.map((link) => (
 											<li key={link.label}>
@@ -117,7 +117,7 @@ export default function Footer() {
 									</ul>
 								</div>
 								<div>
-									<h3 className="mb-4 text-lg md:text-xl font-normal text-white">Products</h3>
+									<h3 className="mb-4 text-lg md:text-xl  font-nunito font-normal text-white">Products</h3>
 									<ul className="space-y-2">
 										{PRODUCT_LINKS.map((link) => (
 											<li key={link.label}>
@@ -132,7 +132,7 @@ export default function Footer() {
 									</ul>
 								</div>
 								<div>
-									<h3 className="mb-4 text-lg md:text-xl font-normal text-white">Social Links</h3>
+									<h3 className="mb-4 text-lg md:text-xl  font-nunito font-normal text-white">Social Links</h3>
 									<ul className="space-y-2">
 										{SOCIAL_LINKS.map((link) => (
 											<li

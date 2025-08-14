@@ -24,7 +24,7 @@ const OmnichannelAI: React.FC<OmnichannelAIProps> = ({ data }) => {
 	const { heading, data: cards } = data;
 
 	return (
-		<section className="OmnichannelAI essential_mobile sec-padding !pt-0 relative">
+		<section className="OmnichannelAI essential_mobile sec-padding  !pt-0 relative" id="industry-section">
 			<div className="container">
 				<div className="top-section max-w-[1000px] mx-auto">
 					<h2 className="section-title-h2 text-center">{heading}</h2>
@@ -55,7 +55,7 @@ const OmnichannelAI: React.FC<OmnichannelAIProps> = ({ data }) => {
 										className="mb-4 rounded-lg w-full"
 									/>
 									<h3 className="text-[24px] font-nunito font-semibold mb-4 leading-[28px]">{card.title}</h3>
-									{card.desc && <p className="font-[300] text-[16px] text-[#71717A]">{card.desc}</p>}
+									{card.desc && <p className="font-[300] text-[16px] text-content-body-text">{card.desc}</p>}
 								</div>
 							</SwiperSlide>
 						))}

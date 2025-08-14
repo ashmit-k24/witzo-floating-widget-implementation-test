@@ -50,7 +50,7 @@ const BuiltToPerform: React.FC<BuiltToPerformProps> = ({ data }) => {
 	return (
 		<section className="BuiltToPerform sec-padding relative overflow-hidden">
 			<div className="container">
-				<h2 className="text-center section-title-h2">{heading}</h2>
+				<h2 className="text-center section-title-h2" dangerouslySetInnerHTML={{ __html: heading || "" }} />
 
 				{/* Cards grid */}
 				<div ref={statsRef} className="flex justify-center gap-6 mt-10 md:mt-20 xl:flex-nowrap flex-wrap">

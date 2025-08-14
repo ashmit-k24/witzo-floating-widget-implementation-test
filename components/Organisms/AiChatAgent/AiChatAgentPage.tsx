@@ -39,14 +39,14 @@ const AiChatAgentPage = () => {
 		<>
 			<div className="relative bg-black">
 				<VoiceAgentBannerSection data={VoiceAgentBannerSectionContent} />
-				<div className="-mt-30">
+				<div className="md:-mt-30">
 					<StrugglingWithSlowSupport data={StrugglingWithSlowSupportContent} />
 				</div>
 			</div>
 
 			<BuiltToPerform data={BuiltToPerformContent} />
 
-			<div className="-mt-24">
+			<div className="md:-mt-24">
 				<KeyBenefit
 					data={{
 						heading: ServiceOffer.heading,

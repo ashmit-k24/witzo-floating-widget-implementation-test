@@ -25,7 +25,7 @@ const LogoMarquee: React.FC<LogoMarqueeProps> = () => {
 						<div className="w-full lg:w-7/12">
 							<Marquee speed={60} pauseOnHover gradient autoFill>
 								<div className="marqee-wrapper flex gap-2 md:gap-4">
-									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group hover:bg-midnightBlue transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
+									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
 										<Image
 											src={IMAGE_URLS.ZYCUS_LOGO}
 											alt=""
@@ -34,7 +34,7 @@ const LogoMarquee: React.FC<LogoMarqueeProps> = () => {
 											className="w-[100px] md:w-[111px] h-[90px] object-contain transition"
 										/>
 									</div>
-									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group hover:bg-midnightBlue transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
+									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
 										<Image
 											src={IMAGE_URLS.PRESTIGE_LOGO}
 											alt=""
@@ -43,7 +43,7 @@ const LogoMarquee: React.FC<LogoMarqueeProps> = () => {
 											className="w-[100px] md:w-[111px] h-[90px] object-contain transition"
 										/>
 									</div>
-									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group hover:bg-midnightBlue transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
+									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
 										<Image
 											src={IMAGE_URLS.EROS_LOGO}
 											alt=""
@@ -52,7 +52,7 @@ const LogoMarquee: React.FC<LogoMarqueeProps> = () => {
 											className="w-[100px] md:w-[111px] h-[90px] object-contain transition"
 										/>
 									</div>
-									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group hover:bg-midnightBlue transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
+									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
 										<Image
 											src={IMAGE_URLS.EMBASSY_LOGO}
 											alt=""
@@ -61,7 +61,7 @@ const LogoMarquee: React.FC<LogoMarqueeProps> = () => {
 											className="w-[100px] md:w-[111px] h-[90px] object-contain transition"
 										/>
 									</div>
-									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group hover:bg-midnightBlue transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
+									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
 										<Image
 											src={IMAGE_URLS.BRITISH_LOGO}
 											alt=""
@@ -80,7 +80,7 @@ const LogoMarquee: React.FC<LogoMarqueeProps> = () => {
 						<div className="w-full md:w-[750px]">
 							<Marquee speed={60} pauseOnHover gradient autoFill direction="right">
 								<div className="marqee-wrapper flex gap-2 md:gap-4">
-									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group hover:bg-midnightBlue transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
+									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
 										<Image
 											src={IMAGE_URLS.ZYCUS_LOGO}
 											alt=""
@@ -89,7 +89,7 @@ const LogoMarquee: React.FC<LogoMarqueeProps> = () => {
 											className="w-[100px] md:w-[111px] h-[90px] object-contain transition"
 										/>
 									</div>
-									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group hover:bg-midnightBlue transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
+									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
 										<Image
 											src={IMAGE_URLS.PRESTIGE_LOGO}
 											alt=""
@@ -98,7 +98,7 @@ const LogoMarquee: React.FC<LogoMarqueeProps> = () => {
 											className="w-[100px] md:w-[111px] h-[90px] object-contain transition"
 										/>
 									</div>
-									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group hover:bg-midnightBlue transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
+									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
 										<Image
 											src={IMAGE_URLS.EROS_LOGO}
 											alt=""
@@ -107,7 +107,7 @@ const LogoMarquee: React.FC<LogoMarqueeProps> = () => {
 											className="w-[100px] md:w-[111px] h-[90px] object-contain transition"
 										/>
 									</div>
-									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group hover:bg-midnightBlue transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
+									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
 										<Image
 											src={IMAGE_URLS.EMBASSY_LOGO}
 											alt=""
@@ -116,7 +116,7 @@ const LogoMarquee: React.FC<LogoMarqueeProps> = () => {
 											className="w-[100px] md:w-[111px] h-[90px] object-contain transition"
 										/>
 									</div>
-									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group hover:bg-midnightBlue transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
+									<div className="item px-4 xl:p-0 h-[102px] md:h-[136px] w-[122px] md:w-[175px] group transition flex justify-center items-center rounded-[16px] xl:rounded-[24px] bg-gray-100">
 										<Image
 											src={IMAGE_URLS.BRITISH_LOGO}
 											alt=""

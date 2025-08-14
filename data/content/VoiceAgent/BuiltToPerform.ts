@@ -1,5 +1,5 @@
 export const BuiltToPerformContent = {
-	heading: "Voice AI Performance Benchmarks We Deliver",
+	heading: "Voice AI <br/> Performance Benchmarks We Deliver",
 	cards: [
 		{ value: "+30%", label: "CSAT<br/> Improvement Rate" },
 		{ value: "<1s", label: "Average<br/> Response Time" },
