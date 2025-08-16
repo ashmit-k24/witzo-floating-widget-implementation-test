@@ -59,19 +59,17 @@ export function sendEmailToUser(name: string): string {
  * @param data The sanitized contact form data.
  */
 export const sendEmailToAdmin = (
-	firstName: string,
-	lastName: string,
+	fullName: string,
+
 	email: string,
 	phone: string,
-	industry: string,
 	message: string,
 ) => {
 	const sanitizedData = {
-		firstName: escapeHtml(firstName.trim()),
-		lastName: escapeHtml(lastName.trim()),
+		fullName: escapeHtml(fullName.trim()),
+
 		email: escapeHtml(email.trim()),
 		phone: escapeHtml(phone.trim()),
-		industry: escapeHtml(industry.trim()),
 		message: escapeHtml(message.trim()),
 	};
 
@@ -81,7 +79,7 @@ export const sendEmailToAdmin = (
           <table style="width: 100%; border-collapse: collapse;">
             <tr>
               <td style="padding: 8px; background-color: #f5f5f5; border: 1px solid #ddd;"><strong>Name:</strong></td>
-              <td style="padding: 8px; border: 1px solid #ddd;">${sanitizedData.firstName} ${sanitizedData.lastName}</td>
+              <td style="padding: 8px; border: 1px solid #ddd;">${sanitizedData.fullName}</td>
             </tr>
             <tr>
               <td style="padding: 8px; background-color: #f5f5f5; border: 1px solid #ddd;"><strong>Email:</strong></td>
@@ -91,10 +89,7 @@ export const sendEmailToAdmin = (
               <td style="padding: 8px; background-color: #f5f5f5; border: 1px solid #ddd;"><strong>Phone:</strong></td>
               <td style="padding: 8px; border: 1px solid #ddd;">${sanitizedData.phone}</td>
             </tr>
-            <tr>
-              <td style="padding: 8px; background-color: #f5f5f5; border: 1px solid #ddd;"><strong>Industry:</strong></td>
-              <td style="padding: 8px; border: 1px solid #ddd;">${sanitizedData.industry}</td>
-            </tr>
+           
             <tr>
               <td style="padding: 8px; background-color: #f5f5f5; border: 1px solid #ddd; vertical-align: top;"><strong>Message:</strong></td>
               <td style="padding: 8px; border: 1px solid #ddd;">${sanitizedData.message.replace(/\n/g, "<br>")}</td>
