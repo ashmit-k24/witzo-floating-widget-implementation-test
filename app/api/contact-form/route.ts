@@ -4,17 +4,16 @@ import nodemailer from "nodemailer";
 
 // Types
 interface EmailRequest {
-	firstName: string;
-	lastName?: string;
+	fullName: string;
+
 	email: string;
 	phone: string;
-	industry?: string;
 	message: string;
 }
 
 // Enhanced validation
 function validateEmailRequest(data: Partial<EmailRequest>): { isValid: boolean; missingFields: string[] } {
-	const requiredFields = ["firstName", "lastName", "email", "phone", "industry", "message"];
+	const requiredFields = ["fullName", "email", "phone", "message"];
 	const missingFields = requiredFields.filter(
 		(field) =>
 			!data[field as keyof EmailRequest] ||
@@ -85,18 +84,17 @@ export async function POST(request: NextRequest) {
 			);
 		}
 
-		const { firstName, lastName, email, phone, industry, message } = body as EmailRequest;
+		const { fullName, email, phone, message } = body as EmailRequest;
 
 		if (!isValidEmail(email)) {
 			return NextResponse.json({ error: "Invalid email format" }, { status: 400 });
 		}
 
 		const sanitizedData = {
-			firstName: sanitizeHtml(firstName.trim()),
-			lastName: sanitizeHtml(lastName?.trim() || ""),
+			fullName: sanitizeHtml(fullName.trim()),
+
 			email: email.trim().toLowerCase(),
 			phone: sanitizeHtml(phone.trim()),
-			industry: sanitizeHtml(industry?.trim() || ""),
 			message: sanitizeHtml(message.trim()),
 		};
 
@@ -107,13 +105,13 @@ export async function POST(request: NextRequest) {
 			transporter.sendMail({
 				from: `"${process.env.MAIL_FROM_NAME || "Demo Requests"}" <${process.env.MAIL_FROM_ADDRESS}>`,
 				to: ["mani@webomindapps.com", "ramya@webomindapps.com", "sales@webomindapps.com", "info@witzo.ai"].join(", "),
-				subject: `New Demo Request from ${sanitizedData.firstName} ${sanitizedData.lastName}`,
+				// to: ["vivek.maurya@webomindapps.com"].join(", "),
+				subject: `New Demo Request from ${sanitizedData.fullName}`,
 				html: sendEmailToAdmin(
-					sanitizedData.firstName,
-					sanitizedData.lastName,
+					sanitizedData.fullName,
+
 					sanitizedData.email,
 					sanitizedData.phone,
-					sanitizedData.industry,
 					sanitizedData.message,
 				),
 			}),
@@ -121,7 +119,7 @@ export async function POST(request: NextRequest) {
 				from: `"${process.env.MAIL_FROM_NAME || "Demo Requests"}" <${process.env.MAIL_FROM_ADDRESS}>`,
 				to: sanitizedData.email,
 				subject: "Your Demo Request Has Been Received",
-				html: sendEmailToUser(`${sanitizedData.firstName} ${sanitizedData.lastName}`),
+				html: sendEmailToUser(`${sanitizedData.fullName} `),
 			}),
 		];
 

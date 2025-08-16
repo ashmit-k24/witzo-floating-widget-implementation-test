@@ -4,19 +4,17 @@ import axios from "axios";
 /**
  * Represents the details submitted through the contact form.
  *
- * @property firstName - The first name of the person submitting the form.
- * @property lastName - The last name of the person submitting the form.
+ * @property fullName - The first name of the person submitting the form.
+
  * @property email - The email address of the person submitting the form.
  * @property phone - The phone number of the person submitting the form.
  * @property industry - The industry of the person, must be one of: "ecommerce", "finance", "education", "healthcare", or "real-estate".
  * @property message - The message provided by the person submitting the form.
  */
 export interface ContactFormDetails {
-	firstName: string;
-	lastName?: string;
+	fullName: string;
 	email: string;
 	phone: string;
-	industry?: "ecommerce" | "finance" | "education" | "healthcare" | "real-estate";
 	message: string;
 }
 

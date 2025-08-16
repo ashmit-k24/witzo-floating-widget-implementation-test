@@ -3,28 +3,29 @@ import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useCreateSidebarContact } from "@/providers/sidebarform";
+import { useCreateContact } from "@/providers/contactForm";
 import { sidebarValidationSchema } from "@/validations/sidebar-contact-form.validation";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 interface FormValues {
-	firstName: string;
+	fullName: string;
 	email: string;
 	phone: string;
 	message: string;
 }
 
 const initialValues: FormValues = {
-	firstName: "",
+	fullName: "",
 	email: "",
 	phone: "",
 	message: "",
 };
 
 const SideBarForm = () => {
-	const { mutate } = useCreateSidebarContact();
+	const { mutate } = useCreateContact();
+
 	const [status, setStatus] = useState<string>("");
 	const router = useRouter();
 
@@ -35,7 +36,7 @@ const SideBarForm = () => {
 			onSubmit={(values, { resetForm, setSubmitting }) => {
 				// Only send the fields this form collects
 				const payload = {
-					firstName: values.firstName.trim(),
+					fullName: values.fullName.trim(),
 					email: values.email.trim(),
 					phone: values.phone.trim(),
 					message: values.message.trim(),
@@ -64,14 +65,14 @@ const SideBarForm = () => {
 					{/* First Name */}
 					<div className="form-group flex gap-3 mb-[20px]">
 						<div className="w-full">
-							<Label className="text-white/80 mb-3">First Name</Label>
+							<Label className="text-white/80 mb-3">Name</Label>
 							<Field
-								name="firstName"
+								name="fullName"
 								as={Input}
-								placeholder=""
+								placeholder="Name"
 								className="py-6 px-3.5 bg-white/5 text-[15px] text-white placeholder:text-white/70 border border-white/20"
 							/>
-							<ErrorMessage name="firstName" component="div" className="text-red-500 mt-1 text-sm" />
+							<ErrorMessage name="Name" component="div" className="text-red-500 mt-1 text-sm" />
 						</div>
 					</div>
 
