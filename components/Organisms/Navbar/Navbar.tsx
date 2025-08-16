@@ -67,9 +67,6 @@ export default function Navbar() {
 					className={`sub-menu absolute container h-[63px] md:h-[74px] left-0 rounded-full z-[9999] transition-colors duration-300
 		  ${isWhiteBg ? "bg-white drop-shadow-xl" : "backdrop-blur-2xl bg-white/10"}`}
 				></div>
-				{/* <Link href="/" className="flex z-50 items-center gap-2" onClick={closeMenu}>
-					<Image src={logo} alt="WITZO Logo" className="w-[100px] md:w-[124px] md:h-[46px]" width={124} height={46} />
-				</Link> */}
 
 				<Link href="/" className="flex z-[9999] items-center gap-2" onClick={closeMenu}>
 					<Image
@@ -83,7 +80,7 @@ export default function Navbar() {
 
 				{/* Desktop Links */}
 				<ul
-					className={`hidden lg:flex z-[9999] items-center lg:gap-6 xl:gap-10 ${isWhiteBg ? "text-black" : "text-white"}`}
+					className={`hidden lg:flex z-[9999] lg:w-[38%] xl:w-[52%] items-center justify-end lg:gap-6 xl:gap-10 ${isWhiteBg ? "text-black" : "text-white"}`}
 				>
 					{navLinks.map((link) => (
 						<li

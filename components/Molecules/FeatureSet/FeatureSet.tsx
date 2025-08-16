@@ -90,8 +90,11 @@ const FeatureSet: React.FC<FeatureSetProps> = ({ data }) => {
 						{features.map((item, index) => (
 							<SwiperSlide key={index}>
 								<div className="card h-full">
-									<h3 className="text-[20px] leading-[26px] font-semibold mb-2 md:h-[40px] text-white">{item.title}</h3>
-									<p className="font-[300] text-[16px] leading-[20px] text-white/90">{item.desc}</p>
+									<h3
+										className="text-[20px] leading-[26px] font-semibold mb-2 md:h-[50px] text-white"
+										dangerouslySetInnerHTML={{ __html: item.title }}
+									/>
+									<p className="font-[300] text-[16px] mt-4 leading-[20px] text-white/90">{item.desc}</p>
 								</div>
 							</SwiperSlide>
 						))}
