@@ -17,7 +17,7 @@ const ContactPage = () => {
 			icon: Briefcase,
 			title: "Projects & collaborations",
 			description: "Let's build something amazing together",
-			phone: "+91 9353-370-081",
+			phone: "+91 9353370081",
 			email: "info@witzo.ai",
 			gradient: "from-violet-500 to-purple-600",
 			bgGradient: "from-violet-50 to-purple-50",
