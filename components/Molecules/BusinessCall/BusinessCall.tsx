@@ -32,7 +32,9 @@ export default function BusinessCall() {
 							volumes with ease. Voice AI agents reduce support strain, increase reaction speeds, and track every lead
 							while maintaining seamless operations and happy customers.
 						</p>
-						<AnimatedButton variant="filled">Get in touch</AnimatedButton>
+						<AnimatedButton href="/contact-us" variant="filled">
+							Get in touch
+						</AnimatedButton>
 					</div>
 					<div className="md:w-1/2 sticky top-10">
 						<Image
