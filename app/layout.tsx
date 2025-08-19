@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import { DM_Sans, Nunito } from "next/font/google";
 import "./globals.css";
 import SidebarForm from "@/components/Atoms/SidebarForm/SidebarForm";
+import Script from "next/script";
 
 const nunito = Nunito({
 	subsets: ["latin"],
@@ -39,6 +40,18 @@ export default function RootLayout({
 }>) {
 	return (
 		<html lang="en">
+			<head>
+				{/* ✅ Google Analytics 4 */}
+				<Script src="https://www.googletagmanager.com/gtag/js?id=G-963X2L9XWQ" strategy="afterInteractive" />
+				<Script id="google-analytics" strategy="afterInteractive">
+					{`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-963X2L9XWQ');
+          `}
+				</Script>
+			</head>
 			<body
 				cz-shortcut-listen="true"
 				className={`${nunito.className} ${dmSans.className} antialiased xl:overflow-hidden`}
