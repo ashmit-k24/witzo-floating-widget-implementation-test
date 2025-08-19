@@ -25,6 +25,9 @@ export const metadata: Metadata = {
 		icon: "/favicon.png",
 		shortcut: "/favicon.png",
 	},
+	verification: {
+		google: "Tpbv4DQCT1-l5JQ-W-HeLjdsl9w6kfTmNcUQeRlDwrk",
+	},
 	description:
 		"Witzo AI is an advanced platform offering intelligent solutions and tools to enhance productivity and streamline workflows.",
 };
