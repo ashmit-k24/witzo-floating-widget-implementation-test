@@ -6,7 +6,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCreateContact } from "@/providers/contactForm";
 import { sidebarValidationSchema } from "@/validations/sidebar-contact-form.validation";
 import { ErrorMessage, Field, Form, Formik } from "formik";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 interface FormValues {
@@ -27,7 +26,6 @@ const SideBarForm = () => {
 	const { mutate } = useCreateContact();
 
 	const [status, setStatus] = useState<string>("");
-	const router = useRouter();
 
 	return (
 		<Formik
@@ -49,7 +47,6 @@ const SideBarForm = () => {
 					onSuccess: () => {
 						setStatus("Your request has been submitted. We will be in touch soon!");
 						resetForm();
-						router.push("/thankyou");
 					},
 					onError: (error: Error) => {
 						setStatus(error.message || "Something went wrong. Please try again later.");

@@ -123,7 +123,7 @@ const ContactPage = () => {
 						</div>
 					</div>
 
-					<div className="w-full p-10 bg-midnightBlue rounded-3xl">
+					<div className="w-full p-10 bg-midnightBlue h-[75vh] rounded-3xl">
 						<div className="flex items-center justify-center max-w-[893px] mx-auto mb-14">
 							<div className="flex-1 flex items-center">
 								<div className="w-full h-px bg-gradient-to-r from-transparent via-white to-white"></div>
