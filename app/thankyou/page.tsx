@@ -28,7 +28,7 @@ const page = () => {
 						Your submission has been received. We will get back to you shortly.
 					</p>
 					<AnimatedButton href="/" variant="filled">
-						Back Home
+						Go to HomePage
 					</AnimatedButton>
 				</div>
 			</div>

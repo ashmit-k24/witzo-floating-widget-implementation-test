@@ -177,7 +177,7 @@ export default function Navbar() {
 								<li key={link.label} className="w-full">
 									<Link
 										href={link.href}
-										className={`block py-2 text-lg font-light rounded ${isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-gray-100"}`}
+										className={`block py-2 text-lg font-light rounded ${isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-black"}`}
 										onClick={closeMenu}
 									>
 										{link.label}
@@ -190,7 +190,7 @@ export default function Navbar() {
 												<li key={item.label}>
 													<Link
 														href={item.href}
-														className={`block px-2 py-1 text-[15px] font-normal rounded ${isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-gray-100"}`}
+														className={`block px-2 py-1 text-[15px] font-normal rounded ${isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-black"}`}
 														onClick={closeMenu}
 													>
 														{item.label}
