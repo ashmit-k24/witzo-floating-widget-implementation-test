@@ -11,15 +11,15 @@ export default function SidebarForm() {
 		<>
 			<button
 				onClick={() => setIsOpen(true)}
-				className="rc_trigger px-4 py-2 fixed md:top-[50%] text-base md:-right-9 z-[999999] cursor-pointer text-white bg-[#670faa]"
+				className="rc_trigger px-4 py-2 fixed md:top-[50%] text-base md:-right-9 z-1 cursor-pointer text-white bg-[#670faa]"
 			>
 				Request a Demo
 			</button>
 
-			{isOpen && <div onClick={() => setIsOpen(false)} className="fixed inset-0  backdrop-blur-[1px] z-[9999999]" />}
+			{isOpen && <div onClick={() => setIsOpen(false)} className="fixed inset-0  backdrop-blur-[1px] z-2" />}
 
 			<div
-				className={`fixed top-1/2 translate-y-[-50%] rounded-[20px] md:rounded-[0] md:rounded-tl-[20px] md:rounded-bl-[20px] right-[2%] md:right-0 h-auto px-4 md:px-6 py-4 pb-7 w-[96%] sm:w-[60%] md:w-[55%] lg:w-[40%] xl:w-[30%] bg-midnightBlue/70 backdrop-blur-[20px] shadow-2xl  z-[9999999] transform transition-transform duration-300 ease-in-out ${
+				className={`fixed top-1/2 translate-y-[-50%] rounded-[20px] md:rounded-[0] md:rounded-tl-[20px] md:rounded-bl-[20px] right-[2%] md:right-0 h-auto px-4 md:px-6 py-4 pb-7 w-[96%] sm:w-[60%] md:w-[55%] lg:w-[40%] xl:w-[30%] bg-midnightBlue/70 backdrop-blur-[20px] shadow-2xl  z-2 transform transition-transform duration-300 ease-in-out ${
 					isOpen ? "translate-x-0" : "translate-x-[105%] "
 				}`}
 			>
