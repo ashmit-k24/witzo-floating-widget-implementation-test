@@ -2,7 +2,6 @@ import SidebarForm from "@/components/Atoms/SidebarForm/SidebarForm";
 import Footer from "@/components/Molecules/Footer/footer";
 import Navbar from "@/components/Organisms/Navbar/Navbar";
 import ScrollToTop from "@/provider/ScrollToTop";
-import SmoothScrollWrapper from "@/provider/SmoothScrollWrapper";
 import { QueryProvider } from "@/providers/QueryProvider";
 import type { Metadata } from "next";
 import { DM_Sans, Nunito } from "next/font/google";
@@ -62,19 +61,34 @@ export default function RootLayout({
 					<witzo-voice-chat
 						api-url="https://n8n.srv879352.hstgr.cloud/webhook/witzo-chat"
 						agent-id="agent_4401k453f74dfp0a02hvfj3jfke7"
+						primary-text="**Hey there, I’m Iniya! ** 
+Got questions about Webomindapps? Ask me anything and I’ll provide you with the info you’re looking for.  
+
+** What I Can Help With..**
+- I want to know about the UI/UX services  
+- Inform the sales team to reach out to me  
+- What are the digital marketing services offered?  
+- I want to visit the office  
+- Is the company experienced with Shopify?  
+- Share some recent projects  
+
+**Note:**
+There’s much more I can answer — feel free to ask!"
+						bot-color="#670faa"
+						send-color="#670faa"
 					/>
 
 					<Script src="https://unpkg.com/@witzo-ai/chat-widget-embed" type="module" strategy="afterInteractive" />
 				</div>
 				<QueryProvider>
 					<SidebarForm />
-					<SmoothScrollWrapper>
-						<ScrollToTop />
-						<Navbar />
+					{/* <SmoothScrollWrapper> */}
+					<ScrollToTop />
+					<Navbar />
 
-						{children}
-						<Footer />
-					</SmoothScrollWrapper>
+					{children}
+					<Footer />
+					{/* </SmoothScrollWrapper> */}
 				</QueryProvider>
 
 				{/* ✅ Witzo Voice Chat Widget */}
