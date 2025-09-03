@@ -68,13 +68,13 @@ export default function RootLayout({
 				</div>
 				<QueryProvider>
 					<SidebarForm />
-					<SmoothScrollWrapper>
+					{/* <SmoothScrollWrapper> */}
 						<ScrollToTop />
 						<Navbar />
 
 						{children}
 						<Footer />
-					</SmoothScrollWrapper>
+					{/* </SmoothScrollWrapper> */}
 				</QueryProvider>
 
 				{/* ✅ Witzo Voice Chat Widget */}
