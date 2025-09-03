@@ -61,19 +61,18 @@ export default function RootLayout({
 					<witzo-voice-chat
 						api-url="https://n8n.srv879352.hstgr.cloud/webhook/witzo-chat"
 						agent-id="agent_4401k453f74dfp0a02hvfj3jfke7"
-						primary-text="**Hey there, I’m Iniya! ** 
-Got questions about Webomindapps? Ask me anything and I’ll provide you with the info you’re looking for.  
+						primary-text={`Got questions about **Witzo?**
+							 Ask me anything and I’ll provide you with the info you’re looking for. Let me know how I can assist you today: 
 
-** What I Can Help With..**
-- I want to know about the UI/UX services  
-- Inform the sales team to reach out to me  
-- What are the digital marketing services offered?  
+** What I Can Help With..**\n\n
+- I want to know about your AI Agent Development services  
+- Inform the sales team to reach out to me 
+- What kind of custom AI solutions do you offer? 
 - I want to visit the office  
-- Is the company experienced with Shopify?  
-- Share some recent projects  
+- Is the company experienced with enterprise AI integrations?  
 
 **Note:**
-There’s much more I can answer — feel free to ask!"
+There’s much more I can answer — feel free to ask!`}
 						bot-color="#670faa"
 						send-color="#670faa"
 					/>
