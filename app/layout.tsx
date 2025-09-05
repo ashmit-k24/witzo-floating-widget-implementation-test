@@ -73,8 +73,11 @@ export default function RootLayout({
 
 **Note:**
 There’s much more I can answer — feel free to ask!`}
-						bot-color="#670faa"
-						send-color="#670faa"
+						bot-color="#7908FB"
+						send-color="#7908FB"
+						floating-btn="#7908FB"
+						chat-voice-icon-color="#7908FB"
+						voice-send-button="#7908FB"
 					/>
 
 					<Script src="https://unpkg.com/@witzo-ai/chat-widget-embed" type="module" strategy="afterInteractive" />
