@@ -2,12 +2,12 @@
 
 import { Canvas } from "@react-three/fiber";
 import { Suspense, useEffect, useRef, useState } from "react";
+import Lottie from "react-lottie-player";
 import * as THREE from "three";
+import BannerJson from "../../public/assets/json/banner.json";
 import AnimatedButton from "../Atoms/AnimatedButton/animatedButton";
 import { EyeID, Model } from "./Model/Model";
 import { Particles } from "./Particles/Particle";
-import Lottie from "react-lottie-player";
-import BannerJson from "../../public/assets/json/banner.json";
 
 export default function Fiber() {
 	const eyeId: EyeID = {

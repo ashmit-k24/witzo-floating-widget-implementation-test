@@ -7,6 +7,13 @@ declare module "react" {
 				"agent-url"?: string;
 				theme?: string;
 			};
+			"witzo-voice-chat": React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
+				"api-url"?: string;
+				"agent-id"?: string;
+			};
+			"witzo-voice": React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
+				"agent-id"?: string;
+			};
 		}
 	}
 }

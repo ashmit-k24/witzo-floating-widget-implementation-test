@@ -1,13 +1,12 @@
+import SidebarForm from "@/components/Atoms/SidebarForm/SidebarForm";
 import Footer from "@/components/Molecules/Footer/footer";
 import Navbar from "@/components/Organisms/Navbar/Navbar";
 import ScrollToTop from "@/provider/ScrollToTop";
-import SmoothScrollWrapper from "@/provider/SmoothScrollWrapper";
 import { QueryProvider } from "@/providers/QueryProvider";
 import type { Metadata } from "next";
 import { DM_Sans, Nunito } from "next/font/google";
-import "./globals.css";
-import SidebarForm from "@/components/Atoms/SidebarForm/SidebarForm";
 import Script from "next/script";
+import "./globals.css";
 
 const nunito = Nunito({
 	subsets: ["latin"],
@@ -20,6 +19,7 @@ const dmSans = DM_Sans({
 	weight: ["400", "500", "700", "900"],
 	variable: "--font-dm-sans",
 });
+
 export const metadata: Metadata = {
 	title: "Witzo AI",
 	icons: {
@@ -52,22 +52,45 @@ export default function RootLayout({
           `}
 				</Script>
 			</head>
+
 			<body
 				cz-shortcut-listen="true"
 				className={`${nunito.className} ${dmSans.className} antialiased xl:overflow-hidden`}
 			>
+				<div className="relative z-100">
+					<witzo-voice-chat
+						api-url="https://n8n.srv879352.hstgr.cloud/webhook/witzo-chat"
+						agent-id="agent_4401k453f74dfp0a02hvfj3jfke7"
+						primary-text={`Got questions about **Witzo?**
+							 Ask me anything and I’ll provide you with the info you’re looking for. Let me know how I can assist you today: 
+
+** What I Can Help With..**\n\n
+- I want to know about your AI Agent Development services  
+- Inform the sales team to reach out to me 
+- What kind of custom AI solutions do you offer? 
+- I want to visit the office  
+- Is the company experienced with enterprise AI integrations?  
+
+**Note:**
+There’s much more I can answer — feel free to ask!`}
+						bot-color="#670faa"
+						send-color="#670faa"
+					/>
+
+					<Script src="https://unpkg.com/@witzo-ai/chat-widget-embed" type="module" strategy="afterInteractive" />
+				</div>
 				<QueryProvider>
 					<SidebarForm />
-					<SmoothScrollWrapper>
-						<ScrollToTop />
-						<Navbar />
+					{/* <SmoothScrollWrapper> */}
+					<ScrollToTop />
+					<Navbar />
 
-						{children}
-						<Footer />
-						{/* <WitzoVoice /> */}
-					</SmoothScrollWrapper>
+					{children}
+					<Footer />
+					{/* </SmoothScrollWrapper> */}
 				</QueryProvider>
-				{/* <Script src="https://unpkg.com/@witzo-ai/chat-widget-embed@0.0.10/dist/index.js" strategy="afterInteractive" /> */}
+
+				{/* ✅ Witzo Voice Chat Widget */}
 			</body>
 		</html>
 	);
