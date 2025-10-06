@@ -59,7 +59,7 @@ export default function RootLayout({
 			>
 				<div className="relative z-100">
 					<witzo-voice-chat
-						api-url="https://n8n.srv879352.hstgr.cloud/webhook/witzo-chat"
+						api-url="https://chat.witzo.ai/api/v1/webhook"
 						agent-id="agent_4401k453f74dfp0a02hvfj3jfke7"
 						primary-text={`Got questions about **Witzo?**
 							 Ask me anything and I’ll provide you with the info you’re looking for. Let me know how I can assist you today: 
@@ -78,6 +78,7 @@ There’s much more I can answer — feel free to ask!`}
 						floating-btn="#7908FB"
 						chat-voice-icon-color="#7908FB"
 						voice-send-button="#7908FB"
+            unique-id="1670edd6-09dd-4019-8315-70059c92be55"
 					/>
 
 					<Script src="https://unpkg.com/@witzo-ai/chat-widget-embed" type="module" strategy="afterInteractive" />
