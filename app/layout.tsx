@@ -78,7 +78,7 @@ There’s much more I can answer — feel free to ask!`}
 						floating-btn="#7908FB"
 						chat-voice-icon-color="#7908FB"
 						voice-send-button="#7908FB"
-            unique-id="1670edd6-09dd-4019-8315-70059c92be55"
+            unique-id="addc449c-440f-4f10-9cc8-ae4348f0b8a5"
 					/>
 
 					<Script src="https://unpkg.com/@witzo-ai/chat-widget-embed" type="module" strategy="afterInteractive" />
