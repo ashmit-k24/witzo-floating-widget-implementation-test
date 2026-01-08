@@ -1,19 +1,18 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
+import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import BlackLogo from "@/public/assets/black-logo.svg";
+import NavLogo from "@/public/assets/logo.svg";
+import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import NavLogo from "@/public/assets/logo.svg";
-import BlackLogo from "@/public/assets/black-logo.svg";
-import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
-import { IMAGE_URLS } from "@/constants/images.constants";
-import { ChevronDown } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/providers/AuthProvider";
 
 const navLinks = [
 	{ label: "About", href: "/about-us" },
-	// { label: "Voice AI", href: "/ai-voice-agent" },
-	// { label: "Chat AI", href: "/ai-chat-agent" },
-	// { label: "E-commerce AI", href: "/ai-agent-ecommerce" },
 	{
 		label: "Products",
 		href: "#",
@@ -31,6 +30,9 @@ export default function Navbar() {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 	const [showMenu, setShowMenu] = useState(false);
 	const [isWhiteBg, setIsWhiteBg] = useState(false);
+	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+	const { isAuthenticated, logout } = useAuth();
+
 	const toggleMenu = () => setIsMenuOpen((prev) => !prev);
 	const closeMenu = () => {
 		setIsMenuOpen(false);
@@ -52,177 +54,222 @@ export default function Navbar() {
 		if (isMenuOpen) {
 			setShowMenu(true);
 		} else {
-			// delay unmount to allow animation
-			const timeout = setTimeout(() => setShowMenu(false), 300); // match duration
+			const timeout = setTimeout(() => setShowMenu(false), 300);
 			return () => clearTimeout(timeout);
 		}
 	}, [isMenuOpen, showMenu]);
+
 	return (
-		<div className="container fixed top-4 left-1/2 -translate-x-1/2 z-[999999]">
-			<div
-				className={`flex items-center justify-between rounded-full px-4 lg:px-8 py-3 lg:py-3  relative transition-colors duration-300
-		  ${isWhiteBg ? "bg-white " : ""}`}
-			>
+		<>
+			<div className="container fixed top-4 left-1/2 -translate-x-1/2 z-[999999]">
 				<div
-					className={`sub-menu absolute container h-[63px] md:h-[74px] left-0 rounded-full z-[9999] transition-colors duration-300
-		  ${isWhiteBg ? "bg-white drop-shadow-xl" : "backdrop-blur-2xl bg-white/10"}`}
-				></div>
-
-				<Link href="/" className="flex z-[9999] items-center gap-2" onClick={closeMenu}>
-					<Image
-						src={isWhiteBg ? BlackLogo : NavLogo}
-						alt="WITZO Logo"
-						width={124}
-						height={46}
-						className="w-[100px] md:w-[150px]"
-					/>
-				</Link>
-
-				{/* Desktop Links */}
-				<ul
-					className={`hidden lg:flex z-[9999] lg:w-[38%] xl:w-[52%] items-center justify-end lg:gap-6 xl:gap-10 ${isWhiteBg ? "text-black" : "text-white"}`}
+					className={`flex items-center justify-between rounded-full px-4 lg:px-8 py-3 lg:py-3  relative transition-colors duration-300
+		  ${isWhiteBg ? "bg-white " : ""}`}
 				>
-					{navLinks.map((link) => (
-						<li
-							key={link.label}
-							className={`relative group font-nunito text-base font-semibold ${isWhiteBg ? "text-black" : "text-white"}`}
-						>
-							<Link href={link.href} className="flex items-center gap-1 rounded transition-colors">
-								{link.label}
-								{link.dropdown && (
-									<ChevronDown size={20} strokeWidth={1.5} className="transition-transform group-hover:rotate-180" />
-								)}
-							</Link>
+					<div
+						className={`sub-menu absolute container h-[63px] md:h-[74px] left-0 rounded-full z-[9999] transition-colors duration-300
+		  ${isWhiteBg ? "bg-white drop-shadow-xl" : "backdrop-blur-2xl bg-white/10"}`}
+					></div>
 
-							{/* Desktop Dropdown on hover */}
-							{link.dropdown && link.submenu && (
-								<div className="">
-									<ul
-										className={`absolute top-[55px]  left-0 py-2 px-2 w-[250px] rounded-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition duration-200 ease-in-out
+					<Link href="/" className="flex z-[9999] items-center gap-2" onClick={closeMenu}>
+						<Image
+							src={isWhiteBg ? BlackLogo : NavLogo}
+							alt="WITZO Logo"
+							width={124}
+							height={46}
+							className="w-[100px] md:w-[150px]"
+						/>
+					</Link>
+
+					{/* Desktop Links */}
+					<ul
+						className={`hidden lg:flex z-[9999] lg:w-[38%] xl:w-[52%] items-center justify-end lg:gap-6 xl:gap-10 ${isWhiteBg ? "text-black" : "text-white"}`}
+					>
+						{navLinks.map((link) => (
+							<li
+								key={link.label}
+								className={`relative group font-nunito text-base font-semibold ${isWhiteBg ? "text-black" : "text-white"}`}
+							>
+								<Link href={link.href} className="flex items-center gap-1 rounded transition-colors">
+									{link.label}
+									{link.dropdown && (
+										<ChevronDown size={20} strokeWidth={1.5} className="transition-transform group-hover:rotate-180" />
+									)}
+								</Link>
+
+								{/* Desktop Dropdown on hover */}
+								{link.dropdown && link.submenu && (
+									<div className="">
+										<ul
+											className={`absolute top-[55px]  left-0 py-2 px-2 w-[250px] rounded-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition duration-200 ease-in-out
 					  ${isWhiteBg ? "bg-white text-black" : "bg-white/10 backdrop-blur-2xl text-black"}
 					`}
-									>
-										{link.submenu.map((item) => (
-											<li key={item.label}>
-												<Link
-													href={item.href}
-													className={`flex items-center gap-x-3 px-3 py-2 rounded-2xl hover:bg-white/20 ${isWhiteBg ? "text-black" : "text-white"}`}
-												>
-													<Image
-														src={item.icon}
-														alt={item.label}
-														width={40}
-														height={40}
-														className="inline-block w-[30px]"
-													/>
-													{item.label}
-												</Link>
-											</li>
-										))}
-									</ul>
-								</div>
-							)}
-						</li>
-					))}
-				</ul>
-
-				{/* Desktop Buttons */}
-				<div className="hidden lg:flex z-[9999] items-center gap-2">
-					<AnimatedButton href="/contact-us" variant="filled">
-						Request for Demo
-					</AnimatedButton>
-					<AnimatedButton href="/contact-us" variant="outline" className={isWhiteBg ? "!bg-black !text-white" : ""}>
-						Contact us
-					</AnimatedButton>
-				</div>
-
-				{/* Mobile Hamburger */}
-				<div
-					className={`lg:hidden flex text-sm py-2 z-[9999] gap-3 px-4 rounded-full border transition-colors duration-300
-			${isWhiteBg ? "text-black border-gray-200 bg-white" : "text-white border-white bg-transparent"}`}
-					aria-expanded={isMenuOpen}
-					onClick={toggleMenu}
-				>
-					Menu
-					<button className="flex flex-col justify-center items-start" aria-label="Toggle menu">
-						<span
-							className={`block w-4 h-[1px] mb-[5px] transition-transform ${isWhiteBg ? "bg-black" : "bg-white"} ${isMenuOpen ? "rotate-45 translate-y-1.5 w-6" : ""}`}
-						></span>
-						<span
-							className={`block w-5 h-[1px] mb-[5px] transition-opacity ${isWhiteBg ? "bg-black" : "bg-white"} ${isMenuOpen ? "opacity-0" : ""}`}
-						></span>
-						<span
-							className={`block w-6 h-[1px] transition-transform ${isWhiteBg ? "bg-black" : "bg-white"} ${isMenuOpen ? "-rotate-45 -translate-y-1.5" : ""}`}
-						></span>
-					</button>
-				</div>
-
-				{/* Mobile Menu */}
-				<>
-					{/* Overlay */}
-					<div
-						className={`fixed -top-4 left-0 w-full h-[100vh] bg-black/80 z-[9998] overflow-hidden transition-opacity duration-300 ${
-							isMenuOpen ? "opacity-300 pointer-events-auto" : "opacity-0 pointer-events-none"
-						}`}
-						onClick={closeMenu}
-						aria-label="Close menu overlay"
-					></div>
-					<div
-						className={`fixed submenu top-18 origin-top-right px-5 right-5 w-[90%] border rounded-2xl flex flex-col items-center gap-4 pt-4 pb-6 lg:hidden z-[9999] backdrop-blur-[20px] transition-all duration-500  transform
-			${isMenuOpen ? "opacity-100 scale-100 pointer-events-auto visible ease-out" : "opacity-0 invisible scale-[0.3] pointer-events-none ease-in"}
-			${isWhiteBg ? "bg-white border-gray-200" : "bg-black/10 border-white/20"}`}
-					>
-						<ul className="flex flex-col gap-2 w-full">
-							{navLinks.map((link, idx) => (
-								<li key={link.label} className="w-full">
-									<Link
-										href={link.href}
-										className={`block py-2 text-lg font-light rounded ${isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-black"}`}
-										onClick={closeMenu}
-									>
-										{link.label}
-									</Link>
-
-									{/* Show submenu if exists */}
-									{link.dropdown && link.submenu && (
-										<ul className="ml-0 flex flex-col gap-1">
+										>
 											{link.submenu.map((item) => (
 												<li key={item.label}>
 													<Link
 														href={item.href}
-														className={`block px-2 py-1 text-[15px] font-normal rounded ${isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-black"}`}
-														onClick={closeMenu}
+														className={`flex items-center gap-x-3 px-3 py-2 rounded-2xl hover:bg-white/20 ${isWhiteBg ? "text-black" : "text-white"}`}
 													>
+														<Image
+															src={item.icon}
+															alt={item.label}
+															width={40}
+															height={40}
+															className="inline-block w-[30px]"
+														/>
 														{item.label}
 													</Link>
 												</li>
 											))}
 										</ul>
-									)}
-									{idx !== navLinks.length - 1 && (
-										<div
-											className={`my-1 h-px w-[70%] ${isWhiteBg ? "bg-gradient-to-r from-black/30 to-transparent " : "bg-gradient-to-r from-white/50 to-transparent "}`}
-										/>
-									)}
-								</li>
-							))}
-						</ul>
+									</div>
+								)}
+							</li>
+						))}
+					</ul>
 
-						<div className="flex flex-col gap-4 w-full items-start lg:items-center">
-							<AnimatedButton href="/contact-us" variant="filled">
-								Request for Demo
+					{/* Desktop Buttons */}
+					<div className="hidden lg:flex z-[9999] items-center gap-2">
+						{!isAuthenticated ? (
+							<>
+								<AnimatedButton onClick={() => setIsAuthModalOpen(true)} variant="filled">
+									Sign Up for free
+								</AnimatedButton>
+								<AnimatedButton
+									onClick={() => setIsAuthModalOpen(true)}
+									variant="outline"
+									className={isWhiteBg ? "!bg-black !text-white" : ""}
+								>
+									Login
+								</AnimatedButton>
+							</>
+						) : (
+							<AnimatedButton onClick={logout} variant="outline" className={isWhiteBg ? "!bg-black !text-white" : ""}>
+								Logout
 							</AnimatedButton>
-							<AnimatedButton
-								href="/contact-us"
-								variant="outline"
-								className={isWhiteBg ? "!bg-black !text-white w-[208px] justify-center" : "w-[208px] justify-center"}
-							>
-								Contact us
-							</AnimatedButton>
-						</div>
+						)}
 					</div>
-				</>
+
+					{/* Mobile Hamburger */}
+					<div
+						className={`lg:hidden flex text-sm py-2 z-[9999] gap-3 px-4 rounded-full border transition-colors duration-300
+			${isWhiteBg ? "text-black border-gray-200 bg-white" : "text-white border-white bg-transparent"}`}
+						aria-expanded={isMenuOpen}
+						onClick={toggleMenu}
+					>
+						Menu
+						<button className="flex flex-col justify-center items-start" aria-label="Toggle menu">
+							<span
+								className={`block w-4 h-[1px] mb-[5px] transition-transform ${isWhiteBg ? "bg-black" : "bg-white"} ${isMenuOpen ? "rotate-45 translate-y-1.5 w-6" : ""}`}
+							></span>
+							<span
+								className={`block w-5 h-[1px] mb-[5px] transition-opacity ${isWhiteBg ? "bg-black" : "bg-white"} ${isMenuOpen ? "opacity-0" : ""}`}
+							></span>
+							<span
+								className={`block w-6 h-[1px] transition-transform ${isWhiteBg ? "bg-black" : "bg-white"} ${isMenuOpen ? "-rotate-45 -translate-y-1.5" : ""}`}
+							></span>
+						</button>
+					</div>
+
+					{/* Mobile Menu */}
+					<>
+						{/* Overlay */}
+						<div
+							className={`fixed -top-4 left-0 w-full h-[100vh] bg-black/80 z-[9998] overflow-hidden transition-opacity duration-300 ${
+								isMenuOpen ? "opacity-300 pointer-events-auto" : "opacity-0 pointer-events-none"
+							}`}
+							onClick={closeMenu}
+							aria-label="Close menu overlay"
+						></div>
+						<div
+							className={`fixed submenu top-18 origin-top-right px-5 right-5 w-[90%] border rounded-2xl flex flex-col items-center gap-4 pt-4 pb-6 lg:hidden z-[9999] backdrop-blur-[20px] transition-all duration-500  transform
+			${isMenuOpen ? "opacity-100 scale-100 pointer-events-auto visible ease-out" : "opacity-0 invisible scale-[0.3] pointer-events-none ease-in"}
+			${isWhiteBg ? "bg-white border-gray-200" : "bg-black/10 border-white/20"}`}
+						>
+							<ul className="flex flex-col gap-2 w-full">
+								{navLinks.map((link, idx) => (
+									<li key={link.label} className="w-full">
+										<Link
+											href={link.href}
+											className={`block py-2 text-lg font-light rounded ${isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-black"}`}
+											onClick={closeMenu}
+										>
+											{link.label}
+										</Link>
+
+										{/* Show submenu if exists */}
+										{link.dropdown && link.submenu && (
+											<ul className="ml-0 flex flex-col gap-1">
+												{link.submenu.map((item) => (
+													<li key={item.label}>
+														<Link
+															href={item.href}
+															className={`block px-2 py-1 text-[15px] font-normal rounded ${isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-black"}`}
+															onClick={closeMenu}
+														>
+															{item.label}
+														</Link>
+													</li>
+												))}
+											</ul>
+										)}
+										{idx !== navLinks.length - 1 && (
+											<div
+												className={`my-1 h-px w-[70%] ${isWhiteBg ? "bg-gradient-to-r from-black/30 to-transparent " : "bg-gradient-to-r from-white/50 to-transparent "}`}
+											/>
+										)}
+									</li>
+								))}
+							</ul>
+
+							<div className="flex flex-col gap-4 w-full items-start lg:items-center">
+								{!isAuthenticated ? (
+									<>
+										<AnimatedButton
+											onClick={() => {
+												setIsAuthModalOpen(true);
+												closeMenu();
+											}}
+											variant="filled"
+										>
+											Sign Up for free
+										</AnimatedButton>
+										<AnimatedButton
+											onClick={() => {
+												setIsAuthModalOpen(true);
+												closeMenu();
+											}}
+											variant="outline"
+											className={
+												isWhiteBg ? "!bg-black !text-white w-[208px] justify-center" : "w-[208px] justify-center"
+											}
+										>
+											Login
+										</AnimatedButton>
+									</>
+								) : (
+									<AnimatedButton
+										onClick={() => {
+											logout();
+											closeMenu();
+										}}
+										variant="outline"
+										className={
+											isWhiteBg ? "!bg-black !text-white w-[208px] justify-center" : "w-[208px] justify-center"
+										}
+									>
+										Logout
+									</AnimatedButton>
+								)}
+							</div>
+						</div>
+					</>
+				</div>
 			</div>
-		</div>
+
+			{/* Auth Modal */}
+			<AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
+		</>
 	);
 }

@@ -1,11 +1,14 @@
 import SidebarForm from "@/components/Atoms/SidebarForm/SidebarForm";
 import Footer from "@/components/Molecules/Footer/footer";
 import Navbar from "@/components/Organisms/Navbar/Navbar";
-import ScrollToTop from "@/provider/ScrollToTop";
+import { AuthProvider } from "@/providers/AuthProvider";
+import { CSRFProvider } from "@/providers/CSRFProvider";
 import { QueryProvider } from "@/providers/QueryProvider";
+import ScrollToTop from "@/providers/ScrollToTop";
 import type { Metadata } from "next";
 import { DM_Sans, Nunito } from "next/font/google";
 import Script from "next/script";
+import { Toaster } from "sonner";
 import "./globals.css";
 
 const nunito = Nunito({
@@ -61,26 +64,31 @@ export default function RootLayout({
 					<witzo-voice-chat
 						api-url="https://chat.witzo.ai/api/v1/webhook"
 						agent-id="agent_4401k453f74dfp0a02hvfj3jfke7"
-						primary-text={`Got questions about Witzo?. Ask me anything and I’ll provide you with the info you’re looking for. Let me know how I can assist you today.`}
+						primary-text={`Got questions about Witzo?. Ask me anything and I'll provide you with the info you're looking for. Let me know how I can assist you today.`}
 						bot-color="#7908FB"
 						send-color="#7908FB"
 						floating-btn="#7908FB"
 						chat-voice-icon-color="#7908FB"
 						voice-send-button="#7908FB"
-            unique-id="addc449c-440f-4f10-9cc8-ae4348f0b8a5"
+						unique-id="addc449c-440f-4f10-9cc8-ae4348f0b8a5"
 					/>
 
 					<Script src="https://unpkg.com/@witzo-ai/chat-widget-embed" type="module" strategy="afterInteractive" />
 				</div>
 				<QueryProvider>
-					<SidebarForm />
-					{/* <SmoothScrollWrapper> */}
-					<ScrollToTop />
-					<Navbar />
+					<CSRFProvider>
+						<AuthProvider>
+							<Toaster position="top-center" richColors />
+							<SidebarForm />
+							{/* <SmoothScrollWrapper> */}
+							<ScrollToTop />
+							<Navbar />
 
-					{children}
-					<Footer />
-					{/* </SmoothScrollWrapper> */}
+							{children}
+							<Footer />
+							{/* </SmoothScrollWrapper> */}
+						</AuthProvider>
+					</CSRFProvider>
 				</QueryProvider>
 
 				{/* ✅ Witzo Voice Chat Widget */}
