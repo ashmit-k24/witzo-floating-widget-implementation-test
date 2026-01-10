@@ -60,7 +60,7 @@ export default function RootLayout({
 				cz-shortcut-listen="true"
 				className={`${nunito.className} ${dmSans.className} antialiased xl:overflow-hidden`}
 			>
-				<div className="relative z-100">
+				{/* <div className="relative z-100">
 					<witzo-voice-chat
 						api-url="https://chat.witzo.ai/api/v1/webhook"
 						agent-id="agent_4401k453f74dfp0a02hvfj3jfke7"
@@ -74,7 +74,7 @@ export default function RootLayout({
 					/>
 
 					<Script src="https://unpkg.com/@witzo-ai/chat-widget-embed" type="module" strategy="afterInteractive" />
-				</div>
+				</div> */}
 				<QueryProvider>
 					<CSRFProvider>
 						<AuthProvider>

@@ -16,10 +16,12 @@ export interface VerifyOtpResponse {
 	message: string;
 	user?: User;
 	access_token?: string; // Sometimes returned in body, though usually cookie
+	expiresIn?: number; // Token expiry time in seconds
 }
 
 export interface RefreshTokenResponse {
 	success: boolean;
 	message: string;
 	access_token?: string;
+	expiresIn?: number; // Token expiry time in seconds
 }

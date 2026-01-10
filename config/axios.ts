@@ -1,4 +1,5 @@
 import { getCSRFTokenFromCookie } from "@/lib/csrf";
+import { tokenRefreshManager } from "@/lib/tokenRefreshManager";
 import { refreshToken } from "@/providers/refreshToken";
 import axios from "axios";
 
@@ -10,9 +11,15 @@ export const frontendAxios = axios.create({
 	baseURL: "/api/",
 	timeout: 20000,
 	validateStatus: (_) => true,
-	withCredentials: true, // Important: send cookies with requests
+	withCredentials: true,
 });
 
+export const scraperAxios = axios.create({
+	baseURL: "/api/",
+	// timeout: 20000,
+	validateStatus: (_) => true,
+	withCredentials: true,
+});
 // Add CSRF token to all POST, PUT, PATCH, DELETE requests
 frontendAxios.interceptors.request.use(
 	(config) => {
@@ -95,6 +102,14 @@ frontendAxios.interceptors.response.use(
 						console.log("[Axios] Refresh token response:", data);
 						if (data.success) {
 							console.log("[Axios] Token refresh successful, retrying original request");
+
+							// Update token refresh manager with new expiry time
+							if (data.expiresIn) {
+								console.log("[Axios] Updating token refresh manager with expiresIn:", data.expiresIn);
+								localStorage.setItem("witzo_token_expiry", data.expiresIn.toString());
+								tokenRefreshManager.updateExpiry(data.expiresIn);
+							}
+
 							processQueue(null, data.access_token);
 							resolve(frontendAxios(originalRequest));
 						} else {

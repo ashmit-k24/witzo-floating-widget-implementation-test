@@ -88,7 +88,8 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
 				onSuccess: (data) => {
 					if (data.success && data.user) {
 						toast.success("Login successful!");
-						login(data.user);
+						// Pass expiresIn to login for automatic token refresh setup
+						login(data.user, data.expiresIn);
 						handleClose();
 						router.push("/dashboard");
 					} else {

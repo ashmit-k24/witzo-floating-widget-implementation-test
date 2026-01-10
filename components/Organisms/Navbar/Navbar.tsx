@@ -3,13 +3,14 @@
 import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import { useAuth } from "@/providers/AuthProvider";
 import BlackLogo from "@/public/assets/black-logo.svg";
 import NavLogo from "@/public/assets/logo.svg";
 import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useAuth } from "@/providers/AuthProvider";
 
 const navLinks = [
 	{ label: "About", href: "/about-us" },
@@ -32,6 +33,7 @@ export default function Navbar() {
 	const [isWhiteBg, setIsWhiteBg] = useState(false);
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 	const { isAuthenticated, logout } = useAuth();
+	const router = useRouter();
 
 	const toggleMenu = () => setIsMenuOpen((prev) => !prev);
 	const closeMenu = () => {
@@ -145,9 +147,14 @@ export default function Navbar() {
 								</AnimatedButton>
 							</>
 						) : (
-							<AnimatedButton onClick={logout} variant="outline" className={isWhiteBg ? "!bg-black !text-white" : ""}>
-								Logout
-							</AnimatedButton>
+							<>
+								<AnimatedButton onClick={() => router.push("/dashboard")} variant="filled">
+									Dashboard
+								</AnimatedButton>
+								<AnimatedButton onClick={logout} variant="outline" className={isWhiteBg ? "!bg-black !text-white" : ""}>
+									Logout
+								</AnimatedButton>
+							</>
 						)}
 					</div>
 
@@ -249,18 +256,23 @@ export default function Navbar() {
 										</AnimatedButton>
 									</>
 								) : (
-									<AnimatedButton
-										onClick={() => {
-											logout();
-											closeMenu();
-										}}
-										variant="outline"
-										className={
-											isWhiteBg ? "!bg-black !text-white w-[208px] justify-center" : "w-[208px] justify-center"
-										}
-									>
-										Logout
-									</AnimatedButton>
+									<>
+										<AnimatedButton onClick={() => router.push("/dashboard")} variant="filled">
+											Dashboard
+										</AnimatedButton>
+										<AnimatedButton
+											onClick={() => {
+												logout();
+												closeMenu();
+											}}
+											variant="outline"
+											className={
+												isWhiteBg ? "!bg-black !text-white w-[208px] justify-center" : "w-[208px] justify-center"
+											}
+										>
+											Logout
+										</AnimatedButton>
+									</>
 								)}
 							</div>
 						</div>

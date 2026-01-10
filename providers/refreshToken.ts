@@ -32,7 +32,13 @@ export const refreshToken = async (): Promise<RefreshTokenResponse> => {
 		// Check if refresh was successful
 		if (response.status === 200 && response.data.success) {
 			console.log("[RefreshToken] Token refresh successful");
-			return response.data;
+			console.log("[RefreshToken] Expires in:", response.data.expiresIn, "seconds");
+			return {
+				success: response.data.success,
+				message: response.data.message,
+				access_token: response.data.access_token,
+				expiresIn: response.data.expiresIn,
+			};
 		} else {
 			console.error("[RefreshToken] Token refresh failed:", response.data);
 			return {
