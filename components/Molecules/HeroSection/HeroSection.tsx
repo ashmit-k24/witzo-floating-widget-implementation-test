@@ -1,78 +1,98 @@
 "use client";
-import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
-import Lottie from "react-lottie-player";
-import BannerJson from "../../../public/assets/json/banner.json";
+
+import ShinyText from "@/components/ShinyText";
+import { Button } from "@/components/ui/button";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import Image from "next/image";
 
 export default function HeroSection() {
 	return (
-		<section
-			className="h-auto 
-         bg-[url('/assets/Banner_image.webp')] bg-center bg-no-repeat bg-cover sec-padding block md:hidden"
-		>
-			<div className="container relative ">
-				<h1 className="text-white text-center mt-8 !text-[32px] font-bold">AI Agent Development Company</h1>
-				<Lottie
-					loop
-					animationData={BannerJson}
-					play
-					className="
-						h-auto w-full
-						object-contain
-						transition
-						p-8
-					"
-				/>
+		<section className="HeroSection sec-padding w-full relative overflow-hidden">
+			{/* TOP RIGHT GRADIENT */}
+			<div
+				className="
+					absolute
+					top-[-18%] right-[5%]
+					w-[240px] md:w-[317px]
+					h-[437px]
+					rotate-[45deg]
+					opacity-[0.4]
+					blur-[120px]
+					-z-0
+					bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
 
-				<div className="content overflow-x-hidden">
-					<div className="flex flex-col md:flex-row justify-between items-center w-full">
-						<div className="left-content">
-							<p className="text-white text-base text-center">
-								Ready to power your business with smart AI agents? Join Witzo’s waitlist today and be among the first to
-								experience innovation that is shaping the future of business operations. Don’t miss out - join the
-								waitlist today!
-							</p>
+
+				"
+			/>
+
+			{/* BOTTOM LEFT GRADIENT */}
+			<div
+				className="
+					absolute
+					bottom-[-400px] left-[6%]
+					w-[317px]
+					h-[759px]
+					rotate-[82deg]
+					opacity-[0.4]
+					blur-[160px]
+					-z-0
+					bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
+				"
+			/>
+
+			<div className="wrapper pt-10">
+				<div className="container relative z-10 flex flex-col md:flex-row">
+					<div className="w-full md:w-6/12 pr-0 md:pr-20">
+						<h1 className="section-title-h1 font-[700]">
+							<ShinyText
+								text={`More Than Chat.\nAn AI Agent That\nDelivers`}
+								direction="right"
+								speed={2.2}
+								spread={120}
+								yoyo={false}
+								pauseOnHover={false}
+								color="#202020"
+								shineColor="#8F8F8F"
+								className="shiny-inline whitespace-pre-line"
+							/>
+
+							<span className="inline-block align-baseline ml-2 translate-y-[4px]">
+								<Image
+									src={IMAGE_URLS.ANGRY_FACE}
+									alt="Hero Emoji"
+									width={70}
+									height={70}
+									className="inline-block align-baseline"
+								/>
+							</span>
+						</h1>
+						<p className="pt4">
+							AI Agent instantly learns from your website and uses that knowledge to answer visitor questions —
+							automatically.
+						</p>
+						<div className="buttons-section flex mt-15">
+							<Button>Train Your Agent</Button>
+							<Button variant="link" className="text-black font-normal">
+								<span className="pr-2">
+									<Image src={IMAGE_URLS.CREDIT_CARD} alt="Hero Section Image" width={22} height={19} />
+								</span>
+								No credit card required
+							</Button>
 						</div>
-						<div className="right-content flex gap-7 mt-5 justify-end">
-							<AnimatedButton href="/contact-us" variant="filled" className=" border-none bg-white/13 backdrop-blur-lg">
-								Build for me
-							</AnimatedButton>
+					</div>
+					<div className="w-full md:w-6/12">
+						<div className="img-container">
+							<Image
+								src={IMAGE_URLS.HERO_SECTION}
+								alt="Hero Section Image"
+								width={500}
+								height={500}
+								className="w-full h-full object-cover"
+							/>
 						</div>
 					</div>
 				</div>
 			</div>
-
-			{/* <div className="container relative hidden md:block">
-				<Lottie
-					loop
-					animationData={BannerJson}
-					play
-					className="
-						h-[500px] w-[500px]
-						object-contain
-						transition
-						p-6
-						mx-auto
-					"
-				/>
-
-				<div className="content absolute bottom-[-60px] left-0 container overflow-x-hidden z-50">
-					<div className="flex justify-between items-end w-full">
-						<div className="left-content">
-							<h1 className="text-white font-bold">
-								AI Agent
-								<br />
-								Development Company
-							</h1>
-							<p className="text-white text-[24px] mt-3">Built For Smooth Workflow</p>
-						</div>
-						<div className="right-content  flex gap-7 justify-end">
-							<AnimatedButton href="/contact-us" variant="filled" className=" border-none bg-white/13 backdrop-blur-lg">
-								Build for me
-							</AnimatedButton>
-						</div>
-					</div>
-				</div>
-			</div> */}
 		</section>
 	);
 }

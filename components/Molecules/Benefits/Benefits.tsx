@@ -84,8 +84,8 @@ export default function Benefits() {
 
 	return (
 		<section
-			className="sec-padding rounded-t-[24px] md:rounded-t-[60px] bg-cover bg-center relative"
-			style={{ backgroundImage: "url('/assets/Benefits-bg.webp')" }}
+			className="sec-padding bg-cover bg-center relative bg-[#07030A]"
+			style={{ backgroundImage: "url('/assets/benefits-of-our-agent.webp')" }}
 		>
 			<div ref={containerRef} className="container relative max-w-[1279px] mx-auto">
 				{/* Desktop SVG with curved lines */}
