@@ -1,10 +1,11 @@
 "use client";
-import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import Image from "next/image";
 
 import Lottie from "react-lottie-player";
 import FooterLogo from "../../../public/assets/json/Footer-logo.json";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 const COMPANY_LINKS = [
 	{ label: "About us", href: "/about-us" },
@@ -35,29 +36,9 @@ const LEGAL_LINKS = [
 
 export default function Footer() {
 	return (
-		<footer className="sec-padding bg-cover bg-center bg-[url('/assets/footer-bg-mobile.webp')] md:bg-[url('/assets/Benefits-bg.webp')] h-full pb-16 md:!pb-0">
+		<footer className="sec-padding bg-cover bg-center bg-[url('/assets/footer/footer-bg.webp')] md:bg-[url('/assets/footer/footer-bg.webp')] relative h-full z-0 pb-16 md:!pb-0">
 			<div className="container">
-				<main className="text-white mx-auto w-full">
-					<div className="flex justify-center items-center  w-full mb-10">
-						<div className="w-[60px] md:w-[150px] lg:w-[300px] flex items-center">
-							<div className="w-full h-[1px] bg-gradient-to-r from-transparent via-white to-white" />
-							<div className="w-3 h-3 bg-white rounded-full flex-shrink-0" />
-						</div>
-
-						<div className="mx-3 md:mx-6">
-							<div className="p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
-								<button className="bg-[#230B40] text-white px-4 md:px-8 py-[6px] rounded-full text-[12px] md:text-base font-medium hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 transform focus:outline-none">
-									Book a free demo with the
-								</button>
-							</div>
-						</div>
-
-						<div className="w-[60px] md:w-[150px] lg:w-[300px]  flex items-center">
-							<div className="w-3 h-3 bg-white rounded-full flex-shrink-0" />
-							<div className="w-full h-[1px] bg-gradient-to-l from-transparent via-white to-white" />
-						</div>
-					</div>
-
+				<div className="text-white mx-auto w-full">
 					<h2 className="text-white section-title-h2 text-center mt-4 mb-3">
 						Best AI software development company, WITZO
 					</h2>
@@ -66,9 +47,9 @@ export default function Footer() {
 					</p>
 
 					<div className="flex justify-center items-center gap-3 cursor-pointer select-none">
-						<AnimatedButton href="/contact-us" variant="gradient" className="mt-2 ">
-							Build for me
-						</AnimatedButton>
+						<Button className="mt-2 bg-white hover:bg-white/90 text-black">
+							<Link href="/contact-us">Train your Agent</Link>
+						</Button>
 					</div>
 
 					<div className="relative w-full mt-10 lg:mt-20 xl:mt-30">
@@ -171,7 +152,7 @@ export default function Footer() {
 					</div>
 
 					<hr className="border-gray-700" />
-				</main>
+				</div>
 
 				<div className="text-base py-7 w-full flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-0">
 					<span className="text-white">&copy; WITZO {new Date().getFullYear()}</span>
@@ -184,6 +165,8 @@ export default function Footer() {
 					</div>
 				</div>
 			</div>
+
+			<div className="absolute top-0 left-0 w-full h-full bg-black opacity-30 z-[-1]"></div>
 		</footer>
 	);
 }

@@ -124,4 +124,17 @@ export enum IMAGE_URLS {
 	LLM_BASED_CUSTOM_KNOWLEDGE_BOT = "/assets/Ai-chat/Service-we-offer/LLM-Based-Custom-Knowledge-Bot.png",
 	E_COMMERCE_CHAT_AGENT_FOR_SALES_AND_SUPPORT = "/assets/Ai-chat/Service-we-offer/E-commerce-Chat-Agent-for-Sales-Support.png",
 	OMNICHANNEL_CHATBOT_INTEGRATION = "/assets/Ai-chat/Service-we-offer/Omnichannel-Chatbot-Integration.png",
+
+	// herosection
+	CREDIT_CARD = "/assets/icons/credit-card.svg",
+	ANGRY_FACE = "/assets/hero-section/angry-face.svg",
+	HERO_SECTION = "/assets/hero-section/hero-section-img.webp",
+
+	// discover the witzo
+	DISCOVER_THE_WITZO = "/assets/discover-the-witzo/discover-the-witzo.webp",
+	DISCOVER_THE_WITZO_SCRNSHOT1 = "/assets/discover-the-witzo/discover-the-witzo-screenshot-1.webp",
+	DISCOVER_THE_WITZO_SCRNSHOT2 = "/assets/discover-the-witzo/discover-the-witzo-screenshot-2.webp",
+	DISCOVER_THE_WITZO_SCRNSHOT3 = "/assets/discover-the-witzo/discover-the-witzo-screenshot-3.webp",
+	DISCOVER_THE_WITZO_SCRNSHOT4 = "/assets/discover-the-witzo/discover-the-witzo-screenshot-4.webp",
+	DISCOVER_THE_WITZO_SCRNSHOT5 = "/assets/discover-the-witzo/discover-the-witzo-screenshot-5.webp",
 }

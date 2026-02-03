@@ -36,7 +36,7 @@ export default function WaveGoodBye() {
 	}, []);
 
 	return (
-		<section ref={sectionRef} className="sec-padding bg-midnightBlue wave_goodbye">
+		<section ref={sectionRef} className="sec-padding bg-[#07030A] wave_goodbye md:!pt-6">
 			<div className="container">
 				<div className="flex flex-col lg:flex-row">
 					{/* Left: Hand + Bot + Arrow */}

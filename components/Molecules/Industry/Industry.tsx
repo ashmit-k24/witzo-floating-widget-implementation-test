@@ -52,7 +52,7 @@ const Industry: React.FC<IndustryProps> = ({ data }) => {
 
 	return (
 		<section className="sec-padding essential_mobile relative " id="industry-section">
-			<div
+			{/* <div
 				className="
                 right-shape
                 absolute
@@ -64,7 +64,7 @@ const Industry: React.FC<IndustryProps> = ({ data }) => {
                 blur-[100px]
                 bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
             "
-			></div>
+			></div> */}
 			<div className="container">
 				<p
 					className="

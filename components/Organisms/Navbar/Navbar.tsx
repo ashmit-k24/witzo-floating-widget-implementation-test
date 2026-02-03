@@ -2,10 +2,10 @@
 
 import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
+import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { useAuth } from "@/providers/AuthProvider";
-import BlackLogo from "@/public/assets/black-logo.svg";
-import NavLogo from "@/public/assets/logo.svg";
+import NavLogo from "@/public/assets/witzo-logo.svg";
 import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,17 +13,18 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const navLinks = [
-	{ label: "About", href: "/about-us" },
 	{
-		label: "Products",
+		label: "Solutions",
 		href: "#",
 		dropdown: true,
 		submenu: [
-			{ icon: IMAGE_URLS.VOICE, label: "Voice Agent", href: "/ai-voice-agent" },
-			{ icon: IMAGE_URLS.CHATAGENT, label: "Chat Agent", href: "/ai-chat-agent" },
-			{ icon: IMAGE_URLS.E_COM, label: "E-commerce Ai Agent", href: "/ai-agent-ecommerce" },
+			{ icon: IMAGE_URLS.VOICE, label: "Solutions 1", href: "#" },
+			{ icon: IMAGE_URLS.CHATAGENT, label: "Solutions 2", href: "#" },
+			{ icon: IMAGE_URLS.E_COM, label: "Solutions 3", href: "#" },
 		],
 	},
+	{ label: "Resources", href: "/resources" },
+	{ label: "Pricing", href: "#" },
 	{ label: "Blog", href: "/blog" },
 ];
 
@@ -63,34 +64,30 @@ export default function Navbar() {
 
 	return (
 		<>
-			<div className="container fixed top-4 left-1/2 -translate-x-1/2 z-[999999]">
+			<div
+				className={`container fixed top-4 left-1/2 w-full transition-all duration-200 rounded-2xl -translate-x-1/2 z-[999999] ${isWhiteBg ? "bg-white/10 backdrop-blur-2xl drop-shadow-xl" : ""} `}
+			>
 				<div
-					className={`flex items-center justify-between rounded-full px-4 lg:px-8 py-3 lg:py-3  relative transition-colors duration-300
-		  ${isWhiteBg ? "bg-white " : ""}`}
+					className={`flex items-center justify-between rounded-full px-4 lg:px-0 py-3 lg:py-3  relative transition-colors duration-300
+		  `}
 				>
 					<div
-						className={`sub-menu absolute container h-[63px] md:h-[74px] left-0 rounded-full z-[9999] transition-colors duration-300
-		  ${isWhiteBg ? "bg-white drop-shadow-xl" : "backdrop-blur-2xl bg-white/10"}`}
+						className={`sub-menu absolute  h-[63px] md:h-[74px] left-0 rounded-full z-[9999] transition-colors duration-300
+		 `}
 					></div>
 
 					<Link href="/" className="flex z-[9999] items-center gap-2" onClick={closeMenu}>
-						<Image
-							src={isWhiteBg ? BlackLogo : NavLogo}
-							alt="WITZO Logo"
-							width={124}
-							height={46}
-							className="w-[100px] md:w-[150px]"
-						/>
+						<Image src={NavLogo} alt="WITZO Logo" width={124} height={46} className="w-[100px] md:w-[150px]" />
 					</Link>
 
 					{/* Desktop Links */}
 					<ul
-						className={`hidden lg:flex z-[9999] lg:w-[38%] xl:w-[52%] items-center justify-end lg:gap-6 xl:gap-10 ${isWhiteBg ? "text-black" : "text-white"}`}
+						className={`hidden lg:flex z-[9999] lg:w-[38%] xl:w-[52%] items-center justify-end lg:gap-6 xl:gap-10 text-black`}
 					>
 						{navLinks.map((link) => (
 							<li
 								key={link.label}
-								className={`relative group font-nunito text-base font-semibold ${isWhiteBg ? "text-black" : "text-white"}`}
+								className={`relative group font-nunito text-base font-semibold ${isWhiteBg ? "text-black" : "text-black"}`}
 							>
 								<Link href={link.href} className="flex items-center gap-1 rounded transition-colors">
 									{link.label}
@@ -132,28 +129,26 @@ export default function Navbar() {
 					</ul>
 
 					{/* Desktop Buttons */}
-					<div className="hidden lg:flex z-[9999] items-center gap-2">
+					<div className="hidden lg:flex z-[9999] items-center gap-0">
 						{!isAuthenticated ? (
 							<>
-								<AnimatedButton onClick={() => setIsAuthModalOpen(true)} variant="filled">
-									Sign Up for free
-								</AnimatedButton>
-								<AnimatedButton
+								<Button
 									onClick={() => setIsAuthModalOpen(true)}
-									variant="outline"
-									className={isWhiteBg ? "!bg-black !text-white" : ""}
+									variant="link"
+									className={isWhiteBg ? "!text-black" : ""}
 								>
 									Login
-								</AnimatedButton>
+								</Button>
+								<Button onClick={() => setIsAuthModalOpen(true)}>Sign Up for free</Button>
 							</>
 						) : (
 							<>
-								<AnimatedButton onClick={() => router.push("/dashboard")} variant="filled">
+								<Button onClick={() => router.push("/dashboard")} variant="default">
 									Dashboard
-								</AnimatedButton>
-								<AnimatedButton onClick={logout} variant="outline" className={isWhiteBg ? "!bg-black !text-white" : ""}>
+								</Button>
+								<Button onClick={logout} variant="outline" className={isWhiteBg ? "!bg-black !text-white" : ""}>
 									Logout
-								</AnimatedButton>
+								</Button>
 							</>
 						)}
 					</div>
