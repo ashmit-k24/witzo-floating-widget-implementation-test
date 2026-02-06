@@ -6,6 +6,7 @@ import Lottie from "react-lottie-player";
 import FooterLogo from "../../../public/assets/json/Footer-logo.json";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import ShinyText from "@/components/ShinyText";
 
 const COMPANY_LINKS = [
 	{ label: "About us", href: "/about-us" },
@@ -36,11 +37,24 @@ const LEGAL_LINKS = [
 
 export default function Footer() {
 	return (
-		<footer className="sec-padding bg-cover bg-center bg-[url('/assets/footer/footer-bg.webp')] md:bg-[url('/assets/footer/footer-bg.webp')] relative h-full z-0 pb-16 md:!pb-0">
+		<footer
+			className="sec-padding bg-cover bg-center bg-[url('/assets/footer/footer-bg.webp')] md:bg-[url('/assets/footer/footer-bg.webp')] relative h-full z-0 pb-16 md:!pb-0"
+			data-nav-theme="dark"
+		>
 			<div className="container">
 				<div className="text-white mx-auto w-full">
-					<h2 className="text-white section-title-h2 text-center mt-4 mb-3">
-						Best AI software development company, WITZO
+					<h2 className="section-title-h2 text-center mt-4 mb-3">
+						<ShinyText
+							text="Best AI software development company, WITZO"
+							direction="right"
+							speed={2.2}
+							spread={120}
+							yoyo={false}
+							pauseOnHover={false}
+							color="#ffffff" // base text color (white)
+							shineColor="#8F8F8F" // shimmer glow
+							className="shiny-inline"
+						/>
 					</h2>
 					<p className="text-gray-300 text-sm sm:text-base leading-relaxed text-center max-w-2xl mx-auto mb-10">
 						See how our AI agents cut costs, automate tasks, and increase your business efficiency.

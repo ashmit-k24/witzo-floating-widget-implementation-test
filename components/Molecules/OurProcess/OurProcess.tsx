@@ -10,6 +10,7 @@ import "swiper/css/effect-fade";
 import type { Swiper as SwiperClass } from "swiper/types";
 import type { SwiperRef } from "swiper/react";
 import Image from "next/image";
+import ShinyText from "@/components/ShinyText";
 
 export interface OurProcessStep {
 	id: string | number;
@@ -58,9 +59,21 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 	};
 
 	return (
-		<section className="OurProcess sec-padding relative">
+		<section className="OurProcess sec-padding relative overflow-hidden">
 			<div className="container mx-auto px-4">
-				<h2 className="mt-3 section-title-h2 text-center" dangerouslySetInnerHTML={{ __html: heading || "" }} />
+				<h2 className="mt-3 section-title-h2 text-center">
+					<ShinyText
+						text={(heading || "").replace(/<br\s*\/?>/gi, "\n")}
+						direction="right"
+						speed={2.2}
+						spread={120}
+						yoyo={false}
+						pauseOnHover={false}
+						color="#202020"
+						shineColor="#8F8F8F"
+						className="shiny-inline whitespace-pre-line text-center"
+					/>
+				</h2>
 
 				<div className="grid lg:grid-cols-2 gap-12 items-start mt-10 lg:mt-20">
 					{/* Steps List */}

@@ -14,9 +14,9 @@ const LaunchOnPlatform = () => {
 	const indexRef = React.useRef(0);
 
 	return (
-		<section className="LaunchOnPlatform bg-[#07030A] sec-padding">
+		<section data-nav-theme="dark" className="LaunchOnPlatform bg-[#07030A] sec-padding overflow-hidden">
 			<div className="container">
-				<div className="flex flex-col lg:flex-row items-center py-10 gap-12">
+				<div className="flex flex-col lg:flex-row items-center pb-10 md:py-10 gap-12">
 					{/* LEFT */}
 					<div className="w-full lg:w-6/12">
 						<h2 className="section-title-h2 text-white">

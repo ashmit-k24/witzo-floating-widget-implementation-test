@@ -86,7 +86,7 @@ const GRID_ITEMS: GridItem[] = [
 
 const PlatformGrid = ({ activePlatform }: { activePlatform: string | null }) => {
 	return (
-		<section className="PlatformGrid flex justify-center items-center relative">
+		<section className="PlatformGrid flex justify-center items-center relative" data-nav-theme="dark">
 			{/* Ambient Glow */}
 			<div className="absolute -bottom-10 -right-20 opacity-60 rotate-135 w-[240px] h-[100px] bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)] blur-[110px]" />
 
@@ -100,7 +100,7 @@ const PlatformGrid = ({ activePlatform }: { activePlatform: string | null }) => 
 							key={item.id}
 							className={`
                 group
-                w-[100px] h-[100px]
+                w-[70px] h-[70px] sm:w-[100px] sm:h-[100px]
                 rounded-2xl
                 ${item.bg ?? ""}
 

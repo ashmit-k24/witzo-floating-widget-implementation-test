@@ -132,9 +132,9 @@ export enum IMAGE_URLS {
 
 	// discover the witzo
 	DISCOVER_THE_WITZO = "/assets/discover-the-witzo/discover-the-witzo.webp",
-	DISCOVER_THE_WITZO_SCRNSHOT1 = "/assets/discover-the-witzo/discover-the-witzo-screenshot-1.webp",
-	DISCOVER_THE_WITZO_SCRNSHOT2 = "/assets/discover-the-witzo/discover-the-witzo-screenshot-2.webp",
-	DISCOVER_THE_WITZO_SCRNSHOT3 = "/assets/discover-the-witzo/discover-the-witzo-screenshot-3.webp",
-	DISCOVER_THE_WITZO_SCRNSHOT4 = "/assets/discover-the-witzo/discover-the-witzo-screenshot-4.webp",
-	DISCOVER_THE_WITZO_SCRNSHOT5 = "/assets/discover-the-witzo/discover-the-witzo-screenshot-5.webp",
+	DASHBOARD_DTW = "/assets/discover-the-witzo/dashboard.webp",
+	SESSIONS_DTW = "/assets/discover-the-witzo/sessions.webp",
+	LEADS_DTW = "/assets/discover-the-witzo/leads.webp",
+	CREDITS_DTW = "/assets/discover-the-witzo/credits.webp",
+	WIDGETS_DTW = "/assets/discover-the-witzo/widgets.webp",
 }

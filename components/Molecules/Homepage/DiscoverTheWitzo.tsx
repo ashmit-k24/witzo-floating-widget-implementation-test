@@ -4,21 +4,24 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import ShinyText from "@/components/ShinyText";
+import { useMediaQuery } from "react-responsive";
 
 const TAB_CONTENT = [
-	{ label: "Dashboard", image: IMAGE_URLS.DISCOVER_THE_WITZO_SCRNSHOT1 },
-	{ label: "Sessions", image: IMAGE_URLS.DISCOVER_THE_WITZO_SCRNSHOT1 },
-	{ label: "Leads", image: IMAGE_URLS.DISCOVER_THE_WITZO_SCRNSHOT1 },
-	{ label: "Credits", image: IMAGE_URLS.DISCOVER_THE_WITZO_SCRNSHOT1 },
-	{ label: "Widgets", image: IMAGE_URLS.DISCOVER_THE_WITZO_SCRNSHOT1 },
+	{ label: "Dashboard", image: IMAGE_URLS.DASHBOARD_DTW },
+	{ label: "Sessions", image: IMAGE_URLS.SESSIONS_DTW },
+	{ label: "Leads", image: IMAGE_URLS.LEADS_DTW },
+	{ label: "Credits", image: IMAGE_URLS.CREDITS_DTW },
+	{ label: "Widgets", image: IMAGE_URLS.WIDGETS_DTW },
 ];
 
 const FADE_DURATION = 300;
 
 const DiscoverTheWitzo = () => {
-	const [active, setActive] = useState(4);
+	const [active, setActive] = useState(0);
 	const [visibleIndex, setVisibleIndex] = useState(active);
 	const [isFading, setIsFading] = useState(false);
+	const isMobile = useMediaQuery({ query: "(max-width: 768px)" });
 
 	const containerRef = useRef<HTMLDivElement>(null);
 	const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -62,62 +65,135 @@ const DiscoverTheWitzo = () => {
 	}, [active, visibleIndex]);
 
 	return (
-		<section className="DiscoverTheWitzo bg-white sec-padding relative">
+		<section className="DiscoverTheWitzo bg-white sec-padding relative overflow-hidden">
 			<div className="container">
 				{/* HEADER */}
-				<div className="text-content max-w-[700px] mx-auto text-center">
-					<h2 className="section-title-h2">Discover the Witzo Platform</h2>
+				<div className="text-co	ntent max-w-[700px] mx-auto text-center">
+					<h2 className="section-title-h2 font-[700]">
+						<ShinyText
+							text="Discover the Witzo Platform"
+							direction="right"
+							speed={2.2}
+							spread={120}
+							yoyo={false}
+							pauseOnHover={false}
+							color="#202020"
+							shineColor="#8F8F8F"
+							className="shiny-inline"
+						/>
+					</h2>
+
 					<p className="max-w-[500px] mx-auto">
 						gives you all the tools you need to train your perfect AI agent and connect it to your systems.
 					</p>
 				</div>
 
 				{/* IMAGE + FLOATING TABS */}
-				<div className="slider-section mt-20 relative">
+				<div className="slider-section  mt-[350px] md:mt-20 relative">
 					{/* TABS */}
-					<div className="absolute -top-10 left-1/2 -translate-x-1/2 z-40">
-						<div
-							ref={containerRef}
-							className="
-                                relative inline-flex items-center gap-3
-                                p-3 rounded-[6px]
-                                bg-white backdrop-blur-md
-                            "
-						>
-							{/* ACTIVE PILL */}
-							<span
+
+					{isMobile && (
+						<div className="absolute -top-[300px] md:top-4 left-1/2 -translate-x-1/2 z-40 w-full md:w-[90%]">
+							<div
+								ref={containerRef}
 								className="
+				relative
+				flex flex-col
+				gap-2
+				p-2
+				rounded-[8px]
+				bg-white backdrop-blur-md
+				shadow-lg
+			"
+							>
+								{/* ACTIVE PILL */}
+								<span
+									className="
+					absolute rounded-[6px] bg-black
+					transition-all duration-300
+					ease-[cubic-bezier(0.4,0,0.2,1)]
+				"
+									style={{
+										width: pillStyle.width,
+										height: pillStyle.height,
+										left: pillStyle.left,
+										top: pillStyle.top,
+									}}
+								/>
+
+								{TAB_CONTENT.map((tab, index) => (
+									<Button
+										key={tab.label}
+										ref={(el) => {
+											buttonRefs.current[index] = el;
+										}}
+										onClick={() => setActive(index)}
+										className={`
+						relative z-10 rounded-[6px]
+						w-full
+						px-4 py-3
+						text-sm
+						bg-transparent
+						transition-colors duration-200
+						${active === index ? "text-white" : "text-black"}
+					`}
+									>
+										{tab.label}
+									</Button>
+								))}
+							</div>
+						</div>
+					)}
+
+					{!isMobile && (
+						<div className="absolute -top-10 left-1/2 -translate-x-1/2 z-40">
+							<div
+								ref={containerRef}
+								className="
+    relative
+    inline-flex
+   flex-row      
+    items-stretch md:items-center
+    gap-2 md:gap-3
+    p-2 md:p-3
+    rounded-[6px]
+    bg-white backdrop-blur-md
+  "
+							>
+								{/* ACTIVE PILL */}
+								<span
+									className="
                                     absolute top-0 left-0 rounded-[6px] bg-black
                                     transition-all duration-300
-                                    ease-[cubic-bezier(0.4,0,0.2,1)]
-                                "
-								style={{
-									width: pillStyle.width,
-									height: pillStyle.height,
-									left: pillStyle.left,
-									top: pillStyle.top,
-								}}
-							/>
-
-							{TAB_CONTENT.map((tab, index) => (
-								<Button
-									key={tab.label}
-									ref={(el) => {
-										buttonRefs.current[index] = el;
+                                    ease-[cubic-bezier(0.4,0,0.2,1)]"
+									style={{
+										width: pillStyle.width,
+										height: pillStyle.height,
+										left: pillStyle.left,
+										top: pillStyle.top,
 									}}
-									onClick={() => setActive(index)}
-									className={`
+								/>
+
+								{TAB_CONTENT.map((tab, index) => (
+									<Button
+										key={tab.label}
+										ref={(el) => {
+											buttonRefs.current[index] = el;
+										}}
+										onClick={() => setActive(index)}
+										className={`
                                         relative z-10 rounded-[6px]
                                         px-11 py-4 bg-transparent
                                         hover:bg-black/10 transition-colors duration-200
                                         ${active === index ? "text-white" : "text-black hover:text-black"}
                                     `}
-								>
-									{tab.label}
-								</Button>
-							))}
+									>
+										{tab.label}
+									</Button>
+								))}
+							</div>
 						</div>
-					</div>
+					)}
 
 					{/* OUTER IMAGE */}
 					<div className="outer-bg-img">
