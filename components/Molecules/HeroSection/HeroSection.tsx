@@ -5,7 +5,12 @@ import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import Image from "next/image";
 
+import { useMediaQuery } from "react-responsive";
 export default function HeroSection() {
+	const isMobile = useMediaQuery({ query: "(max-width: 768px)" });
+
+	const shiny_text = `More Than Chat.\nAn AI Agent That\nDelivers`;
+	const shiny_text_mobile = `More Than Chat.An AI Agent That Delivers`;
 	return (
 		<section className="HeroSection sec-padding w-full relative overflow-hidden">
 			{/* TOP RIGHT GRADIENT */}
@@ -40,12 +45,12 @@ export default function HeroSection() {
 				"
 			/>
 
-			<div className="wrapper pt-10">
+			<div className="wrapper pt-15 md:pt-10">
 				<div className="container relative z-10 flex flex-col md:flex-row">
 					<div className="w-full md:w-6/12 pr-0 md:pr-20">
 						<h1 className="section-title-h1 font-[700]">
 							<ShinyText
-								text={`More Than Chat.\nAn AI Agent That\nDelivers`}
+								text={isMobile ? shiny_text_mobile : shiny_text}
 								direction="right"
 								speed={2.2}
 								spread={120}
@@ -62,7 +67,7 @@ export default function HeroSection() {
 									alt="Hero Emoji"
 									width={70}
 									height={70}
-									className="inline-block align-baseline"
+									className="inline-block align-baseline w-[30px] h-[30px] md:w-[50px] md:h-[50px] xl:w-[70px] xl:h-[70px]"
 								/>
 							</span>
 						</h1>
@@ -70,7 +75,7 @@ export default function HeroSection() {
 							AI Agent instantly learns from your website and uses that knowledge to answer visitor questions —
 							automatically.
 						</p>
-						<div className="buttons-section flex mt-15">
+						<div className="buttons-section flex flex-wrap gap-6 md:gap-0 mt-10 md:mt-15">
 							<Button>Train Your Agent</Button>
 							<Button variant="link" className="text-black font-normal">
 								<span className="pr-2">
@@ -81,7 +86,7 @@ export default function HeroSection() {
 						</div>
 					</div>
 					<div className="w-full md:w-6/12">
-						<div className="img-container">
+						<div className="img-container pt-6 md:pt-0">
 							<Image
 								src={IMAGE_URLS.HERO_SECTION}
 								alt="Hero Section Image"

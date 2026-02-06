@@ -31,7 +31,8 @@ const navLinks = [
 export default function Navbar() {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 	const [showMenu, setShowMenu] = useState(false);
-	const [isWhiteBg, setIsWhiteBg] = useState(false);
+	const [isWhiteBg] = useState(true);
+	const [navTheme, setNavTheme] = useState<"light" | "dark">("light");
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 	const { isAuthenticated, logout } = useAuth();
 	const router = useRouter();
@@ -42,15 +43,28 @@ export default function Navbar() {
 	};
 
 	useEffect(() => {
-		const handleScroll = () => {
-			if (window.scrollY > 200) {
-				setIsWhiteBg(true);
-			} else {
-				setIsWhiteBg(false);
-			}
+		const observerOptions = {
+			root: null,
+			rootMargin: "0px 0px -100% 0px", // Detect section exactly at the top
+			threshold: 0,
 		};
-		window.addEventListener("scroll", handleScroll);
-		return () => window.removeEventListener("scroll", handleScroll);
+
+		const observerCallback = (entries: IntersectionObserverEntry[]) => {
+			entries.forEach((entry) => {
+				if (entry.isIntersecting) {
+					const theme = entry.target.getAttribute("data-nav-theme") as "light" | "dark" | null;
+					if (theme) {
+						setNavTheme(theme);
+					} else {
+						setNavTheme("light");
+					}
+				}
+			});
+		};
+
+		const observer = new IntersectionObserver(observerCallback, observerOptions);
+		const sections = document.querySelectorAll("section");
+		sections.forEach((section) => observer.observe(section));
 	}, []);
 
 	useEffect(() => {
@@ -87,7 +101,7 @@ export default function Navbar() {
 						{navLinks.map((link) => (
 							<li
 								key={link.label}
-								className={`relative group font-nunito text-base font-semibold ${isWhiteBg ? "text-black" : "text-black"}`}
+								className={`relative group font-nunito text-base font-semibold ${navTheme === "dark" ? "text-white" : "text-black"}`}
 							>
 								<Link href={link.href} className="flex items-center gap-1 rounded transition-colors">
 									{link.label}
@@ -135,7 +149,7 @@ export default function Navbar() {
 								<Button
 									onClick={() => setIsAuthModalOpen(true)}
 									variant="link"
-									className={isWhiteBg ? "!text-black" : ""}
+									className={navTheme === "dark" ? "!text-white" : "!text-black"}
 								>
 									Login
 								</Button>
