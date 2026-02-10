@@ -50,7 +50,7 @@ export async function GET(req: NextRequest) {
 		}
 
 		return nextResponse;
-	} catch (error: any) {
+	} catch (error: unknown) {
 		console.error("[OAuth Callback] Error:", error);
 
 		// If there's an error, redirect to home page with error

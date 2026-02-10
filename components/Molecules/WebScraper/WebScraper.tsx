@@ -9,6 +9,7 @@ import { toast } from "sonner";
 
 export default function WebScraper() {
 	const [url, setUrl] = useState("");
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	const [scrapedData, setScrapedData] = useState<any>(null);
 	const { mutate: scrapeWebsite, isPending } = useScrapeWebsite();
 
@@ -24,7 +25,7 @@ export default function WebScraper() {
 				return false;
 			}
 			return true;
-		} catch (error) {
+		} catch {
 			return false;
 		}
 	};

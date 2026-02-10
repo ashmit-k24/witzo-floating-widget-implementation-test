@@ -41,7 +41,7 @@ export default function Step1DataCollection({ onNext }: Step1DataCollectionProps
 				return false;
 			}
 			return true;
-		} catch (error) {
+		} catch {
 			return false;
 		}
 	};
@@ -62,7 +62,7 @@ export default function Step1DataCollection({ onNext }: Step1DataCollectionProps
 		scrapeWebsite(
 			{ url: url.trim() },
 			{
-				onSuccess: (data) => {
+				onSuccess: () => {
 					toast.success("Website scraped successfully!");
 					setUrl("");
 					refetch();
@@ -90,7 +90,7 @@ export default function Step1DataCollection({ onNext }: Step1DataCollectionProps
 		}
 
 		uploadDocuments(selectedFiles, {
-			onSuccess: (data) => {
+			onSuccess: () => {
 				toast.success(`${selectedFiles.length} document(s) uploaded successfully!`);
 				setSelectedFiles([]);
 				if (fileInputRef.current) {

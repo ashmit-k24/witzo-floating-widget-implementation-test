@@ -40,7 +40,7 @@ export default function WebScraperComplete() {
 				return false;
 			}
 			return true;
-		} catch (error) {
+		} catch {
 			return false;
 		}
 	};
@@ -61,7 +61,7 @@ export default function WebScraperComplete() {
 		scrapeWebsite(
 			{ url: url.trim() },
 			{
-				onSuccess: (data) => {
+				onSuccess: () => {
 					toast.success("Website scraped successfully!");
 					setUrl("");
 					refetch();
@@ -89,7 +89,7 @@ export default function WebScraperComplete() {
 		}
 
 		uploadDocuments(selectedFiles, {
-			onSuccess: (data) => {
+			onSuccess: () => {
 				toast.success(`${selectedFiles.length} document(s) uploaded successfully!`);
 				setSelectedFiles([]);
 				if (fileInputRef.current) {

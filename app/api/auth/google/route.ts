@@ -1,11 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
 /**
  * Google OAuth handler
  * This endpoint initiates the Google OAuth flow by redirecting to the backend
  * The backend will then redirect to Google's OAuth page
  */
-export async function GET(req: NextRequest) {
+export async function GET() {
 	try {
 		const backendUrl = process.env.BACKEND_V1_API_ENDPOINT;
 		if (!backendUrl) {

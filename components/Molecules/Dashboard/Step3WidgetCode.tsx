@@ -312,7 +312,7 @@ ${singleScriptCode}
 					{/* WordPress */}
 					<div className="border border-gray-200 rounded-lg p-6">
 						<h3 className="font-bold text-gray-900 mb-2">WordPress Integration</h3>
-						<p className="text-sm text-gray-600 mb-4">Add to your theme's footer or use a Custom HTML widget</p>
+						<p className="text-sm text-gray-600 mb-4">Add to your theme&apos;s footer or use a Custom HTML widget</p>
 
 						<div className="bg-gray-900 rounded-lg p-4 font-mono text-sm overflow-x-auto">
 							<pre className="text-orange-400">{wordpressCode}</pre>

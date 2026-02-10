@@ -3,7 +3,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import { useCreateWidget, useUpdateWidget, useWidget, type WidgetConfig } from "@/providers/widget";
 import { ArrowLeft, CheckCircle2, Loader2, MessageCircle, Palette, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -47,7 +46,7 @@ export default function Step2WidgetCustomization({ onBack, onNext }: Step2Widget
 		}
 	}, [widget]);
 
-	const handleConfigChange = (key: keyof WidgetConfig, value: any) => {
+	const handleConfigChange = (key: keyof WidgetConfig, value: unknown) => {
 		setConfig((prev) => ({ ...prev, [key]: value }));
 	};
 
@@ -316,7 +315,7 @@ export default function Step2WidgetCustomization({ onBack, onNext }: Step2Widget
 							</div>
 
 							<div className="flex items-center justify-between pt-2">
-								<Label htmlFor="showBranding">Show "Powered by Witzo"</Label>
+								<Label htmlFor="showBranding">Show &quot;Powered by Witzo&quot;</Label>
 								<input
 									id="showBranding"
 									type="checkbox"
@@ -433,7 +432,7 @@ export default function Step2WidgetCustomization({ onBack, onNext }: Step2Widget
 													borderRadius: config.borderRadius,
 												}}
 											>
-												<p className="text-sm">Of course! I'd be happy to help. What would you like to know?</p>
+												<p className="text-sm">Of course! I&apos;d be happy to help. What would you like to know?</p>
 											</div>
 										</div>
 									</div>
