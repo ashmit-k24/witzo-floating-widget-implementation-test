@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import ShinyText from "@/components/ShinyText";
 import { useMediaQuery } from "react-responsive";
+import { useInterval } from "usehooks-ts";
 
 const TAB_CONTENT = [
 	{ label: "Dashboard", image: IMAGE_URLS.DASHBOARD_DTW },
@@ -16,11 +17,17 @@ const TAB_CONTENT = [
 ];
 
 const FADE_DURATION = 300;
+const BLANK_DELAY = 150;
+const TICK = 50;
+
+type Phase = "idle" | "fadeOut" | "blank" | "fadeIn";
 
 const DiscoverTheWitzo = () => {
 	const [active, setActive] = useState(0);
-	const [visibleIndex, setVisibleIndex] = useState(active);
-	const [isFading, setIsFading] = useState(false);
+	const [visibleIndex, setVisibleIndex] = useState(0);
+	const [phase, setPhase] = useState<Phase>("idle");
+	const [elapsed, setElapsed] = useState(0);
+
 	const isMobile = useMediaQuery({ query: "(max-width: 768px)" });
 
 	const containerRef = useRef<HTMLDivElement>(null);
@@ -33,10 +40,49 @@ const DiscoverTheWitzo = () => {
 		top: 0,
 	});
 
-	/* ---------- PILL POSITION (JS ONLY) ---------- */
+	/* ---------- TAB CLICK ---------- */
+	const handleTabClick = (index: number) => {
+		if (index === active || phase !== "idle") return;
+
+		setActive(index);
+		setPhase("fadeOut");
+		setElapsed(0);
+	};
+
+	/* ---------- INTERVAL DRIVER ---------- */
+	useInterval(
+		() => {
+			setElapsed((prev) => prev + TICK);
+		},
+		phase === "idle" ? null : TICK,
+	);
+
+	/* ---------- PHASE TRANSITIONS ---------- */
+	useEffect(() => {
+		if (phase === "fadeOut" && elapsed >= FADE_DURATION) {
+			setPhase("blank");
+			setElapsed(0);
+			return;
+		}
+
+		if (phase === "blank" && elapsed >= BLANK_DELAY) {
+			setVisibleIndex(active);
+			setPhase("fadeIn");
+			setElapsed(0);
+			return;
+		}
+
+		if (phase === "fadeIn" && elapsed >= FADE_DURATION) {
+			setPhase("idle");
+			setElapsed(0);
+		}
+	}, [elapsed, phase, active]);
+
+	/* ---------- PILL POSITION ---------- */
 	useEffect(() => {
 		const activeBtn = buttonRefs.current[active];
 		const container = containerRef.current;
+
 		if (!activeBtn || !container) return;
 
 		const btnRect = activeBtn.getBoundingClientRect();
@@ -50,26 +96,12 @@ const DiscoverTheWitzo = () => {
 		});
 	}, [active]);
 
-	/* ---------- IMAGE FADE ---------- */
-	useEffect(() => {
-		if (active === visibleIndex) return;
-
-		setIsFading(true);
-
-		const t = setTimeout(() => {
-			setVisibleIndex(active);
-			setIsFading(false);
-		}, FADE_DURATION);
-
-		return () => clearTimeout(t);
-	}, [active, visibleIndex]);
-
 	return (
 		<section className="DiscoverTheWitzo bg-white sec-padding relative overflow-hidden">
 			<div className="container">
 				{/* HEADER */}
-				<div className="text-co	ntent max-w-[700px] mx-auto text-center">
-					<h2 className="section-title-h2 font-[700]">
+				<div className="max-w-[700px] mx-auto text-center">
+					<h2 className="section-title-h2 font-bold">
 						<ShinyText
 							text="Discover the Witzo Platform"
 							direction="right"
@@ -79,7 +111,6 @@ const DiscoverTheWitzo = () => {
 							pauseOnHover={false}
 							color="#202020"
 							shineColor="#8F8F8F"
-							className="shiny-inline"
 						/>
 					</h2>
 
@@ -88,37 +119,15 @@ const DiscoverTheWitzo = () => {
 					</p>
 				</div>
 
-				{/* IMAGE + FLOATING TABS */}
-				<div className="slider-section  mt-[350px] md:mt-20 relative">
-					{/* TABS */}
-
+				{/* IMAGE + TABS */}
+				<div className="slider-section mt-[350px] md:mt-20 relative">
+					{/* MOBILE TABS */}
 					{isMobile && (
-						<div className="absolute -top-[300px] md:top-4 left-1/2 -translate-x-1/2 z-40 w-full md:w-[90%]">
-							<div
-								ref={containerRef}
-								className="
-				relative
-				flex flex-col
-				gap-2
-				p-2
-				rounded-[8px]
-				bg-white backdrop-blur-md
-				shadow-lg
-			"
-							>
-								{/* ACTIVE PILL */}
+						<div className="absolute -top-[300px] left-1/2 -translate-x-1/2 z-40 w-full">
+							<div ref={containerRef} className="relative flex flex-col gap-2 p-2 rounded-[8px] bg-white shadow-lg">
 								<span
-									className="
-					absolute rounded-[6px] bg-black
-					transition-all duration-300
-					ease-[cubic-bezier(0.4,0,0.2,1)]
-				"
-									style={{
-										width: pillStyle.width,
-										height: pillStyle.height,
-										left: pillStyle.left,
-										top: pillStyle.top,
-									}}
+									className="absolute rounded-[6px] bg-black transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
+									style={pillStyle}
 								/>
 
 								{TAB_CONTENT.map((tab, index) => (
@@ -127,16 +136,10 @@ const DiscoverTheWitzo = () => {
 										ref={(el) => {
 											buttonRefs.current[index] = el;
 										}}
-										onClick={() => setActive(index)}
-										className={`
-						relative z-10 rounded-[6px]
-						w-full
-						px-4 py-3
-						text-sm
-						bg-transparent
-						transition-colors duration-200
-						${active === index ? "text-white" : "text-black"}
-					`}
+										onClick={() => handleTabClick(index)}
+										className={`relative z-10 w-full px-4 py-3 rounded-[6px] bg-transparent ${
+											active === index ? "text-white" : "text-black"
+										}`}
 									>
 										{tab.label}
 									</Button>
@@ -145,33 +148,13 @@ const DiscoverTheWitzo = () => {
 						</div>
 					)}
 
+					{/* DESKTOP TABS */}
 					{!isMobile && (
 						<div className="absolute -top-10 left-1/2 -translate-x-1/2 z-40">
-							<div
-								ref={containerRef}
-								className="
-    relative
-    inline-flex
-   flex-row      
-    items-stretch md:items-center
-    gap-2 md:gap-3
-    p-2 md:p-3
-    rounded-[6px]
-    bg-white backdrop-blur-md
-  "
-							>
-								{/* ACTIVE PILL */}
+							<div ref={containerRef} className="relative inline-flex gap-3 p-3 rounded-[6px] bg-white">
 								<span
-									className="
-                                    absolute top-0 left-0 rounded-[6px] bg-black
-                                    transition-all duration-300
-                                    ease-[cubic-bezier(0.4,0,0.2,1)]"
-									style={{
-										width: pillStyle.width,
-										height: pillStyle.height,
-										left: pillStyle.left,
-										top: pillStyle.top,
-									}}
+									className="absolute rounded-[6px] bg-black transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
+									style={pillStyle}
 								/>
 
 								{TAB_CONTENT.map((tab, index) => (
@@ -180,13 +163,10 @@ const DiscoverTheWitzo = () => {
 										ref={(el) => {
 											buttonRefs.current[index] = el;
 										}}
-										onClick={() => setActive(index)}
-										className={`
-                                        relative z-10 rounded-[6px]
-                                        px-11 py-4 bg-transparent
-                                        hover:bg-black/10 transition-colors duration-200
-                                        ${active === index ? "text-white" : "text-black hover:text-black"}
-                                    `}
+										onClick={() => handleTabClick(index)}
+										className={`relative z-10 px-11 py-4 bg-transparent ${
+											active === index ? "text-white" : "text-black hover:bg-black/10"
+										}`}
 									>
 										{tab.label}
 									</Button>
@@ -207,7 +187,7 @@ const DiscoverTheWitzo = () => {
 						/>
 					</div>
 
-					{/* INNER IMAGE (FADE) */}
+					{/* INNER IMAGE (FADE + BLANK) */}
 					<div className="inner-img absolute top-[15%] w-[88%] left-1/2 -translate-x-1/2 z-30">
 						<Image
 							src={TAB_CONTENT[visibleIndex].image}
@@ -216,44 +196,14 @@ const DiscoverTheWitzo = () => {
 							height={1200}
 							priority
 							className={`
-                                w-full h-auto rounded-xl
-                                transition-opacity duration-[${FADE_DURATION}ms]
-                                ${isFading ? "opacity-0" : "opacity-100"}
-                            `}
+                w-full h-auto rounded-xl
+                transition-opacity duration-[${FADE_DURATION}ms]
+                ${phase === "fadeOut" || phase === "blank" ? "opacity-0" : "opacity-100"}
+              `}
 						/>
 					</div>
 				</div>
 			</div>
-			{/* right side gradient */}
-
-			<div
-				className="
-					absolute
-					top-[7%] right-[-3%]
-					w-[240px] md:w-[317px]
-					h-[337px]
-					rotate-[130deg]
-					opacity-[0.4]
-					blur-[153.6px]
-					-z-0
-					bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
-				"
-			/>
-
-			{/* LEFT GRADIENT */}
-			<div
-				className="
-					absolute
-					top-[30%] left-[-3%]
-					w-[417px]
-					h-[237px]
-					rotate-[130deg]
-					opacity-[0.4]
-					blur-[120px]
-					-z-0
-					bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
-				"
-			/>
 		</section>
 	);
 };
