@@ -9,11 +9,11 @@ import { useMediaQuery } from "react-responsive";
 import { useInterval } from "usehooks-ts";
 
 const TAB_CONTENT = [
-	{ label: "Dashboard", image: IMAGE_URLS.DASHBOARD_DTW },
-	{ label: "Sessions", image: IMAGE_URLS.SESSIONS_DTW },
-	{ label: "Leads", image: IMAGE_URLS.LEADS_DTW },
-	{ label: "Credits", image: IMAGE_URLS.CREDITS_DTW },
-	{ label: "Widgets", image: IMAGE_URLS.WIDGETS_DTW },
+	{ label: "Dashboard", image: IMAGE_URLS.DASHBOARD_IMG },
+	{ label: "Sessions", image: IMAGE_URLS.SESSIONS_IMG },
+	{ label: "Leads", image: IMAGE_URLS.LEADS_IMG },
+	{ label: "Credits", image: IMAGE_URLS.CREDITS_IMG },
+	{ label: "Widgets", image: IMAGE_URLS.WIDGETS_IMG },
 ];
 
 const FADE_DURATION = 300;
