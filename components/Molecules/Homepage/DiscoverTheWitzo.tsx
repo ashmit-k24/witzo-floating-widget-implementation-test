@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import ShinyText from "@/components/ShinyText";
 import { useMediaQuery } from "react-responsive";
-import { useInterval } from "usehooks-ts";
 
 const TAB_CONTENT = [
 	{ label: "Dashboard", image: IMAGE_URLS.DASHBOARD_IMG },
@@ -16,17 +15,11 @@ const TAB_CONTENT = [
 	{ label: "Widgets", image: IMAGE_URLS.WIDGETS_IMG },
 ];
 
-const FADE_DURATION = 300;
-const BLANK_DELAY = 150;
-const TICK = 50;
-
-type Phase = "idle" | "fadeOut" | "blank" | "fadeIn";
+const FADE_DURATION = 500;
 
 const DiscoverTheWitzo = () => {
 	const [active, setActive] = useState(0);
-	const [visibleIndex, setVisibleIndex] = useState(0);
-	const [phase, setPhase] = useState<Phase>("idle");
-	const [elapsed, setElapsed] = useState(0);
+	const [isTransitioning, setIsTransitioning] = useState(false);
 
 	const isMobile = useMediaQuery({ query: "(max-width: 768px)" });
 
@@ -42,41 +35,15 @@ const DiscoverTheWitzo = () => {
 
 	/* ---------- TAB CLICK ---------- */
 	const handleTabClick = (index: number) => {
-		if (index === active || phase !== "idle") return;
+		if (index === active || isTransitioning) return;
 
-		setActive(index);
-		setPhase("fadeOut");
-		setElapsed(0);
+		setIsTransitioning(true);
+
+		setTimeout(() => {
+			setActive(index);
+			setIsTransitioning(false);
+		}, FADE_DURATION / 2);
 	};
-
-	/* ---------- INTERVAL DRIVER ---------- */
-	useInterval(
-		() => {
-			setElapsed((prev) => prev + TICK);
-		},
-		phase === "idle" ? null : TICK,
-	);
-
-	/* ---------- PHASE TRANSITIONS ---------- */
-	useEffect(() => {
-		if (phase === "fadeOut" && elapsed >= FADE_DURATION) {
-			setPhase("blank");
-			setElapsed(0);
-			return;
-		}
-
-		if (phase === "blank" && elapsed >= BLANK_DELAY) {
-			setVisibleIndex(active);
-			setPhase("fadeIn");
-			setElapsed(0);
-			return;
-		}
-
-		if (phase === "fadeIn" && elapsed >= FADE_DURATION) {
-			setPhase("idle");
-			setElapsed(0);
-		}
-	}, [elapsed, phase, active]);
 
 	/* ---------- PILL POSITION ---------- */
 	useEffect(() => {
@@ -187,18 +154,18 @@ const DiscoverTheWitzo = () => {
 						/>
 					</div>
 
-					{/* INNER IMAGE (FADE + BLANK) */}
+					{/* INNER IMAGE (SIMPLE FADE) */}
 					<div className="inner-img absolute top-[15%] w-[88%] left-1/2 -translate-x-1/2 z-30">
 						<Image
-							src={TAB_CONTENT[visibleIndex].image}
-							alt={TAB_CONTENT[visibleIndex].label}
+							src={TAB_CONTENT[active].image}
+							alt={TAB_CONTENT[active].label}
 							width={1200}
 							height={1200}
 							priority
 							className={`
                 w-full h-auto rounded-xl
-                transition-opacity duration-[${FADE_DURATION}ms]
-                ${phase === "fadeOut" || phase === "blank" ? "opacity-0" : "opacity-100"}
+                transition-opacity duration-[${FADE_DURATION}ms] ease-in-out
+                ${isTransitioning ? "opacity-0" : "opacity-100"}
               `}
 						/>
 					</div>
