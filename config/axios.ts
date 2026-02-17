@@ -59,33 +59,67 @@ const processQueue = (error: any, token: string | null = null) => {
 // Response interceptor for handling 401s and token refresh
 frontendAxios.interceptors.response.use(
 	(response) => {
-		// If status is 401, we might need to refresh token
-		console.log(`[Axios] Response status: ${response.status} for ${response.config.url}`);
-		if (response.data) {
-			console.log(`[Axios] Response data:`, response.data);
+		const logEnabled = process.env.NODE_ENV !== "production";
+		if (logEnabled) {
+			console.log(`[Axios] Response status: ${response.status} for ${response.config.url}`);
+			if (response.data) {
+				console.log(`[Axios] Response data:`, response.data);
+			}
 		}
 
 		if (response.status === 401) {
-			console.log("[Axios] Detected 401, initiating refresh logic...");
 			const originalRequest = response.config;
+			const requestUrl = (originalRequest.url || "").toLowerCase();
+			const skipRefreshPaths = [
+				"/auth/me",
+				"/auth/request-code",
+				"/auth/verify",
+				"/auth/refresh",
+				"/auth/csrf-token",
+				"/auth/google",
+				"/auth/google/callback",
+			];
+			const shouldSkipRefresh = skipRefreshPaths.some((path) => requestUrl.includes(path));
+
+			if (shouldSkipRefresh) {
+				if (logEnabled) {
+					console.log("[Axios] Skipping refresh for auth endpoint:", requestUrl);
+				}
+				return response;
+			}
+
+			if (response.data?.code === "NO_REFRESH_TOKEN" || response.data?.message === "Refresh token not found") {
+				if (logEnabled) {
+					console.log("[Axios] No refresh token available; skipping refresh.");
+				}
+				return response;
+			}
 
 			// If this was a retry already, fail
 			if ((originalRequest as any)._retry) {
-				console.log("[Axios] Request already retried, returning 401");
+				if (logEnabled) {
+					console.log("[Axios] Request already retried, returning 401");
+				}
 				return response; // Or throw error
 			}
 
 			if (isRefreshing) {
-				console.log("[Axios] Token refresh already in progress, queuing request...");
+				if (logEnabled) {
+					console.log("[Axios] Token refresh already in progress, queuing request...");
+				}
 				return new Promise((resolve, reject) => {
 					failedQueue.push({
 						resolve: (token) => {
-							console.log("[Axios] Retrying queued request after refresh");
+							if (logEnabled) {
+								console.log("[Axios] Retrying queued request after refresh");
+							}
 							// Retry original request
 							resolve(frontendAxios(originalRequest));
 						},
 						reject: (err) => {
-							console.log("[Axios] Queued request failed:", err);
+							if (logEnabled) {
+								console.log("[Axios] Queued request failed:", err);
+							}
 							reject(err);
 						},
 					});
@@ -94,18 +128,26 @@ frontendAxios.interceptors.response.use(
 
 			(originalRequest as any)._retry = true;
 			isRefreshing = true;
-			console.log("[Axios] Starting token refresh process...");
+			if (logEnabled) {
+				console.log("[Axios] Starting token refresh process...");
+			}
 
 			return new Promise((resolve, reject) => {
 				refreshToken()
 					.then((data) => {
-						console.log("[Axios] Refresh token response:", data);
+						if (logEnabled) {
+							console.log("[Axios] Refresh token response:", data);
+						}
 						if (data.success) {
-							console.log("[Axios] Token refresh successful, retrying original request");
+							if (logEnabled) {
+								console.log("[Axios] Token refresh successful, retrying original request");
+							}
 
 							// Update token refresh manager with new expiry time
 							if (data.expiresIn) {
-								console.log("[Axios] Updating token refresh manager with expiresIn:", data.expiresIn);
+								if (logEnabled) {
+									console.log("[Axios] Updating token refresh manager with expiresIn:", data.expiresIn);
+								}
 								localStorage.setItem("witzo_token_expiry", data.expiresIn.toString());
 								tokenRefreshManager.updateExpiry(data.expiresIn);
 							}
@@ -114,7 +156,9 @@ frontendAxios.interceptors.response.use(
 							resolve(frontendAxios(originalRequest));
 						} else {
 							// Refresh failed, maybe logout
-							console.error("[Axios] Token refresh failed:", data.message);
+							if (logEnabled) {
+								console.error("[Axios] Token refresh failed:", data.message);
+							}
 							processQueue(new Error("Refresh failed"), null);
 							// Optionally redirect to login
 							// window.location.href = '/login';
@@ -123,12 +167,16 @@ frontendAxios.interceptors.response.use(
 						}
 					})
 					.catch((err) => {
-						console.error("[Axios] Token refresh error:", err);
+						if (logEnabled) {
+							console.error("[Axios] Token refresh error:", err);
+						}
 						processQueue(err, null);
 						resolve(response); // Return original 401 response
 					})
 					.finally(() => {
-						console.log("[Axios] Token refresh process completed");
+						if (logEnabled) {
+							console.log("[Axios] Token refresh process completed");
+						}
 						isRefreshing = false;
 					});
 			});
@@ -141,7 +189,9 @@ frontendAxios.interceptors.response.use(
 		// Or if validateStatus was default (false for 401).
 		// Since we handle 401 in success block due to validateStatus: true,
 		// this mainly catches network errors.
-		console.error("[Axios] Request error:", error);
+		if (process.env.NODE_ENV !== "production") {
+			console.error("[Axios] Request error:", error);
+		}
 		return Promise.reject(error);
 	},
 );

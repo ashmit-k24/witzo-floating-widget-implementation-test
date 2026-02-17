@@ -10,9 +10,12 @@ import axios from "axios";
 export const refreshToken = async (): Promise<RefreshTokenResponse> => {
 	try {
 		const csrfToken = getCSRFTokenFromCookie();
+		const logEnabled = process.env.NODE_ENV !== "production";
 
-		console.log("[RefreshToken] Starting token refresh...");
-		console.log("[RefreshToken] CSRF Token:", csrfToken ? "Present" : "Missing");
+		if (logEnabled) {
+			console.log("[RefreshToken] Starting token refresh...");
+			console.log("[RefreshToken] CSRF Token:", csrfToken ? "Present" : "Missing");
+		}
 
 		const response = await axios.post(
 			"/api/auth/refresh",
@@ -26,28 +29,44 @@ export const refreshToken = async (): Promise<RefreshTokenResponse> => {
 			},
 		);
 
-		console.log("[RefreshToken] Response status:", response.status);
-		console.log("[RefreshToken] Response data:", response.data);
+		if (logEnabled) {
+			console.log("[RefreshToken] Response status:", response.status);
+			console.log("[RefreshToken] Response data:", response.data);
+		}
 
 		// Check if refresh was successful
 		if (response.status === 200 && response.data.success) {
-			console.log("[RefreshToken] Token refresh successful");
-			console.log("[RefreshToken] Expires in:", response.data.expiresIn, "seconds");
+			if (logEnabled) {
+				console.log("[RefreshToken] Token refresh successful");
+				console.log("[RefreshToken] Expires in:", response.data.expiresIn, "seconds");
+			}
 			return {
 				success: response.data.success,
 				message: response.data.message,
 				access_token: response.data.accessToken || response.data.access_token,
 				expiresIn: response.data.expiresIn,
 			};
-		} else {
-			console.error("[RefreshToken] Token refresh failed:", response.data);
+		}
+
+		if (response.status === 401 && response.data?.code === "NO_REFRESH_TOKEN") {
 			return {
 				success: false,
-				message: response.data?.message || "Token refresh failed",
+				message: "Not authenticated",
 			};
 		}
+
+		if (logEnabled) {
+			console.error("[RefreshToken] Token refresh failed:", response.data);
+		}
+
+		return {
+			success: false,
+			message: response.data?.message || "Token refresh failed",
+		};
 	} catch (error) {
-		console.error("[RefreshToken] Error refreshing token:", error);
+		if (process.env.NODE_ENV !== "production") {
+			console.error("[RefreshToken] Error refreshing token:", error);
+		}
 		return {
 			success: false,
 			message: "Token refresh request failed",

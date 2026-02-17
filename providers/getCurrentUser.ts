@@ -5,24 +5,37 @@ import { useQuery } from "@tanstack/react-query";
 /**
  * Fetch the current user profile (GET /auth/me)
  */
-export const getCurrentUser = async (): Promise<User> => {
+export const getCurrentUser = async (): Promise<User | null> => {
 	try {
-		console.log("[GetCurrentUser] Fetching current user...");
+		const logEnabled = process.env.NODE_ENV !== "production";
+		if (logEnabled) {
+			console.log("[GetCurrentUser] Fetching current user...");
+		}
 		const response = await frontendAxios.get<{ user: any }>("/auth/me");
 
-		console.log("[GetCurrentUser] Response status:", response.status);
-		console.log("[GetCurrentUser] Response data:", response.data);
+		if (logEnabled) {
+			console.log("[GetCurrentUser] Response status:", response.status);
+			console.log("[GetCurrentUser] Response data:", response.data);
+		}
 
 		// Check if the response is successful
 		if (response.status === 200 && response.data?.user) {
-			console.log("[GetCurrentUser] User fetched successfully");
+			if (logEnabled) {
+				console.log("[GetCurrentUser] User fetched successfully");
+			}
 			return response.data.user;
-		} else {
-			console.error("[GetCurrentUser] Failed to fetch user, status:", response.status);
-			throw new Error("Failed to fetch user");
 		}
+		if (response.status === 401) {
+			return null;
+		}
+		if (logEnabled && response.status !== 401) {
+			console.error("[GetCurrentUser] Failed to fetch user, status:", response.status);
+		}
+		throw new Error("Failed to fetch user");
 	} catch (error) {
-		console.error("[GetCurrentUser] Error fetching current user:", error);
+		if (process.env.NODE_ENV !== "production") {
+			console.error("[GetCurrentUser] Error fetching current user:", error);
+		}
 		throw error;
 	}
 };

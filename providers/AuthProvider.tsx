@@ -51,7 +51,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 				const storedExpiry = localStorage.getItem("witzo_token_expiry");
 				const expiresIn = storedExpiry ? parseInt(storedExpiry, 10) : 900;
 				startTokenRefresh(expiresIn);
-			} else if (isError) {
+			} else if (isError || apiUser === null) {
 				// Failed session (even after refresh retry) means logout
 				setUser(null);
 				localStorage.removeItem("witzo_user");
