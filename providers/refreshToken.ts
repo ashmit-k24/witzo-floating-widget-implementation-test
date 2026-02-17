@@ -36,7 +36,7 @@ export const refreshToken = async (): Promise<RefreshTokenResponse> => {
 			return {
 				success: response.data.success,
 				message: response.data.message,
-				access_token: response.data.access_token,
+				access_token: response.data.accessToken || response.data.access_token,
 				expiresIn: response.data.expiresIn,
 			};
 		} else {

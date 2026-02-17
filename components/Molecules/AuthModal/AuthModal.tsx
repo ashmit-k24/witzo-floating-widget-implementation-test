@@ -77,13 +77,13 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
 	const handleVerifyOtp = async (e: React.FormEvent) => {
 		e.preventDefault();
 
-		if (!otp || otp.length < 4) {
-			toast.error("Please enter a valid verification code");
+		if (!/^\d{6}$/.test(otp.trim())) {
+			toast.error("Please enter a valid 6-digit verification code");
 			return;
 		}
 
 		verifyOtp(
-			{ email, code: otp },
+			{ email, code: otp.trim() },
 			{
 				onSuccess: (data) => {
 					if (data.success && data.user) {

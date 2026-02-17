@@ -34,8 +34,13 @@ export async function GET(req: NextRequest) {
 			validateStatus: (status) => status >= 200 && status < 400,
 		});
 
-		// Create the response
-		const nextResponse = NextResponse.redirect(new URL("/dashboard", req.url));
+		const locationHeader = response.headers.location as string | undefined;
+		const redirectTarget = locationHeader
+			? new URL(locationHeader, req.url).toString()
+			: new URL("/dashboard", req.url).toString();
+
+		// Preserve backend redirect target (success/failure) when provided.
+		const nextResponse = NextResponse.redirect(redirectTarget);
 
 		// Forward any Set-Cookie headers from backend
 		const setCookie = response.headers["set-cookie"];

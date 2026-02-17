@@ -153,17 +153,19 @@ class TokenRefreshManager {
 			if (result.success) {
 				console.log("[TokenRefreshManager] Token refresh successful");
 				this.lastRefreshTime = Date.now();
+				const nextExpiresIn = result.expiresIn || this.expiresIn;
 
 				// Notify all callbacks
 				this.callbacks.forEach((callback) => {
 					try {
-						callback(true, this.expiresIn);
+						callback(true, nextExpiresIn);
 					} catch (error) {
 						console.error("[TokenRefreshManager] Error in refresh callback:", error);
 					}
 				});
 
-				// Schedule next refresh with current expiry
+				// Schedule next refresh with updated expiry
+				this.expiresIn = nextExpiresIn;
 				this.scheduleRefresh();
 
 				return true;
