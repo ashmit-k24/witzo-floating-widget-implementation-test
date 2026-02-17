@@ -137,4 +137,5 @@ export enum IMAGE_URLS {
 	LEADS_IMG = "/assets/discover-the-witzo/leads.webp",
 	CREDITS_IMG = "/assets/discover-the-witzo/credits.webp",
 	WIDGETS_IMG = "/assets/discover-the-witzo/widgets.webp",
+	WITZO_LOGO = "/assets/logo/witzo-logo.svg",
 }
