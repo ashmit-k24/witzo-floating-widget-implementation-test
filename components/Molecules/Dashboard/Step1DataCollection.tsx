@@ -15,10 +15,11 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 interface Step1DataCollectionProps {
-	onNext: () => void;
+	onNext?: () => void;
+	mode?: "wizard" | "standalone";
 }
 
-export default function Step1DataCollection({ onNext }: Step1DataCollectionProps) {
+export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1DataCollectionProps) {
 	const [url, setUrl] = useState("");
 	const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 	const fileInputRef = useRef<HTMLInputElement>(null);
@@ -145,12 +146,14 @@ export default function Step1DataCollection({ onNext }: Step1DataCollectionProps
 	return (
 		<div className="w-full space-y-6">
 			{/* Header */}
-			<div className="text-center mb-8">
-				<h1 className="text-3xl font-bold text-gray-900 mb-2">Collect Your Data</h1>
-				<p className="text-gray-600">
-					Start by scraping your website or uploading documents. This data will power your AI chatbot.
-				</p>
-			</div>
+			{mode === "wizard" && (
+				<div className="text-center mb-8">
+					<h1 className="text-3xl font-bold text-gray-900 mb-2">Collect Your Data</h1>
+					<p className="text-gray-600">
+						Start by scraping your website or uploading documents. This data will power your AI chatbot.
+					</p>
+				</div>
+			)}
 
 			{/* Web Scraper Section */}
 			<div className="bg-white rounded-2xl shadow-lg p-8 border border-gray-200">
@@ -355,23 +358,25 @@ export default function Step1DataCollection({ onNext }: Step1DataCollectionProps
 			</div>
 
 			{/* Next Button */}
-			<div className="flex justify-end pt-4">
-				<Button
-					onClick={onNext}
-					disabled={!hasData}
-					size="lg"
-					className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8"
-				>
-					{hasData ? (
-						<>
-							Next: Customize Widget
-							<CheckCircle2 className="ml-2 h-5 w-5" />
-						</>
-					) : (
-						"Add data to continue"
-					)}
-				</Button>
-			</div>
+			{mode === "wizard" && onNext && (
+				<div className="flex justify-end pt-4">
+					<Button
+						onClick={onNext}
+						disabled={!hasData}
+						size="lg"
+						className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8"
+					>
+						{hasData ? (
+							<>
+								Next: Customize Widget
+								<CheckCircle2 className="ml-2 h-5 w-5" />
+							</>
+						) : (
+							"Add data to continue"
+						)}
+					</Button>
+				</div>
+			)}
 		</div>
 	);
 }

@@ -19,10 +19,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 interface Step3WidgetCodeProps {
-	onBack: () => void;
+	onBack?: () => void;
+	onComplete?: () => void;
+	mode?: "wizard" | "standalone";
 }
 
-export default function Step3WidgetCode({ onBack }: Step3WidgetCodeProps) {
+export default function Step3WidgetCode({ onBack, onComplete, mode = "wizard" }: Step3WidgetCodeProps) {
 	const { data: widget, isLoading } = useWidget();
 	const { data: analytics } = useWidgetAnalytics();
 	const { mutate: regenerateWidget, isPending: isRegenerating } = useRegenerateWidget();
@@ -133,15 +135,17 @@ ${singleScriptCode}
 	return (
 		<div className="w-full space-y-6">
 			{/* Header */}
-			<div className="text-center mb-8">
-				<div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
-					<CheckCircle2 className="w-8 h-8 text-green-600" />
+			{mode === "wizard" && (
+				<div className="text-center mb-8">
+					<div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
+						<CheckCircle2 className="w-8 h-8 text-green-600" />
+					</div>
+					<h1 className="text-3xl font-bold text-gray-900 mb-2">Your Widget is Ready!</h1>
+					<p className="text-gray-600">
+						Copy the code below and add it to your website to start chatting with your visitors
+					</p>
 				</div>
-				<h1 className="text-3xl font-bold text-gray-900 mb-2">Your Widget is Ready!</h1>
-				<p className="text-gray-600">
-					Copy the code below and add it to your website to start chatting with your visitors
-				</p>
-			</div>
+			)}
 
 			{/* Widget Info */}
 			<div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl shadow-lg p-6 border border-blue-200">
@@ -414,20 +418,28 @@ ${singleScriptCode}
 			</div>
 
 			{/* Navigation */}
-			<div className="flex justify-between pt-4">
-				<Button onClick={onBack} variant="outline" size="lg" className="px-8">
-					<ArrowLeft className="mr-2 h-5 w-5" />
-					Back to Customization
-				</Button>
-				<Button
-					onClick={() => toast.success("You're all set! Deploy your widget and start chatting with visitors.")}
-					size="lg"
-					className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white px-8"
-				>
-					<CheckCircle2 className="mr-2 h-5 w-5" />
-					All Done!
-				</Button>
-			</div>
+			{mode === "wizard" && (
+				<div className="flex justify-between pt-4">
+					<Button onClick={onBack} variant="outline" size="lg" className="px-8">
+						<ArrowLeft className="mr-2 h-5 w-5" />
+						Back to Customization
+					</Button>
+					<Button
+						onClick={() => {
+							if (onComplete) {
+								onComplete();
+							} else {
+								toast.success("You're all set! Deploy your widget and start chatting with visitors.");
+							}
+						}}
+						size="lg"
+						className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white px-8"
+					>
+						<CheckCircle2 className="mr-2 h-5 w-5" />
+						All Done!
+					</Button>
+				</div>
+			)}
 		</div>
 	);
 }

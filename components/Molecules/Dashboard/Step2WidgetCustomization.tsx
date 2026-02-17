@@ -9,11 +9,12 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 interface Step2WidgetCustomizationProps {
-	onBack: () => void;
-	onNext: () => void;
+	onBack?: () => void;
+	onNext?: () => void;
+	mode?: "wizard" | "standalone";
 }
 
-export default function Step2WidgetCustomization({ onBack, onNext }: Step2WidgetCustomizationProps) {
+export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizard" }: Step2WidgetCustomizationProps) {
 	const { data: widget, isLoading: isLoadingWidget } = useWidget();
 	const { mutate: createWidget, isPending: isCreating } = useCreateWidget();
 	const { mutate: updateWidget, isPending: isUpdating } = useUpdateWidget();
@@ -95,10 +96,12 @@ export default function Step2WidgetCustomization({ onBack, onNext }: Step2Widget
 	return (
 		<div className="w-full space-y-6">
 			{/* Header */}
-			<div className="text-center mb-8">
-				<h1 className="text-3xl font-bold text-gray-900 mb-2">Customize Your Widget</h1>
-				<p className="text-gray-600">Design your chatbot widget to match your brand and website style</p>
-			</div>
+			{mode === "wizard" && (
+				<div className="text-center mb-8">
+					<h1 className="text-3xl font-bold text-gray-900 mb-2">Customize Your Widget</h1>
+					<p className="text-gray-600">Design your chatbot widget to match your brand and website style</p>
+				</div>
+			)}
 
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 				{/* Configuration Panel */}
@@ -499,27 +502,29 @@ export default function Step2WidgetCustomization({ onBack, onNext }: Step2Widget
 			</div>
 
 			{/* Navigation Buttons */}
-			<div className="flex justify-between pt-4">
-				<Button onClick={onBack} variant="outline" size="lg" className="px-8">
-					<ArrowLeft className="mr-2 h-5 w-5" />
-					Back
-				</Button>
-				<Button
-					onClick={onNext}
-					disabled={!hasWidget}
-					size="lg"
-					className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8"
-				>
-					{hasWidget ? (
-						<>
-							Next: Get Widget Code
-							<CheckCircle2 className="ml-2 h-5 w-5" />
-						</>
-					) : (
-						"Save configuration to continue"
-					)}
-				</Button>
-			</div>
+			{mode === "wizard" && (
+				<div className="flex justify-between pt-4">
+					<Button onClick={onBack} variant="outline" size="lg" className="px-8">
+						<ArrowLeft className="mr-2 h-5 w-5" />
+						Back
+					</Button>
+					<Button
+						onClick={onNext}
+						disabled={!hasWidget}
+						size="lg"
+						className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8"
+					>
+						{hasWidget ? (
+							<>
+								Next: Get Widget Code
+								<CheckCircle2 className="ml-2 h-5 w-5" />
+							</>
+						) : (
+							"Save configuration to continue"
+						)}
+					</Button>
+				</div>
+			)}
 		</div>
 	);
 }
