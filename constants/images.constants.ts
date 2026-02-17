@@ -137,4 +137,11 @@ export enum IMAGE_URLS {
 	LEADS_IMG = "/assets/discover-the-witzo/leads.webp",
 	CREDITS_IMG = "/assets/discover-the-witzo/credits.webp",
 	WIDGETS_IMG = "/assets/discover-the-witzo/widgets.webp",
+	WITZO_LOGO = "/assets/logo/witzo-logo.svg",
+	WITZO_LOGO_TEXT = "/assets/witzo-logo.svg",
+	DASHBOARD_BG_ELEMENT = "/assets/dashboard/dashboard-bg-element.svg",
+	WITZO_WHITE_EYES = "/assets/logo/witzo-white-eyes.svg",
+	WITZO_EQUALIZER_ICON = "/assets/logo/witzo-equalizer-icon.svg",
+	BASIC_SETTINGS = "/assets/logo/basic-settings.svg",
+	APPEARANCE = "/assets/logo/appearance.svg",
 }
