@@ -11,15 +11,16 @@ import {
 	useScraperProgress,
 	useUploadDocuments,
 } from "@/providers/webScraper";
-import { CheckCircle2, FileText, Globe, Loader2, Trash2, Upload, X } from "lucide-react";
+import { FileText, Loader2, Upload, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 interface Step1DataCollectionProps {
-	onNext: () => void;
+	onNext?: () => void;
+	mode?: "wizard" | "standalone";
 }
 
-export default function Step1DataCollection({ onNext }: Step1DataCollectionProps) {
+export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1DataCollectionProps) {
 	const [url, setUrl] = useState("");
 	const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 	const fileInputRef = useRef<HTMLInputElement>(null);
@@ -117,9 +118,9 @@ export default function Step1DataCollection({ onNext }: Step1DataCollectionProps
 		<div className="w-full space-y-6">
 			{/* Web Scraper Section */}
 
-			<form onSubmit={handleScrape} className="space-y-4 flex items-center w-full gap-2">
-				<div className="w-8/12">
-					<div className="space-y-2 -mt-[7px]">
+			<form onSubmit={handleScrape} className=" flex items-end w-full gap-2 justify-between">
+				<div className="w-full">
+					<div className="space-y-2">
 						<label htmlFor="scrape-url" className="text-[16px] font-medium leading-6 mb-2 inline-block">
 							Your website
 						</label>
@@ -128,11 +129,11 @@ export default function Step1DataCollection({ onNext }: Step1DataCollectionProps
 								id="scrape-url"
 								type="url"
 								variant="auth"
-								placeholder="https://example.com"
+								placeholder="www.yourwebsite.com"
 								value={url}
 								onChange={(e) => setUrl(e.target.value)}
 								disabled={isPending}
-								className="h-12"
+								className="h-12 bg-white"
 							/>
 						</div>
 					</div>
@@ -221,23 +222,14 @@ export default function Step1DataCollection({ onNext }: Step1DataCollectionProps
 				)}
 			</div>
 
-			<div className="flex justify-end pt-4">
-				<Button
-					onClick={onNext}
-					disabled={!hasData}
-					size="lg"
-					className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8"
-				>
-					{hasData ? (
-						<>
-							Next: Customize Widget
-							<CheckCircle2 className="ml-2 h-5 w-5" />
-						</>
-					) : (
-						"Add data to continue"
-					)}
-				</Button>
-			</div>
+			{/* Next Button */}
+			{mode === "wizard" && onNext && (
+				<div className="flex justify-end pt-4">
+					<Button onClick={onNext} disabled={!hasData}>
+						{hasData ? <>Next: Customize Widget</> : "Add data to continue"}
+					</Button>
+				</div>
+			)}
 		</div>
 	);
 }

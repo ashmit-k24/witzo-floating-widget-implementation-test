@@ -1,6 +1,8 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Upload } from "lucide-react";
 import { useCallback, useId, useMemo, useRef, useState } from "react";
 
@@ -82,7 +84,7 @@ export default function UploadDropzone({
 
 	return (
 		<div className={cn("w-full", className)}>
-			<input
+			<Input
 				ref={inputRef}
 				id={id}
 				type="file"
@@ -109,35 +111,39 @@ export default function UploadDropzone({
 				onDragLeave={onDragLeave}
 				onDrop={onDrop}
 				className={cn(
-					"w-full rounded-md border border-gray-200 bg-white px-6 py-10 shadow-[0_32px_60px_-34px_rgba(0,0,0,0.35)] transition-colors",
+					"w-full rounded-lg border-2 border-dashed border-input bg-background px-6 py-5 shadow-[-0.82px_6.53px_15.51px_0px_#0000000D,-3.26px_27.75px_27.75px_0px_#0000000A,-8.16px_62.03px_37.55px_0px_#00000008,-14.69px_110.19px_44.89px_0px_#00000003,-22.85px_172.22px_48.97px_0px_#00000000] transition-colors",
 					"flex flex-col items-center justify-center text-center",
-					disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer",
-					isDragging ? "border-purple-400 bg-purple-50/30" : "hover:border-gray-300",
+					"hover:border-black/60 hover:bg-white",
+					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+					disabled && "opacity-50 cursor-not-allowed",
+					isDragging && "border-primary bg-primary/5",
+					!disabled && !isDragging && "cursor-pointer",
 				)}
 			>
 				<div className="mb-4 flex items-center justify-center">
-					<div className="rounded-md p-2">
-						<Upload className="h-10 w-10 text-purple-500" />
+					<div className="rounded-md">
+						<Upload className="h-10 w-10 text-[#A078FF]" />
 					</div>
 				</div>
 
-				<div className="text-[20px] font-semibold leading-6">
-					<span className="text-black">{label}</span>
+				<div className="text-lg font-semibold leading-6">
+					<span className="text-foreground">{label}</span>
 				</div>
 
-				<div className="mt-2 text-sm text-gray-600">
+				<div className="mt-2 text-sm text-muted-foreground">
 					{browseTextParts.before}
-					<button
-						type="button"
+					<Button
+						variant="link"
+						size="sm"
 						onClick={(e) => {
 							e.stopPropagation();
 							openPicker();
 						}}
 						disabled={disabled}
-						className="text-purple-500 hover:text-purple-600 font-medium"
+						className="h-auto p-0 text-[#A078FF] hover:text-[#A078FF]/80 font-medium"
 					>
 						{browseTextParts.link}
-					</button>
+					</Button>
 					{browseTextParts.after}
 				</div>
 			</div>
