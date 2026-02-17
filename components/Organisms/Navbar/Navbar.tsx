@@ -34,6 +34,7 @@ export default function Navbar() {
 	const [isWhiteBg] = useState(true);
 	const [navTheme, setNavTheme] = useState<"light" | "dark">("light");
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+	const [authMode, setAuthMode] = useState<"login" | "signup">("login");
 	const { isAuthenticated, logout } = useAuth();
 	const router = useRouter();
 
@@ -147,13 +148,23 @@ export default function Navbar() {
 						{!isAuthenticated ? (
 							<>
 								<Button
-									onClick={() => setIsAuthModalOpen(true)}
+									onClick={() => {
+										setAuthMode("login");
+										setIsAuthModalOpen(true);
+									}}
 									variant="link"
 									className={navTheme === "dark" ? "!text-white" : "!text-black"}
 								>
 									Login
 								</Button>
-								<Button onClick={() => setIsAuthModalOpen(true)}>Sign Up for free</Button>
+								<Button
+									onClick={() => {
+										setAuthMode("signup");
+										setIsAuthModalOpen(true);
+									}}
+								>
+									Sign Up for free
+								</Button>
 							</>
 						) : (
 							<>
@@ -244,6 +255,7 @@ export default function Navbar() {
 									<>
 										<AnimatedButton
 											onClick={() => {
+												setAuthMode("signup");
 												setIsAuthModalOpen(true);
 												closeMenu();
 											}}
@@ -253,6 +265,7 @@ export default function Navbar() {
 										</AnimatedButton>
 										<AnimatedButton
 											onClick={() => {
+												setAuthMode("login");
 												setIsAuthModalOpen(true);
 												closeMenu();
 											}}
@@ -290,7 +303,7 @@ export default function Navbar() {
 			</div>
 
 			{/* Auth Modal */}
-			<AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
+			<AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} mode={authMode} />
 		</>
 	);
 }
