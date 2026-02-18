@@ -14,6 +14,8 @@ Before proceeding, ensure you have the following:
    cd witzo/Backend
    ```
 
+
+
 ## Steps to Run the Application
 
 ### 1. Build the Docker Image
@@ -105,6 +107,7 @@ docker rm witzo
    docker rm witzo
    docker run -d --name witzo -p 3001:3001 --env-file .env witzo
    ```
+   
 
 ## Notes
 
