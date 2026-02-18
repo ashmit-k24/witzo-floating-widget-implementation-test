@@ -129,7 +129,7 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 		<div className="w-full space-y-6">
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 				{/* Configuration Panel */}
-				<div className="space-y-6 ">
+				<div className="space-y-6">
 					<Accordion type="multiple" defaultValue={["basic", "appearance"]} className="space-y-4">
 						{/* ---------------- Basic Settings ---------------- */}
 						<AccordionItem value="basic" className="border border-[#E5E7EB] rounded-xl bg-[#F9FAFB]">
@@ -286,8 +286,12 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 
 					{/* Navigation Buttons */}
 					{mode === "wizard" && (
-						<div className="flex justify-between pt-4">
-							<Button onClick={onBack} variant="outline" size="lg" className="px-8">
+						<div className="flex justify-between sticky bottom-0 py-4 mt-4 border-t ">
+							<Button
+								onClick={onBack}
+								size="lg"
+								className="px-8 bg-white border border-gray-300 text-gray-800 hover:bg-gray-100"
+							>
 								<ArrowLeft className="mr-2 h-5 w-5" />
 								Back
 							</Button>

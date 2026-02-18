@@ -8,12 +8,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import NavLogo from "@/public/assets/witzo-logo.svg";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 	const { user, isLoading } = useAuth();
-	const { showSidebar } = useDashboard();
+	const { showSidebar, setShowSidebar } = useDashboard();
+	const pathname = usePathname();
 	const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+	// Sub-pages (embed, customize, data-sources) always need the sidebar visible
+	useEffect(() => {
+		if (pathname !== "/dashboard") {
+			setShowSidebar(true);
+		}
+	}, [pathname, setShowSidebar]);
 
 	if (isLoading) {
 		return (

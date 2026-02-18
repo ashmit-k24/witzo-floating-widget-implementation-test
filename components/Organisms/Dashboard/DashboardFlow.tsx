@@ -4,7 +4,7 @@ import Step1DataCollection from "@/components/Molecules/Dashboard/Step1DataColle
 import Step2WidgetCustomization from "@/components/Molecules/Dashboard/Step2WidgetCustomization";
 import Step3WidgetCode from "@/components/Molecules/Dashboard/Step3WidgetCode";
 import DashboardImage1 from "@/components/Molecules/DashBoardImageSection/DashboardImage1";
-import DashboardImage2 from "@/components/Molecules/DashBoardImageSection/DashboardImage2";
+// import DashboardImage2 from "@/components/Molecules/DashBoardImageSection/DashboardImage2";
 import ShinyText from "@/components/ShinyText";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { useQueryClient } from "@tanstack/react-query";

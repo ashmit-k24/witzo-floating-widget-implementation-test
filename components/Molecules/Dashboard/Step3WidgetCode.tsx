@@ -1,20 +1,8 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { useRegenerateWidget, useWidget, useWidgetAnalytics } from "@/providers/widget";
-import {
-	Activity,
-	ArrowLeft,
-	CheckCircle2,
-	Copy,
-	Download,
-	ExternalLink,
-	Eye,
-	MessageCircle,
-	RefreshCw,
-	Shield,
-	Sparkles,
-} from "lucide-react";
+import { useRegenerateWidget, useWidget } from "@/providers/widget";
+import { ArrowLeft, CheckCircle2, Copy, Download, ExternalLink, RefreshCw, Shield, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -26,7 +14,7 @@ interface Step3WidgetCodeProps {
 
 export default function Step3WidgetCode({ onBack, onComplete, mode = "wizard" }: Step3WidgetCodeProps) {
 	const { data: widget, isLoading } = useWidget();
-	const { data: analytics } = useWidgetAnalytics();
+	// const { data: analytics } = useWidgetAnalytics();
 	const { mutate: regenerateWidget, isPending: isRegenerating } = useRegenerateWidget();
 	const [copiedTab, setCopiedTab] = useState<string | null>(null);
 
@@ -177,27 +165,6 @@ ${singleScriptCode}
 						)}
 					</Button>
 				</div>
-
-				{/* Quick Stats */}
-				{analytics && (
-					<div className="grid grid-cols-3 gap-4 mt-6">
-						<div className="bg-white rounded-lg p-4 text-center">
-							<Eye className="h-5 w-5 text-blue-600 mx-auto mb-2" />
-							<p className="text-2xl font-bold text-gray-900">{analytics.totalViews || 0}</p>
-							<p className="text-xs text-gray-600">Total Views</p>
-						</div>
-						<div className="bg-white rounded-lg p-4 text-center">
-							<MessageCircle className="h-5 w-5 text-green-600 mx-auto mb-2" />
-							<p className="text-2xl font-bold text-gray-900">{analytics.totalMessages || 0}</p>
-							<p className="text-xs text-gray-600">Messages</p>
-						</div>
-						<div className="bg-white rounded-lg p-4 text-center">
-							<Activity className="h-5 w-5 text-purple-600 mx-auto mb-2" />
-							<p className="text-2xl font-bold text-gray-900">{analytics.uniqueVisitors || 0}</p>
-							<p className="text-xs text-gray-600">Unique Visitors</p>
-						</div>
-					</div>
-				)}
 			</div>
 
 			{/* Installation Tabs */}

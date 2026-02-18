@@ -30,9 +30,6 @@ export async function GET(req: NextRequest) {
 
 		const data = await response.json();
 
-		console.log("[Sources API] Backend response status:", response.status);
-		console.log("[Sources API] Backend response data:", data);
-
 		if (!response.ok) {
 			return NextResponse.json(data, { status: response.status });
 		}
