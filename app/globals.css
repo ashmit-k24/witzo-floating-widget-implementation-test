@@ -46,10 +46,13 @@
 	--font-DMSans: "DM Sans", sans-serif;
 	--color-midnightBlue: #07030a;
 	--color-content-body-text: #455066;
+	--color-light-purple: #f9f0ff;
+	--color-dark-purple: #e1bcf9;
 }
 
 :root {
 	--radius: 0.625rem;
+
 	--background: oklch(1 0 0);
 	--foreground: oklch(0.145 0 0);
 	--card: oklch(1 0 0);
@@ -81,6 +84,8 @@
 	--sidebar-accent-foreground: oklch(0.205 0 0);
 	--sidebar-border: oklch(0.922 0 0);
 	--sidebar-ring: oklch(0.708 0 0);
+	--color-light-purple: #f9f0ff;
+	--color-dark-purple: #e1bcf9;
 }
 
 .dark {

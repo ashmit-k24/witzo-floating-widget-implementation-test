@@ -71,8 +71,8 @@ export default function DashboardFlow({ onSetupComplete }: DashboardFlowProps) {
 	};
 
 	return (
-		<div className="h-screen bg-white ">
-			<div className="h-screen flex flex-col xl:flex-row items-stretch">
+		<div className={`${currentStep === 1 ? "h-screen " : "min-h-screen"} `}>
+			<div className=" flex flex-col xl:flex-row items-stretch">
 				<div className={`${currentStep !== 2 ? "xl:w-6/12" : "xl:w-12/12"} w-full min-h-screen px-15 pb-12 pt-10`}>
 					<div className="">
 						<Image
