@@ -71,77 +71,74 @@ export default function DashboardFlow({ onSetupComplete }: DashboardFlowProps) {
 	};
 
 	return (
-		<div className="min-h-screen">
-			<div className="min-h-screen flex flex-col xl:flex-row items-stretch">
-				<div className={`${currentStep !== 2 ? "xl:w-6/12" : "xl:w-12/12"} w-full min-h-screen px-4 pb-12 pt-10`}>
-					<div className="container">
+		<div className="h-screen bg-white ">
+			<div className="h-screen flex flex-col xl:flex-row items-stretch">
+				<div className={`${currentStep !== 2 ? "xl:w-6/12" : "xl:w-12/12"} w-full min-h-screen px-15 pb-12 pt-10`}>
+					<div className="">
 						<Image
 							src={IMAGE_URLS.WITZO_LOGO_TEXT}
 							alt="Step 1 Data Collection"
 							width={162}
 							height={57}
-							className="mb-12 -translate-x-4"
+							className="mb-9 -translate-x-4"
 						/>
-						<div className="pr-15">
-							<div className="mb-8">
-								<div className="w-5/12">
-									<div className="flex items-center gap-4">
-										{steps.map((step) => {
-											const isActive = currentStep === step.number;
-											const isCompleted = step.completed;
-											const isClickable = step.number <= currentStep;
 
-											return (
-												<div key={step.number} className="flex-1">
+						<div className="mb-6">
+							<div className="max-w-[400px]">
+								<div className="flex items-center gap-4">
+									{steps.map((step) => {
+										const isActive = currentStep === step.number;
+										const isCompleted = step.completed;
+										const isClickable = step.number <= currentStep;
+
+										return (
+											<div key={step.number} className="flex-1">
+												<div
+													className={`h-1 rounded-full overflow-hidden ${isClickable ? "cursor-pointer" : "cursor-not-allowed"}`}
+													onClick={() => isClickable && handleStepClick(step.number)}
+												>
+													<div className="h-full bg-gray-300" />
 													<div
-														className={`h-1 rounded-full overflow-hidden ${isClickable ? "cursor-pointer" : "cursor-not-allowed"}`}
-														onClick={() => isClickable && handleStepClick(step.number)}
-													>
-														<div className="h-full bg-gray-300" />
-														<div
-															className={`-mt-1 h-1 transition-all duration-500 ${isCompleted ? "w-full" : isActive ? "w-full" : "w-0"}`}
-															style={{
-																background: "linear-gradient(90deg, #f97316 0%, #a855f7 100%)",
-															}}
-														/>
-													</div>
+														className={`-mt-1 h-1 transition-all duration-500 ${isCompleted ? "w-full" : isActive ? "w-full" : "w-0"}`}
+														style={{
+															background: "linear-gradient(90deg, #f97316 0%, #a855f7 100%)",
+														}}
+													/>
 												</div>
-											);
-										})}
-									</div>
+											</div>
+										);
+									})}
 								</div>
-
-								{activeStep && (
-									<div className="mt-4">
-										<ShinyText
-											text={activeStep.title}
-											className="font-bold section-title-h2 mb-1"
-											color="#202020"
-											shineColor="#8F8F8F"
-											speed={3}
-										/>
-										<p className="text-black mt-1">{activeStep.description}</p>
-									</div>
-								)}
 							</div>
 
-							<div className="max-w-7xl mx-auto">
-								<div className="bg-transparent">
-									{currentStep === 1 && <Step1DataCollection onNext={handleNext} mode="wizard" />}
-									{currentStep === 2 && (
-										<Step2WidgetCustomization onBack={handleBack} onNext={handleNext} mode="wizard" />
-									)}
-									{currentStep === 3 && (
-										<Step3WidgetCode onBack={handleBack} onComplete={handleComplete} mode="wizard" />
-									)}
+							{activeStep && (
+								<div className="mt-4">
+									<ShinyText
+										text={activeStep.title}
+										className="font-bold section-title-h2 mb-1"
+										color="#202020"
+										shineColor="#8F8F8F"
+										speed={3}
+									/>
+									<p className="text-black mt-1">{activeStep.description}</p>
 								</div>
+							)}
+						</div>
+
+						<div className="">
+							<div className="bg-transparent">
+								{currentStep === 1 && <Step1DataCollection onNext={handleNext} mode="wizard" />}
+								{currentStep === 2 && (
+									<Step2WidgetCustomization onBack={handleBack} onNext={handleNext} mode="wizard" />
+								)}
+								{currentStep === 3 && <Step3WidgetCode onBack={handleBack} onComplete={handleComplete} mode="wizard" />}
 							</div>
 						</div>
 					</div>
 				</div>
 
 				{currentStep !== 2 && (
-					<div className="xl:w-6/12 w-full min-h-screen overflow-hidden">
+					<div className="xl:w-6/12  w-full min-h-screen overflow-hidden">
 						{currentStep === 1 && <DashboardImage1 />}
 					</div>
 				)}

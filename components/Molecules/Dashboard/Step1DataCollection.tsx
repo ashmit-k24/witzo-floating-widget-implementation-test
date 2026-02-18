@@ -151,7 +151,7 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 	}
 
 	return (
-		<div className="w-full flex-1 min-h-full flex flex-col gap-6">
+		<div className="w-full  flex-1 min-h-full flex flex-col gap-6">
 			{/* Web Scraper Section */}
 
 			<form onSubmit={handleScrape} className=" flex items-end w-full gap-2 justify-between">
@@ -291,7 +291,7 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 
 			{/* Next Button */}
 			{mode === "wizard" && onNext && (
-				<div className="flex justify-end pt-4 mt-auto">
+				<div className="flex justify-end mt-auto">
 					<Button onClick={onNext} disabled={!canProceed}>
 						{canProceed ? <>Next: Customize Widget</> : "Complete training to continue"}
 					</Button>

@@ -111,7 +111,7 @@ export default function UploadDropzone({
 				onDragLeave={onDragLeave}
 				onDrop={onDrop}
 				className={cn(
-					"w-full rounded-lg border-2 border-dashed border-input bg-background px-6 py-5 shadow-[-0.82px_6.53px_15.51px_0px_#0000000D,-3.26px_27.75px_27.75px_0px_#0000000A,-8.16px_62.03px_37.55px_0px_#00000008,-14.69px_110.19px_44.89px_0px_#00000003,-22.85px_172.22px_48.97px_0px_#00000000] transition-colors",
+					"w-full rounded-lg border-2 border-dashed border-input bg-background px-6 py-3 shadow-[-0.82px_6.53px_15.51px_0px_#0000000D,-3.26px_27.75px_27.75px_0px_#0000000A,-8.16px_62.03px_37.55px_0px_#00000008,-14.69px_110.19px_44.89px_0px_#00000003,-22.85px_172.22px_48.97px_0px_#00000000] transition-colors",
 					"flex flex-col items-center justify-center text-center",
 					"hover:border-black/60 hover:bg-white",
 					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
@@ -120,9 +120,9 @@ export default function UploadDropzone({
 					!disabled && !isDragging && "cursor-pointer",
 				)}
 			>
-				<div className="mb-4 flex items-center justify-center">
+				<div className="mb-2 flex items-center justify-center">
 					<div className="rounded-md">
-						<Upload className="h-10 w-10 text-[#A078FF]" />
+						<Upload className="h-7 w-7 text-[#A078FF]" />
 					</div>
 				</div>
 
@@ -130,7 +130,7 @@ export default function UploadDropzone({
 					<span className="text-foreground">{label}</span>
 				</div>
 
-				<div className="mt-2 text-sm text-muted-foreground">
+				<div className="mt-1 text-sm text-muted-foreground">
 					{browseTextParts.before}
 					<Button
 						variant="link"
