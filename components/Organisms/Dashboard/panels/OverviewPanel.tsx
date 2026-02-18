@@ -1,8 +1,9 @@
 "use client";
 
+import ShinyText from "@/components/ShinyText";
 import { useWidget, useWidgetAnalytics } from "@/providers/widget";
 import { useFetchSources } from "@/providers/webScraper";
-import { Activity, Code, Database, Eye, MessageCircle, Palette, Sparkles } from "lucide-react";
+import { Activity, Code, Database, Eye, MessageCircle, Palette } from "lucide-react";
 import Link from "next/link";
 
 export default function OverviewPanel() {
@@ -11,21 +12,20 @@ export default function OverviewPanel() {
 	const { data: sources = [] } = useFetchSources();
 
 	return (
-		<div className="p-6 max-w-7xl mx-auto space-y-6">
+		<div className="p-6 max-w-7xl mx-auto space-y-6 my-2">
 			<div>
-				<h1 className="text-2xl font-bold text-gray-900">Dashboard Overview</h1>
+				<h1>
+					<ShinyText text="Dashboard Overview" className="text-4xl" color="#111111" shineColor="#878787ff" />
+				</h1>
 				<p className="text-gray-600 mt-1">Monitor your chatbot performance and manage your widget</p>
 			</div>
 
 			{/* Widget Status Card */}
 			{widget && (
-				<div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl shadow-sm p-6 border border-blue-200">
+				<div className=" bg-white backdrop-blur-xl rounded-2xl shadow-[0_6px_20px_0_rgba(31,38,120,0.08)] border border-gray-200 p-6 transition-all duration-300 hover:shadow-md group">
 					<div className="flex items-start justify-between">
 						<div>
-							<h2 className="text-xl font-bold text-gray-900 flex items-center">
-								<Sparkles className="mr-2 h-5 w-5 text-yellow-500" />
-								{widget.widgetName}
-							</h2>
+							<h2 className="text-xl font-bold text-gray-900 flex items-center">{widget.widgetName}</h2>
 							<p className="text-sm text-gray-600 mt-1">Widget Key: {widget.widgetKey}</p>
 						</div>
 						<span
@@ -41,7 +41,7 @@ export default function OverviewPanel() {
 
 			{/* Analytics Cards */}
 			<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-				<div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+				<div className="bg-white rounded-xl shadow-[0_6px_20px_0_rgba(31,38,120,0.08)] hover:shadow-md p-6 border border-gray-200">
 					<div className="flex items-center gap-4">
 						<div className="p-3 bg-blue-50 rounded-lg">
 							<Eye className="h-6 w-6 text-blue-600" />
@@ -55,7 +55,7 @@ export default function OverviewPanel() {
 					</div>
 				</div>
 
-				<div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+				<div className="bg-white rounded-xl shadow-[0_6px_20px_0_rgba(31,38,120,0.08)] hover:shadow-md transition-all duration-300 p-6 border border-gray-200">
 					<div className="flex items-center gap-4">
 						<div className="p-3 bg-green-50 rounded-lg">
 							<MessageCircle className="h-6 w-6 text-green-600" />
@@ -69,7 +69,7 @@ export default function OverviewPanel() {
 					</div>
 				</div>
 
-				<div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+				<div className="bg-white rounded-xl shadow-[0_6px_20px_0_rgba(31,38,120,0.08)] hover:shadow-md transition-all duration-300 p-6 border border-gray-200">
 					<div className="flex items-center gap-4">
 						<div className="p-3 bg-purple-50 rounded-lg">
 							<Activity className="h-6 w-6 text-purple-600" />
@@ -85,7 +85,7 @@ export default function OverviewPanel() {
 			</div>
 
 			{/* Data Sources Summary */}
-			<div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+			<div className="bg-white rounded-xl shadow-[0_6px_20px_0_rgba(31,38,120,0.08)] hover:shadow-md transition-all duration-300 p-6 border border-gray-200">
 				<div className="flex items-center justify-between">
 					<div>
 						<h3 className="text-lg font-bold text-gray-900">Data Sources</h3>

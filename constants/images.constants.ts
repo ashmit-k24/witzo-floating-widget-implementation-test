@@ -144,4 +144,5 @@ export enum IMAGE_URLS {
 	WITZO_EQUALIZER_ICON = "/assets/logo/witzo-equalizer-icon.svg",
 	BASIC_SETTINGS = "/assets/logo/basic-settings.svg",
 	APPEARANCE = "/assets/logo/appearance.svg",
+	WITZO_BLACK_EYES = "/assets/logo/witzo-black-eyes.svg",
 }
