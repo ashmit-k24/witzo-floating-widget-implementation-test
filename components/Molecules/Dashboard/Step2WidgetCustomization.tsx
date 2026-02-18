@@ -126,10 +126,10 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 	}
 
 	return (
-		<div className="w-full space-y-6">
+		<div className="w-full space-y-6 ">
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 				{/* Configuration Panel */}
-				<div className="space-y-6">
+				<div className="space-y-6 pr-10">
 					<Accordion type="multiple" defaultValue={["basic", "appearance"]} className="space-y-4">
 						{/* ---------------- Basic Settings ---------------- */}
 						<AccordionItem value="basic" className="border border-[#E5E7EB] rounded-xl bg-[#F9FAFB]">
