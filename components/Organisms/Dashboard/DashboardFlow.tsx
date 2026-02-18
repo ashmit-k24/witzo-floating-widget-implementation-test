@@ -35,8 +35,12 @@ export default function DashboardFlow({ onSetupComplete }: DashboardFlowProps) {
 		},
 		{
 			number: 3,
-			title: "Deploy",
-			description: "Copy your widget code and add it to your website.",
+			title: "Get Your Embed Code",
+			description: (
+				<>
+					Paste the embed code into your website, and Witzo will appear as a <br /> chatbot on your site.
+				</>
+			),
 			completed: false,
 		},
 	];
@@ -71,8 +75,8 @@ export default function DashboardFlow({ onSetupComplete }: DashboardFlowProps) {
 	};
 
 	return (
-		<div className="h-screen bg-white ">
-			<div className="h-screen flex flex-col xl:flex-row items-stretch">
+		<div className={`${currentStep === 1 ? "h-screen " : "min-h-screen"} `}>
+			<div className=" flex flex-col xl:flex-row items-stretch">
 				<div className={`${currentStep !== 2 ? "xl:w-6/12" : "xl:w-12/12"} w-full min-h-screen px-15 pb-12 pt-10`}>
 					<div className="">
 						<Image
