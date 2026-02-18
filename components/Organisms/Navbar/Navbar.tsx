@@ -35,7 +35,7 @@ export default function Navbar() {
 	const [navTheme, setNavTheme] = useState<"light" | "dark">("light");
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 	const [authMode, setAuthMode] = useState<"login" | "signup">("login");
-	const { isAuthenticated, logout } = useAuth();
+	const { isAuthenticated, logout, isLoading: isAuthLoading } = useAuth();
 	const router = useRouter();
 
 	const toggleMenu = () => setIsMenuOpen((prev) => !prev);
@@ -145,7 +145,9 @@ export default function Navbar() {
 
 					{/* Desktop Buttons */}
 					<div className="hidden lg:flex z-[9999] items-center gap-0">
-						{!isAuthenticated ? (
+						{isAuthLoading ? (
+							<div className="h-9 w-40 bg-gray-200 animate-pulse rounded-full" />
+						) : !isAuthenticated ? (
 							<>
 								<Button
 									onClick={() => {
@@ -251,7 +253,9 @@ export default function Navbar() {
 							</ul>
 
 							<div className="flex flex-col gap-4 w-full items-start lg:items-center">
-								{!isAuthenticated ? (
+								{isAuthLoading ? (
+									<div className="h-9 w-40 bg-gray-200 animate-pulse rounded-full" />
+								) : !isAuthenticated ? (
 									<>
 										<AnimatedButton
 											onClick={() => {

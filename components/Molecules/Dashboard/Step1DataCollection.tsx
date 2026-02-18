@@ -8,11 +8,10 @@ import {
 	useDeleteSource,
 	useFetchSources,
 	useScrapeWebsite,
-	useScraperProgress,
 	useUploadDocuments,
 } from "@/providers/webScraper";
-import { FileText, Loader2, Upload, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { CheckCircle2, FileText, Loader2, Upload, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 interface Step1DataCollectionProps {
@@ -22,16 +21,38 @@ interface Step1DataCollectionProps {
 
 export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1DataCollectionProps) {
 	const [url, setUrl] = useState("");
+	const [isUrlLocked, setIsUrlLocked] = useState(false);
+	const [isTrainingDone, setIsTrainingDone] = useState(false);
 	const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	// Hooks
 	const { mutate: scrapeWebsite, isPending: isScrapingWeb } = useScrapeWebsite();
-	const { data: scrapingProgress } = useScraperProgress();
 	const { data: sources = [], isLoading: isLoadingSources, refetch } = useFetchSources();
-	const { mutate: deleteSource, isPending: isDeletingSource } = useDeleteSource();
-	const { mutate: deleteAllSources, isPending: isDeletingAll } = useDeleteAllSources();
+	const { isPending: isDeletingSource } = useDeleteSource();
+	const { isPending: isDeletingAll } = useDeleteAllSources();
 	const { mutate: uploadDocuments, isPending: isUploading } = useUploadDocuments();
+
+	useEffect(() => {
+		if (sources.length === 0) return;
+
+		const websiteSources = sources.filter((source) => !source.url?.startsWith("document://"));
+		if (websiteSources.length > 0) {
+			const latestWebsite = websiteSources
+				.slice()
+				.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))[0];
+			if (latestWebsite?.url) {
+				setUrl(latestWebsite.url);
+				setIsUrlLocked(true);
+				setIsTrainingDone(true);
+			}
+		}
+
+		const documentSources = sources.filter((source) => source.url?.startsWith("document://"));
+		if (documentSources.length > 0) {
+			setIsTrainingDone(true);
+		}
+	}, [sources]);
 
 	const validateUrl = (urlString: string): boolean => {
 		try {
@@ -66,7 +87,10 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 			{
 				onSuccess: () => {
 					toast.success("Website scraped successfully!");
-					setUrl("");
+					const normalizedUrl = url.trim();
+					setUrl(normalizedUrl);
+					setIsUrlLocked(true);
+					setIsTrainingDone(true);
 					refetch();
 				},
 				onError: (error) => {
@@ -102,6 +126,7 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 				if (fileInputRef.current) {
 					fileInputRef.current.value = "";
 				}
+				setIsTrainingDone(true);
 				refetch();
 			},
 			onError: (error) => {
@@ -110,12 +135,23 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 		});
 	};
 
-	const isScraping = isScrapingWeb || scrapingProgress?.isScraping;
+	const isScraping = isScrapingWeb;
 	const isPending = isScraping || isDeletingSource || isDeletingAll || isUploading;
 	const hasData = sources.length > 0;
+	const canProceed = hasData && isTrainingDone && !isPending;
+
+	const trainedDocuments = sources.filter((source) => source.url?.startsWith("document://"));
+
+	if (isLoadingSources) {
+		return (
+			<div className="w-full flex-1 min-h-[200px] flex items-center justify-center">
+				<Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+			</div>
+		);
+	}
 
 	return (
-		<div className="w-full space-y-6">
+		<div className="w-full flex-1 min-h-full flex flex-col gap-6">
 			{/* Web Scraper Section */}
 
 			<form onSubmit={handleScrape} className=" flex items-end w-full gap-2 justify-between">
@@ -132,7 +168,7 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 								placeholder="www.yourwebsite.com"
 								value={url}
 								onChange={(e) => setUrl(e.target.value)}
-								disabled={isPending}
+								disabled={isPending || isUrlLocked}
 								className="h-12 bg-white"
 							/>
 						</div>
@@ -140,12 +176,18 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 				</div>
 
 				<div>
-					<Button type="submit" disabled={isPending} className="h-12">
+					<Button
+						type="submit"
+						disabled={isPending || isUrlLocked}
+						className={`h-12 ${isUrlLocked ? "bg-green-600 hover:bg-green-600" : ""}`}
+					>
 						{isScraping ? (
 							<>
 								<Loader2 className="mr-2 h-5 w-5 animate-spin" />
 								Scraping Website...
 							</>
+						) : isUrlLocked ? (
+							<span className="text-white">Training Done</span>
 						) : (
 							<>Train your Agent</>
 						)}
@@ -175,24 +217,24 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 					disabled={isPending}
 				/>
 
-				{selectedFiles.length > 0 && (
-					<div className="flex items-center justify-between">
-						<p className="text-sm text-gray-600">{selectedFiles.length} file(s) selected</p>
-						<Button onClick={handleUploadDocuments} disabled={isPending} className="h-12">
-							{isUploading ? (
-								<>
-									<Loader2 className="mr-2 h-5 w-5 animate-spin" />
-									Uploading...
-								</>
-							) : (
-								<>
-									<Upload className="mr-2 h-5 w-5" />
-									Upload
-								</>
-							)}
-						</Button>
-					</div>
-				)}
+				<div className="flex items-center justify-between py-5">
+					<p className="text-sm text-gray-600">
+						{selectedFiles.length > 0 ? `${selectedFiles.length} file(s) selected` : "No files selected"}
+					</p>
+					<Button onClick={handleUploadDocuments} disabled={isPending || selectedFiles.length === 0} className="h-12">
+						{isUploading ? (
+							<>
+								<Loader2 className="mr-2 h-5 w-5 animate-spin" />
+								Training...
+							</>
+						) : (
+							<>
+								<Upload className="mr-2 h-5 w-5" />
+								Train Documents
+							</>
+						)}
+					</Button>
+				</div>
 
 				{selectedFiles.length > 0 && (
 					<div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
@@ -222,11 +264,36 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 				)}
 			</div>
 
+			{/* Trained Documents List */}
+			{trainedDocuments.length > 0 && (
+				<div className="bg-green-50 rounded-lg p-4 border border-green-200">
+					<p className="text-sm font-medium text-green-800 mb-3 flex items-center gap-2">
+						<CheckCircle2 className="h-4 w-4" />
+						Trained Documents ({trainedDocuments.length})
+					</p>
+					<div className="space-y-2 max-h-60 overflow-y-auto">
+						{trainedDocuments.map((doc, index) => (
+							<div
+								key={index}
+								className="flex items-center justify-between bg-white p-3 rounded-lg border border-green-200"
+							>
+								<div className="flex items-center gap-3 flex-1 min-w-0">
+									<FileText className="h-4 w-4 text-green-600 flex-shrink-0" />
+									<span className="text-sm text-gray-700 truncate">
+										{doc.title || doc.url?.replace("document://", "")}
+									</span>
+								</div>
+							</div>
+						))}
+					</div>
+				</div>
+			)}
+
 			{/* Next Button */}
 			{mode === "wizard" && onNext && (
-				<div className="flex justify-end pt-4">
-					<Button onClick={onNext} disabled={!hasData}>
-						{hasData ? <>Next: Customize Widget</> : "Add data to continue"}
+				<div className="flex justify-end pt-4 mt-auto">
+					<Button onClick={onNext} disabled={!canProceed}>
+						{canProceed ? <>Next: Customize Widget</> : "Complete training to continue"}
 					</Button>
 				</div>
 			)}

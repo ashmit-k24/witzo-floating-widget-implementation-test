@@ -4,7 +4,7 @@ import Image from "next/image";
 
 export default function DashboardImage1() {
 	return (
-		<div className="DashboardImage1 relative w-full h-full min-h-[720px] overflow-hidden">
+		<div className="DashboardImage1 relative w-full h-full min-h-screen overflow-hidden">
 			<style>{`
         @keyframes di1-fade-up {
           0% { opacity: 0; transform: translateY(12px); }

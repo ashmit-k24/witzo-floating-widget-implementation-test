@@ -71,9 +71,9 @@ export default function DashboardFlow({ onSetupComplete }: DashboardFlowProps) {
 	};
 
 	return (
-		<div className="min-h-screen ">
-			<div className="flex flex-col xl:flex-row items-stretch">
-				<div className={`${currentStep !== 2 ? "xl:w-6/12" : "xl:w-12/12"} w-full px-4 pb-12 pt-10`}>
+		<div className="min-h-screen">
+			<div className="min-h-screen flex flex-col xl:flex-row items-stretch">
+				<div className={`${currentStep !== 2 ? "xl:w-6/12" : "xl:w-12/12"} w-full min-h-screen px-4 pb-12 pt-10`}>
 					<div className="container">
 						<Image
 							src={IMAGE_URLS.WITZO_LOGO_TEXT}
@@ -141,7 +141,7 @@ export default function DashboardFlow({ onSetupComplete }: DashboardFlowProps) {
 				</div>
 
 				{currentStep !== 2 && (
-					<div className="xl:w-6/12 w-full min-h-[720px] overflow-hidden">
+					<div className="xl:w-6/12 w-full min-h-screen overflow-hidden">
 						{currentStep === 1 && <DashboardImage1 />}
 					</div>
 				)}

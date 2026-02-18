@@ -91,10 +91,14 @@ async function fetchSources(): Promise<Source[]> {
 			type: "website",
 		}));
 
-		const documentSources = documents.map((doc: any) => ({
-			...doc,
-			type: "document",
-		}));
+		const documentSources = documents.map((doc: any) => {
+			const filename = doc.filename || typeof doc.url === "string" ? doc.url.replace("document://", "") : "Document";
+			return {
+				...doc,
+				type: "document",
+				title: doc.title || filename,
+			};
+		});
 
 		const allSources = [...websiteSources, ...documentSources];
 

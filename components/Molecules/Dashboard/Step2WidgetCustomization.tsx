@@ -1,15 +1,15 @@
 "use client";
 
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useCreateWidget, useUpdateWidget, useWidget, type WidgetConfig } from "@/providers/widget";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import { useCreateWidget, useUpdateWidget, useWidget, type WidgetConfig } from "@/providers/widget";
 import { ArrowLeft, CheckCircle2, Loader2, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 interface Step2WidgetCustomizationProps {
 	onBack?: () => void;
@@ -23,6 +23,7 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 	const { mutate: updateWidget, isPending: isUpdating } = useUpdateWidget();
 
 	const [widgetName, setWidgetName] = useState("My Chatbot");
+
 	const [config, setConfig] = useState<WidgetConfig>({
 		primaryColor: "#120B14",
 		accentColor: "#FC0E3F",
@@ -46,7 +47,7 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 			setWidgetName(widget.widgetName || "My Chatbot");
 			setConfig({ ...config, ...widget.widgetConfig });
 		}
-	}, [widget]);
+	}, [config, widget]);
 
 	const handleConfigChange = (key: keyof WidgetConfig, value: unknown) => {
 		setConfig((prev) => ({ ...prev, [key]: value }));
@@ -74,6 +75,36 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 			createWidget(widgetData, {
 				onSuccess: () => {
 					toast.success("Widget created successfully!");
+				},
+				onError: (error) => {
+					toast.error(error.message || "Failed to create widget");
+				},
+			});
+		}
+	};
+
+	const handleSaveAndNext = () => {
+		const widgetData = {
+			widgetName,
+			widgetConfig: config,
+			allowedDomains: [],
+		};
+
+		if (widget) {
+			updateWidget(widgetData, {
+				onSuccess: () => {
+					toast.success("Widget updated!");
+					onNext?.();
+				},
+				onError: (error) => {
+					toast.error(error.message || "Failed to update widget");
+				},
+			});
+		} else {
+			createWidget(widgetData, {
+				onSuccess: () => {
+					toast.success("Widget created!");
+					onNext?.();
 				},
 				onError: (error) => {
 					toast.error(error.message || "Failed to create widget");
@@ -252,6 +283,36 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 							</AccordionContent>
 						</AccordionItem>
 					</Accordion>
+
+					{/* Navigation Buttons */}
+					{mode === "wizard" && (
+						<div className="flex justify-between pt-4">
+							<Button onClick={onBack} variant="outline" size="lg" className="px-8">
+								<ArrowLeft className="mr-2 h-5 w-5" />
+								Back
+							</Button>
+							{hasWidget && (
+								<Button
+									onClick={handleSaveAndNext}
+									disabled={isPending}
+									size="lg"
+									className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8"
+								>
+									{isPending ? (
+										<>
+											<Loader2 className="mr-2 h-5 w-5 animate-spin" />
+											Saving...
+										</>
+									) : (
+										<>
+											Next: Get Widget Code
+											<CheckCircle2 className="ml-2 h-5 w-5" />
+										</>
+									)}
+								</Button>
+							)}
+						</div>
+					)}
 				</div>
 
 				{/* Live Preview */}
@@ -415,31 +476,6 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 					</div>
 				</div>
 			</div>
-
-			{/* Navigation Buttons */}
-			{mode === "wizard" && (
-				<div className="flex justify-between pt-4">
-					<Button onClick={onBack} variant="outline" size="lg" className="px-8">
-						<ArrowLeft className="mr-2 h-5 w-5" />
-						Back
-					</Button>
-					<Button
-						onClick={onNext}
-						disabled={!hasWidget}
-						size="lg"
-						className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8"
-					>
-						{hasWidget ? (
-							<>
-								Next: Get Widget Code
-								<CheckCircle2 className="ml-2 h-5 w-5" />
-							</>
-						) : (
-							"Save configuration to continue"
-						)}
-					</Button>
-				</div>
-			)}
 		</div>
 	);
 }
