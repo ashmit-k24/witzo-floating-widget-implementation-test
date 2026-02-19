@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/providers/AuthProvider";
+import { useUsage } from "@/providers/usage";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight, User as UserIcon, LogOut as LogOutIcon } from "lucide-react";
 import Image from "next/image";
@@ -13,6 +14,7 @@ import { getUsernameFromEmail } from "@/utils/getUsernameFromEmail";
 const navItems = [
 	{ label: "Overview", href: "/dashboard", icon: IMAGE_URLS.DASHBOARD_ICON },
 	{ label: "Data Sources", href: "/dashboard/data-sources", icon: IMAGE_URLS.SESSIONS_ICON },
+	{ label: "Chat History", href: "/dashboard/chat-history", icon: IMAGE_URLS.SESSIONS_ICON },
 	{ label: "Customize Widget", href: "/dashboard/customize", icon: IMAGE_URLS.CUSTOM_WIDGET_ICON },
 	{ label: "Embed Code", href: "/dashboard/embed", icon: IMAGE_URLS.EMBED_CODE_ICON },
 ];
@@ -25,8 +27,10 @@ interface DashboardSidebarProps {
 export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarProps) {
 	const pathname = usePathname();
 	const { user, logout } = useAuth();
+	const { data: usage } = useUsage();
 	const [isCollapsed, setIsCollapsed] = useState(false);
 	const [isProfileOpen, setIsProfileOpen] = useState(false);
+	const planLabel = usage?.planType === "basic" ? "Basic" : "Free";
 
 	const isActive = (href: string) => {
 		if (href === "/dashboard") return pathname === "/dashboard";
@@ -70,7 +74,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 											</p>
 										</div>
 										<span className="px-3 py-1 bg-light-purple text-purple-900 text-xs font-bold rounded-full border border-dark-purple">
-											Free
+											{planLabel}
 										</span>
 									</div>
 
@@ -155,6 +159,26 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 						);
 					})}
 				</nav>
+
+				<div className="border-t border-gray-200 p-3">
+					<div
+						className={cn(
+							"rounded-xl border border-[#E1BCF9] bg-[#F9F0FF] px-3 py-2",
+							isCollapsed && "px-2 py-2 text-center",
+						)}
+					>
+						{isCollapsed ? (
+							<p className="text-[11px] font-semibold text-purple-800">{usage?.conversationsRemaining ?? "-"}</p>
+						) : (
+							<>
+								<p className="text-[11px] text-purple-700">Conversations left</p>
+								<p className="text-sm font-semibold text-purple-900">
+									{usage?.conversationsRemaining ?? "-"} / {usage?.conversationsLimit ?? "-"}
+								</p>
+							</>
+						)}
+					</div>
+				</div>
 			</aside>
 		</>
 	);
