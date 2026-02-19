@@ -4,16 +4,17 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/providers/AuthProvider";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Database, Palette, Code, LogOut, ChevronLeft, ChevronRight } from "lucide-react";
+import { LogOut, ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
-import NavLogo from "@/public/assets/witzo-logo.svg";
 import { useState } from "react";
+import { UserSparkIcon } from "@/public/assets/svg/UserSparkIcon";
+import { IMAGE_URLS } from "@/constants/images.constants";
 
 const navItems = [
-	{ label: "Overview", href: "/dashboard", icon: LayoutDashboard },
-	{ label: "Data Sources", href: "/dashboard/data-sources", icon: Database },
-	{ label: "Customize Widget", href: "/dashboard/customize", icon: Palette },
-	{ label: "Embed Code", href: "/dashboard/embed", icon: Code },
+	{ label: "Overview", href: "/dashboard", icon: UserSparkIcon },
+	{ label: "Data Sources", href: "/dashboard/data-sources", icon: UserSparkIcon },
+	{ label: "Customize Widget", href: "/dashboard/customize", icon: UserSparkIcon },
+	{ label: "Embed Code", href: "/dashboard/embed", icon: UserSparkIcon },
 ];
 
 interface DashboardSidebarProps {
@@ -36,12 +37,25 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 			{/* Mobile overlay */}
 			{isOpen && <div className="fixed inset-0 bg-black/50 z-40 md:hidden" onClick={onClose} />}
 
+			{/* Desktop Full-width Header */}
+			<header
+				className="hidden md:flex items-center fixed top-0 left-0 h-16 bg-white border-b w-full border-gray-200 z-[60] justify-start px-4 transition-all duration-300
+"
+			>
+				<div className="flex items-center gap-8">
+					<Image src={IMAGE_URLS.WITZO_BLACK_EYES} alt="Witzo" width={42} height={42} />
+					{user && (
+						<p className="text-[16px] font-semibold text-gray-900 translate-y-2">{`/ ${user.name || user.email || "User name"}'s Workspace`}</p>
+					)}
+				</div>
+			</header>
+
 			{/* Sidebar */}
 			<aside
 				className={cn(
-					"fixed md:relative z-50 h-full bg-white border-r border-gray-200 flex flex-col transition-all duration-300",
+					"fixed md:relative z-50 h-full bg-white border-r border-gray-200 flex flex-col transition-all duration-300 shadow-sm",
 					// Mobile: slide in/out
-					"md:translate-x-0",
+					"md:translate-x-0 md:mt-16 md:h-[calc(100%-64px)]",
 					isOpen ? "translate-x-0" : "-translate-x-full",
 					// Desktop: collapsed or expanded
 					isCollapsed ? "md:w-[68px]" : "md:w-[260px]",
@@ -49,12 +63,8 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 				)}
 			>
 				{/* Logo + Collapse toggle */}
-				<div className="flex items-center justify-between px-4 py-5 border-b border-gray-200">
-					{!isCollapsed && (
-						<Link href="/" className="flex items-center">
-							<Image src={NavLogo} alt="Witzo" width={110} height={40} />
-						</Link>
-					)}
+				{/* Logo + Collapse toggle */}
+				<div className="flex items-center px-4 pt-2 justify-end">
 					<button
 						onClick={() => {
 							if (window.innerWidth < 768) {
@@ -63,7 +73,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 								setIsCollapsed(!isCollapsed);
 							}
 						}}
-						className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 transition-colors"
+						className="p-1.5 cursor-pointer rounded-lg hover:bg-gray-100 text-gray-500 transition-colors"
 					>
 						{isCollapsed ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
 					</button>
@@ -85,11 +95,11 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 								className={cn(
 									"flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
 									active
-										? "bg-gradient-to-r from-blue-50 to-purple-50 text-blue-700 border border-blue-200"
+										? "bg-[#F9F0FF] border border-[#E1BCF9]"
 										: "text-gray-600 hover:bg-gray-50 hover:text-gray-900",
 								)}
 							>
-								<Icon className={cn("h-5 w-5 flex-shrink-0", active ? "text-blue-600" : "text-gray-400")} />
+								<Icon className={cn("h-5 w-5 flex-shrink-0", active ? "text-purple-700" : "text-gray-400")} />
 								{!isCollapsed && <span>{item.label}</span>}
 							</Link>
 						);
@@ -98,12 +108,6 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 
 				{/* User section */}
 				<div className="border-t border-gray-200 p-3">
-					{!isCollapsed && user && (
-						<div className="px-3 py-2 mb-2">
-							<p className="text-sm font-medium text-gray-900 truncate">{user.name || "User"}</p>
-							<p className="text-xs text-gray-500 truncate">{user.email}</p>
-						</div>
-					)}
 					<button
 						onClick={logout}
 						className={cn(

@@ -45,7 +45,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 	return (
 		<div className="flex h-screen overflow-hidden">
 			<DashboardSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
-			<div className="flex-1 flex flex-col overflow-hidden">
+			<div className="flex-1 flex flex-col overflow-hidden md:pt-16">
 				{/* Mobile header */}
 				<div className="md:hidden flex items-center gap-3 px-4 py-3 border-b border-gray-200 bg-white">
 					<button onClick={() => setIsSidebarOpen(true)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-600">
@@ -55,7 +55,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 						<Image src={NavLogo} alt="Witzo" width={90} height={32} />
 					</Link>
 				</div>
-				<main className="flex-1 overflow-y-auto bg-gradient-to-br from-gray-50 to-gray-100">{children}</main>
+				<main className="flex-1 overflow-y-auto bg-gradient-to-r from-light-purple/45 to-blue-500/10">{children}</main>
 			</div>
 		</div>
 	);

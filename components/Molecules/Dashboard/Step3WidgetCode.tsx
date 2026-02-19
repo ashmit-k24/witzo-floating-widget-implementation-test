@@ -8,7 +8,6 @@ import { useState } from "react";
 import { toast } from "sonner";
 import Image from "next/image";
 import StepLogoMarquee from "./StepLogoMarquee";
-import LogoMarquee from "../LogoSection/LogoSection";
 
 interface Step3WidgetCodeProps {
 	onBack?: () => void;

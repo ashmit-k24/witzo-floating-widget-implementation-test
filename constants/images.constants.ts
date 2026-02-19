@@ -158,4 +158,6 @@ export enum IMAGE_URLS {
 	WIX = "/assets/tech-image/wix.svg",
 	WOOCOMMERCE = "/assets/tech-image/woocommerce_logo.svg",
 	WORDPRESS = "/assets/tech-image/wordpres_logo.svg",
+	LIVE_PREVIEW = "/assets/logo/live-preview.svg",
+	WITZO_BLACK_EYES = "/assets/logo/witzo-black-eyes.svg",
 }
