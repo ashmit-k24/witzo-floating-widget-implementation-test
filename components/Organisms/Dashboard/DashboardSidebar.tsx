@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@/providers/AuthProvider";
 import { useUsage } from "@/providers/usage";
 import { cn } from "@/lib/utils";
-import { ChevronLeft, ChevronRight, User as UserIcon, LogOut as LogOutIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, LogOut as LogOutIcon } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { IMAGE_URLS } from "@/constants/images.constants";
@@ -56,9 +56,9 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 					<div className="relative">
 						<button
 							onClick={() => setIsProfileOpen(!isProfileOpen)}
-							className="w-10 mr-2 cursor-pointer h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 hover:bg-purple-200 transition-colors border-2 border-purple-500"
+							className="w-10 mr-2 cursor-pointer h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 hover:bg-purple-200 transition-colors border-2 border-purple-500 font-bold"
 						>
-							<UserIcon className="h-6 w-6" />
+							{user?.email?.[0].toUpperCase()}
 						</button>
 
 						{isProfileOpen && (
@@ -141,10 +141,8 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 									if (window.innerWidth < 768) onClose();
 								}}
 								className={cn(
-									"flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px]  font-medium transition-colors",
-									active
-										? "bg-[#F9F0FF] border border-[#E1BCF9]"
-										: "text-gray-600 hover:bg-gray-50 hover:text-gray-900",
+									"flex items-center gap-3 px-3 py-2.5 rounded-lg text-[16px]  font-regular transition-colors",
+									active ? "bg-[#F9F0FF] border border-[#E1BCF9]" : "text-black hover:bg-gray-50 hover:text-gray-900",
 								)}
 							>
 								<Image
@@ -171,8 +169,8 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 							<p className="text-[11px] font-semibold text-purple-800">{usage?.conversationsRemaining ?? "-"}</p>
 						) : (
 							<>
-								<p className="text-[11px] text-purple-700">Conversations left</p>
-								<p className="text-sm font-semibold text-purple-900">
+								<p className="text-[14px] text-purple-700">Conversations left</p>
+								<p className="text-md font-semibold text-purple-900">
 									{usage?.conversationsRemaining ?? "-"} / {usage?.conversationsLimit ?? "-"}
 								</p>
 							</>

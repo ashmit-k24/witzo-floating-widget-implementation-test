@@ -5,7 +5,7 @@ import ShinyText from "@/components/ShinyText";
 
 export default function CustomizePage() {
 	return (
-		<div className="px-10 space-y-6 pt-6 pb-10 bg-gradient-to-r from-[#F4F4FF] to-[#FFF1F9]">
+		<div className="px-10 space-y-6 pt-6 pb-10 bg-gradient-to-r from-[#F4F4FF] to-[#FFF1F9] min-h-screen">
 			<div className=" max-w-7xl mx-auto">
 				<div className="mb-6">
 					<h1>
