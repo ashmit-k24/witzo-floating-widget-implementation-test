@@ -1,0 +1,50 @@
+import { frontendAxios } from "@/config/axios";
+import { useQuery } from "@tanstack/react-query";
+
+export interface OverviewAnalyticsData {
+	widget: {
+		totalViews: number;
+		totalMessages: number;
+		uniqueVisitors: number;
+		engagementRate: number;
+	};
+	conversations: {
+		totalSessions: number;
+		avgMessagesPerSession: number;
+		conversationsUsed: number;
+		conversationsLimit: number;
+		conversationsRemaining: number;
+		isApproachingLimit: boolean;
+		isAtLimit: boolean;
+		planType: "free" | "basic";
+		resetDate: string;
+	};
+	knowledgeBase: {
+		totalWebsites: number;
+		totalPages: number;
+		totalDocuments: number;
+		totalChunks: number;
+	};
+	activityLast7Days: Array<{
+		date: string;
+		totalEvents: number;
+	}>;
+}
+
+async function fetchOverviewAnalytics(): Promise<OverviewAnalyticsData> {
+	const response = await frontendAxios.get<any>("/auth/overview/analytics");
+
+	if (response.status !== 200) {
+		throw new Error(response.data?.message || "Failed to fetch overview analytics");
+	}
+
+	return response.data?.data;
+}
+
+export function useOverviewAnalytics() {
+	return useQuery({
+		queryKey: ["overview-analytics"],
+		queryFn: fetchOverviewAnalytics,
+		refetchInterval: 30000,
+	});
+}
