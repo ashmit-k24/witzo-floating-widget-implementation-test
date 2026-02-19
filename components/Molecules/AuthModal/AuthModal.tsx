@@ -220,7 +220,7 @@ export default function AuthModal({ isOpen, onClose, mode = "login" }: AuthModal
 					</form>
 				) : (
 					<form onSubmit={handleVerifyOtp}>
-						<div className="grid gap-6 py-4">
+						<div className="grid gap-6 pb-4">
 							<div className="space-y-2">
 								<label htmlFor="otp" className="text-sm font-medium text-gray-700">
 									Verification Code
@@ -243,7 +243,7 @@ export default function AuthModal({ isOpen, onClose, mode = "login" }: AuthModal
 									<Button
 										type="button"
 										variant="link"
-										className="px-0 text-xs text-blue-600 hover:text-blue-800"
+										className="px-0 text-sm underline font-normal text-gray-700"
 										onClick={() => setStep("EMAIL")}
 										disabled={isPending}
 									>
