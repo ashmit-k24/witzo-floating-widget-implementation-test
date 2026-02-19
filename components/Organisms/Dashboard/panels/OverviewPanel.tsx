@@ -39,7 +39,9 @@ export default function OverviewPanel() {
 											{widget.isActive ? "Active" : "Inactive"}
 										</span>
 									</h2>
-									<p className="text-sm text-gray-600 mt-1">Widget Key: {widget.widgetKey}</p>
+									<p className="text-sm text-gray-600 mt-1">
+										<span className="font-semibold">Widget Key:</span> {widget.widgetKey}
+									</p>
 								</div>
 							</div>
 						)}

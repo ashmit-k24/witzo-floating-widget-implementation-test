@@ -385,7 +385,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 
 											{/* Action buttons */}
 											<div className="flex items-center gap-2 lg:gap-4">
-												<ArrowLeft className="w-6 h-6 lg:w-8 lg:h-8 border-[2px] border-white rounded-full p-1 lg:p-1.5 text-white cursor-pointer hover:text-white transition-colors" />
 												<X className="w-6 h-6 lg:w-8 lg:h-8 border-[2px] border-white rounded-full p-1 lg:p-1.5 text-white cursor-pointer hover:text-white transition-colors" />
 											</div>
 										</div>
