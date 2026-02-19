@@ -1,12 +1,53 @@
 "use client";
 
+import ShinyText from "@/components/ShinyText";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useWidget } from "@/providers/widget";
-import { ArrowLeft, CheckCircle2, Download, ExternalLink, Shield } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Shield } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+
+// Technology Icons
+const ReactIcon = () => (
+	<svg viewBox="-11.5 -10.23174 23 20.46348" className="h-6 w-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+		<circle cx="0" cy="0" r="2.05" fill="#61DAFB" />
+		<g stroke="#61DAFB" strokeWidth="1" fill="none">
+			<ellipse rx="11" ry="4.2" />
+			<ellipse rx="11" ry="4.2" transform="rotate(60)" />
+			<ellipse rx="11" ry="4.2" transform="rotate(120)" />
+		</g>
+	</svg>
+);
+
+const NextjsIcon = () => (
+	<svg viewBox="0 0 128 128" className="h-6 w-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+		<circle cx="64" cy="64" r="64" fill="black" />
+		<path d="M109.5 109.5L54.5 35.5h-10v57h8v-43l48.5 61.5c3-1.5 6-3.5 8.5-6.5z" fill="url(#paint0_linear)" />
+		<rect x="79.5" y="35.5" width="8" height="57" fill="url(#paint1_linear)" />
+		<defs>
+			<linearGradient id="paint0_linear" x1="109" y1="116.5" x2="28" y2="21" gradientUnits="userSpaceOnUse">
+				<stop stopColor="white" />
+				<stop offset="1" stopColor="white" stopOpacity="0" />
+			</linearGradient>
+			<linearGradient id="paint1_linear" x1="83.5" y1="35.5" x2="83.5" y2="108.5" gradientUnits="userSpaceOnUse">
+				<stop stopColor="white" />
+				<stop offset="1" stopColor="white" stopOpacity="0" />
+			</linearGradient>
+		</defs>
+	</svg>
+);
+
+const WordPressIcon = () => (
+	<svg viewBox="0 0 600 600" className="h-6 w-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+		<circle cx="300" cy="300" r="285" fill="#21759B" />
+		<path
+			fill="#fff"
+			d="M451 433l-45-132-44 132h89zm-136-224c0-26-9-46-17-60-12-21-23-40-23-62 0-25 19-48 46-48 2 0 4 0 6 1s-6 7-6 16c0 23 34 22 34 68 0 25-13 47-23 65-11 20-22 39-17 60 7 28 39 12 39-44l1-6zm-17 101l-50 148-51-148h102zm-152 123l-44-132h88l-44 132z"
+		/>
+	</svg>
+);
 
 interface Step3WidgetCodeProps {
 	onBack?: () => void;
@@ -32,17 +73,6 @@ export default function EmbedCodeTab({ onBack, onComplete, mode = "wizard" }: St
 		setCopiedTab(tab);
 		toast.success("Copied to clipboard!");
 		setTimeout(() => setCopiedTab(null), 2000);
-	};
-
-	const handleDownload = (content: string, filename: string) => {
-		const blob = new Blob([content], { type: "text/plain" });
-		const url = URL.createObjectURL(blob);
-		const a = document.createElement("a");
-		a.href = url;
-		a.download = filename;
-		a.click();
-		URL.revokeObjectURL(url);
-		toast.success("File downloaded!");
 	};
 
 	const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL || "http://localhost:3008";
@@ -106,8 +136,6 @@ ${singleScriptCode}
 
 <!-- Or use a plugin like "Insert Headers and Footers" -->`;
 
-	const testUrl = `${apiUrl}/api/v1/embed/${widget.widgetKey}.js`;
-
 	return (
 		<div className="w-full space-y-6">
 			{/* Header */}
@@ -126,8 +154,8 @@ ${singleScriptCode}
 			{/* Installation Tabs */}
 			<div className="space-y-6">
 				{/* Single Script (Recommended) */}
-				<div className="space-y-3">
-					<div className="flex items-center justify-between">
+				<div className="space-y-3 mb-30 mt-10">
+					<div className="flex items-center justify-between mb-6">
 						<div>
 							<h3 className="text-lg font-semibold text-gray-900 flex items-center">
 								<Shield className="mr-2 h-5 w-5 text-purple-900" />
@@ -148,30 +176,21 @@ ${singleScriptCode}
 							{copiedTab === "single-script" ? <>Copied!</> : <>Copy Code</>}
 						</Button>
 					</div>
-					<div className="flex gap-4">
-						<button
-							onClick={() => handleDownload(singleScriptCode, "witzo-widget.html")}
-							className="text-sm text-blue-600 cursor-pointer hover:text-gray-900 flex items-center gap-1.5 transition-colors"
-						>
-							<Download className="h-4 w-4" />
-							Download File
-						</button>
-						<button
-							onClick={() => window.open(testUrl, "_blank")}
-							className="text-sm text-blue-600 cursor-pointer hover:text-gray-900 flex items-center gap-1.5 transition-colors"
-						>
-							<ExternalLink className="h-4 w-4" />
-							Test Link
-						</button>
-					</div>
 				</div>
+
+				<h2 className="text-3xl font-semibold">
+					<ShinyText text="Guidelines" shineColor="#111111" color="#111111" />
+				</h2>
 
 				{/* Other methods (Accordion) */}
 				<Accordion type="single" collapsible className="w-full">
 					{/* React */}
 					<AccordionItem value="react" className="border-none">
-						<AccordionTrigger className="hover:no-underline py-4 text-gray-700 font-semibold">
-							React Integration
+						<AccordionTrigger className="hover:no-underline py-4 text-gray-700 font-semibold group">
+							<div className="flex items-center gap-3">
+								<ReactIcon />
+								<span>React Integration</span>
+							</div>
 						</AccordionTrigger>
 						<AccordionContent className="pt-2 pb-6">
 							<p className="text-sm text-gray-600 mb-4 font-normal">
@@ -193,8 +212,11 @@ ${singleScriptCode}
 
 					{/* Next.js */}
 					<AccordionItem value="nextjs" className="border-none">
-						<AccordionTrigger className="hover:no-underline py-4 text-gray-700 font-semibold">
-							Next.js Integration
+						<AccordionTrigger className="hover:no-underline py-4 text-gray-700 font-semibold group">
+							<div className="flex items-center gap-3">
+								<NextjsIcon />
+								<span>Next.js Integration</span>
+							</div>
 						</AccordionTrigger>
 						<AccordionContent className="pt-2 pb-6">
 							<p className="text-sm text-gray-600 mb-4 font-normal">For Next.js 13+ (App Router) or Pages Router</p>
@@ -214,8 +236,11 @@ ${singleScriptCode}
 
 					{/* WordPress */}
 					<AccordionItem value="wordpress" className="border-none">
-						<AccordionTrigger className="hover:no-underline py-4 text-gray-700 font-semibold">
-							WordPress Integration
+						<AccordionTrigger className="hover:no-underline py-4 text-gray-700 font-semibold group">
+							<div className="flex items-center gap-3">
+								<WordPressIcon />
+								<span>WordPress Integration</span>
+							</div>
 						</AccordionTrigger>
 						<AccordionContent className="pt-2 pb-6">
 							<p className="text-sm text-gray-600 mb-4 font-normal">

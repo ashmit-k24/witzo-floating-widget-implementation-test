@@ -132,7 +132,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 				<div className="space-y-6">
 					<Accordion type="multiple" defaultValue={["basic", "appearance"]} className="space-y-4">
 						{/* ---------------- Basic Settings ---------------- */}
-						<AccordionItem value="basic" className="border border-[#E5E7EB] rounded-xl bg-[#F9FAFB]">
+						<AccordionItem value="basic" className="border border-[#E5E7EB] rounded-xl bg-white">
 							<AccordionTrigger className="hover:no-underline !shadow-none">
 								<div className="flex items-center gap-3">
 									<Image src={IMAGE_URLS.BASIC_SETTINGS} alt="Basic Settings" width={20} height={20} />
@@ -207,7 +207,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 						</AccordionItem>
 
 						{/* ---------------- Appearance ---------------- */}
-						<AccordionItem value="appearance" className="border border-[#E5E7EB] rounded-xl bg-[#F9FAFB]">
+						<AccordionItem value="appearance" className="border border-[#E5E7EB] rounded-xl bg-white">
 							<AccordionTrigger className="hover:no-underline">
 								<div className="flex items-center gap-3">
 									<Image src={IMAGE_URLS.APPEARANCE} alt="Appearance" width={20} height={20} />
@@ -333,7 +333,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 				</div>
 
 				{/* Live Preview */}
-				<div className="sticky top-6 self-start border border-[#E5E7EB] rounded-2xl mt-4 bg-[#F9FAFB] shadow min-h-[600px] overflow-hidden flex items-center justify-center p-8">
+				<div className="sticky top-6 self-start border border-[#E5E7EB] rounded-2xl mt-4 bg-white shadow min-h-[600px] overflow-hidden flex items-center justify-center p-8">
 					<div className="relative w-full h-full flex items-center justify-center">
 						<div className="relative">
 							{/* Widget Preview */}
