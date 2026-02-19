@@ -25,6 +25,12 @@ export interface OverviewAnalyticsData {
 		totalDocuments: number;
 		totalChunks: number;
 	};
+	sessionInsights: {
+		avgSessionDurationMinutes: number;
+		bounceSessions: number;
+		bounceRate: number;
+		activeDaysLast7: number;
+	};
 	activityLast7Days: Array<{
 		date: string;
 		totalEvents: number;

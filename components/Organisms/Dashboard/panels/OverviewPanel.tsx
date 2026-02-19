@@ -6,23 +6,19 @@ import { useWidget } from "@/providers/widget";
 import {
 	Activity,
 	BarChart3,
-	Code,
+	Clock3,
 	Database,
-	Eye,
 	Loader2,
 	MessageCircle,
 	MessagesSquare,
-	Palette,
 	Users,
+	Zap,
 } from "lucide-react";
-import Link from "next/link";
 import { ReactNode } from "react";
 
 function formatDate(dateString: string) {
 	const date = new Date(dateString);
-	if (Number.isNaN(date.getTime())) {
-		return "-";
-	}
+	if (Number.isNaN(date.getTime())) return "-";
 	return date.toLocaleDateString(undefined, {
 		month: "short",
 		day: "numeric",
@@ -43,12 +39,12 @@ function MetricCard({
 	accentClass: string;
 }) {
 	return (
-		<div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+		<div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm hover:shadow-md transition-shadow">
 			<div className="flex items-start justify-between gap-3">
 				<div>
-					<p className="text-xs font-semibold uppercase tracking-wider text-gray-500">{title}</p>
-					<p className="mt-2 text-3xl font-bold text-gray-900">{value}</p>
-					{description ? <p className="mt-1 text-xs text-gray-500">{description}</p> : null}
+					<p className="text-[11px] font-bold uppercase tracking-[0.08em] text-gray-500">{title}</p>
+					<p className="mt-2 text-4xl font-extrabold text-gray-900 leading-none">{value}</p>
+					{description ? <p className="mt-2 text-xs text-gray-500 font-medium">{description}</p> : null}
 				</div>
 				<div className={`rounded-xl p-3 ${accentClass}`}>{icon}</div>
 			</div>
@@ -78,7 +74,7 @@ export default function OverviewPanel() {
 		);
 	}
 
-	const { widget: widgetStats, conversations, knowledgeBase, activityLast7Days } = analytics;
+	const { widget: widgetStats, conversations, knowledgeBase, sessionInsights, activityLast7Days } = analytics;
 
 	return (
 		<div className="OverflowPanel">
@@ -87,17 +83,24 @@ export default function OverviewPanel() {
 					<div className="flex items-start justify-between gap-4">
 						<div>
 							<h1>
-								<ShinyText text="Dashboard Overview" className="text-4xl" color="#111111" shineColor="#878787ff" />
+								<ShinyText
+									text="Dashboard Overview"
+									className="text-5xl font-black"
+									color="#111111"
+									shineColor="#878787ff"
+								/>
 							</h1>
-							<p className="text-gray-600 mt-1">Analytics, conversations, and knowledge base health at a glance</p>
+							<p className="text-gray-700 mt-2 text-base font-semibold">
+								Live performance metrics, conversations, and activity trends
+							</p>
 						</div>
 
 						{widget ? (
 							<div className="rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
-								<p className="text-sm font-semibold text-gray-900">{widget.widgetName}</p>
-								<p className="text-xs text-gray-500 mt-1">
+								<p className="text-sm font-bold text-gray-900">{widget.widgetName}</p>
+								<p className="text-xs text-gray-500 mt-1 font-medium">
 									Status:{" "}
-									<span className={widget.isActive ? "text-green-600 font-semibold" : "text-gray-600 font-semibold"}>
+									<span className={widget.isActive ? "text-green-600 font-bold" : "text-gray-600 font-bold"}>
 										{widget.isActive ? "Active" : "Inactive"}
 									</span>
 								</p>
@@ -108,10 +111,10 @@ export default function OverviewPanel() {
 
 				<div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
 					<MetricCard
-						title="Widget Views"
-						value={widgetStats.totalViews}
-						description="Total widget load events"
-						icon={<Eye className="h-6 w-6 text-blue-600" />}
+						title="Knowledge Pages"
+						value={knowledgeBase.totalPages}
+						description="Total scraped pages available for answers"
+						icon={<Database className="h-6 w-6 text-blue-600" />}
 						accentClass="bg-blue-50"
 					/>
 					<MetricCard
@@ -137,11 +140,35 @@ export default function OverviewPanel() {
 					/>
 				</div>
 
+				<div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+					<MetricCard
+						title="Avg Session Duration"
+						value={`${sessionInsights.avgSessionDurationMinutes} min`}
+						description="Average session lifetime"
+						icon={<Clock3 className="h-6 w-6 text-indigo-600" />}
+						accentClass="bg-indigo-50"
+					/>
+					<MetricCard
+						title="Bounce Rate"
+						value={`${sessionInsights.bounceRate}%`}
+						description={`${sessionInsights.bounceSessions} bounce sessions`}
+						icon={<Zap className="h-6 w-6 text-rose-600" />}
+						accentClass="bg-rose-50"
+					/>
+					<MetricCard
+						title="Active Days (7d)"
+						value={sessionInsights.activeDaysLast7}
+						description="Days with activity in last 7 days"
+						icon={<BarChart3 className="h-6 w-6 text-cyan-600" />}
+						accentClass="bg-cyan-50"
+					/>
+				</div>
+
 				<div className="max-w-7xl mx-auto grid grid-cols-1 xl:grid-cols-3 gap-4">
 					<div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm xl:col-span-2">
 						<div className="flex items-center gap-2">
 							<BarChart3 className="h-5 w-5 text-indigo-600" />
-							<h3 className="text-base font-semibold text-gray-900">Last 7 Days Activity</h3>
+							<h3 className="text-lg font-bold text-gray-900">Last 7 Days Activity</h3>
 						</div>
 						<div className="mt-4 grid grid-cols-7 gap-2">
 							{activityLast7Days.map((point) => {
@@ -151,8 +178,8 @@ export default function OverviewPanel() {
 										<div className="w-full h-20 rounded-md bg-gray-50 flex items-end p-1">
 											<div className="w-full rounded-sm bg-indigo-500" style={{ height }} />
 										</div>
-										<p className="text-[11px] text-gray-500">{formatDate(point.date)}</p>
-										<p className="text-xs font-semibold text-gray-700">{point.totalEvents}</p>
+										<p className="text-[11px] text-gray-500 font-semibold">{formatDate(point.date)}</p>
+										<p className="text-xs font-bold text-gray-700">{point.totalEvents}</p>
 									</div>
 								);
 							})}
@@ -162,24 +189,24 @@ export default function OverviewPanel() {
 					<div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
 						<div className="flex items-center gap-2">
 							<MessagesSquare className="h-5 w-5 text-blue-600" />
-							<h3 className="text-base font-semibold text-gray-900">Conversation Health</h3>
+							<h3 className="text-lg font-bold text-gray-900">Conversation Health</h3>
 						</div>
 						<div className="mt-4 space-y-3 text-sm">
 							<div className="flex items-center justify-between">
-								<span className="text-gray-600">Plan</span>
-								<span className="font-semibold capitalize">{conversations.planType}</span>
+								<span className="text-gray-600 font-medium">Plan</span>
+								<span className="font-bold capitalize">{conversations.planType}</span>
 							</div>
 							<div className="flex items-center justify-between">
-								<span className="text-gray-600">Sessions</span>
-								<span className="font-semibold">{conversations.totalSessions}</span>
+								<span className="text-gray-600 font-medium">Sessions</span>
+								<span className="font-bold">{conversations.totalSessions}</span>
 							</div>
 							<div className="flex items-center justify-between">
-								<span className="text-gray-600">Avg msgs/session</span>
-								<span className="font-semibold">{conversations.avgMessagesPerSession}</span>
+								<span className="text-gray-600 font-medium">Avg msgs/session</span>
+								<span className="font-bold">{conversations.avgMessagesPerSession}</span>
 							</div>
 							<div className="flex items-center justify-between">
-								<span className="text-gray-600">Remaining</span>
-								<span className="font-semibold">{conversations.conversationsRemaining}</span>
+								<span className="text-gray-600 font-medium">Remaining</span>
+								<span className="font-bold">{conversations.conversationsRemaining}</span>
 							</div>
 						</div>
 						<div className="mt-4 h-2 w-full rounded-full bg-gray-100 overflow-hidden">
@@ -190,70 +217,10 @@ export default function OverviewPanel() {
 								}}
 							/>
 						</div>
-					</div>
-				</div>
-			</div>
-
-			<div className="pb-20 max-w-7xl mx-auto">
-				<div className="rounded-2xl overflow-hidden border border-gray-200 bg-white">
-					<div className="p-6 border-b border-gray-100 bg-gray-50/40 flex items-center justify-between">
-						<h3 className="text-sm font-bold text-gray-600 uppercase tracking-wider ml-1">Knowledge Base & Actions</h3>
-						<div className="text-xs text-gray-500">
+						<div className="mt-4 rounded-lg border border-gray-100 bg-gray-50 p-3 text-xs text-gray-600">
 							{knowledgeBase.totalWebsites} websites, {knowledgeBase.totalPages} pages, {knowledgeBase.totalDocuments}{" "}
-							docs
+							docs, {knowledgeBase.totalChunks} chunks.
 						</div>
-					</div>
-
-					<div className="divide-y divide-gray-50">
-						<Link
-							href="/dashboard/data-sources"
-							className="flex items-center justify-between p-6 hover:bg-gray-50 transition-all group"
-						>
-							<div className="flex items-center gap-6">
-								<div className="p-3 bg-blue-50/50 rounded-xl group-hover:bg-blue-50 transition-colors">
-									<Database className="h-6 w-6 text-blue-600" strokeWidth={1.7} />
-								</div>
-								<div>
-									<h4 className="text-lg font-bold text-gray-900">Data Sources</h4>
-									<p className="text-sm text-gray-500 mt-0.5">
-										{knowledgeBase.totalWebsites + knowledgeBase.totalDocuments} sources connected
-									</p>
-								</div>
-							</div>
-							<div className="text-sm font-semibold text-blue-600">Manage</div>
-						</Link>
-
-						<Link
-							href="/dashboard/customize"
-							className="flex items-center justify-between p-6 hover:bg-gray-50 transition-all group"
-						>
-							<div className="flex items-center gap-6">
-								<div className="p-3 bg-purple-50/50 rounded-xl group-hover:bg-purple-50 transition-colors">
-									<Palette className="h-6 w-6 text-purple-600" strokeWidth={1.7} />
-								</div>
-								<div>
-									<h4 className="text-lg font-bold text-gray-900">Appearance & Style</h4>
-									<p className="text-sm text-gray-500 mt-0.5">Customize your widget UI and branding</p>
-								</div>
-							</div>
-							<div className="text-sm font-semibold text-purple-600">Customize</div>
-						</Link>
-
-						<Link
-							href="/dashboard/embed"
-							className="flex items-center justify-between p-6 hover:bg-gray-50 transition-all group"
-						>
-							<div className="flex items-center gap-6">
-								<div className="p-3 bg-green-50/50 rounded-xl group-hover:bg-green-50 transition-colors">
-									<Code className="h-6 w-6 text-green-600" strokeWidth={1.7} />
-								</div>
-								<div>
-									<h4 className="text-lg font-bold text-gray-900">Embed Code</h4>
-									<p className="text-sm text-gray-500 mt-0.5">Get installation code and deploy</p>
-								</div>
-							</div>
-							<div className="text-sm font-semibold text-green-600">Open</div>
-						</Link>
 					</div>
 				</div>
 			</div>
