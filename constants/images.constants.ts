@@ -144,4 +144,18 @@ export enum IMAGE_URLS {
 	WITZO_EQUALIZER_ICON = "/assets/logo/witzo-equalizer-icon.svg",
 	BASIC_SETTINGS = "/assets/logo/basic-settings.svg",
 	APPEARANCE = "/assets/logo/appearance.svg",
+
+	// tech logo
+
+	BLOGGER = "/assets/tech-image/Blogger-logo.svg",
+	FRAMER = "/assets/tech-image/framer.svg",
+	GODADDY = "/assets/tech-image/go-daddy.svg",
+	GOOGLE_SITE = "/assets/tech-image/google-sites.svg",
+	HTML = "/assets/tech-image/html.svg",
+	NEXT_JS = "/assets/tech-image/Nextjs.svg",
+	SHOPIFY = "/assets/tech-image/Shopify_logo.svg",
+	WEEBLY = "/assets/tech-image/Weebly_logo.svg",
+	WIX = "/assets/tech-image/wix.svg",
+	WOOCOMMERCE = "/assets/tech-image/woocommerce_logo.svg",
+	WORDPRESS = "/assets/tech-image/wordpres_logo.svg",
 }

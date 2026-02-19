@@ -392,14 +392,14 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 												<div>
 													<h3 className="font-bold text-white">{config.headerTitle}</h3>
 												</div>
-												<div className="text-xs bg-[#281B2CDE] px-2 py-1 rounded-[23.28px] border border-[#FFFFFF]/60 text-white/80">
+												{/* <div className="text-xs bg-[#281B2CDE] px-2 py-1 rounded-[23.28px] border border-[#FFFFFF]/60 text-white/80">
 													<span className="mr-2 text-[#50FF63]">●</span>Online & Ready
-												</div>
+												</div> */}
 											</div>
 
 											{/* Action buttons */}
 											<div className="flex items-center gap-4">
-												<ArrowLeft className="w-8 h-8 border-[2px] border-white rounded-full p-1.5 text-white cursor-pointer hover:text-white transition-colors" />
+												{/* <ArrowLeft className="w-8 h-8 border-[2px] border-white rounded-full p-1.5 text-white cursor-pointer hover:text-white transition-colors" /> */}
 												<X className="w-8 h-8 border-[2px] border-white rounded-full p-1.5 text-white cursor-pointer hover:text-white transition-colors" />
 											</div>
 										</div>
