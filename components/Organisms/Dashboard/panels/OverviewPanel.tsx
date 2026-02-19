@@ -43,7 +43,7 @@ function MetricCard({
 			<div className="flex items-start justify-between gap-3">
 				<div>
 					<p className="text-[11px] font-bold uppercase tracking-[0.08em] text-gray-500">{title}</p>
-					<p className="mt-2 text-4xl font-extrabold text-gray-900 leading-none">{value}</p>
+					<p className="mt-2 text-4xl font-bold text-gray-800 leading-none">{value}</p>
 					{description ? <p className="mt-2 text-xs text-gray-500 font-medium">{description}</p> : null}
 				</div>
 				<div className={`rounded-xl p-3 ${accentClass}`}>{icon}</div>
@@ -85,25 +85,30 @@ export default function OverviewPanel() {
 							<h1>
 								<ShinyText
 									text="Dashboard Overview"
-									className="text-5xl font-black"
+									className="text-4xl font-semibold"
 									color="#111111"
 									shineColor="#878787ff"
 								/>
 							</h1>
-							<p className="text-gray-700 mt-2 text-base font-semibold">
+							<p className="text-gray-700 mt-2 text-base ">
 								Live performance metrics, conversations, and activity trends
 							</p>
 						</div>
 
 						{widget ? (
-							<div className="rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
-								<p className="text-sm font-bold text-gray-900">{widget.widgetName}</p>
-								<p className="text-xs text-gray-500 mt-1 font-medium">
-									Status:{" "}
-									<span className={widget.isActive ? "text-green-600 font-bold" : "text-gray-600 font-bold"}>
+							<div className="rounded-2xl border border-gray-200 bg-white/50 backdrop-blur-sm px-5 py-3.5 shadow-sm flex flex-col gap-1.5 min-w-[160px]">
+								<p className="text-[10px] font-semibold uppercase tracking-widest text-gray-400">Widget</p>
+								<p className="text-sm font-bold text-gray-900 truncate">{widget.widgetName}</p>
+								<div className="flex items-center gap-1.5">
+									<span
+										className={`inline-block h-2 w-2 rounded-full ${
+											widget.isActive ? "bg-green-500 shadow-[0_0_6px_1px_rgba(34,197,94,0.5)]" : "bg-gray-400"
+										}`}
+									/>
+									<span className={`text-xs font-semibold ${widget.isActive ? "text-green-600" : "text-gray-500"}`}>
 										{widget.isActive ? "Active" : "Inactive"}
 									</span>
-								</p>
+								</div>
 							</div>
 						) : null}
 					</div>
