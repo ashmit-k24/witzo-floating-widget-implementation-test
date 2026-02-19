@@ -160,4 +160,9 @@ export enum IMAGE_URLS {
 	WORDPRESS = "/assets/tech-image/wordpres_logo.svg",
 	LIVE_PREVIEW = "/assets/logo/live-preview.svg",
 	WITZO_BLACK_EYES = "/assets/logo/witzo-black-eyes.svg",
+
+	CUSTOM_WIDGET_ICON = "/assets/icons/custom-widget-icon.svg",
+	EMBED_CODE_ICON = "/assets/icons/embed-code-icon.svg",
+	SESSIONS_ICON = "/assets/icons/sessions-icon.svg",
+	DASHBOARD_ICON = "/assets/icons/dashboard-icon.svg",
 }

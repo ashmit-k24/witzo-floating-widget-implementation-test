@@ -49,6 +49,7 @@ export default function Step3WidgetCode({ onBack, onComplete, mode = "wizard" }:
 							scrollbarWidth: "none",
 							msOverflowStyle: "none",
 						}}
+						// eslint-disable-next-line @typescript-eslint/no-explicit-any
 						onLoad={(e: any) => {
 							const element = e.target;
 							if (element) {
