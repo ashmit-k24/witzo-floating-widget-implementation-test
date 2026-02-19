@@ -55,7 +55,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 						<Image src={NavLogo} alt="Witzo" width={90} height={32} />
 					</Link>
 				</div>
-				<main className="flex-1 overflow-y-auto bg-gradient-to-r from-light-purple/40 to-blue-500/5">{children}</main>
+				<main className="flex-1 overflow-y-auto bg-gradient-to-r from-light-purple/45 to-blue-500/10">{children}</main>
 			</div>
 		</div>
 	);

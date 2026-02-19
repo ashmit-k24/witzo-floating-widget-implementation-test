@@ -12,7 +12,7 @@ export default function OverviewPanel() {
 	const { data: sources = [] } = useFetchSources();
 
 	return (
-		<div className="p-6 max-w-7xl mx-auto space-y-6 my-2">
+		<div className="px-10 max-w-7xl mx-auto space-y-6 mt-6 mb-10">
 			<div>
 				<h1>
 					<ShinyText text="Dashboard Overview" className="text-4xl" color="#111111" shineColor="#878787ff" />
