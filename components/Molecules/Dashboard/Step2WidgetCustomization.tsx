@@ -341,10 +341,10 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 					<div className="absolute inset-0 flex items-center justify-center p-8">
 						<div>
 							{/* Widget Preview */}
-							<div className={`absolute bottom-20 right-20`}>
+							<div className={`absolute bottom-[12%] right-[19%]`}>
 								{/* Chat Bubble */}
 								<div
-									className="w-14 h-14 relative -right-10 rounded-full shadow-lg flex items-center justify-center cursor-pointer hover:scale-110 transition-transform"
+									className="w-14 h-14 relative -right-7 rounded-full shadow-lg flex items-center justify-center cursor-pointer hover:scale-110 transition-transform"
 									style={{
 										backgroundColor: config.primaryColor,
 									}}
@@ -367,7 +367,7 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 
 								{/* Chat Window */}
 								<div
-									className="absolute bottom-16 right-0 w-[360px] lg:w-[420px] xl:w-[500px] shadow-2xl overflow-hidden"
+									className="absolute bottom-16 right-0 w-[32vw] lg:w-[32vw] xl:w-[30vw] shadow-2xl overflow-hidden"
 									style={{
 										backgroundColor: config.backgroundColor,
 										borderRadius: config.borderRadius,
@@ -406,7 +406,7 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 									</div>
 
 									{/* Messages */}
-									<div className="p-4 space-y-3 h-80 overflow-y-auto">
+									<div className="p-4 space-y-3 h-[40vh] overflow-y-auto">
 										{/* Bot message */}
 										<div className="flex gap-2">
 											<div
