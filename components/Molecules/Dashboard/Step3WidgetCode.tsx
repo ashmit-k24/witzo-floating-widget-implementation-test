@@ -115,7 +115,7 @@ export default function Step3WidgetCode({ onBack, onComplete, mode = "wizard" }:
 					priority
 					className="object-cover"
 				/>
-				<div className="absolute inset-0 flex flex-col items-center justify-center p-8">
+				<div className="absolute inset-0 flex flex-col items-center justify-center py-8">
 					<h6 className="text-[24px] font-bold text-white">Set Up Witzo on Your Platform</h6>
 					<StepLogoMarquee />
 				</div>
