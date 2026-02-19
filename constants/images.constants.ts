@@ -165,4 +165,13 @@ export enum IMAGE_URLS {
 	EMBED_CODE_ICON = "/assets/icons/embed-code-icon.svg",
 	SESSIONS_ICON = "/assets/icons/sessions-icon.svg",
 	DASHBOARD_ICON = "/assets/icons/dashboard-icon.svg",
+
+	HTML_ICONS = "/assets/icons/witzo-platform-icons/html-icon.webp",
+	JAVASCRIPT_ICONS = "/assets/icons/witzo-platform-icons/javascript-logo-icon.webp",
+	REACT_ICONS = "/assets/icons/witzo-platform-icons/react-icon.webp",
+	NEXTJS_ICONS = "/assets/icons/witzo-platform-icons/nextjs-icon.webp",
+	SHOPIFY_ICONS = "/assets/icons/witzo-platform-icons/shopify-icon.webp",
+	SQUARESPACE_ICONS = "/assets/icons/witzo-platform-icons/squarespace-icon.webp",
+	WIX_ICONS = "/assets/icons/witzo-platform-icons/wix-icon.webp",
+	WORDPRESS_ICONS = "/assets/icons/witzo-platform-icons/wordpress-icon.webp",
 }
