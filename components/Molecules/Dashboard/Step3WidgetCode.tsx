@@ -34,11 +34,9 @@ export default function Step3WidgetCode({ onBack, onComplete, mode = "wizard" }:
 		setTimeout(() => setCopiedTab(null), 2000);
 	};
 
-	const apiUrl =
-		process.env.NEXT_PUBLIC_WIDGET_API_URL ||
-		process.env.NEXT_PUBLIC_BACKEND_API_URL ||
-		(typeof window !== "undefined" ? window.location.origin : "");
-	const singleScriptCode = `<script src="${apiUrl}/api/v1/embed/${widget.widgetKey}.js"></script>`;
+	const apiUrl = widget.apiBaseUrl || (typeof window !== "undefined" ? window.location.origin : "");
+	const embedScriptUrl = widget.embedScriptUrl || `${apiUrl}/api/v1/embed/${widget.widgetKey}.js`;
+	const singleScriptCode = `<script src="${embedScriptUrl}"></script>`;
 
 	return (
 		<div className="w-full space-y-6">

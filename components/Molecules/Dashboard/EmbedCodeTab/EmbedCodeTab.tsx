@@ -43,11 +43,10 @@ export default function EmbedCodeTab({ onBack, onComplete, mode = "wizard" }: St
 		setTimeout(() => setCopiedTab(null), 2000);
 	};
 
-	const apiUrl =
-		process.env.NEXT_PUBLIC_WIDGET_API_URL ||
-		process.env.NEXT_PUBLIC_BACKEND_API_URL ||
-		(typeof window !== "undefined" ? window.location.origin : "");
-	const singleScriptCode = `<script src="${apiUrl}/api/v1/embed/${widget.widgetKey}.js"></script>`;
+	const apiUrl = widget.apiBaseUrl || (typeof window !== "undefined" ? window.location.origin : "");
+	const embedScriptUrl = widget.embedScriptUrl || `${apiUrl}/api/v1/embed/${widget.widgetKey}.js`;
+	const widgetScriptUrl = widget.widgetScriptUrl || "https://unpkg.com/@witzo-ai/chat-widget-embed";
+	const singleScriptCode = `<script src="${embedScriptUrl}"></script>`;
 
 	const manualEmbedCode = `<!-- Witzo Chat Widget -->
 <witzo-chat
@@ -55,7 +54,7 @@ export default function EmbedCodeTab({ onBack, onComplete, mode = "wizard" }: St
   api-url="${apiUrl}/api/v1/webhook"
   widget-key="${widget.widgetKey}"
 ></witzo-chat>
-<script src="https://unpkg.com/@witzo-ai/chat-widget-embed" type="module"></script>`;
+<script src="${widgetScriptUrl}" type="module"></script>`;
 
 	const reactCode = `import { useEffect } from 'react';
 
@@ -63,7 +62,7 @@ function App() {
   useEffect(() => {
     // Load widget script
     const script = document.createElement('script');
-    script.src = '${apiUrl}/api/v1/embed/${widget.widgetKey}.js';
+    script.src = '${embedScriptUrl}';
     script.async = true;
     document.body.appendChild(script);
 
@@ -94,7 +93,7 @@ export default function RootLayout({ children }) {
         {children}
         {/* Witzo Chat Widget */}
         <Script
-          src="${apiUrl}/api/v1/embed/${widget.widgetKey}.js"
+          src="${embedScriptUrl}"
           strategy="lazyOnload"
         />
       </body>

@@ -47,6 +47,9 @@ export interface WidgetData {
 	usageCount?: number;
 	lastUsedAt?: string;
 	createdAt?: string;
+	apiBaseUrl?: string;
+	embedScriptUrl?: string;
+	widgetScriptUrl?: string;
 	embedCode: string;
 }
 
