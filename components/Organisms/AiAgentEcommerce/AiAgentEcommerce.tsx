@@ -13,7 +13,6 @@ import { OurProcessContent } from "@/data/content/AgentEcommerce/OurProcess";
 import { StrugglingWithSlowSupportContent } from "@/data/content/AgentEcommerce/StrugglingWithSlowSupport";
 import { WhyChooseProps } from "@/data/content/AgentEcommerce/WhyChoose";
 import { YourNeedContent } from "@/data/content/AgentEcommerce/YourNeed";
-import React from "react";
 
 export default function AiAgentEcommerce() {
 	return (

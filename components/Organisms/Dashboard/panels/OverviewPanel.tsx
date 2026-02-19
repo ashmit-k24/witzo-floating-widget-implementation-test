@@ -9,7 +9,8 @@ import Link from "next/link";
 export default function OverviewPanel() {
 	const { data: widget } = useWidget();
 	const { data: analytics, isLoading: isLoadingAnalytics } = useWidgetAnalytics();
-	const { data: sources = [] } = useFetchSources();
+	const { data: sourcesData } = useFetchSources();
+	const totalSources = (sourcesData?.websites?.length ?? 0) + (sourcesData?.documents?.length ?? 0);
 
 	return (
 		<div className="OverflowPanel">
@@ -115,7 +116,7 @@ export default function OverviewPanel() {
 								<div>
 									<h4 className="text-lg font-bold text-gray-900">Data Sources</h4>
 									<p className="text-sm text-gray-500 mt-0.5">
-										{sources.length} source{sources.length !== 1 ? "s" : ""} connected and trained
+										{totalSources} source{totalSources !== 1 ? "s" : ""} connected
 									</p>
 								</div>
 							</div>

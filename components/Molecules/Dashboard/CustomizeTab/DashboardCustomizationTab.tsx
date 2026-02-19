@@ -45,9 +45,12 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	useEffect(() => {
 		if (widget) {
 			setWidgetName(widget.widgetName || "My Chatbot");
-			setConfig({ ...config, ...widget.widgetConfig });
+			setConfig((prev) => ({
+				...prev,
+				...widget.widgetConfig,
+			}));
 		}
-	}, [config, widget]);
+	}, [widget]);
 
 	const handleConfigChange = (key: keyof WidgetConfig, value: unknown) => {
 		setConfig((prev) => ({ ...prev, [key]: value }));

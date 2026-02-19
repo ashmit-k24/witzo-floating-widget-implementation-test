@@ -11,7 +11,7 @@ import {
 	useUploadDocuments,
 } from "@/providers/webScraper";
 import { CheckCircle2, FileText, Loader2, Upload, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 interface Step1DataCollectionProps {
@@ -28,31 +28,27 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 
 	// Hooks
 	const { mutate: scrapeWebsite, isPending: isScrapingWeb } = useScrapeWebsite();
-	const { data: sources = [], isLoading: isLoadingSources, refetch } = useFetchSources();
+	const { data: sourcesData, isLoading: isLoadingSources, refetch } = useFetchSources();
+	const websites = useMemo(() => sourcesData?.websites || [], [sourcesData]);
+	const documents = useMemo(() => sourcesData?.documents || [], [sourcesData]);
 	const { isPending: isDeletingSource } = useDeleteSource();
 	const { isPending: isDeletingAll } = useDeleteAllSources();
 	const { mutate: uploadDocuments, isPending: isUploading } = useUploadDocuments();
 
 	useEffect(() => {
-		if (sources.length === 0) return;
-
-		const websiteSources = sources.filter((source) => !source.url?.startsWith("document://"));
-		if (websiteSources.length > 0) {
-			const latestWebsite = websiteSources
-				.slice()
-				.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))[0];
-			if (latestWebsite?.url) {
-				setUrl(latestWebsite.url);
+		if (websites.length > 0) {
+			const latestWebsite = websites.slice().sort((a, b) => (b.scrapedAt || "").localeCompare(a.scrapedAt || ""))[0];
+			if (latestWebsite?.rootUrl) {
+				setUrl(latestWebsite.rootUrl);
 				setIsUrlLocked(true);
 				setIsTrainingDone(true);
 			}
 		}
 
-		const documentSources = sources.filter((source) => source.url?.startsWith("document://"));
-		if (documentSources.length > 0) {
+		if (documents.length > 0) {
 			setIsTrainingDone(true);
 		}
-	}, [sources]);
+	}, [websites, documents]);
 
 	const validateUrl = (urlString: string): boolean => {
 		try {
@@ -137,10 +133,8 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 
 	const isScraping = isScrapingWeb;
 	const isPending = isScraping || isDeletingSource || isDeletingAll || isUploading;
-	const hasData = sources.length > 0;
+	const hasData = websites.length > 0 || documents.length > 0;
 	const canProceed = hasData && isTrainingDone && !isPending;
-
-	const trainedDocuments = sources.filter((source) => source.url?.startsWith("document://"));
 
 	if (isLoadingSources) {
 		return (
@@ -265,14 +259,14 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 			</div>
 
 			{/* Trained Documents List */}
-			{trainedDocuments.length > 0 && (
+			{documents.length > 0 && (
 				<div className="bg-green-50 rounded-lg p-4 border border-green-200">
 					<p className="text-sm font-medium text-green-800 mb-3 flex items-center gap-2">
 						<CheckCircle2 className="h-4 w-4" />
-						Trained Documents ({trainedDocuments.length})
+						Trained Documents ({documents.length})
 					</p>
 					<div className="space-y-2 max-h-60 overflow-y-auto">
-						{trainedDocuments.map((doc, index) => (
+						{documents.map((doc, index) => (
 							<div
 								key={index}
 								className="flex items-center justify-between bg-white p-3 rounded-lg border border-green-200"

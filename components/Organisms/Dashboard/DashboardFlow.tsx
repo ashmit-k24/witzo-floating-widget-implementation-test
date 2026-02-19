@@ -35,8 +35,12 @@ export default function DashboardFlow({ onSetupComplete }: DashboardFlowProps) {
 		},
 		{
 			number: 3,
-			title: "Deploy",
-			description: "Copy your widget code and add it to your website.",
+			title: "Get Your Embed Code",
+			description: (
+				<>
+					Paste the embed code into your website, and Witzo will appear as a <br /> chatbot on your site.
+				</>
+			),
 			completed: false,
 		},
 	];

@@ -5,7 +5,7 @@ import ShinyText from "@/components/ShinyText";
 
 export default function EmbedPage() {
 	return (
-		<div className="px-10 max-w-7xl mx-auto space-y-6 mt-6 mb-10">
+		<div className="px-10 max-w-7xl mx-auto space-y-6 pt-6 pb-15 bg-gradient-to-r from-[#F4F4FF] to-[#FFF1F9]">
 			<div className="mb-6">
 				<h1>
 					<ShinyText text="Embed Code" className="text-4xl" color="#111111" shineColor="#878787ff" />
