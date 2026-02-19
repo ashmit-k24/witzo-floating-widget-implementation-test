@@ -20,13 +20,28 @@ export default function WebScraperComplete() {
 
 	// Hooks
 	const { mutate: scrapeWebsite, isPending: isScrapingWeb } = useScrapeWebsite();
-	const { data: sources = [], isLoading: isLoadingSources, error: sourcesError, refetch } = useFetchSources();
+	const { data: sourcesData, isLoading: isLoadingSources, error: sourcesError, refetch } = useFetchSources();
 	const { mutate: deleteSource, isPending: isDeletingSource } = useDeleteSource();
 	const { mutate: deleteAllSources, isPending: isDeletingAll } = useDeleteAllSources();
 	const { mutate: uploadDocuments, isPending: isUploading } = useUploadDocuments();
+	const websites = sourcesData?.websites || [];
+	const documents = sourcesData?.documents || [];
+	const totalSources = websites.length + documents.length;
+	const flattenedSources = [
+		...websites.map((website) => ({
+			url: website.rootUrl,
+			title: website.title || website.rootUrl,
+			type: "website" as const,
+		})),
+		...documents.map((document) => ({
+			url: document.url,
+			title: document.title || document.url?.replace("document://", "") || "Document",
+			type: "document" as const,
+		})),
+	];
 
 	// Debug logging
-	console.log("[WebScraper] sources:", sources);
+	console.log("[WebScraper] sourcesData:", sourcesData);
 	console.log("[WebScraper] isLoadingSources:", isLoadingSources);
 	console.log("[WebScraper] sourcesError:", sourcesError);
 
@@ -104,27 +119,24 @@ export default function WebScraperComplete() {
 	};
 
 	const handleDeleteSource = (sourceUrl: string) => {
-		deleteSource(
-			{ url: sourceUrl },
-			{
-				onSuccess: () => {
-					toast.success("Source deleted successfully!");
-					refetch();
-				},
-				onError: (error) => {
-					toast.error(error.message || "Failed to delete source");
-				},
+		deleteSource(sourceUrl, {
+			onSuccess: () => {
+				toast.success("Source deleted successfully!");
+				refetch();
 			},
-		);
+			onError: (error) => {
+				toast.error(error.message || "Failed to delete source");
+			},
+		});
 	};
 
 	const handleDeleteAll = () => {
-		if (sources.length === 0) {
+		if (totalSources === 0) {
 			toast.error("No sources to delete");
 			return;
 		}
 
-		if (window.confirm(`Are you sure you want to delete all ${sources.length} sources?`)) {
+		if (window.confirm(`Are you sure you want to delete all ${totalSources} sources?`)) {
 			deleteAllSources(undefined, {
 				onSuccess: () => {
 					toast.success("All sources deleted successfully!");
@@ -277,7 +289,7 @@ export default function WebScraperComplete() {
 						</h2>
 						<p className="text-gray-600">Manage your scraped websites and uploaded documents</p>
 					</div>
-					{sources.length > 0 && (
+					{totalSources > 0 && (
 						<Button
 							onClick={handleDeleteAll}
 							disabled={isPending}
@@ -292,7 +304,7 @@ export default function WebScraperComplete() {
 							) : (
 								<>
 									<Trash2 className="mr-2 h-4 w-4" />
-									Delete All ({sources.length})
+									Delete All ({totalSources})
 								</>
 							)}
 						</Button>
@@ -304,7 +316,7 @@ export default function WebScraperComplete() {
 						<Loader2 className="h-8 w-8 animate-spin text-blue-600" />
 						<span className="ml-3 text-gray-600">Loading sources...</span>
 					</div>
-				) : sources.length === 0 ? (
+				) : totalSources === 0 ? (
 					<div className="text-center py-12 bg-gray-50 rounded-lg border border-gray-200">
 						<FileText className="h-12 w-12 text-gray-400 mx-auto mb-3" />
 						<p className="text-gray-600 font-medium">No sources found</p>
@@ -312,13 +324,13 @@ export default function WebScraperComplete() {
 					</div>
 				) : (
 					<div className="space-y-3 max-h-[500px] overflow-y-auto">
-						{sources.map((source, index) => (
+						{flattenedSources.map((source, index) => (
 							<div
 								key={index}
 								className="flex items-center justify-between bg-gray-50 p-4 rounded-lg border border-gray-200 hover:border-gray-300 transition-colors"
 							>
 								<div className="flex items-center gap-3 flex-1 min-w-0">
-									{source.url?.startsWith("document://") ? (
+									{source.type === "document" ? (
 										<FileText className="h-5 w-5 text-green-600 flex-shrink-0" />
 									) : (
 										<Globe className="h-5 w-5 text-blue-600 flex-shrink-0" />
