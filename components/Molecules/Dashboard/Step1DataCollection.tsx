@@ -5,13 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
 	useDeleteAllSources,
+	useDeletePage,
 	useDeleteSource,
 	useFetchSources,
+	useRetrainWebsite,
 	useScrapeWebsite,
 	useUploadDocuments,
 } from "@/providers/webScraper";
-import { CheckCircle2, FileText, Loader2, Upload, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ChevronDown, ChevronRight, FileText, Globe, Loader2, RefreshCw, Trash2, Upload, X } from "lucide-react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 interface Step1DataCollectionProps {
@@ -21,49 +23,34 @@ interface Step1DataCollectionProps {
 
 export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1DataCollectionProps) {
 	const [url, setUrl] = useState("");
-	const [isUrlLocked, setIsUrlLocked] = useState(false);
-	const [isTrainingDone, setIsTrainingDone] = useState(false);
 	const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+	const [expandedWebsites, setExpandedWebsites] = useState<Set<string>>(new Set());
+	const [retrainingUrl, setRetrainingUrl] = useState<string | null>(null);
+	const [deletingWebsiteUrl, setDeletingWebsiteUrl] = useState<string | null>(null);
+	const [deletingPageUrl, setDeletingPageUrl] = useState<string | null>(null);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
-	// Hooks
 	const { mutate: scrapeWebsite, isPending: isScrapingWeb } = useScrapeWebsite();
-	const { data: sources = [], isLoading: isLoadingSources, refetch } = useFetchSources();
-	const { isPending: isDeletingSource } = useDeleteSource();
+	const { data: sourcesData, isLoading: isLoadingSources, refetch } = useFetchSources();
+	const { mutate: deleteSource, isPending: isDeletingSource } = useDeleteSource();
+	const { mutate: deletePageMutation, isPending: isDeletingPage } = useDeletePage();
 	const { isPending: isDeletingAll } = useDeleteAllSources();
+	const { mutate: retrainWebsiteMutation, isPending: isRetreining } = useRetrainWebsite();
 	const { mutate: uploadDocuments, isPending: isUploading } = useUploadDocuments();
 
-	useEffect(() => {
-		if (sources.length === 0) return;
+	const websites = sourcesData?.websites || [];
+	const documents = sourcesData?.documents || [];
 
-		const websiteSources = sources.filter((source) => !source.url?.startsWith("document://"));
-		if (websiteSources.length > 0) {
-			const latestWebsite = websiteSources
-				.slice()
-				.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))[0];
-			if (latestWebsite?.url) {
-				setUrl(latestWebsite.url);
-				setIsUrlLocked(true);
-				setIsTrainingDone(true);
-			}
-		}
-
-		const documentSources = sources.filter((source) => source.url?.startsWith("document://"));
-		if (documentSources.length > 0) {
-			setIsTrainingDone(true);
-		}
-	}, [sources]);
+	// Wizard mode: derive locked URL from first scraped website
+	const lockedUrl = mode === "wizard" && websites.length > 0 ? websites[0].rootUrl : null;
+	const isUrlLocked = mode === "wizard" && !!lockedUrl;
+	const isTrainingDone = mode === "wizard" && (websites.length > 0 || documents.length > 0);
+	const canProceed = isTrainingDone && !isScrapingWeb && !isDeletingSource && !isDeletingAll && !isUploading;
 
 	const validateUrl = (urlString: string): boolean => {
 		try {
 			const urlObj = new URL(urlString);
-			if (!["http:", "https:"].includes(urlObj.protocol)) {
-				return false;
-			}
-			if (!urlObj.hostname) {
-				return false;
-			}
-			return true;
+			return ["http:", "https:"].includes(urlObj.protocol) && !!urlObj.hostname;
 		} catch {
 			return false;
 		}
@@ -76,7 +63,6 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 			toast.error("Please enter a URL");
 			return;
 		}
-
 		if (!validateUrl(url)) {
 			toast.error("Please enter a valid URL (e.g., https://example.com)");
 			return;
@@ -87,10 +73,7 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 			{
 				onSuccess: () => {
 					toast.success("Website scraped successfully!");
-					const normalizedUrl = url.trim();
-					setUrl(normalizedUrl);
-					setIsUrlLocked(true);
-					setIsTrainingDone(true);
+					if (mode === "standalone") setUrl("");
 					refetch();
 				},
 				onError: (error) => {
@@ -100,12 +83,81 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 		);
 	};
 
-	const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-		const files = Array.from(e.target.files || []);
-		setSelectedFiles((prev) => [...prev, ...files]);
+	const handleDeleteWebsite = (rootUrl: string) => {
+		setDeletingWebsiteUrl(rootUrl);
+		deleteSource(rootUrl, {
+			onSuccess: () => {
+				toast.success("Website deleted successfully");
+				setDeletingWebsiteUrl(null);
+				refetch();
+			},
+			onError: (error) => {
+				toast.error(error.message || "Failed to delete website");
+				setDeletingWebsiteUrl(null);
+			},
+		});
+	};
+
+	const handleDeletePage = (pageUrl: string) => {
+		setDeletingPageUrl(pageUrl);
+		deletePageMutation(pageUrl, {
+			onSuccess: () => {
+				toast.success("Page deleted successfully");
+				setDeletingPageUrl(null);
+				refetch();
+			},
+			onError: (error) => {
+				toast.error(error.message || "Failed to delete page");
+				setDeletingPageUrl(null);
+			},
+		});
+	};
+
+	const handleRetrain = (rootUrl: string) => {
+		setRetrainingUrl(rootUrl);
+		retrainWebsiteMutation(rootUrl, {
+			onSuccess: () => {
+				toast.success("Website retrained successfully!");
+				setRetrainingUrl(null);
+				refetch();
+			},
+			onError: (error) => {
+				toast.error(error.message || "Failed to retrain website");
+				setRetrainingUrl(null);
+			},
+		});
+	};
+
+	const handleDeleteDocument = (docUrl: string) => {
+		deleteSource(docUrl, {
+			onSuccess: () => {
+				toast.success("Document deleted successfully");
+				refetch();
+			},
+			onError: (error) => {
+				toast.error(error.message || "Failed to delete document");
+			},
+		});
+	};
+
+	const toggleWebsite = (rootUrl: string) => {
+		setExpandedWebsites((prev) => {
+			const next = new Set(prev);
+			if (next.has(rootUrl)) {
+				next.delete(rootUrl);
+			} else {
+				next.add(rootUrl);
+			}
+			return next;
+		});
 	};
 
 	const handleFilesSelected = (files: File[]) => {
+		setSelectedFiles((prev) => [...prev, ...files]);
+	};
+
+	const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const files = Array.from(e.target.files || []);
 		setSelectedFiles((prev) => [...prev, ...files]);
 	};
 
@@ -123,10 +175,7 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 			onSuccess: () => {
 				toast.success(`${selectedFiles.length} document(s) uploaded successfully!`);
 				setSelectedFiles([]);
-				if (fileInputRef.current) {
-					fileInputRef.current.value = "";
-				}
-				setIsTrainingDone(true);
+				if (fileInputRef.current) fileInputRef.current.value = "";
 				refetch();
 			},
 			onError: (error) => {
@@ -135,12 +184,7 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 		});
 	};
 
-	const isScraping = isScrapingWeb;
-	const isPending = isScraping || isDeletingSource || isDeletingAll || isUploading;
-	const hasData = sources.length > 0;
-	const canProceed = hasData && isTrainingDone && !isPending;
-
-	const trainedDocuments = sources.filter((source) => source.url?.startsWith("document://"));
+	const isPending = isScrapingWeb || isDeletingSource || isDeletingAll || isUploading || isRetreining || isDeletingPage;
 
 	if (isLoadingSources) {
 		return (
@@ -151,49 +195,148 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 	}
 
 	return (
-		<div className="w-full  flex-1 min-h-full flex flex-col gap-6">
-			{/* Web Scraper Section */}
-
-			<form onSubmit={handleScrape} className=" flex items-end w-full gap-2 justify-between">
+		<div className="w-full flex-1 min-h-full flex flex-col gap-6">
+			{/* Web Scraper Input */}
+			<form onSubmit={handleScrape} className="flex items-end w-full gap-2 justify-between">
 				<div className="w-full">
 					<div className="space-y-2">
 						<label htmlFor="scrape-url" className="text-[16px] font-medium leading-6 mb-2 inline-block">
 							Your website
 						</label>
-						<div className="relative">
-							<Input
-								id="scrape-url"
-								type="url"
-								variant="auth"
-								placeholder="www.yourwebsite.com"
-								value={url}
-								onChange={(e) => setUrl(e.target.value)}
-								disabled={isPending || isUrlLocked}
-								className="h-12 bg-white"
-							/>
-						</div>
+						<Input
+							id="scrape-url"
+							type="url"
+							variant="auth"
+							placeholder="https://www.yourwebsite.com"
+							value={mode === "wizard" && isUrlLocked ? lockedUrl! : url}
+							onChange={(e) => setUrl(e.target.value)}
+							disabled={isPending || isUrlLocked}
+							className="h-12 bg-white"
+						/>
 					</div>
 				</div>
-
-				<div>
-					<Button
-						type="submit"
-						disabled={isPending || isUrlLocked}
-						className={`h-12 ${isUrlLocked ? "bg-green-600 hover:bg-green-600" : ""}`}
-					>
-						{isScraping ? (
-							<>
-								<Loader2 className="mr-2 h-5 w-5 animate-spin" />
-								Scraping Website...
-							</>
-						) : isUrlLocked ? (
-							<span className="text-white">Training Done</span>
-						) : (
-							<>Train your Agent</>
-						)}
-					</Button>
-				</div>
+				<Button
+					type="submit"
+					disabled={isPending || isUrlLocked}
+					className={`h-12 ${isUrlLocked ? "bg-green-600 hover:bg-green-600" : ""}`}
+				>
+					{isScrapingWeb ? (
+						<>
+							<Loader2 className="mr-2 h-5 w-5 animate-spin" />
+							Scraping...
+						</>
+					) : isUrlLocked ? (
+						<span className="text-white">Training Done</span>
+					) : (
+						<>Train your Agent</>
+					)}
+				</Button>
 			</form>
+
+			{/* Scraped Websites List — standalone only */}
+			{mode === "standalone" && websites.length > 0 && (
+				<div className="space-y-3">
+					<h2 className="text-[16px] font-medium">Scraped Websites ({websites.length})</h2>
+					{websites.map((website) => {
+						const isExpanded = expandedWebsites.has(website.rootUrl);
+						const isThisRetraining = retrainingUrl === website.rootUrl;
+						const isThisDeleting = deletingWebsiteUrl === website.rootUrl;
+
+						return (
+							<div
+								key={website.rootUrl}
+								className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden"
+							>
+								{/* Website header row */}
+								<div className="flex items-center gap-3 p-4">
+									<button
+										onClick={() => toggleWebsite(website.rootUrl)}
+										className="flex items-center gap-2 flex-1 min-w-0 text-left"
+									>
+										{isExpanded ? (
+											<ChevronDown className="h-4 w-4 text-gray-400 flex-shrink-0" />
+										) : (
+											<ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
+										)}
+										<Globe className="h-4 w-4 text-blue-500 flex-shrink-0" />
+										<span className="text-sm font-medium text-gray-800 truncate">{website.rootUrl}</span>
+									</button>
+
+									<span className="text-xs text-gray-500 flex-shrink-0 ml-2">
+										{website.pages.length} page{website.pages.length !== 1 ? "s" : ""}
+									</span>
+
+									{/* Retrain button */}
+									<Button
+										variant="outline"
+										size="sm"
+										className="h-8 text-xs flex-shrink-0"
+										disabled={isPending}
+										onClick={() => handleRetrain(website.rootUrl)}
+									>
+										{isThisRetraining ? (
+											<Loader2 className="h-3.5 w-3.5 animate-spin" />
+										) : (
+											<RefreshCw className="h-3.5 w-3.5" />
+										)}
+										<span className="ml-1">{isThisRetraining ? "Retraining..." : "Retrain"}</span>
+									</Button>
+
+									{/* Delete website button */}
+									<Button
+										variant="ghost"
+										size="sm"
+										className="h-8 text-xs text-red-500 hover:text-red-600 hover:bg-red-50 flex-shrink-0"
+										disabled={isPending}
+										onClick={() => handleDeleteWebsite(website.rootUrl)}
+									>
+										{isThisDeleting ? (
+											<Loader2 className="h-3.5 w-3.5 animate-spin" />
+										) : (
+											<Trash2 className="h-3.5 w-3.5" />
+										)}
+										<span className="ml-1">{isThisDeleting ? "Deleting..." : "Delete"}</span>
+									</Button>
+								</div>
+
+								{/* Expanded pages list */}
+								{isExpanded && website.pages.length > 0 && (
+									<div className="border-t border-gray-100 divide-y divide-gray-50">
+										{website.pages.map((page) => {
+											const isThisPageDeleting = deletingPageUrl === page.url;
+
+											return (
+												<div
+													key={page.url}
+													className="flex items-center gap-3 px-4 py-2.5 bg-gray-50 hover:bg-gray-100 transition-colors"
+												>
+													<span className="w-4" />
+													<Globe className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
+													<span className="text-xs text-gray-600 truncate flex-1 min-w-0" title={page.url}>
+														{page.url}
+													</span>
+													<button
+														onClick={() => handleDeletePage(page.url)}
+														disabled={isPending}
+														className="p-1 rounded hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors flex-shrink-0 disabled:opacity-50"
+														title="Delete this page"
+													>
+														{isThisPageDeleting ? (
+															<Loader2 className="h-3.5 w-3.5 animate-spin" />
+														) : (
+															<X className="h-3.5 w-3.5" />
+														)}
+													</button>
+												</div>
+											);
+										})}
+									</div>
+								)}
+							</div>
+						);
+					})}
+				</div>
+			)}
 
 			{/* Document Upload Section */}
 			<div>
@@ -265,31 +408,34 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 			</div>
 
 			{/* Trained Documents List */}
-			{trainedDocuments.length > 0 && (
-				<div className="bg-green-50 rounded-lg p-4 border border-green-200">
-					<p className="text-sm font-medium text-green-800 mb-3 flex items-center gap-2">
-						<CheckCircle2 className="h-4 w-4" />
-						Trained Documents ({trainedDocuments.length})
-					</p>
-					<div className="space-y-2 max-h-60 overflow-y-auto">
-						{trainedDocuments.map((doc, index) => (
+			{documents.length > 0 && (
+				<div className="space-y-3">
+					<h2 className="text-[16px] font-medium">Uploaded Documents ({documents.length})</h2>
+					<div className="space-y-2">
+						{documents.map((doc) => (
 							<div
-								key={index}
-								className="flex items-center justify-between bg-white p-3 rounded-lg border border-green-200"
+								key={doc.url}
+								className="flex items-center justify-between bg-white p-3 rounded-xl border border-gray-200 shadow-sm"
 							>
 								<div className="flex items-center gap-3 flex-1 min-w-0">
-									<FileText className="h-4 w-4 text-green-600 flex-shrink-0" />
-									<span className="text-sm text-gray-700 truncate">
-										{doc.title || doc.url?.replace("document://", "")}
-									</span>
+									<FileText className="h-4 w-4 text-blue-500 flex-shrink-0" />
+									<span className="text-sm text-gray-700 truncate">{doc.title}</span>
 								</div>
+								<button
+									onClick={() => handleDeleteDocument(doc.url)}
+									disabled={isPending}
+									className="ml-3 p-1.5 rounded hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors flex-shrink-0 disabled:opacity-50"
+									title="Delete document"
+								>
+									<Trash2 className="h-4 w-4" />
+								</button>
 							</div>
 						))}
 					</div>
 				</div>
 			)}
 
-			{/* Next Button */}
+			{/* Next Button — wizard only */}
 			{mode === "wizard" && onNext && (
 				<div className="flex justify-end mt-auto">
 					<Button onClick={onNext} disabled={!canProceed}>

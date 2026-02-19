@@ -9,7 +9,8 @@ import Link from "next/link";
 export default function OverviewPanel() {
 	const { data: widget } = useWidget();
 	const { data: analytics, isLoading: isLoadingAnalytics } = useWidgetAnalytics();
-	const { data: sources = [] } = useFetchSources();
+	const { data: sourcesData } = useFetchSources();
+	const totalSources = (sourcesData?.websites?.length ?? 0) + (sourcesData?.documents?.length ?? 0);
 
 	return (
 		<div className="px-10 max-w-7xl mx-auto space-y-6 mt-6 mb-10">
@@ -90,7 +91,7 @@ export default function OverviewPanel() {
 					<div>
 						<h3 className="text-lg font-bold text-gray-900">Data Sources</h3>
 						<p className="text-sm text-gray-600 mt-1">
-							{sources.length} source{sources.length !== 1 ? "s" : ""} connected
+							{totalSources} source{totalSources !== 1 ? "s" : ""} connected
 						</p>
 					</div>
 					<Link href="/dashboard/data-sources" className="text-sm text-blue-600 hover:text-blue-700 font-medium">
