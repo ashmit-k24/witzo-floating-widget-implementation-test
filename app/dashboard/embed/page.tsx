@@ -1,15 +1,18 @@
 "use client";
 
-import Step3WidgetCode from "@/components/Molecules/Dashboard/Step3WidgetCode";
+import EmbedCodeTab from "@/components/Molecules/Dashboard/EmbedCodeTab/EmbedCodeTab";
+import ShinyText from "@/components/ShinyText";
 
 export default function EmbedPage() {
 	return (
-		<div className="p-6 max-w-7xl mx-auto">
+		<div className="px-10 max-w-7xl mx-auto space-y-6 mt-6 mb-10">
 			<div className="mb-6">
-				<h1 className="text-2xl font-bold text-gray-900">Embed Code</h1>
+				<h1>
+					<ShinyText text="Embed Code" className="text-4xl" color="#111111" shineColor="#878787ff" />
+				</h1>
 				<p className="text-gray-600 mt-1">Get the installation code for your website</p>
 			</div>
-			<Step3WidgetCode mode="standalone" />
+			<EmbedCodeTab mode="standalone" />
 		</div>
 	);
 }

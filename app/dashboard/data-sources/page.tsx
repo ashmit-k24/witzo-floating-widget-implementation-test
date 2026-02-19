@@ -5,7 +5,7 @@ import ShinyText from "@/components/ShinyText";
 
 export default function DataSourcesPage() {
 	return (
-		<div className="p-6 max-w-7xl mx-auto space-y-6 my-2">
+		<div className="px-10 max-w-7xl mx-auto space-y-6 mt-6 mb-10">
 			<div className="mb-6">
 				<h1>
 					<ShinyText text="Data Sources" className="text-4xl" color="#111111" shineColor="#878787ff" />
