@@ -13,35 +13,40 @@ export default function OverviewPanel() {
 
 	return (
 		<div className="px-10 max-w-7xl mx-auto space-y-6 mt-6 mb-10">
-			<div>
-				<h1>
-					<ShinyText text="Dashboard Overview" className="text-4xl" color="#111111" shineColor="#878787ff" />
-				</h1>
-				<p className="text-gray-600 mt-1">Monitor your chatbot performance and manage your widget</p>
+			<div className="flex items-center justify-between">
+				<div>
+					<h1>
+						<ShinyText text="Dashboard Overview" className="text-4xl" color="#111111" shineColor="#878787ff" />
+					</h1>
+					<p className="text-gray-600 mt-1">Monitor your chatbot performance and manage your widget</p>
+				</div>
+
+				{widget && (
+					<div className="flex items-start justify-between">
+						<div>
+							<h2 className="text-xl font-bold text-gray-900 flex items-center">
+								{widget.widgetName}{" "}
+								<span
+									className={`px-3 ml-4 py-1 text-xs font-bold rounded-full ${
+										widget.isActive
+											? "border border-green-600 text-green-600 font-extrabold"
+											: "bg-gray-100 text-gray-600"
+									}`}
+								>
+									{widget.isActive ? "Active" : "Inactive"}
+								</span>
+							</h2>
+							<p className="text-sm text-gray-600 mt-1">Widget Key: {widget.widgetKey}</p>
+						</div>
+					</div>
+				)}
 			</div>
 
 			{/* Widget Status Card */}
-			{widget && (
-				<div className=" bg-white backdrop-blur-xl rounded-2xl shadow-[0_6px_20px_0_rgba(31,38,120,0.08)] border border-gray-200 p-6 transition-all duration-300 hover:shadow-md group">
-					<div className="flex items-start justify-between">
-						<div>
-							<h2 className="text-xl font-bold text-gray-900 flex items-center">{widget.widgetName}</h2>
-							<p className="text-sm text-gray-600 mt-1">Widget Key: {widget.widgetKey}</p>
-						</div>
-						<span
-							className={`px-3 py-1 text-xs font-bold rounded-full ${
-								widget.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"
-							}`}
-						>
-							{widget.isActive ? "Active" : "Inactive"}
-						</span>
-					</div>
-				</div>
-			)}
 
 			{/* Analytics Cards */}
 			<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-				<div className="bg-white rounded-xl shadow-[0_6px_20px_0_rgba(31,38,120,0.08)] hover:shadow-md p-6 border border-gray-200">
+				<div className="bg-white rounded-xl shadow-xs hover:shadow-lg p-6">
 					<div className="flex items-center gap-4">
 						<div className="p-3 bg-blue-50 rounded-lg">
 							<Eye className="h-6 w-6 text-blue-600" />
@@ -55,7 +60,7 @@ export default function OverviewPanel() {
 					</div>
 				</div>
 
-				<div className="bg-white rounded-xl shadow-[0_6px_20px_0_rgba(31,38,120,0.08)] hover:shadow-md transition-all duration-300 p-6 border border-gray-200">
+				<div className="bg-white rounded-xl shadow-xs hover:shadow-lg transition-all duration-300 p-6">
 					<div className="flex items-center gap-4">
 						<div className="p-3 bg-green-50 rounded-lg">
 							<MessageCircle className="h-6 w-6 text-green-600" />
@@ -69,7 +74,7 @@ export default function OverviewPanel() {
 					</div>
 				</div>
 
-				<div className="bg-white rounded-xl shadow-[0_6px_20px_0_rgba(31,38,120,0.08)] hover:shadow-md transition-all duration-300 p-6 border border-gray-200">
+				<div className="bg-white rounded-xl shadow-xs hover:shadow-lg transition-all duration-300 p-6">
 					<div className="flex items-center gap-4">
 						<div className="p-3 bg-purple-50 rounded-lg">
 							<Activity className="h-6 w-6 text-purple-600" />
@@ -85,7 +90,7 @@ export default function OverviewPanel() {
 			</div>
 
 			{/* Data Sources Summary */}
-			<div className="bg-white rounded-xl shadow-[0_6px_20px_0_rgba(31,38,120,0.08)] hover:shadow-md transition-all duration-300 p-6 border border-gray-200">
+			<div className="bg-white rounded-xl shadow-xs hover:shadow-lg transition-all duration-300 p-6">
 				<div className="flex items-center justify-between">
 					<div>
 						<h3 className="text-lg font-bold text-gray-900">Data Sources</h3>
@@ -105,7 +110,7 @@ export default function OverviewPanel() {
 				<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 					<Link
 						href="/dashboard/data-sources"
-						className="flex items-center gap-4 bg-white rounded-xl shadow-sm p-5 border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all"
+						className="flex items-center gap-4 bg-white rounded-xl shadow-xs hover:shadow-lg transition-all duration-300 p-6"
 					>
 						<div className="p-3 bg-blue-50 rounded-lg">
 							<Database className="h-5 w-5 text-blue-600" />
@@ -118,7 +123,7 @@ export default function OverviewPanel() {
 
 					<Link
 						href="/dashboard/customize"
-						className="flex items-center gap-4 bg-white rounded-xl shadow-sm p-5 border border-gray-200 hover:border-purple-300 hover:shadow-md transition-all"
+						className="flex items-center gap-4 bg-white rounded-xl shadow-xs hover:shadow-lg transition-all duration-300 p-6"
 					>
 						<div className="p-3 bg-purple-50 rounded-lg">
 							<Palette className="h-5 w-5 text-purple-600" />
@@ -131,7 +136,7 @@ export default function OverviewPanel() {
 
 					<Link
 						href="/dashboard/embed"
-						className="flex items-center gap-4 bg-white rounded-xl shadow-sm p-5 border border-gray-200 hover:border-green-300 hover:shadow-md transition-all"
+						className="flex items-center gap-4 bg-white rounded-xl shadow-xs hover:shadow-lg transition-all duration-300 p-6"
 					>
 						<div className="p-3 bg-green-50 rounded-lg">
 							<Code className="h-5 w-5 text-green-600" />
