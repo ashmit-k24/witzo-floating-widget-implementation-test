@@ -3,14 +3,6 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET(req: NextRequest) {
 	try {
 		const cookies = req.headers.get("cookie") || "";
-		const csrfToken = cookies
-			.split(";")
-			.find((c) => c.trim().startsWith("csrf_token="))
-			?.split("=")[1];
-
-		if (!csrfToken) {
-			return NextResponse.json({ error: "CSRF token not found" }, { status: 401 });
-		}
 
 		const backendUrl = process.env.BACKEND_V1_API_ENDPOINT;
 		if (!backendUrl) {
@@ -24,7 +16,6 @@ export async function GET(req: NextRequest) {
 			headers: {
 				"Content-Type": "application/json",
 				Cookie: cookies,
-				"x-csrf-token": csrfToken,
 			},
 		});
 

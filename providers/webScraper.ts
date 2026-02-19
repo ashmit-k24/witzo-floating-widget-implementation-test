@@ -63,6 +63,27 @@ interface UploadDocumentsResponse {
 	success: boolean;
 	message?: string;
 	uploadedFiles?: string[];
+	data?: {
+		totalFiles?: number;
+		successCount?: number;
+		failedCount?: number;
+		upgradeUrl?: string;
+		upgradeMessage?: string;
+		results?: Array<{
+			filename: string;
+			success: boolean;
+			error?: string;
+			limitExceeded?: boolean;
+			upgradeRequired?: boolean;
+		}>;
+		documentUsage?: {
+			planType: string;
+			documentsUsed: number;
+			documentsLimit: number;
+			documentsRemaining: number;
+			isAtLimit: boolean;
+		};
+	};
 	error?: string;
 }
 
@@ -97,7 +118,7 @@ async function fetchSources(): Promise<SourcesData> {
 			url: doc.url || "",
 			title: doc.title || doc.filename || doc.url?.replace("document://", "") || "Document",
 			chunks: doc.chunks || 0,
-			scrapedAt: doc.scrapedAt || "",
+			scrapedAt: doc.scrapedAt || doc.uploadedAt || "",
 			filename: doc.filename,
 		}));
 
