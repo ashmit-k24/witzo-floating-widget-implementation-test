@@ -27,7 +27,9 @@ export default function OverviewPanel() {
 					<div className="flex items-start justify-between">
 						<div>
 							<h2 className="text-xl font-bold text-gray-900 flex items-center">{widget.widgetName}</h2>
-							<p className="text-sm text-gray-600 mt-1">Widget Key: {widget.widgetKey}</p>
+							<p className="text-sm text-gray-600 mt-1">
+								<span className="font-semibold">Widget Key:</span> {widget.widgetKey}
+							</p>
 						</div>
 						<span
 							className={`px-3 py-1 text-xs font-bold rounded-full ${
