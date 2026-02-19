@@ -124,7 +124,7 @@ export default function AuthModal({ isOpen, onClose, mode = "login" }: AuthModal
 
 	return (
 		<Dialog open={isOpen} onOpenChange={handleClose}>
-			<DialogContent className="sm:max-w-[636px] bg-gradient-to-br from-white to-gray-50 border-2 border-gray-200">
+			<DialogContent className="sm:max-w-[500px] bg-gradient-to-br from-white to-gray-50 border-2 border-gray-200">
 				<DialogHeader>
 					<Image
 						src={IMAGE_URLS.WITZO_LOGO}
@@ -141,7 +141,7 @@ export default function AuthModal({ isOpen, onClose, mode = "login" }: AuthModal
 							shineColor="#878787ff"
 						/>
 					</DialogTitle>
-					<DialogDescription className="text-black text-center">
+					<DialogDescription className="text-black text-center w-[80%] mx-auto">
 						{step === "EMAIL"
 							? "No training. No scripts. Just one line of code and real conversations begin."
 							: `Enter the verification code sent to ${email}`}
@@ -150,7 +150,7 @@ export default function AuthModal({ isOpen, onClose, mode = "login" }: AuthModal
 
 				{step === "EMAIL" ? (
 					<form onSubmit={handleRequestCode}>
-						<div className="grid gap-3 py-1 lg:max-w-[65%] mx-auto">
+						<div className="grid gap-3 py-1 mx-auto">
 							<div className="space-y-2">
 								<div className="relative">
 									<Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
@@ -160,7 +160,7 @@ export default function AuthModal({ isOpen, onClose, mode = "login" }: AuthModal
 										placeholder="Enter your Email Address"
 										value={email}
 										onChange={(e) => setEmail(e.target.value)}
-										className="pl-10 border-gray-300 shadow-xl h-[42px] focus:border-blue-500 focus:ring-blue-500 mb-5"
+										className="pl-10 mt-1 mb-4 border border-black/30 h-12  focus:shadow-[0px]"
 										disabled={isPending || isCSRFLoading}
 									/>
 								</div>
@@ -233,7 +233,7 @@ export default function AuthModal({ isOpen, onClose, mode = "login" }: AuthModal
 										placeholder="Enter 6-digit code"
 										value={otp}
 										onChange={(e) => setOtp(e.target.value)}
-										className="pl-10 border-gray-300 focus:border-blue-500 focus:ring-blue-500 tracking-widest"
+										className="pl-10 mt-1 border border-black/30 h-12  focus:shadow-[0px]"
 										disabled={isPending}
 										autoFocus
 										maxLength={6}
@@ -256,7 +256,8 @@ export default function AuthModal({ isOpen, onClose, mode = "login" }: AuthModal
 							<Button
 								type="submit"
 								disabled={isPending}
-								className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium transition-all duration-200 transform hover:scale-[1.02]"
+								variant="default"
+								className="w-full text-white font-medium transition-all duration-200 transform hover:scale-[1.02]"
 							>
 								{isVerifyingOtp ? (
 									<>
