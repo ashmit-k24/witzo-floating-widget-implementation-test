@@ -12,6 +12,8 @@ import {
 	Loader2,
 	MessageCircle,
 	MessageSquareHeart,
+	ThumbsDown,
+	ThumbsUp,
 	Users,
 	Zap,
 } from "lucide-react";
@@ -85,7 +87,14 @@ export default function OverviewPanel() {
 		);
 	}
 
-	const { widget: widgetStats, conversations, knowledgeBase, sessionInsights, activityLast7Days } = analytics;
+	const {
+		widget: widgetStats,
+		conversations,
+		knowledgeBase,
+		sessionInsights,
+		ratings = { totalRatings: 0, thumbsUp: 0, thumbsDown: 0, positiveRate: 0 },
+		activityLast7Days,
+	} = analytics;
 
 	return (
 		<div className="OverflowPanel">
@@ -182,6 +191,31 @@ export default function OverviewPanel() {
 						accentClass="bg-cyan-50"
 					/>
 				</div>
+				{conversations.planType === "basic" ? (
+					<div className="mx-auto grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
+						<MetricCard
+							title="Total Ratings"
+							value={ratings.totalRatings}
+							description="Visitor feedback received"
+							icon={<MessageSquareHeart className="h-[40px] p-1 w-[40px] text-purple-600" />}
+							accentClass="bg-purple-50"
+						/>
+						<MetricCard
+							title="Thumbs Up"
+							value={ratings.thumbsUp}
+							description="Positive chat ratings"
+							icon={<ThumbsUp className="h-[40px] p-1 w-[40px] text-green-600" />}
+							accentClass="bg-green-50"
+						/>
+						<MetricCard
+							title="Satisfaction"
+							value={`${ratings.positiveRate}%`}
+							description={`${ratings.thumbsDown} thumbs down`}
+							icon={<ThumbsDown className="h-[40px] p-1 w-[40px] text-rose-600" />}
+							accentClass="bg-rose-50"
+						/>
+					</div>
+				) : null}
 
 				<div className="mx-auto grid grid-cols-1 xl:grid-cols-3 gap-4 mt-5">
 					<div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm xl:col-span-2">
