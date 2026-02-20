@@ -1,0 +1,131 @@
+"use client";
+
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import { Globe, Loader2, Trash2 } from "lucide-react";
+
+interface ScrapedPage {
+	url: string;
+	title?: string;
+}
+
+interface ScrapedWebsite {
+	rootUrl: string;
+	pages?: ScrapedPage[];
+}
+
+interface ScrapedWebsitesSectionProps {
+	websites: ScrapedWebsite[];
+	isPending: boolean;
+	deletingWebsiteUrl: string | null;
+	deletingPageUrl: string | null;
+	onDeleteAll: () => void;
+	onDeleteWebsite: (websiteUrl: string) => void;
+	onDeletePage: (pageUrl: string) => void;
+}
+
+export default function ScrapedWebsitesSection({
+	websites,
+	isPending,
+	deletingWebsiteUrl,
+	deletingPageUrl,
+	onDeleteAll,
+	onDeleteWebsite,
+	onDeletePage,
+}: ScrapedWebsitesSectionProps) {
+	if (websites.length === 0) {
+		return null;
+	}
+
+	return (
+		<div className="rounded-2xl border border-blue-100 bg-white p-4 shadow-sm">
+			<div className="mb-3 flex items-center justify-between gap-3">
+				<div className="flex items-center gap-2">
+					<h2 className="text-base font-semibold text-gray-900">Scraped Websites ({websites.length})</h2>
+				</div>
+				<Button
+					variant="outline"
+					size="sm"
+					onClick={onDeleteAll}
+					disabled={isPending}
+					className="text-red-600 border-red-200 hover:bg-red-50"
+				>
+					<Trash2 className="h-4 w-4 mr-1" />
+					Delete All
+				</Button>
+			</div>
+
+			<Accordion type="multiple" className="space-y-2">
+				{websites.map((website) => (
+					<AccordionItem
+						key={website.rootUrl}
+						value={website.rootUrl}
+						className="!mt-0 !rounded-xl !bg-blue-50 !px-4 !py-3 !shadow-none hover:!shadow-none"
+					>
+						<AccordionTrigger className="!text-base !text-gray-900">
+							<div className="w-full pr-2">
+								<div className="flex items-center justify-between gap-3">
+									<div className="flex min-w-0 items-center gap-2">
+										<Globe className="h-4 w-4 flex-shrink-0 text-blue-600" />
+										<span className="truncate text-sm font-medium">{website.rootUrl}</span>
+									</div>
+									<span className="shrink-0 rounded-full bg-white px-2 py-1 text-xs text-gray-600">
+										{website.pages?.length || 0} pages
+									</span>
+								</div>
+							</div>
+						</AccordionTrigger>
+						<AccordionContent>
+							<div className="mb-3 flex justify-end">
+								<Button
+									variant="ghost"
+									size="sm"
+									onClick={() => onDeleteWebsite(website.rootUrl)}
+									disabled={isPending}
+									className="text-red-600 hover:bg-red-50"
+								>
+									{deletingWebsiteUrl === website.rootUrl ? (
+										<Loader2 className="h-4 w-4 animate-spin" />
+									) : (
+										<Trash2 className="h-4 w-4" />
+									)}
+									<span className="ml-1">Delete Website</span>
+								</Button>
+							</div>
+							<div className="space-y-2">
+								{website.pages?.length ? (
+									website.pages.map((page) => (
+										<div
+											key={page.url}
+											className="rounded-lg border border-blue-100 bg-white p-3 flex items-start justify-between gap-3"
+										>
+											<div className="min-w-0">
+												<p className="truncate text-sm font-medium text-gray-900">{page.title || "Untitled page"}</p>
+												<p className="mt-1 truncate text-xs text-gray-600">{page.url}</p>
+											</div>
+											<Button
+												variant="ghost"
+												size="sm"
+												onClick={() => onDeletePage(page.url)}
+												disabled={isPending}
+												className="text-red-600 hover:bg-red-50"
+											>
+												{deletingPageUrl === page.url ? (
+													<Loader2 className="h-4 w-4 animate-spin" />
+												) : (
+													<Trash2 className="h-4 w-4" />
+												)}
+											</Button>
+										</div>
+									))
+								) : (
+									<p className="text-sm text-gray-500">No pages found for this website.</p>
+								)}
+							</div>
+						</AccordionContent>
+					</AccordionItem>
+				))}
+			</Accordion>
+		</div>
+	);
+}
