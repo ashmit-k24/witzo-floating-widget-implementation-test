@@ -2,7 +2,11 @@
 
 import { Fragment, useRef, useState } from "react";
 import { useLeads, useUpdateLeadStatus, useDeleteLead, type Lead } from "@/providers/leads";
-import { Search, Trash2, ChevronDown, ChevronUp, Users } from "lucide-react";
+import { Trash2, ChevronDown, ChevronUp, Users } from "lucide-react";
+import ShinyText from "@/components/ShinyText";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const STATUS_COLORS: Record<string, string> = {
 	new: "bg-blue-100 text-blue-700",
@@ -37,45 +41,64 @@ interface ExpandedRowProps {
 
 function ExpandedRow({ lead, onStatusChange, onDelete, isUpdating, isDeleting }: ExpandedRowProps) {
 	return (
-		<tr>
-			<td colSpan={8} className="px-6 py-4 bg-[#F9F0FF] border-b border-purple-100">
-				<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-					<div>
-						<p className="text-xs font-semibold text-gray-500 uppercase mb-1">Chat Summary</p>
-						<p className="text-sm text-gray-700 leading-relaxed">{lead.chat_summary || "No summary available yet."}</p>
-					</div>
-					<div className="space-y-3">
-						<div>
-							<p className="text-xs font-semibold text-gray-500 uppercase mb-1">Update Status</p>
-							<select
-								value={lead.status}
-								onChange={(e) => onStatusChange(e.target.value)}
-								disabled={isUpdating}
-								className="text-sm border border-gray-200 rounded-lg px-3 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-purple-300 disabled:opacity-50"
-							>
-								{STATUS_OPTIONS.filter((s) => s.value !== "all").map((s) => (
-									<option key={s.value} value={s.value}>
-										{s.label}
-									</option>
-								))}
-							</select>
-						</div>
-						<div>
-							<p className="text-xs font-semibold text-gray-500 uppercase mb-1">Messages in session</p>
-							<p className="text-sm text-gray-700">{lead.message_count}</p>
-						</div>
-						<button
-							onClick={onDelete}
-							disabled={isDeleting}
-							className="flex items-center gap-1.5 text-sm text-red-500 hover:text-red-700 disabled:opacity-50 transition-colors"
-						>
-							<Trash2 size={14} />
-							{isDeleting ? "Deleting..." : "Delete lead"}
-						</button>
-					</div>
+		<TableRow>
+			<TableCell colSpan={12} className="px-6 py-4">
+				<div className="overflow-x-auto">
+					<table className="w-full border border-gray-200 rounded-lg text-sm">
+						<tbody className="divide-y divide-gray-200">
+							{/* Chat Summary */}
+							<tr>
+								<td className="w-1/4 px-4 py-3 font-semibold text-gray-500 uppercase bg-gray-50">Chat Summary</td>
+								<td className="px-4 py-3 text-gray-700 break-words whitespace-pre-wrap max-w-0">
+									{lead.chat_summary || "No summary available yet."}
+								</td>
+							</tr>
+
+							{/* Status */}
+							<tr>
+								<td className="px-4 py-3 font-semibold text-gray-500 uppercase bg-gray-50">Update Status</td>
+								<td className="px-4 py-3">
+									<Select value={lead.status} onValueChange={(value) => onStatusChange(value)} disabled={isUpdating}>
+										<SelectTrigger className="w-[180px] text-sm">
+											<SelectValue placeholder="Select status" />
+										</SelectTrigger>
+
+										<SelectContent>
+											{STATUS_OPTIONS.filter((s) => s.value !== "all").map((s) => (
+												<SelectItem key={s.value} value={s.value}>
+													{s.label}
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+								</td>
+							</tr>
+
+							{/* Message Count */}
+							<tr>
+								<td className="px-4 py-3 font-semibold text-gray-500 uppercase bg-gray-50">Messages in Session</td>
+								<td className="px-4 py-3 text-gray-700">{lead.message_count}</td>
+							</tr>
+
+							{/* Delete */}
+							<tr>
+								<td className="px-4 py-3 font-semibold text-gray-500 uppercase bg-gray-50">Actions</td>
+								<td className="px-4 py-3">
+									<button
+										onClick={onDelete}
+										disabled={isDeleting}
+										className="flex cursor-pointer items-center gap-1.5 text-sm text-red-500 hover:text-red-700 disabled:opacity-50 transition-colors"
+									>
+										<Trash2 size={14} />
+										{isDeleting ? "Deleting..." : "Delete lead"}
+									</button>
+								</td>
+							</tr>
+						</tbody>
+					</table>
 				</div>
-			</td>
-		</tr>
+			</TableCell>
+		</TableRow>
 	);
 }
 
@@ -126,27 +149,51 @@ export default function LeadsTab() {
 	}
 
 	return (
-		<div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+		<div className="">
 			{/* Toolbar */}
-			<div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-6 py-4 border-b border-gray-100">
-				<div className="relative w-full sm:w-72">
-					<Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-					<input
-						type="text"
+			<div className="w-full mx-auto bg-gradient-to-r from-[#F4F4FF] to-[#FFF1F9] px-5 pb-7 rounded-2xl">
+				<h1>
+					<ShinyText text="Leads" className="text-4xl" color="#111111" shineColor="#878787ff" />
+				</h1>
+				<p className="text-gray-600 mt-1">
+					Visitor contact info and chat summaries auto-extracted from widget conversations
+				</p>
+			</div>
+
+			<div className="Table_header mt-10 flex justify-between items-center border-b border-[#F0F0F0] py-3 px-7 bg-[#FAFAFA] rounded-tr-[20px] rounded-tl-[20px]">
+				<InputGroup className="!shadow-[0px] bg-white w-96 h-10 border border-[#202224]/20">
+					<InputGroupInput
 						placeholder="Search by name, email, company..."
 						value={search}
 						onChange={(e) => handleSearchChange(e.target.value)}
-						className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-300"
+						className=""
 					/>
-				</div>
+					<InputGroupAddon>
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							width="24"
+							height="24"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							strokeWidth="2"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+						>
+							<circle cx="11" cy="11" r="8" />
+							<path d="m21 21-4.3-4.3" />
+						</svg>
+					</InputGroupAddon>
+				</InputGroup>
+
 				<div className="flex gap-2 flex-wrap">
 					{STATUS_OPTIONS.map((s) => (
 						<button
 							key={s.value}
 							onClick={() => handleStatusFilter(s.value)}
-							className={`px-3 py-1.5 text-xs font-medium rounded-full border transition-colors ${
+							className={`px-3 py-1.5 text-xs font-medium cursor-pointer rounded-full border transition-colors ${
 								statusFilter === s.value
-									? "bg-purple-600 text-white border-purple-600"
+									? "bg-[#3168E3] text-white border-[#3168E3]"
 									: "border-gray-200 text-gray-600 hover:bg-gray-50"
 							}`}
 						>
@@ -169,56 +216,46 @@ export default function LeadsTab() {
 				</div>
 			) : (
 				<>
-					<div className="overflow-x-auto">
-						<table className="w-full text-sm">
-							<thead>
-								<tr className="bg-gray-50 border-b border-gray-100">
-									<th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Name</th>
-									<th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Email</th>
-									<th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Phone</th>
-									<th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Country</th>
-									<th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Company</th>
-									<th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
-									<th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Date</th>
-									<th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase"></th>
-								</tr>
-							</thead>
-							<tbody>
+					<div className="TableSection relative px-7 mt-4">
+						<Table>
+							<TableHeader className="bg-white">
+								<TableRow className="hover:bg-transparent">
+									<TableHead className="font-bold">Name</TableHead>
+									<TableHead className="font-bold">Email</TableHead>
+									<TableHead className="font-bold">Phone</TableHead>
+									<TableHead className="font-bold">Country</TableHead>
+									<TableHead className="font-bold">Company</TableHead>
+									<TableHead className="font-bold">Status</TableHead>
+									<TableHead className="font-bold">Date</TableHead>
+									<TableHead className="font-bold"></TableHead>
+								</TableRow>
+							</TableHeader>
+							<TableBody>
 								{leads.map((lead) => {
 									const isExpanded = expandedId === lead.id;
 									return (
 										<Fragment key={lead.id}>
-											<tr
+											<TableRow
 												onClick={() => toggleExpand(lead.id)}
-												className="border-b border-gray-50 hover:bg-gray-50 cursor-pointer transition-colors"
+												className="text-[#3E3E3E] cursor-pointer transition-colors"
 											>
-												<td className="px-6 py-3 font-medium text-gray-800">
-													{lead.name || <span className="text-gray-400">—</span>}
-												</td>
-												<td className="px-6 py-3 text-gray-600">
-													{lead.email || <span className="text-gray-400">—</span>}
-												</td>
-												<td className="px-6 py-3 text-gray-600">
-													{lead.phone || <span className="text-gray-400">—</span>}
-												</td>
-												<td className="px-6 py-3 text-gray-600">
-													{lead.country || <span className="text-gray-400">—</span>}
-												</td>
-												<td className="px-6 py-3 text-gray-600">
-													{lead.company || <span className="text-gray-400">—</span>}
-												</td>
-												<td className="px-6 py-3">
+												<TableCell className="py-4.5">{lead.name || <span>—</span>}</TableCell>
+												<TableCell className="py-4.5">{lead.email || <span>—</span>}</TableCell>
+												<TableCell className="py-4.5">{lead.phone || <span>—</span>}</TableCell>
+												<TableCell className="py-4.5">{lead.country || <span>—</span>}</TableCell>
+												<TableCell className="py-4.5">{lead.company || <span>—</span>}</TableCell>
+												<TableCell className="py-4.5">
 													<span
 														className={`px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${STATUS_COLORS[lead.status] || "bg-gray-100 text-gray-600"}`}
 													>
 														{lead.status}
 													</span>
-												</td>
-												<td className="px-6 py-3 text-gray-500 whitespace-nowrap">{formatDate(lead.created_at)}</td>
-												<td className="px-6 py-3 text-gray-400">
+												</TableCell>
+												<TableCell className="py-4.5">{formatDate(lead.created_at)}</TableCell>
+												<TableCell className="py-4.5">
 													{isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-												</td>
-											</tr>
+												</TableCell>
+											</TableRow>
 											{isExpanded && (
 												<ExpandedRow
 													lead={lead}
@@ -234,13 +271,13 @@ export default function LeadsTab() {
 										</Fragment>
 									);
 								})}
-							</tbody>
-						</table>
+							</TableBody>
+						</Table>
 					</div>
 
 					{/* Plan limit note */}
 					{meta && (
-						<div className="px-6 py-3 border-t border-gray-100">
+						<div className="px-6 py-10 border-t border-gray-100 text-center">
 							<p className="text-xs text-gray-400">
 								Showing {leads.length} most recent lead{leads.length !== 1 ? "s" : ""} · Upgrade your plan to see more
 							</p>

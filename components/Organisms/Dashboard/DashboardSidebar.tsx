@@ -123,7 +123,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 			>
 				{/* Logo + Collapse toggle */}
 				{/* Logo + Collapse toggle */}
-				<div className="flex items-center px-4 pt-2 justify-end absolute top-1/2 left-[50%] -translate-x-1/2 -translate-y-1/2 md:relative md:top-[45%] md:left-[30px] md:translate-x-0 md:translate-y-0">
+				<div className="flex items-center px-4 pt-2 justify-end absolute top-1/2 left-[50%] -translate-x-1/2 -translate-y-1/2 md:relative md:top-[76%] md:-left-0 md:translate-x-0 md:translate-y-0">
 					<button
 						onClick={() => {
 							if (window.innerWidth < 768) {
