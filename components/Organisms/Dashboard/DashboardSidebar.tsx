@@ -14,6 +14,7 @@ import {
 	LogOut as LogOutIcon,
 	MessageSquareText,
 	SlidersHorizontal,
+	Users,
 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
@@ -24,6 +25,7 @@ const navItems = [
 	{ label: "Overview", href: "/dashboard", icon: <House size={20} strokeWidth={1} /> },
 	{ label: "Data Sources", href: "/dashboard/data-sources", icon: <Database size={20} strokeWidth={1} /> },
 	{ label: "Chat History", href: "/dashboard/chat-history", icon: <MessageSquareText size={20} strokeWidth={1} /> },
+	{ label: "Leads", href: "/dashboard/leads", icon: <Users size={20} strokeWidth={1} /> },
 	{ label: "Customize Widget", href: "/dashboard/customize", icon: <SlidersHorizontal size={20} strokeWidth={1} /> },
 	{ label: "Embed Code", href: "/dashboard/embed", icon: <SquareCode size={20} strokeWidth={1} /> },
 ];
