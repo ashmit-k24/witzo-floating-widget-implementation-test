@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { useLeads, useUpdateLeadStatus, useDeleteLead, type Lead } from "@/providers/leads";
 import { Search, Trash2, ChevronDown, ChevronUp, Users } from "lucide-react";
 
@@ -84,6 +84,7 @@ export default function LeadsTab() {
 	const [debouncedSearch, setDebouncedSearch] = useState("");
 	const [statusFilter, setStatusFilter] = useState("all");
 	const [expandedId, setExpandedId] = useState<string | null>(null);
+	const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	const { data, isLoading, error } = useLeads({
 		status: statusFilter,
@@ -98,8 +99,8 @@ export default function LeadsTab() {
 
 	const handleSearchChange = (value: string) => {
 		setSearch(value);
-		clearTimeout((window as any)._leadSearchTimeout);
-		(window as any)._leadSearchTimeout = setTimeout(() => {
+		if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+		searchTimeoutRef.current = setTimeout(() => {
 			setDebouncedSearch(value);
 		}, 400);
 	};
