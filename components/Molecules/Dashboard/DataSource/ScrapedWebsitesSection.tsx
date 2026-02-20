@@ -38,7 +38,7 @@ export default function ScrapedWebsitesSection({
 	}
 
 	return (
-		<div className="rounded-2xl border border-blue-100 bg-white p-4 shadow-sm">
+		<div className="rounded-2xl border border-blue-100 bg-white p-4">
 			<div className="mb-3 flex items-center justify-between gap-3">
 				<div className="flex items-center gap-2">
 					<h2 className="text-base font-semibold text-gray-900">Scraped Websites ({websites.length})</h2>
@@ -60,14 +60,14 @@ export default function ScrapedWebsitesSection({
 					<AccordionItem
 						key={website.rootUrl}
 						value={website.rootUrl}
-						className="!mt-0 !rounded-xl !bg-blue-50 !px-4 !py-3 !shadow-none hover:!shadow-none"
+						className="!mt-0 !rounded-xl !bg-blue-50 !px-4 !py-2 !shadow-none hover:!shadow-none"
 					>
-						<AccordionTrigger className="!text-base !text-gray-900">
+						<AccordionTrigger className="!text-base !text-gray-900 [&_div:nth-child(2)]:!shadow-none [&_div:nth-child(2)]:!bg-transparent">
 							<div className="w-full pr-2">
 								<div className="flex items-center justify-between gap-3">
-									<div className="flex min-w-0 items-center gap-2">
-										<Globe className="h-4 w-4 flex-shrink-0 text-blue-600" />
-										<span className="truncate text-sm font-medium">{website.rootUrl}</span>
+									<div className="flex min-w-0 items-center gap-3">
+										<Globe className="h-5 w-5 flex-shrink-0 text-blue-600" strokeWidth={1.5} />
+										<span className="truncate text-base font-normal">{website.rootUrl}</span>
 									</div>
 									<span className="shrink-0 rounded-full bg-white px-2 py-1 text-xs text-gray-600">
 										{website.pages?.length || 0} pages
@@ -100,8 +100,8 @@ export default function ScrapedWebsitesSection({
 											className="rounded-lg border border-blue-100 bg-white p-3 flex items-start justify-between gap-3"
 										>
 											<div className="min-w-0">
-												<p className="truncate text-sm font-medium text-gray-900">{page.title || "Untitled page"}</p>
-												<p className="mt-1 truncate text-xs text-gray-600">{page.url}</p>
+												<p className="truncate text-[15px] text-gray-900">{page.title || "Untitled page"}</p>
+												<p className="!mb-0 truncate text-sm ">{page.url}</p>
 											</div>
 											<Button
 												variant="ghost"

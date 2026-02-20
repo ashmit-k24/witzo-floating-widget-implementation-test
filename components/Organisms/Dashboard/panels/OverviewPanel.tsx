@@ -107,7 +107,7 @@ export default function OverviewPanel() {
 						</div>
 
 						{widget ? (
-							<div className="rounded-md border border-gray-200 bg-white/50 backdrop-blur-sm px-3 py-2 min-w-[320px]">
+							<div className="rounded-md border border-gray-200 bg-white/50 backdrop-blur-sm px-3 py-2">
 								<div className="flex items-center justify-between gap-3">
 									<p className="text-sm !mb-0 font-bold text-gray-900 truncate">{widget.widgetName}</p>
 									<div className="flex items-center gap-1.5">
@@ -131,31 +131,52 @@ export default function OverviewPanel() {
 						title="Knowledge Pages"
 						value={knowledgeBase.totalPages}
 						description="Total scraped pages available for answers"
-						icon={<Database className="h-[40px] p-1 w-[40px] text-[#8280FF]" />}
+						icon={<Database className="h-[40px] p-1 w-[40px] text-[#8280FF]" strokeWidth={1.5} />}
 						accentClass="bg-[#8280FF]/21"
 					/>
 					<MetricCard
 						title="Messages"
 						value={widgetStats.totalMessages}
 						description="Total chat messages sent"
-						icon={<MessageCircle className="h-[40px] p-1 w-[40px] text-green-600" />}
+						icon={<MessageCircle className="h-[40px] p-1 w-[40px] text-green-600" strokeWidth={1.5} />}
 						accentClass="bg-[#4AD991]/21"
 					/>
 					<MetricCard
 						title="Unique Visitors"
 						value={widgetStats.uniqueVisitors}
 						description="Distinct visitor IPs"
-						icon={<Users className="h-[40px] p-1 w-[40px] text-[#3F90FF]" />}
+						icon={<Users className="h-[40px] p-1 w-[40px] text-[#3F90FF]" strokeWidth={1.5} />}
 						accentClass="bg-[#3F90FF]/21"
 					/>
 					<MetricCard
 						title="Engagement Rate"
 						value={`${widgetStats.engagementRate}%`}
 						description="Messages per view"
-						icon={<Activity className="h-[40px] p-1 w-[40px] text-amber-600" />}
+						icon={<Activity className="h-[40px] p-1 w-[40px] text-amber-600" strokeWidth={1.5} />}
 						accentClass="bg-[#FEC53D]/21"
 					/>
 				</div>
+
+				{widget && widget.embedScriptUrl ? (
+					<div className="mx-auto  grid grid-cols-1 gap-4 mt-5">
+						{widget.embedScriptUrl ? (
+							<div className="rounded-2xl border border-gray-200 bg-white backdrop-blur-sm p-6 ">
+								<div className="flex items-center justify-between gap-2">
+									<p className="text-base font-medium text-[#202224] !mb-0">Embed Script URL</p>
+									<button
+										type="button"
+										onClick={() => copyToClipboard(widget.embedScriptUrl || "", "Embed Script URL")}
+										className="inline-flex items-center bg-black text-white py-2 px-3 rounded-[5px] gap-2 cursor-pointer text-xs"
+									>
+										<Copy className="h-4 w-4" />
+										Copy
+									</button>
+								</div>
+								<p className="text-xs text-blue-700 mt-2 truncate !mb-0">{widget.embedScriptUrl}</p>
+							</div>
+						) : null}
+					</div>
+				) : null}
 			</div>
 
 			<div className="mt-10">
@@ -164,21 +185,21 @@ export default function OverviewPanel() {
 						title="Avg Session Duration"
 						value={`${sessionInsights.avgSessionDurationMinutes} min`}
 						description="Average session lifetime"
-						icon={<Clock3 className="h-[40px] p-1 w-[40px] text-indigo-600" />}
+						icon={<Clock3 className="h-[40px] p-1 w-[40px] text-indigo-600" strokeWidth={1.5} />}
 						accentClass="bg-indigo-50"
 					/>
 					<MetricCard
 						title="Bounce Rate"
 						value={`${sessionInsights.bounceRate}%`}
 						description={`${sessionInsights.bounceSessions} bounce sessions`}
-						icon={<Zap className="h-[40px] p-1 w-[40px] text-rose-600" />}
+						icon={<Zap className="h-[40px] p-1 w-[40px] text-rose-600" strokeWidth={1.5} />}
 						accentClass="bg-rose-50"
 					/>
 					<MetricCard
 						title="Active Days (7d)"
 						value={sessionInsights.activeDaysLast7}
 						description="Days with activity in last 7 days"
-						icon={<BarChart3 className="h-[40px] p-1 w-[40px] text-cyan-600" />}
+						icon={<BarChart3 className="h-[40px] p-1 w-[40px] text-cyan-600" strokeWidth={1.5} />}
 						accentClass="bg-cyan-50"
 					/>
 				</div>
@@ -241,27 +262,6 @@ export default function OverviewPanel() {
 						</div>
 					</div>
 				</div>
-
-				{widget && widget.embedScriptUrl ? (
-					<div className="mx-auto grid grid-cols-1 gap-4 mt-5">
-						{widget.embedScriptUrl ? (
-							<div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-								<div className="flex items-center justify-between gap-2">
-									<p className="text-sm font-semibold text-[#202224] !mb-0">Embed Script URL</p>
-									<button
-										type="button"
-										onClick={() => copyToClipboard(widget.embedScriptUrl || "", "Embed Script URL")}
-										className="inline-flex items-center gap-1 text-xs text-blue-700 hover:text-blue-900"
-									>
-										<Copy className="h-4 w-4" />
-										Copy
-									</button>
-								</div>
-								<p className="text-xs text-[#202224]/80 mt-2 truncate !mb-0">{widget.embedScriptUrl}</p>
-							</div>
-						) : null}
-					</div>
-				) : null}
 			</div>
 		</div>
 	);

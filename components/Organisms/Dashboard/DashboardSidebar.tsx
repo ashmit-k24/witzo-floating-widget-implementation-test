@@ -52,7 +52,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 			{isOpen && <div className="fixed inset-0 bg-black/50 z-40 md:hidden" onClick={onClose} />}
 
 			{/* Desktop Full-width Header */}
-			<header className="hidden md:flex items-center fixed top-0 left-0 h-16 bg-white border-b w-full border-gray-200 z-[60] justify-between px-6 transition-all duration-300">
+			<header className="hidden md:flex items-center fixed top-0 left-0 h-16 bg-white border-b w-full border-gray-200 z-[40] justify-between px-6 transition-all duration-300">
 				<div className="flex items-center gap-8">
 					<Image src={IMAGE_URLS.WITZO_BLACK_EYES} alt="Witzo" width={42} height={42} />
 					{user && (
@@ -110,9 +110,9 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 			{/* Sidebar */}
 			<aside
 				className={cn(
-					"fixed md:relative z-50 h-full bg-white border-r border-gray-200 flex flex-col transition-all duration-300",
+					"fixed md:relative z-[30] h-full bg-white border-r border-gray-200 flex flex-col transition-all duration-300",
 					// Mobile: slide in/out
-					"md:translate-x-0 md:mt-16 md:h-[calc(100%-64px)]",
+					"md:translate-x-0 md:mt-6.5 md:h-[calc(100%-64px)]",
 					isOpen ? "translate-x-0" : "-translate-x-full",
 					// Desktop: collapsed or expanded
 					isCollapsed ? "md:w-[68px]" : "md:w-[260px]",
@@ -130,9 +130,13 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 								setIsCollapsed(!isCollapsed);
 							}
 						}}
-						className="p-1 cursor-pointer rounded-full bg-[#3168E4] text-white transition-colors"
+						className="p-1 cursor-pointer rounded-full border border-blue-800 bg-white text-blue-800 transition-colors"
 					>
-						{isCollapsed ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
+						{isCollapsed ? (
+							<ChevronRight className="h-5 w-5" strokeWidth={2.5} />
+						) : (
+							<ChevronLeft className="h-5 w-5" strokeWidth={2.5} />
+						)}
 					</button>
 				</div>
 

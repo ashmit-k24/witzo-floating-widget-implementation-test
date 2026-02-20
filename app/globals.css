@@ -808,3 +808,22 @@ h1 {
 	display: inline !important;
 	vertical-align: baseline;
 }
+
+.message_box {
+	height: 78vh;
+	overflow-x: hidden;
+	overflow-y: scroll;
+}
+.message_box::-webkit-scrollbar {
+	width: 7px;
+}
+
+.message_box::-webkit-scrollbar-track {
+	background: #ffffff;
+	border-radius: 10px;
+}
+
+.message_box::-webkit-scrollbar-thumb {
+	background: #e5e5e5;
+	border-radius: 10px;
+}
