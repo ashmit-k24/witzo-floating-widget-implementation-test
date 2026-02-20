@@ -1,7 +1,7 @@
 "use client";
 
 import UploadDropzone from "@/components/Atoms/UploadDropzone/UploadDropzone";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import ScrapedWebsitesSection from "@/components/Molecules/Dashboard/DataSource/ScrapedWebsitesSection";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -12,10 +12,10 @@ import {
 	useScrapeWebsite,
 	useUploadDocuments,
 } from "@/providers/webScraper";
-import { CheckCircle2, FileText, Globe, Loader2, Trash2, Upload, X } from "lucide-react";
+import { CheckCircle2, FileText, Loader2, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-
+import ShinyText from "@/components/ShinyText";
 interface Step1DataCollectionProps {
 	onNext?: () => void;
 	mode?: "wizard" | "standalone";
@@ -254,213 +254,132 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 
 	return (
 		<div className="w-full  min-h-full flex flex-col gap-6  ">
-			{/* Web Scraper Section */}
+			<div className="w-full mx-auto bg-gradient-to-r from-[#F4F4FF] to-[#FFF1F9] px-5 pb-7 rounded-2xl">
+				<h1>
+					<ShinyText text="Data Sources" className="text-4xl" color="#111111" shineColor="#878787ff" />
+				</h1>
+				<p className="text-gray-600 mt-1">Manage your scraped websites and uploaded documents</p>
 
-			<form onSubmit={handleScrape} className=" flex items-end w-full gap-2 justify-between">
-				<div className="w-full">
-					<div className="space-y-2">
-						<label htmlFor="scrape-url" className="text-[16px] font-medium leading-6 mb-2 inline-block">
-							Your website
-						</label>
-						<div className="relative">
-							<Input
-								id="scrape-url"
-								type="url"
-								variant="auth"
-								placeholder="www.yourwebsite.com"
-								value={url}
-								onChange={(e) => setUrl(e.target.value)}
-								disabled={isPending || isUrlLocked}
-								className="h-12 bg-white"
-							/>
+				<form onSubmit={handleScrape} className=" flex items-end w-full gap-2 justify-between">
+					<div className="w-full">
+						<div className="space-y-2">
+							<label htmlFor="scrape-url" className="text-[16px] font-medium leading-6 mb-2 inline-block">
+								Your website
+							</label>
+							<div className="relative">
+								<Input
+									id="scrape-url"
+									type="url"
+									variant="auth"
+									placeholder="www.yourwebsite.com"
+									value={url}
+									onChange={(e) => setUrl(e.target.value)}
+									disabled={isPending || isUrlLocked}
+									className="h-12 bg-white shadow-[0px] !pl-6 rounded-[10px] !ml-0 border border-black/30 focus:shadow-[0px]"
+								/>
+							</div>
 						</div>
 					</div>
-				</div>
 
-				<div>
-					<Button
-						type="submit"
-						disabled={isPending || isUrlLocked}
-						className={`h-12 ${isUrlLocked ? "bg-green-600 hover:bg-green-600" : ""}`}
-					>
-						{isScraping ? (
-							<>
-								<Loader2 className="mr-2 h-5 w-5 animate-spin" />
-								Scraping Website...
-							</>
-						) : isUrlLocked ? (
-							<span className="text-white">Training Done</span>
-						) : (
-							<>Train your Agent</>
-						)}
-					</Button>
-				</div>
-			</form>
-
-			{/* Document Upload Section */}
-			<div>
-				<label htmlFor="upload-documents" className="text-[16px] font-medium leading-6 mb-2 inline-block">
-					Upload Documents
-				</label>
-				<UploadDropzone
-					label="Upload Documents"
-					helperText="Drag and drop your files here or upload files."
-					disabled={isPending}
-					multiple
-					onFilesSelected={handleFilesSelected}
-				/>
-
-				<input
-					ref={fileInputRef}
-					type="file"
-					multiple
-					onChange={handleFileSelect}
-					className="hidden"
-					disabled={isPending}
-				/>
-
-				<div className="flex items-center justify-between py-5">
-					<p className="text-sm text-gray-600">
-						{selectedFiles.length > 0 ? `${selectedFiles.length} file(s) selected` : "No files selected"}
-					</p>
-					<Button onClick={handleUploadDocuments} disabled={isPending || selectedFiles.length === 0} className="h-12">
-						{isUploading ? (
-							<>
-								<Loader2 className="mr-2 h-5 w-5 animate-spin" />
-								Training...
-							</>
-						) : (
-							<>
-								<Upload className="mr-2 h-5 w-5" />
-								Train Documents
-							</>
-						)}
-					</Button>
-				</div>
-
-				{selectedFiles.length > 0 && (
-					<div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-						<p className="text-sm font-medium text-gray-700 mb-3">Selected Files ({selectedFiles.length}):</p>
-						<div className="space-y-2 max-h-60 overflow-y-auto">
-							{selectedFiles.map((file, index) => (
-								<div
-									key={index}
-									className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-200"
-								>
-									<div className="flex items-center gap-3 flex-1 min-w-0">
-										<FileText className="h-4 w-4 text-gray-500 flex-shrink-0" />
-										<span className="text-sm text-gray-700 truncate">{file.name}</span>
-										<span className="text-xs text-gray-500 flex-shrink-0">({(file.size / 1024).toFixed(1)} KB)</span>
-									</div>
-									<button
-										onClick={() => handleRemoveFile(index)}
-										className="ml-2 p-1 hover:bg-gray-100 rounded transition-colors flex-shrink-0"
-										disabled={isPending}
-									>
-										<X className="h-4 w-4 text-gray-500" />
-									</button>
-								</div>
-							))}
-						</div>
-					</div>
-				)}
-			</div>
-
-			{/* Data Source List */}
-			{sortedWebsites.length > 0 && (
-				<div className="rounded-2xl border border-blue-100 bg-white p-4 shadow-sm">
-					<div className="mb-3 flex items-center justify-between gap-3">
-						<div className="flex items-center gap-2">
-							<CheckCircle2 className="h-4 w-4 text-blue-600" />
-							<h2 className="text-base font-semibold text-gray-900">Scraped Websites ({sortedWebsites.length})</h2>
-						</div>
+					<div>
 						<Button
-							variant="outline"
-							size="sm"
-							onClick={handleDeleteAllData}
-							disabled={isPending}
-							className="text-red-600 border-red-200 hover:bg-red-50"
+							type="submit"
+							disabled={isPending || isUrlLocked}
+							className={`h-12 ${isUrlLocked ? "bg-green-600 hover:bg-green-600" : ""}`}
 						>
-							<Trash2 className="h-4 w-4 mr-1" />
-							Delete All
+							{isScraping ? (
+								<>
+									<Loader2 className="mr-2 h-5 w-5 animate-spin" />
+									Scraping Website...
+								</>
+							) : isUrlLocked ? (
+								<span className="text-white">Training Done</span>
+							) : (
+								<>Train your Agent</>
+							)}
+						</Button>
+					</div>
+				</form>
+
+				{/* Document Upload Section */}
+				<div className="mt-3">
+					<label htmlFor="upload-documents" className="text-[16px] font-medium leading-6 mb-2 inline-block">
+						Upload Documents
+					</label>
+					<UploadDropzone
+						label="Upload Documents"
+						helperText="Drag and drop your files here or upload files."
+						disabled={isPending}
+						multiple
+						onFilesSelected={handleFilesSelected}
+					/>
+
+					<input
+						ref={fileInputRef}
+						type="file"
+						multiple
+						onChange={handleFileSelect}
+						className="hidden"
+						disabled={isPending}
+					/>
+
+					<div className="flex items-center justify-between py-5">
+						<p className="text-sm text-gray-600">
+							{selectedFiles.length > 0 ? `${selectedFiles.length} file(s) selected` : "No files selected"}
+						</p>
+						<Button onClick={handleUploadDocuments} disabled={isPending || selectedFiles.length === 0} className="h-12">
+							{isUploading ? (
+								<>
+									<Loader2 className="mr-2 h-5 w-5 animate-spin" />
+									Training...
+								</>
+							) : (
+								<>
+									<Upload className="mr-2 h-5 w-5" />
+									Train Documents
+								</>
+							)}
 						</Button>
 					</div>
 
-					<Accordion type="multiple" className="space-y-2">
-						{sortedWebsites.map((website) => (
-							<AccordionItem
-								key={website.rootUrl}
-								value={website.rootUrl}
-								className="!mt-0 !rounded-xl !bg-blue-50 !px-4 !py-3 !shadow-none hover:!shadow-none"
-							>
-								<AccordionTrigger className="!text-base !text-gray-900">
-									<div className="w-full pr-2">
-										<div className="flex items-center justify-between gap-3">
-											<div className="flex min-w-0 items-center gap-2">
-												<Globe className="h-4 w-4 flex-shrink-0 text-blue-600" />
-												<span className="truncate text-sm font-medium">{website.rootUrl}</span>
-											</div>
-											<span className="shrink-0 rounded-full bg-white px-2 py-1 text-xs text-gray-600">
-												{website.pages?.length || 0} pages
-											</span>
+					{selectedFiles.length > 0 && (
+						<div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+							<p className="text-sm font-medium text-gray-700 mb-3">Selected Files ({selectedFiles.length}):</p>
+							<div className="space-y-2 max-h-60 overflow-y-auto">
+								{selectedFiles.map((file, index) => (
+									<div
+										key={index}
+										className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-200"
+									>
+										<div className="flex items-center gap-3 flex-1 min-w-0">
+											<FileText className="h-4 w-4 text-gray-500 flex-shrink-0" />
+											<span className="text-sm text-gray-700 truncate">{file.name}</span>
+											<span className="text-xs text-gray-500 flex-shrink-0">({(file.size / 1024).toFixed(1)} KB)</span>
 										</div>
-									</div>
-								</AccordionTrigger>
-								<AccordionContent>
-									<div className="mb-3 flex justify-end">
-										<Button
-											variant="ghost"
-											size="sm"
-											onClick={() => handleDeleteWebsite(website.rootUrl)}
+										<button
+											onClick={() => handleRemoveFile(index)}
+											className="ml-2 p-1 hover:bg-gray-100 rounded transition-colors flex-shrink-0"
 											disabled={isPending}
-											className="text-red-600 hover:bg-red-50"
 										>
-											{deletingWebsiteUrl === website.rootUrl ? (
-												<Loader2 className="h-4 w-4 animate-spin" />
-											) : (
-												<Trash2 className="h-4 w-4" />
-											)}
-											<span className="ml-1">Delete Website</span>
-										</Button>
+											<X className="h-4 w-4 text-gray-500" />
+										</button>
 									</div>
-									<div className="space-y-2">
-										{website.pages?.length ? (
-											website.pages.map((page) => (
-												<div
-													key={page.url}
-													className="rounded-lg border border-blue-100 bg-white p-3 flex items-start justify-between gap-3"
-												>
-													<div className="min-w-0">
-														<p className="truncate text-sm font-medium text-gray-900">
-															{page.title || "Untitled page"}
-														</p>
-														<p className="mt-1 truncate text-xs text-gray-600">{page.url}</p>
-													</div>
-													<Button
-														variant="ghost"
-														size="sm"
-														onClick={() => handleDeletePage(page.url)}
-														disabled={isPending}
-														className="text-red-600 hover:bg-red-50"
-													>
-														{deletingPageUrl === page.url ? (
-															<Loader2 className="h-4 w-4 animate-spin" />
-														) : (
-															<Trash2 className="h-4 w-4" />
-														)}
-													</Button>
-												</div>
-											))
-										) : (
-											<p className="text-sm text-gray-500">No pages found for this website.</p>
-										)}
-									</div>
-								</AccordionContent>
-							</AccordionItem>
-						))}
-					</Accordion>
+								))}
+							</div>
+						</div>
+					)}
 				</div>
-			)}
+			</div>
+
+			<ScrapedWebsitesSection
+				websites={sortedWebsites}
+				isPending={isPending}
+				deletingWebsiteUrl={deletingWebsiteUrl}
+				deletingPageUrl={deletingPageUrl}
+				onDeleteAll={handleDeleteAllData}
+				onDeleteWebsite={handleDeleteWebsite}
+				onDeletePage={handleDeletePage}
+			/>
 
 			{sortedDocuments.length > 0 && (
 				<div className="rounded-2xl border border-green-100 bg-white p-4 shadow-sm">

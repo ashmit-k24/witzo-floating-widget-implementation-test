@@ -5,18 +5,27 @@ import Link from "next/link";
 import { useAuth } from "@/providers/AuthProvider";
 import { useUsage } from "@/providers/usage";
 import { cn } from "@/lib/utils";
-import { ChevronLeft, ChevronRight, LogOut as LogOutIcon } from "lucide-react";
+import {
+	ChevronLeft,
+	ChevronRight,
+	Database,
+	SquareCode,
+	House,
+	LogOut as LogOutIcon,
+	MessageSquareText,
+	SlidersHorizontal,
+} from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { getUsernameFromEmail } from "@/utils/getUsernameFromEmail";
 
 const navItems = [
-	{ label: "Overview", href: "/dashboard", icon: IMAGE_URLS.DASHBOARD_ICON },
-	{ label: "Data Sources", href: "/dashboard/data-sources", icon: IMAGE_URLS.SESSIONS_ICON },
-	{ label: "Chat History", href: "/dashboard/chat-history", icon: IMAGE_URLS.SESSIONS_ICON },
-	{ label: "Customize Widget", href: "/dashboard/customize", icon: IMAGE_URLS.CUSTOM_WIDGET_ICON },
-	{ label: "Embed Code", href: "/dashboard/embed", icon: IMAGE_URLS.EMBED_CODE_ICON },
+	{ label: "Overview", href: "/dashboard", icon: <House size={20} strokeWidth={1} /> },
+	{ label: "Data Sources", href: "/dashboard/data-sources", icon: <Database size={20} strokeWidth={1} /> },
+	{ label: "Chat History", href: "/dashboard/chat-history", icon: <MessageSquareText size={20} strokeWidth={1} /> },
+	{ label: "Customize Widget", href: "/dashboard/customize", icon: <SlidersHorizontal size={20} strokeWidth={1} /> },
+	{ label: "Embed Code", href: "/dashboard/embed", icon: <SquareCode size={20} strokeWidth={1} /> },
 ];
 
 interface DashboardSidebarProps {
@@ -112,7 +121,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 			>
 				{/* Logo + Collapse toggle */}
 				{/* Logo + Collapse toggle */}
-				<div className="flex items-center px-4 pt-2 justify-end">
+				<div className="flex items-center px-4 pt-2 justify-end absolute top-1/2 left-[50%] -translate-x-1/2 -translate-y-1/2 md:relative md:top-[45%] md:left-[30px] md:translate-x-0 md:translate-y-0">
 					<button
 						onClick={() => {
 							if (window.innerWidth < 768) {
@@ -121,7 +130,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 								setIsCollapsed(!isCollapsed);
 							}
 						}}
-						className="p-1.5 cursor-pointer rounded-lg hover:bg-gray-100 text-gray-500 transition-colors"
+						className="p-1 cursor-pointer rounded-full bg-[#3168E4] text-white transition-colors"
 					>
 						{isCollapsed ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
 					</button>
@@ -130,7 +139,6 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 				{/* Navigation */}
 				<nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
 					{navItems.map((item) => {
-						const Icon = item.icon;
 						const active = isActive(item.href);
 
 						return (
@@ -141,17 +149,23 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 									if (window.innerWidth < 768) onClose();
 								}}
 								className={cn(
-									"flex items-center gap-3 px-3 py-2.5 rounded-lg text-[16px]  font-regular transition-colors",
-									active ? "bg-[#F9F0FF] border border-[#E1BCF9]" : "text-black hover:bg-gray-50 hover:text-gray-900",
+									"relative flex items-center gap-4 px-3 py-3 rounded-lg text-[14px]  font-regular transition-colors before:absolute before:left-[-12px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-12 before:rounded-r-md before:transition-colors",
+									active
+										? "bg-[#3168e3] text-white before:bg-[#3168E4]"
+										: "text-black hover:bg-[#3168e3] hover:text-white before:bg-transparent",
 								)}
 							>
-								<Image
-									src={Icon}
-									alt={item.label}
-									width={20}
-									className={`transition-all duration-300 ${active ? "" : "grayscale-100 brightness-0"}`}
-									height={20}
-								/>
+								{typeof item.icon === "string" ? (
+									<Image
+										src={item.icon}
+										alt={item.label}
+										width={16}
+										className={`transition-all  duration-300 ${active ? "" : "grayscale-100 brightness-0"}`}
+										height={16}
+									/>
+								) : (
+									item.icon
+								)}
 								{!isCollapsed && <span>{item.label}</span>}
 							</Link>
 						);
