@@ -31,6 +31,12 @@ export interface OverviewAnalyticsData {
 		bounceRate: number;
 		activeDaysLast7: number;
 	};
+	ratings: {
+		totalRatings: number;
+		thumbsUp: number;
+		thumbsDown: number;
+		positiveRate: number;
+	};
 	activityLast7Days: Array<{
 		date: string;
 		totalEvents: number;
