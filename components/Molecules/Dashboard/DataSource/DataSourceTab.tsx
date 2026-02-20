@@ -1,6 +1,5 @@
 "use client";
 
-import UploadDropzone from "@/components/Atoms/UploadDropzone/UploadDropzone";
 import ScrapedWebsitesSection from "@/components/Molecules/Dashboard/DataSource/ScrapedWebsitesSection";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +23,7 @@ import { CheckCircle2, FileText, Loader2, Trash2, Upload, X } from "lucide-react
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import ShinyText from "@/components/ShinyText";
+import UploadDropzone2 from "@/components/Atoms/UploadDropzone/UploadDropzone2";
 interface Step1DataCollectionProps {
 	onNext?: () => void;
 	mode?: "wizard" | "standalone";
@@ -369,7 +369,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 
 				<form onSubmit={handleScrape} className=" flex items-end w-full gap-2 justify-between">
 					<div className="w-full">
-						<div className="space-y-2">
+						<div className="space-y-2 mt-3">
 							<label htmlFor="scrape-url" className="text-[16px] font-medium leading-6 mb-2 inline-block">
 								Your website
 							</label>
@@ -427,7 +427,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 					<label htmlFor="upload-documents" className="text-[16px] font-medium leading-6 mb-2 inline-block">
 						Upload Documents
 					</label>
-					<UploadDropzone
+					<UploadDropzone2
 						label="Upload Documents"
 						helperText="Drag and drop your files here or upload files."
 						disabled={isPending}
@@ -444,7 +444,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 						disabled={isPending}
 					/>
 
-					<div className="flex items-center justify-between py-5">
+					<div className="flex items-center justify-between pt-5">
 						<p className="text-sm text-gray-600">
 							{selectedFiles.length > 0 ? `${selectedFiles.length} file(s) selected` : "No files selected"}
 						</p>
