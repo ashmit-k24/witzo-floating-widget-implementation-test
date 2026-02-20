@@ -203,6 +203,8 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 											onChange={(e) => {
 												const value = e.target.value;
 												if (value.startsWith("data:")) {
+													toast.warning("Data URLs are not allowed. Please use a valid HTTPS image URL.");
+													return;
 												}
 												handleConfigChange("bubbleIcon", value);
 											}}
@@ -353,13 +355,8 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 									(config.bubbleIcon.startsWith("http://") ||
 										config.bubbleIcon.startsWith("https://") ||
 										config.bubbleIcon.startsWith("data:")) ? (
-										<Image
-											src={config.bubbleIcon}
-											alt="Bubble Icon"
-											width={32}
-											height={32}
-											className="object-contain"
-										/>
+										// eslint-disable-next-line @next/next/no-img-element
+										<img src={config.bubbleIcon} alt="Bubble Icon" width={32} height={32} className="object-contain" />
 									) : (
 										<span className="text-2xl">{config.bubbleIcon}</span>
 									)}

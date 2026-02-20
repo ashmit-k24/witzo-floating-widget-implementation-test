@@ -200,9 +200,16 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 										<Input
 											id="bubbleIcon"
 											value={config.bubbleIcon}
-											onChange={(e) => handleConfigChange("bubbleIcon", e.target.value)}
-											className="mt-1 text-2xl"
-											maxLength={2}
+											onChange={(e) => {
+												const value = e.target.value;
+												if (value.startsWith("data:")) {
+													toast.warning("Data URLs are not allowed. Please use a valid HTTPS image URL.");
+													return;
+												}
+												handleConfigChange("bubbleIcon", value);
+											}}
+											className="mt-1 border border-black/30 h-10"
+											placeholder="https://example.com/icon.png or 💬"
 										/>
 									</div>
 								</div>
@@ -348,7 +355,15 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 										backgroundColor: config.primaryColor,
 									}}
 								>
-									<span className="text-2xl">{config.bubbleIcon}</span>
+									{config.bubbleIcon &&
+									(config.bubbleIcon.startsWith("http://") ||
+										config.bubbleIcon.startsWith("https://") ||
+										config.bubbleIcon.startsWith("data:")) ? (
+										// eslint-disable-next-line @next/next/no-img-element
+										<img src={config.bubbleIcon} alt="Bubble Icon" width={32} height={32} className="object-contain" />
+									) : (
+										<span className="text-2xl">{config.bubbleIcon}</span>
+									)}
 								</div>
 
 								{/* Chat Window */}
