@@ -107,7 +107,9 @@ async function scrapeWebsite(url: string): Promise<ScrapeWebsiteResponse> {
  */
 async function fetchSources(): Promise<SourcesData> {
 	try {
-		const response = await frontendAxios.get<any>("/scraper/sources");
+		const response = await frontendAxios.get<any>("/scraper/sources", {
+			params: { _t: Date.now() },
+		});
 
 		if (response.status !== 200) {
 			throw new Error(response.data?.error || response.data?.message || "Failed to fetch sources");
@@ -267,7 +269,16 @@ export function useDeleteAllSources() {
 	return useMutation({
 		mutationFn: deleteAllSources,
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["sources"] });
+			queryClient.setQueryData(["sources"], {
+				websites: [],
+				documents: [],
+				summary: {
+					totalWebsites: 0,
+					totalPages: 0,
+					totalChunks: 0,
+					totalDocuments: 0,
+				},
+			});
 		},
 		onError: (error: Error) => {
 			console.error("Delete all sources error:", error);

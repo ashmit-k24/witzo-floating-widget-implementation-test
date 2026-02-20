@@ -13,6 +13,8 @@ export async function GET(req: NextRequest) {
 
 		const response = await fetch(`${backendUrl}/auth/scraper/sources`, {
 			method: "GET",
+			cache: "no-store",
+			next: { revalidate: 0 },
 			headers: {
 				"Content-Type": "application/json",
 				Cookie: cookies,
@@ -25,7 +27,14 @@ export async function GET(req: NextRequest) {
 			return NextResponse.json(data, { status: response.status });
 		}
 
-		return NextResponse.json(data, { status: 200 });
+		return NextResponse.json(data, {
+			status: 200,
+			headers: {
+				"Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+				Pragma: "no-cache",
+				Expires: "0",
+			},
+		});
 	} catch (error) {
 		console.error("[Scraper Sources] Error:", error);
 		return NextResponse.json(

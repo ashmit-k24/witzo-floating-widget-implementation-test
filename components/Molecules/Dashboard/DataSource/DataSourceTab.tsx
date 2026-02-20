@@ -3,6 +3,14 @@
 import UploadDropzone from "@/components/Atoms/UploadDropzone/UploadDropzone";
 import ScrapedWebsitesSection from "@/components/Molecules/Dashboard/DataSource/ScrapedWebsitesSection";
 import { Button } from "@/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
 	useDeleteAllSources,
@@ -21,6 +29,8 @@ interface Step1DataCollectionProps {
 	mode?: "wizard" | "standalone";
 }
 
+type ScrapePhase = "idle" | "starting" | "crawling" | "indexing" | "finalizing";
+
 export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataCollectionProps) {
 	const [url, setUrl] = useState("");
 	const [isTrainingDone, setIsTrainingDone] = useState(false);
@@ -28,7 +38,12 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const [deletingWebsiteUrl, setDeletingWebsiteUrl] = useState<string | null>(null);
 	const [deletingPageUrl, setDeletingPageUrl] = useState<string | null>(null);
 	const [deletingDocumentUrl, setDeletingDocumentUrl] = useState<string | null>(null);
+	const [isDeleteAllModalOpen, setIsDeleteAllModalOpen] = useState(false);
+	const [isDeleteAllSyncing, setIsDeleteAllSyncing] = useState(false);
+	const [scrapeProgress, setScrapeProgress] = useState(0);
+	const [scrapePhase, setScrapePhase] = useState<ScrapePhase>("idle");
 	const fileInputRef = useRef<HTMLInputElement>(null);
+	const progressResetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	// Hooks
 	const { mutate: scrapeWebsite, isPending: isScrapingWeb } = useScrapeWebsite();
@@ -37,7 +52,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const documents = useMemo(() => sourcesData?.documents || [], [sourcesData]);
 	const { mutate: deleteSource, mutateAsync: deleteSourceAsync, isPending: isDeletingSource } = useDeleteSource();
 	const { mutate: deletePage, isPending: isDeletingPage } = useDeletePage();
-	const { mutate: deleteAllSources, isPending: isDeletingAll } = useDeleteAllSources();
+	const { mutateAsync: deleteAllSourcesAsync, isPending: isDeletingAll } = useDeleteAllSources();
 	const { mutate: uploadDocuments, isPending: isUploading } = useUploadDocuments();
 
 	useEffect(() => {
@@ -53,6 +68,61 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 			setIsTrainingDone(true);
 		}
 	}, [mode, websites, documents]);
+
+	useEffect(() => {
+		if (!isScrapingWeb) {
+			return;
+		}
+
+		setScrapePhase("starting");
+		setScrapeProgress((prev) => (prev > 0 ? prev : 8));
+
+		const intervalId = setInterval(() => {
+			setScrapeProgress((prev) => {
+				if (prev >= 92) {
+					return prev;
+				}
+
+				const next = Math.min(prev + Math.floor(Math.random() * 7) + 2, 92);
+
+				if (next >= 70) {
+					setScrapePhase("indexing");
+				} else if (next >= 30) {
+					setScrapePhase("crawling");
+				}
+
+				return next;
+			});
+		}, 550);
+
+		return () => clearInterval(intervalId);
+	}, [isScrapingWeb]);
+
+	useEffect(() => {
+		return () => {
+			if (progressResetTimeoutRef.current) {
+				clearTimeout(progressResetTimeoutRef.current);
+			}
+		};
+	}, []);
+
+	const resetScrapeProgress = () => {
+		if (progressResetTimeoutRef.current) {
+			clearTimeout(progressResetTimeoutRef.current);
+		}
+		progressResetTimeoutRef.current = setTimeout(() => {
+			setScrapeProgress(0);
+			setScrapePhase("idle");
+		}, 900);
+	};
+
+	const getScrapePhaseLabel = () => {
+		if (scrapePhase === "starting") return "Starting scraper...";
+		if (scrapePhase === "crawling") return "Crawling website pages...";
+		if (scrapePhase === "indexing") return "Training and indexing content...";
+		if (scrapePhase === "finalizing") return "Finalizing...";
+		return "Idle";
+	};
 
 	const isUrlLocked = mode === "wizard" && websites.length > 0;
 
@@ -88,6 +158,8 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 			{ url: url.trim() },
 			{
 				onSuccess: () => {
+					setScrapePhase("finalizing");
+					setScrapeProgress(100);
 					toast.success("Website scraped successfully!");
 					const normalizedUrl = url.trim();
 					if (mode === "wizard") {
@@ -97,9 +169,12 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 						setUrl("");
 					}
 					refetch();
+					resetScrapeProgress();
 				},
 				onError: (error) => {
 					toast.error(error.message || "Something went wrong while scraping");
+					setScrapeProgress(0);
+					setScrapePhase("idle");
 				},
 			},
 		);
@@ -153,16 +228,19 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	};
 
 	const isScraping = isScrapingWeb;
-	const isPending = isScraping || isDeletingSource || isDeletingPage || isDeletingAll || isUploading;
-	const hasData = websites.length > 0 || documents.length > 0;
+	const visibleWebsites = useMemo(() => (isDeleteAllSyncing ? [] : websites), [isDeleteAllSyncing, websites]);
+	const visibleDocuments = useMemo(() => (isDeleteAllSyncing ? [] : documents), [isDeleteAllSyncing, documents]);
+	const isPending =
+		isScraping || isDeletingSource || isDeletingPage || isDeletingAll || isUploading || isDeleteAllSyncing;
+	const hasData = visibleWebsites.length > 0 || visibleDocuments.length > 0;
 	const canProceed = hasData && isTrainingDone && !isPending;
 	const sortedWebsites = useMemo(
-		() => websites.slice().sort((a, b) => (b.scrapedAt || "").localeCompare(a.scrapedAt || "")),
-		[websites],
+		() => visibleWebsites.slice().sort((a, b) => (b.scrapedAt || "").localeCompare(a.scrapedAt || "")),
+		[visibleWebsites],
 	);
 	const sortedDocuments = useMemo(
-		() => documents.slice().sort((a, b) => (b.scrapedAt || "").localeCompare(a.scrapedAt || "")),
-		[documents],
+		() => visibleDocuments.slice().sort((a, b) => (b.scrapedAt || "").localeCompare(a.scrapedAt || "")),
+		[visibleDocuments],
 	);
 
 	const handleDeleteWebsite = (websiteUrl: string) => {
@@ -214,18 +292,47 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	};
 
 	const handleDeleteAllData = () => {
-		if (!window.confirm("Delete all scraped websites and all uploaded documents?")) {
+		if (websites.length === 0 && documents.length === 0) {
+			toast.error("No data sources to delete");
 			return;
 		}
-		deleteAllSources(undefined, {
-			onSuccess: () => {
+		setIsDeleteAllModalOpen(true);
+	};
+
+	const waitForDeleteAllConsistency = async () => {
+		setIsDeleteAllSyncing(true);
+
+		for (let attempt = 0; attempt < 8; attempt += 1) {
+			const result = await refetch();
+			const currentWebsites = result.data?.websites || [];
+			const currentDocuments = result.data?.documents || [];
+
+			if (currentWebsites.length === 0 && currentDocuments.length === 0) {
+				setIsDeleteAllSyncing(false);
+				return true;
+			}
+
+			await new Promise((resolve) => setTimeout(resolve, 700));
+		}
+
+		setIsDeleteAllSyncing(false);
+		return false;
+	};
+
+	const confirmDeleteAllData = async () => {
+		try {
+			await deleteAllSourcesAsync();
+			const isConsistent = await waitForDeleteAllConsistency();
+			setIsDeleteAllModalOpen(false);
+			if (isConsistent) {
 				toast.success("All data sources deleted");
-				refetch();
-			},
-			onError: (error) => {
-				toast.error(error.message || "Failed to delete all data sources");
-			},
-		});
+			} else {
+				toast.success("Delete requested. Data will disappear shortly.");
+			}
+		} catch (error) {
+			toast.error(error instanceof Error ? error.message : "Failed to delete all data sources");
+			setIsDeleteAllSyncing(false);
+		}
 	};
 
 	const handleDeleteAllDocuments = async () => {
@@ -300,6 +407,20 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 						</Button>
 					</div>
 				</form>
+				{(isScraping || scrapeProgress > 0) && (
+					<div className="mt-4 rounded-xl border border-blue-100 bg-blue-50 p-3">
+						<div className="mb-2 flex items-center justify-between text-xs font-medium text-blue-900">
+							<span>{getScrapePhaseLabel()}</span>
+							<span>{Math.round(scrapeProgress)}%</span>
+						</div>
+						<div className="h-2 w-full overflow-hidden rounded-full bg-blue-100">
+							<div
+								className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-500 ease-out"
+								style={{ width: `${scrapeProgress}%` }}
+							/>
+						</div>
+					</div>
+				)}
 
 				{/* Document Upload Section */}
 				<div className="mt-3">
@@ -441,6 +562,36 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 					</Button>
 				</div>
 			)}
+
+			<Dialog open={isDeleteAllModalOpen} onOpenChange={setIsDeleteAllModalOpen}>
+				<DialogContent className="sm:max-w-md">
+					<DialogHeader>
+						<DialogTitle>Delete All Data Sources?</DialogTitle>
+						<DialogDescription>
+							This will permanently delete all scraped websites and uploaded documents from your account.
+						</DialogDescription>
+					</DialogHeader>
+					<DialogFooter>
+						<Button
+							variant="secondary"
+							onClick={() => setIsDeleteAllModalOpen(false)}
+							disabled={isDeletingAll || isDeleteAllSyncing}
+						>
+							No
+						</Button>
+						<Button variant="destructive" onClick={confirmDeleteAllData} disabled={isDeletingAll || isDeleteAllSyncing}>
+							{isDeletingAll || isDeleteAllSyncing ? (
+								<>
+									<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+									Deleting...
+								</>
+							) : (
+								"Yes, Delete All"
+							)}
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
 		</div>
 	);
 }

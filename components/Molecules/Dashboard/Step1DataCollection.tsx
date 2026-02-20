@@ -13,13 +13,15 @@ import {
 	useUploadDocuments,
 } from "@/providers/webScraper";
 import { ChevronDown, ChevronRight, FileText, Globe, Loader2, RefreshCw, Trash2, Upload, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 interface Step1DataCollectionProps {
 	onNext?: () => void;
 	mode?: "wizard" | "standalone";
 }
+
+type ScrapePhase = "idle" | "starting" | "crawling" | "indexing" | "finalizing";
 
 export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1DataCollectionProps) {
 	const [url, setUrl] = useState("");
@@ -28,7 +30,10 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 	const [retrainingUrl, setRetrainingUrl] = useState<string | null>(null);
 	const [deletingWebsiteUrl, setDeletingWebsiteUrl] = useState<string | null>(null);
 	const [deletingPageUrl, setDeletingPageUrl] = useState<string | null>(null);
+	const [scrapeProgress, setScrapeProgress] = useState(0);
+	const [scrapePhase, setScrapePhase] = useState<ScrapePhase>("idle");
 	const fileInputRef = useRef<HTMLInputElement>(null);
+	const progressResetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	const { mutate: scrapeWebsite, isPending: isScrapingWeb } = useScrapeWebsite();
 	const { data: sourcesData, isLoading: isLoadingSources, refetch } = useFetchSources();
@@ -56,6 +61,59 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 		}
 	};
 
+	useEffect(() => {
+		if (!isScrapingWeb) {
+			return;
+		}
+
+		setScrapePhase("starting");
+		setScrapeProgress((prev) => (prev > 0 ? prev : 8));
+
+		const intervalId = setInterval(() => {
+			setScrapeProgress((prev) => {
+				if (prev >= 92) {
+					return prev;
+				}
+
+				const next = Math.min(prev + Math.floor(Math.random() * 7) + 2, 92);
+				if (next >= 70) {
+					setScrapePhase("indexing");
+				} else if (next >= 30) {
+					setScrapePhase("crawling");
+				}
+				return next;
+			});
+		}, 550);
+
+		return () => clearInterval(intervalId);
+	}, [isScrapingWeb]);
+
+	useEffect(() => {
+		return () => {
+			if (progressResetTimeoutRef.current) {
+				clearTimeout(progressResetTimeoutRef.current);
+			}
+		};
+	}, []);
+
+	const resetScrapeProgress = () => {
+		if (progressResetTimeoutRef.current) {
+			clearTimeout(progressResetTimeoutRef.current);
+		}
+		progressResetTimeoutRef.current = setTimeout(() => {
+			setScrapeProgress(0);
+			setScrapePhase("idle");
+		}, 900);
+	};
+
+	const getScrapePhaseLabel = () => {
+		if (scrapePhase === "starting") return "Starting scraper...";
+		if (scrapePhase === "crawling") return "Crawling website pages...";
+		if (scrapePhase === "indexing") return "Training and indexing content...";
+		if (scrapePhase === "finalizing") return "Finalizing...";
+		return "Idle";
+	};
+
 	const handleScrape = async (e: React.FormEvent) => {
 		e.preventDefault();
 
@@ -72,12 +130,17 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 			{ url: url.trim() },
 			{
 				onSuccess: () => {
+					setScrapePhase("finalizing");
+					setScrapeProgress(100);
 					toast.success("Website scraped successfully!");
 					if (mode === "standalone") setUrl("");
 					refetch();
+					resetScrapeProgress();
 				},
 				onError: (error) => {
 					toast.error(error.message || "Something went wrong while scraping");
+					setScrapeProgress(0);
+					setScrapePhase("idle");
 				},
 			},
 		);
@@ -232,6 +295,21 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 					)}
 				</Button>
 			</form>
+
+			{(isScrapingWeb || scrapeProgress > 0) && (
+				<div className="rounded-xl border border-blue-100 bg-blue-50 p-3">
+					<div className="mb-2 flex items-center justify-between text-xs font-medium text-blue-900">
+						<span>{getScrapePhaseLabel()}</span>
+						<span>{Math.round(scrapeProgress)}%</span>
+					</div>
+					<div className="h-2 w-full overflow-hidden rounded-full bg-blue-100">
+						<div
+							className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-500 ease-out"
+							style={{ width: `${scrapeProgress}%` }}
+						/>
+					</div>
+				</div>
+			)}
 
 			{/* Scraped Websites List — standalone only */}
 			{mode === "standalone" && websites.length > 0 && (
