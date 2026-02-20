@@ -7,6 +7,7 @@ import {
 	Activity,
 	BarChart3,
 	Clock3,
+	Copy,
 	Database,
 	Loader2,
 	MessageCircle,
@@ -15,6 +16,7 @@ import {
 	Zap,
 } from "lucide-react";
 import { ReactNode } from "react";
+import { toast } from "sonner";
 
 function formatDate(dateString: string) {
 	const date = new Date(dateString);
@@ -56,6 +58,15 @@ export default function OverviewPanel() {
 	const { data: widget } = useWidget();
 	const { data: analytics, isLoading, isError } = useOverviewAnalytics();
 
+	const copyToClipboard = async (value: string, label: string) => {
+		try {
+			await navigator.clipboard.writeText(value);
+			toast.success(`${label} copied`);
+		} catch {
+			toast.error(`Failed to copy ${label.toLowerCase()}`);
+		}
+	};
+
 	if (isLoading) {
 		return (
 			<div className="flex items-center justify-center min-h-[60vh]">
@@ -96,17 +107,19 @@ export default function OverviewPanel() {
 						</div>
 
 						{widget ? (
-							<div className="rounded-md border border-gray-200 bg-white/50 backdrop-blur-sm px-3 py-2 flex items-center gap-4">
-								<p className="text-sm !mb-0 font-bold text-gray-900">{widget.widgetName}</p>
-								<div className="flex items-center gap-1.5">
-									<span
-										className={`inline-block h-3 w-3 rounded-full ${
-											widget.isActive ? "bg-green-500 shadow-[0_0_6px_1px_rgba(34,197,94,0.5)]" : "bg-gray-400"
-										}`}
-									/>
-									<span className={`text-xs font-semibold ${widget.isActive ? "text-green-600" : "text-gray-500"}`}>
-										{widget.isActive ? "Active" : "Inactive"}
-									</span>
+							<div className="rounded-md border border-gray-200 bg-white/50 backdrop-blur-sm px-3 py-2 min-w-[320px]">
+								<div className="flex items-center justify-between gap-3">
+									<p className="text-sm !mb-0 font-bold text-gray-900 truncate">{widget.widgetName}</p>
+									<div className="flex items-center gap-1.5">
+										<span
+											className={`inline-block h-3 w-3 rounded-full ${
+												widget.isActive ? "bg-green-500 shadow-[0_0_6px_1px_rgba(34,197,94,0.5)]" : "bg-gray-400"
+											}`}
+										/>
+										<span className={`text-xs font-semibold ${widget.isActive ? "text-green-600" : "text-gray-500"}`}>
+											{widget.isActive ? "Active" : "Inactive"}
+										</span>
+									</div>
 								</div>
 							</div>
 						) : null}
@@ -228,6 +241,27 @@ export default function OverviewPanel() {
 						</div>
 					</div>
 				</div>
+
+				{widget && widget.embedScriptUrl ? (
+					<div className="mx-auto grid grid-cols-1 gap-4 mt-5">
+						{widget.embedScriptUrl ? (
+							<div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+								<div className="flex items-center justify-between gap-2">
+									<p className="text-sm font-semibold text-[#202224] !mb-0">Embed Script URL</p>
+									<button
+										type="button"
+										onClick={() => copyToClipboard(widget.embedScriptUrl || "", "Embed Script URL")}
+										className="inline-flex items-center gap-1 text-xs text-blue-700 hover:text-blue-900"
+									>
+										<Copy className="h-4 w-4" />
+										Copy
+									</button>
+								</div>
+								<p className="text-xs text-[#202224]/80 mt-2 truncate !mb-0">{widget.embedScriptUrl}</p>
+							</div>
+						) : null}
+					</div>
+				) : null}
 			</div>
 		</div>
 	);
