@@ -32,7 +32,7 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 		fontFamily: "system-ui, -apple-system, sans-serif",
 		fontSize: "14px",
 		borderRadius: "12px",
-		bubbleIcon: "💬",
+		bubbleIcon: "?",
 		welcomeMessage: "Hi! How can I help you today?",
 		placeholderText: "Type your message...",
 		headerTitle: "Text Chat",
@@ -45,18 +45,26 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 	useEffect(() => {
 		if (widget) {
 			setWidgetName(widget.widgetName || "My Chatbot");
-			setConfig({ ...config, ...widget.widgetConfig });
+			setConfig((prev) => ({
+				...prev,
+				...widget.widgetConfig,
+			}));
 		}
-	}, [config, widget]);
+	}, [widget]);
 
 	const handleConfigChange = (key: keyof WidgetConfig, value: unknown) => {
 		setConfig((prev) => ({ ...prev, [key]: value }));
 	};
 
 	const handleSave = () => {
+		const normalizedConfig = {
+			...config,
+			showBranding: true,
+			enableSoundNotifications: false,
+		};
 		const widgetData = {
 			widgetName,
-			widgetConfig: config,
+			widgetConfig: normalizedConfig,
 			allowedDomains: [], // Can be empty for now
 		};
 
@@ -84,9 +92,14 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 	};
 
 	const handleSaveAndNext = () => {
+		const normalizedConfig = {
+			...config,
+			showBranding: true,
+			enableSoundNotifications: false,
+		};
 		const widgetData = {
 			widgetName,
-			widgetConfig: config,
+			widgetConfig: normalizedConfig,
 			allowedDomains: [],
 		};
 
@@ -202,14 +215,38 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 											value={config.bubbleIcon}
 											onChange={(e) => {
 												const value = e.target.value;
-												if (value.startsWith("data:")) {
-													toast.warning("Data URLs are not allowed. Please use a valid HTTPS image URL.");
+												if (/^(data:|blob:|javascript:)/i.test(value.trim())) {
+													toast.warning(
+														"Only direct image links are allowed. Use a URL starting with http:// or https://",
+													);
 													return;
 												}
 												handleConfigChange("bubbleIcon", value);
 											}}
 											className="mt-1  border border-black/30 h-12  focus:shadow-[0px]"
-											placeholder="https://example.com/icon.png or 💬"
+											placeholder="https://example.com/icon.png or ?"
+										/>
+									</div>
+
+									<div>
+										<Label htmlFor="logoIcon" variant="auth" className="text-black/70">
+											Header Icon URL
+										</Label>
+										<Input
+											id="logoIcon"
+											value={config.logoIcon || ""}
+											onChange={(e) => {
+												const value = e.target.value;
+												if (/^(data:|blob:|javascript:)/i.test(value.trim())) {
+													toast.warning(
+														"Only direct image links are allowed. Use a URL starting with http:// or https://",
+													);
+													return;
+												}
+												handleConfigChange("logoIcon", value);
+											}}
+											className="mt-1 border border-black/30 h-12 focus:shadow-[0px]"
+											placeholder="https://example.com/header-icon.png"
 										/>
 									</div>
 								</div>
@@ -270,31 +307,6 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 												onChange={(e) => handleConfigChange("accentColor", e.target.value)}
 											/>
 										</div>
-									</div>
-
-									{/* Toggles */}
-									<div className="flex items-center justify-between pt-2">
-										<Label variant="auth" className="text-black/70">
-											Show &quot;Powered by Witzo&quot;
-										</Label>
-										<input
-											type="checkbox"
-											checked={config.showBranding}
-											onChange={(e) => handleConfigChange("showBranding", e.target.checked)}
-											className="w-5 h-5"
-										/>
-									</div>
-
-									<div className="flex items-center justify-between">
-										<Label variant="auth" className="text-black/70">
-											Enable Sound Notifications
-										</Label>
-										<input
-											type="checkbox"
-											checked={config.enableSoundNotifications}
-											onChange={(e) => handleConfigChange("enableSoundNotifications", e.target.checked)}
-											className="w-5 h-5"
-										/>
 									</div>
 								</div>
 							</AccordionContent>
@@ -377,13 +389,19 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 											background: config.primaryColor,
 										}}
 									>
-										<Image
-											src={IMAGE_URLS.WITZO_EQUALIZER_ICON}
-											alt="Witzo Logo"
-											width={40}
-											height={40}
-											className="object-contain"
-										/>
+										{config.logoIcon &&
+										(config.logoIcon.startsWith("http://") || config.logoIcon.startsWith("https://")) ? (
+											// eslint-disable-next-line @next/next/no-img-element
+											<img src={config.logoIcon} alt="Header Icon" width={40} height={40} className="object-contain" />
+										) : (
+											<Image
+												src={IMAGE_URLS.WITZO_EQUALIZER_ICON}
+												alt="Witzo Logo"
+												width={40}
+												height={40}
+												className="object-contain"
+											/>
+										)}
 										<div className="flex justify-between items-center w-full gap-3">
 											<div className="flex items-center gap-2">
 												<div>
@@ -534,11 +552,9 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 									</div>
 
 									{/* Branding */}
-									{config.showBranding && (
-										<div className="px-4 pb-2 text-center">
-											<p className="text-xs text-gray-400">Powered by Witzo</p>
-										</div>
-									)}
+									<div className="px-4 pb-2 text-center">
+										<p className="text-xs text-gray-400">Powered by Witzo</p>
+									</div>
 								</div>
 							</div>
 						</div>
