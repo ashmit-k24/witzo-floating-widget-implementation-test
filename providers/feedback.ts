@@ -6,12 +6,9 @@ export type FeedbackType = "feedback" | "suggestion";
 
 export interface FeedbackEntry {
 	id: string;
-	user_id: string;
 	type: FeedbackType;
 	title: string | null;
 	message: string;
-	page_path: string | null;
-	user_agent: string | null;
 	created_at: string;
 }
 

@@ -119,7 +119,7 @@ export default function LeadsTab() {
 
 	const leads = data?.leads || [];
 	const meta = data?.meta;
-	const planLeadLimit = meta?.planLeadLimit ?? meta?.limit;
+	const planLeadLimit = meta?.planLeadLimit;
 	const isUnlimitedPlan = planLeadLimit === null;
 	const showUpgradeHint =
 		!isUnlimitedPlan && typeof planLeadLimit === "number" && meta !== undefined && meta.total >= planLeadLimit;

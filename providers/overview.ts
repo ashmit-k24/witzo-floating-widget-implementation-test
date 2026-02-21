@@ -59,6 +59,8 @@ export function useOverviewAnalytics() {
 	return useQuery({
 		queryKey: ["overview-analytics"],
 		queryFn: fetchOverviewAnalytics,
-		refetchInterval: 30000,
+		staleTime: 5 * 60 * 1000,
+		refetchOnWindowFocus: false,
+		refetchOnReconnect: false,
 	});
 }

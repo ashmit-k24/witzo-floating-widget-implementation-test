@@ -27,6 +27,8 @@ export function useUsage() {
 	return useQuery({
 		queryKey: ["usage"],
 		queryFn: fetchUsage,
-		refetchInterval: 30000,
+		staleTime: 5 * 60 * 1000,
+		refetchOnWindowFocus: false,
+		refetchOnReconnect: false,
 	});
 }

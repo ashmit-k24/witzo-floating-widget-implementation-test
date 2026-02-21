@@ -14,6 +14,7 @@ import ShinyText from "@/components/ShinyText";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { useAuth } from "@/providers/AuthProvider";
 import { useCSRF } from "@/providers/CSRFProvider";
+import { getCurrentUser } from "@/providers/getCurrentUser";
 import { useCreateRequestCode } from "@/providers/requestCode";
 import { useVerifyOtp } from "@/providers/verifyOtp";
 import { Loader2, Lock, Mail } from "lucide-react";
@@ -89,15 +90,25 @@ export default function AuthModal({ isOpen, onClose, mode = "login" }: AuthModal
 		verifyOtp(
 			{ email, code: otp.trim() },
 			{
-				onSuccess: (data) => {
-					if (data.success && data.user) {
+				onSuccess: async (data) => {
+					if (!data.success) {
+						toast.error(data.message || "Invalid verification code");
+						return;
+					}
+
+					try {
+						const currentUser = await getCurrentUser();
+						if (!currentUser) {
+							toast.error("Unable to load user profile after login");
+							return;
+						}
+
 						toast.success("Login successful!");
-						// Pass expiresIn to login for automatic token refresh setup
-						login(data.user, data.expiresIn);
+						login(currentUser, data.expiresIn);
 						handleClose();
 						router.push("/dashboard");
-					} else {
-						toast.error(data.message || "Invalid verification code");
+					} catch {
+						toast.error("Unable to load user profile after login");
 					}
 				},
 				onError: (error) => {

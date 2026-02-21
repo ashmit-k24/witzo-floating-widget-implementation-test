@@ -18,7 +18,6 @@ export interface ChatSessionMessage {
 
 export interface ChatSessionDetail {
 	sessionId: string;
-	userId: string;
 	messageCount: number;
 	createdAt: string;
 	updatedAt: string;
@@ -30,8 +29,6 @@ export interface ChatSessionsResponse {
 	meta?: {
 		planType: PlanType;
 		maxVisibleSessions: number | null;
-		totalAvailableSessions: number;
-		returnedSessions: number;
 	};
 }
 

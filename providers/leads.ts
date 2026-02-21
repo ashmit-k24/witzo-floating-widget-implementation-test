@@ -5,9 +5,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export interface Lead {
 	id: string;
-	user_id: string;
-	widget_key_id: number | null;
-	session_id: string;
 	name: string | null;
 	email: string | null;
 	phone: string | null;
@@ -15,20 +12,14 @@ export interface Lead {
 	company: string | null;
 	chat_summary: string | null;
 	status: "new" | "contacted" | "qualified" | "converted";
-	source_url: string | null;
-	ip_address: string | null;
 	message_count: number;
 	created_at: string;
-	updated_at: string;
 }
 
 export interface LeadsResponse {
 	leads: Lead[];
 	meta: {
 		total: number;
-		page: number;
-		limit: number | null;
-		totalPages: number;
 		planLeadLimit?: number | null;
 		planType?: PlanType;
 	};
@@ -51,7 +42,7 @@ async function fetchLeads(params: LeadListParams): Promise<LeadsResponse> {
 	const response = await frontendAxios.get(`/auth/leads?${query.toString()}`);
 	return {
 		leads: response.data?.data || [],
-		meta: response.data?.meta || { total: 0, page: 1, limit: 20, totalPages: 0, planLeadLimit: 20, planType: "free" },
+		meta: response.data?.meta || { total: 0, planLeadLimit: 20, planType: "free" },
 	};
 }
 
