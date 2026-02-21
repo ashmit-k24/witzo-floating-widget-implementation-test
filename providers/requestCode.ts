@@ -1,4 +1,5 @@
 import { frontendAxios } from "@/config/axios";
+import { sanitizeString } from "@/lib/inputSecurity";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AxiosInstance } from "axios";
 
@@ -32,7 +33,11 @@ export const createRequestCode = async (
 	requestData: RequestCodeRequest,
 ): Promise<RequestCodeResponse | null> => {
 	try {
-		const response = await axiosInstance.post("/auth/request-code", requestData);
+		const email = sanitizeString(requestData.email).toLowerCase();
+		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+			throw new Error("Invalid email format");
+		}
+		const response = await axiosInstance.post("/auth/request-code", { email });
 		return response.data || null;
 	} catch (error) {
 		console.error("Error while requesting verification code:", error);

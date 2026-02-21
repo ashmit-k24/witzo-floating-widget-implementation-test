@@ -1,14 +1,16 @@
 import { frontendAxios } from "@/config/axios";
+import { PlanCapabilities, PlanType } from "@/common/types/plan.types";
 import { useQuery } from "@tanstack/react-query";
 
 export interface UsageData {
-	planType: "free" | "basic";
+	planType: PlanType;
 	conversationsUsed: number;
 	conversationsLimit: number;
 	conversationsRemaining: number;
 	resetDate: string;
 	isApproachingLimit: boolean;
 	isAtLimit: boolean;
+	capabilities: PlanCapabilities;
 }
 
 async function fetchUsage(): Promise<UsageData> {

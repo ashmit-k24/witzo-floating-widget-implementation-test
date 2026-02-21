@@ -1,4 +1,5 @@
 import { frontendAxios, scraperAxios } from "@/config/axios";
+import { isValidHttpUrl, normalizeHttpUrl } from "@/lib/inputSecurity";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 interface ScrapeWebsiteRequest {
@@ -91,8 +92,12 @@ interface UploadDocumentsResponse {
  * Scrapes a website using the backend scraper API
  */
 async function scrapeWebsite(url: string): Promise<ScrapeWebsiteResponse> {
+	const normalizedUrl = normalizeHttpUrl(url);
+	if (!isValidHttpUrl(normalizedUrl)) {
+		throw new Error("Please enter a valid website URL");
+	}
 	const response = await scraperAxios.post<ScrapeWebsiteResponse>("/scraper/scrape", {
-		url,
+		url: normalizedUrl,
 	});
 
 	if (response.status !== 200) {
@@ -140,8 +145,12 @@ async function fetchSources(): Promise<SourcesData> {
  * Deletes all pages for a specific website (domain-wide delete)
  */
 async function deleteSource(url: string): Promise<DeleteResponse> {
+	const normalizedUrl = normalizeHttpUrl(url);
+	if (!isValidHttpUrl(normalizedUrl)) {
+		throw new Error("Invalid URL for delete source");
+	}
 	const response = await frontendAxios.delete<DeleteResponse>("/scraper/delete", {
-		data: { url },
+		data: { url: normalizedUrl },
 	});
 
 	if (response.status !== 200) {
@@ -155,8 +164,12 @@ async function deleteSource(url: string): Promise<DeleteResponse> {
  * Deletes a single page by exact URL match
  */
 async function deletePage(url: string): Promise<DeleteResponse> {
+	const normalizedUrl = normalizeHttpUrl(url);
+	if (!isValidHttpUrl(normalizedUrl)) {
+		throw new Error("Invalid URL for delete page");
+	}
 	const response = await frontendAxios.delete<DeleteResponse>("/scraper/delete-page", {
-		data: { url },
+		data: { url: normalizedUrl },
 	});
 
 	if (response.status !== 200) {
@@ -183,7 +196,11 @@ async function deleteAllSources(): Promise<DeleteResponse> {
  * Re-scrapes a website (deletes existing data then re-scrapes from scratch)
  */
 async function retrainWebsite(url: string): Promise<ScrapeWebsiteResponse> {
-	const response = await scraperAxios.post<ScrapeWebsiteResponse>("/scraper/retrain", { url });
+	const normalizedUrl = normalizeHttpUrl(url);
+	if (!isValidHttpUrl(normalizedUrl)) {
+		throw new Error("Please enter a valid website URL");
+	}
+	const response = await scraperAxios.post<ScrapeWebsiteResponse>("/scraper/retrain", { url: normalizedUrl });
 
 	if (response.status !== 200) {
 		throw new Error(response.data?.error || response.data?.message || "Failed to retrain website");

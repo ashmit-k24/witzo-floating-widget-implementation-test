@@ -119,6 +119,10 @@ export default function LeadsTab() {
 
 	const leads = data?.leads || [];
 	const meta = data?.meta;
+	const planLeadLimit = meta?.planLeadLimit ?? meta?.limit;
+	const isUnlimitedPlan = planLeadLimit === null;
+	const showUpgradeHint =
+		!isUnlimitedPlan && typeof planLeadLimit === "number" && meta !== undefined && meta.total >= planLeadLimit;
 
 	const handleSearchChange = (value: string) => {
 		setSearch(value);
@@ -279,7 +283,9 @@ export default function LeadsTab() {
 					{meta && (
 						<div className="px-6 py-10 border-t border-gray-100 text-center">
 							<p className="text-xs text-gray-400">
-								Showing {leads.length} most recent lead{leads.length !== 1 ? "s" : ""} · Upgrade your plan to see more
+								{showUpgradeHint
+									? `Showing ${leads.length} most recent lead${leads.length !== 1 ? "s" : ""} · Upgrade your plan to see more`
+									: `Showing ${leads.length} lead${leads.length !== 1 ? "s" : ""}`}
 							</p>
 						</div>
 					)}

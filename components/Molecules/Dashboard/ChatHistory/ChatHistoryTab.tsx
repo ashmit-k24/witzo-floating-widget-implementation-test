@@ -34,7 +34,7 @@ export default function ChatHistoryTab() {
 
 	const sessions = useMemo(() => data?.sessions || [], [data]);
 	const planType = data?.meta?.planType || "free";
-	const maxVisible = data?.meta?.maxVisibleSessions || 4;
+	const maxVisible = data?.meta?.maxVisibleSessions;
 	const filteredSessions = useMemo(() => {
 		const query = search.trim().toLowerCase();
 		if (!query) {
@@ -88,7 +88,7 @@ export default function ChatHistoryTab() {
 						<div className="flex items-end justify-between gap-3">
 							<div className="flex flex-col gap-2">
 								<span className="rounded-full bg-green-600 text-xs text-white px-3 py-1 font-medium max-w-fit">
-									{planType} plan: last {maxVisible}
+									{planType} plan: {maxVisible === null ? "Unlimited" : `last ${maxVisible ?? 3}`}
 								</span>
 								<h2 className="text-[14px] mt-4 uppercase text-base font-medium text-[#202224]">
 									Recent Chat Sessions

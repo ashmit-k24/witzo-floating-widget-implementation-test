@@ -2,6 +2,20 @@ export interface User {
 	id: string;
 	email: string;
 	isVerified: boolean;
+	plan_type?: "free" | "basic" | "enterprise";
+	sessionId?: number;
+	loginCount?: number;
+	fullName?: string | null;
+	companyName?: string | null;
+	phoneNumber?: string | null;
+	country?: string | null;
+	jobTitle?: string | null;
+	industry?: string | null;
+	companyWebsite?: string | null;
+	profileCompleted?: boolean;
+	requiresProfileCompletion?: boolean;
+	profilePromptRequiredAt?: string | null;
+	profileCompletedAt?: string | null;
 	name?: string;
 	role?: string;
 }

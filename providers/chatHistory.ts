@@ -1,4 +1,5 @@
 import { frontendAxios } from "@/config/axios";
+import { PlanType } from "@/common/types/plan.types";
 import { useQuery } from "@tanstack/react-query";
 
 export interface ChatSessionSummary {
@@ -27,8 +28,8 @@ export interface ChatSessionDetail {
 export interface ChatSessionsResponse {
 	sessions: ChatSessionSummary[];
 	meta?: {
-		planType: "free" | "basic";
-		maxVisibleSessions: number;
+		planType: PlanType;
+		maxVisibleSessions: number | null;
 		totalAvailableSessions: number;
 		returnedSessions: number;
 	};

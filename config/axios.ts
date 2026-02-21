@@ -1,4 +1,5 @@
 import { getCSRFTokenFromCookie } from "@/lib/csrf";
+import { sanitizeValue } from "@/lib/inputSecurity";
 import { tokenRefreshManager } from "@/lib/tokenRefreshManager";
 import { refreshToken } from "@/providers/refreshToken";
 import axios from "axios";
@@ -23,6 +24,12 @@ export const scraperAxios = axios.create({
 // Add CSRF token to all POST, PUT, PATCH, DELETE requests
 frontendAxios.interceptors.request.use(
 	(config) => {
+		if (config.data && !(config.data instanceof FormData)) {
+			config.data = sanitizeValue(config.data);
+		}
+		if (config.params) {
+			config.params = sanitizeValue(config.params);
+		}
 		// Only add CSRF token for state-changing methods
 		if (["post", "put", "patch", "delete"].includes(config.method?.toLowerCase() || "")) {
 			const csrfToken = getCSRFTokenFromCookie();
@@ -206,6 +213,12 @@ export const backendAxios = axios.create({
 // Add CSRF token interceptor to backendAxios as well
 backendAxios.interceptors.request.use(
 	(config) => {
+		if (config.data && !(config.data instanceof FormData)) {
+			config.data = sanitizeValue(config.data);
+		}
+		if (config.params) {
+			config.params = sanitizeValue(config.params);
+		}
 		if (["post", "put", "patch", "delete"].includes(config.method?.toLowerCase() || "")) {
 			const csrfToken = getCSRFTokenFromCookie();
 			if (csrfToken) {
@@ -217,6 +230,25 @@ backendAxios.interceptors.request.use(
 	(error) => {
 		return Promise.reject(error);
 	},
+);
+
+scraperAxios.interceptors.request.use(
+	(config) => {
+		if (config.data && !(config.data instanceof FormData)) {
+			config.data = sanitizeValue(config.data);
+		}
+		if (config.params) {
+			config.params = sanitizeValue(config.params);
+		}
+		if (["post", "put", "patch", "delete"].includes(config.method?.toLowerCase() || "")) {
+			const csrfToken = getCSRFTokenFromCookie();
+			if (csrfToken) {
+				config.headers["x-csrf-token"] = csrfToken;
+			}
+		}
+		return config;
+	},
+	(error) => Promise.reject(error),
 );
 
 /**

@@ -11,6 +11,7 @@ interface AuthContextType {
 	isLoading: boolean;
 	isAuthenticated: boolean;
 	login: (user: User, expiresIn?: number) => void;
+	updateUser: (updates: Partial<User>) => void;
 	logout: () => void;
 }
 
@@ -117,6 +118,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 		}
 	};
 
+	const updateUser = (updates: Partial<User>) => {
+		setUser((prev) => {
+			if (!prev) return prev;
+			const merged = { ...prev, ...updates };
+			localStorage.setItem("witzo_user", JSON.stringify(merged));
+			return merged;
+		});
+	};
+
 	const logout = async () => {
 		// Stop token refresh first
 		stopTokenRefresh();
@@ -142,6 +152,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 				isLoading,
 				isAuthenticated: !!user,
 				login,
+				updateUser,
 				logout,
 			}}
 		>

@@ -95,6 +95,19 @@ export default function OverviewPanel() {
 		ratings = { totalRatings: 0, thumbsUp: 0, thumbsDown: 0, positiveRate: 0 },
 		activityLast7Days,
 	} = analytics;
+	const embedScriptSnippet = widget?.embedScriptUrl ? `<script src="${widget.embedScriptUrl}"></script>` : "";
+	const isEnterprisePlan = conversations.planType === "enterprise";
+	const remainingLabel = isEnterprisePlan ? "Unlimited" : (conversations.conversationsRemaining ?? "Custom");
+	const usageProgressPercent = isEnterprisePlan
+		? 100
+		: Math.min(100, (conversations.conversationsUsed / Math.max(1, conversations.conversationsLimit || 1)) * 100);
+	const usageProgressColorClass = isEnterprisePlan
+		? "bg-green-500"
+		: conversations.isAtLimit
+			? "bg-red-500"
+			: conversations.isApproachingLimit
+				? "bg-amber-500"
+				: "bg-green-500";
 
 	return (
 		<div className="OverflowPanel">
@@ -166,22 +179,24 @@ export default function OverviewPanel() {
 					/>
 				</div>
 
-				{widget && widget.embedScriptUrl ? (
+				{widget && embedScriptSnippet ? (
 					<div className="mx-auto  grid grid-cols-1 gap-4 mt-5">
-						{widget.embedScriptUrl ? (
-							<div className="rounded-2xl border border-gray-200 bg-white backdrop-blur-sm p-6 ">
+						{embedScriptSnippet ? (
+							<div className="rounded-2xl border border-gray-200 bg-white backdrop-blur-sm p-6">
 								<div className="flex items-center justify-between gap-2">
-									<p className="text-base font-medium text-[#202224] !mb-0">Embed Script URL</p>
+									<p className="text-base font-medium text-[#202224] !mb-0">Embed Script</p>
 									<button
 										type="button"
-										onClick={() => copyToClipboard(widget.embedScriptUrl || "", "Embed Script URL")}
+										onClick={() => copyToClipboard(embedScriptSnippet, "Embed Script")}
 										className="inline-flex items-center bg-black text-white py-2 px-3 rounded-[5px] gap-2 cursor-pointer text-xs"
 									>
 										<Copy className="h-4 w-4" />
 										Copy
 									</button>
 								</div>
-								<p className="text-xs text-blue-700 mt-2 truncate !mb-0">{widget.embedScriptUrl}</p>
+								<pre className="text-xs text-blue-700 mt-2 !mb-0 p-3 rounded-lg bg-gray-50 border border-gray-200 overflow-x-auto whitespace-pre-wrap break-all">
+									{embedScriptSnippet}
+								</pre>
 							</div>
 						) : null}
 					</div>
@@ -212,7 +227,7 @@ export default function OverviewPanel() {
 						accentClass="bg-cyan-50"
 					/>
 				</div>
-				{conversations.planType === "basic" ? (
+				{conversations.capabilities.chatRating ? (
 					<div className="mx-auto grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
 						<MetricCard
 							title="Total Ratings"
@@ -279,14 +294,14 @@ export default function OverviewPanel() {
 							</div>
 							<div className="flex items-center justify-between">
 								<span className="text-[#202224]">Remaining</span>
-								<span className="font-bold">{conversations.conversationsRemaining}</span>
+								<span className="font-bold">{remainingLabel}</span>
 							</div>
 						</div>
 						<div className="mt-4 h-2 w-full rounded-full bg-gray-100 overflow-hidden">
 							<div
-								className={`h-full ${conversations.isAtLimit ? "bg-red-500" : conversations.isApproachingLimit ? "bg-amber-500" : "bg-green-500"}`}
+								className={`h-full ${usageProgressColorClass}`}
 								style={{
-									width: `${Math.min(100, (conversations.conversationsUsed / Math.max(1, conversations.conversationsLimit)) * 100)}%`,
+									width: `${usageProgressPercent}%`,
 								}}
 							/>
 						</div>

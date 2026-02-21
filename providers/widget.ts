@@ -1,4 +1,5 @@
 import { frontendAxios } from "@/config/axios";
+import { isValidHttpUrl, normalizeHttpUrl, sanitizeString, sanitizeValue } from "@/lib/inputSecurity";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 // ============================================
@@ -81,7 +82,18 @@ interface AnalyticsResponse {
  * Creates a new widget key
  */
 async function createWidget(request: CreateWidgetRequest): Promise<WidgetData> {
-	const response = await frontendAxios.post<WidgetResponse>("/widget/create", request);
+	const widgetName = sanitizeString(request.widgetName || "");
+	if (!widgetName || widgetName.length > 100) {
+		throw new Error("Widget name must be between 1 and 100 characters");
+	}
+	const allowedDomains = (request.allowedDomains || []).map((domain) => sanitizeString(domain)).filter(Boolean);
+	const normalizedConfig = sanitizeValue(request.widgetConfig || {});
+	const payload: CreateWidgetRequest = {
+		widgetName,
+		allowedDomains,
+		widgetConfig: normalizedConfig,
+	};
+	const response = await frontendAxios.post<WidgetResponse>("/widget/create", payload);
 
 	if (response.status !== 201) {
 		throw new Error(response.data?.error || response.data?.message || "Failed to create widget");
@@ -115,7 +127,45 @@ async function getWidget(): Promise<WidgetData | null> {
  * Updates widget configuration
  */
 async function updateWidget(request: UpdateWidgetRequest): Promise<WidgetData> {
-	const response = await frontendAxios.put<WidgetResponse>("/widget/update", request);
+	let normalizedWidgetName = request.widgetName;
+	if (request.widgetName !== undefined) {
+		normalizedWidgetName = sanitizeString(request.widgetName);
+		if (!normalizedWidgetName || normalizedWidgetName.length > 100) {
+			throw new Error("Widget name must be between 1 and 100 characters");
+		}
+	}
+	const normalizedAllowedDomains =
+		request.allowedDomains?.map((domain) => sanitizeString(domain)).filter(Boolean) || undefined;
+	let normalizedConfig = request.widgetConfig ? sanitizeValue(request.widgetConfig) : undefined;
+	if (normalizedConfig) {
+		const maybeLogo = (normalizedConfig as WidgetConfig).logoIcon;
+		const maybeBubble = (normalizedConfig as WidgetConfig).bubbleIcon;
+		if (typeof maybeLogo === "string" && maybeLogo) {
+			const normalizedLogoUrl = normalizeHttpUrl(maybeLogo);
+			if (!isValidHttpUrl(normalizedLogoUrl)) {
+				throw new Error("Invalid logo icon URL");
+			}
+			(normalizedConfig as WidgetConfig).logoIcon = normalizedLogoUrl;
+		}
+		if (
+			typeof maybeBubble === "string" &&
+			maybeBubble &&
+			(maybeBubble.startsWith("http://") || maybeBubble.startsWith("https://") || maybeBubble.includes("."))
+		) {
+			const normalizedBubbleUrl = normalizeHttpUrl(maybeBubble);
+			if (!isValidHttpUrl(normalizedBubbleUrl)) {
+				throw new Error("Invalid bubble icon URL");
+			}
+			(normalizedConfig as WidgetConfig).bubbleIcon = normalizedBubbleUrl;
+		}
+	}
+	const payload: UpdateWidgetRequest = {
+		widgetName: normalizedWidgetName,
+		isActive: request.isActive,
+		allowedDomains: normalizedAllowedDomains,
+		widgetConfig: normalizedConfig,
+	};
+	const response = await frontendAxios.put<WidgetResponse>("/widget/update", payload);
 
 	if (response.status !== 200) {
 		throw new Error(response.data?.error || response.data?.message || "Failed to update widget");

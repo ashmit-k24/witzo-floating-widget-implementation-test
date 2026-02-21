@@ -1,21 +1,197 @@
 "use client";
 
 import DashboardSidebar from "@/components/Organisms/Dashboard/DashboardSidebar";
+import { frontendAxios } from "@/config/axios";
 import { DashboardProvider, useDashboard } from "@/providers/DashboardContext";
 import { useAuth } from "@/providers/AuthProvider";
+import { ProfileFormValues, profileValidationSchema } from "@/validations/profile.validation";
+import axios from "axios";
+import { useFormik } from "formik";
 import { Menu } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import NavLogo from "@/public/assets/witzo-logo.svg";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
+import { toast } from "sonner";
 
 function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
-	const { user, isLoading } = useAuth();
+	const { user, isLoading, updateUser } = useAuth();
 	const { showSidebar, setShowSidebar } = useDashboard();
 	const pathname = usePathname();
 	const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+	const shouldRequireProfileCompletion = Boolean(user?.requiresProfileCompletion) && !user?.profileCompleted;
+
+	const initialProfileValues = useMemo<ProfileFormValues>(
+		() => ({
+			full_name: user?.fullName || "",
+			company_name: user?.companyName || "",
+			phone_number: user?.phoneNumber || "",
+			country: user?.country || "",
+			job_title: user?.jobTitle || "",
+			industry: user?.industry || "",
+			company_website: user?.companyWebsite || "",
+		}),
+		[user],
+	);
+
+	const profileFormik = useFormik<ProfileFormValues>({
+		enableReinitialize: true,
+		initialValues: initialProfileValues,
+		validationSchema: profileValidationSchema,
+		onSubmit: async (values, { setSubmitting }) => {
+			try {
+				const response = await frontendAxios.put("/auth/profile", values);
+				const updatedUser = response.data?.user;
+				if (updatedUser) {
+					updateUser(updatedUser);
+				}
+				toast.success("Profile updated successfully");
+			} catch (error: unknown) {
+				const message = axios.isAxiosError<{ message?: string }>(error)
+					? (error.response?.data?.message ?? error.message ?? "Failed to update profile")
+					: error instanceof Error
+						? error.message
+						: "Failed to update profile";
+				toast.error(message);
+			} finally {
+				setSubmitting(false);
+			}
+		},
+	});
+
+	const handleProfileSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		const errors = await profileFormik.validateForm();
+		if (Object.keys(errors).length > 0) {
+			profileFormik.setTouched(
+				{
+					full_name: true,
+					company_name: true,
+					phone_number: true,
+					country: true,
+					job_title: true,
+					industry: true,
+					company_website: true,
+				},
+				true,
+			);
+			toast.error("Please fix the highlighted profile errors");
+			return;
+		}
+		await profileFormik.submitForm();
+	};
+
+	const profileCompletionModal = shouldRequireProfileCompletion ? (
+		<div className="fixed inset-0 z-[100] bg-black/55 backdrop-blur-[1px] flex items-center justify-center p-4">
+			<div className="w-full max-w-2xl rounded-2xl bg-white shadow-xl border border-gray-200 p-6">
+				<h2 className="text-2xl font-semibold text-gray-900">Complete Your Profile</h2>
+				<p className="text-sm text-gray-600 mt-1">Please complete these details to continue using your dashboard.</p>
+
+				<form className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3" onSubmit={handleProfileSubmit}>
+					<div className="space-y-1">
+						<input
+							name="full_name"
+							className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+							placeholder="Full Name"
+							value={profileFormik.values.full_name}
+							onChange={profileFormik.handleChange}
+							onBlur={profileFormik.handleBlur}
+						/>
+						{profileFormik.touched.full_name && profileFormik.errors.full_name ? (
+							<p className="text-sm text-red-600 !mb-0">{profileFormik.errors.full_name}</p>
+						) : null}
+					</div>
+					<div className="space-y-1">
+						<input
+							name="company_name"
+							className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+							placeholder="Company Name"
+							value={profileFormik.values.company_name}
+							onChange={profileFormik.handleChange}
+							onBlur={profileFormik.handleBlur}
+						/>
+						{profileFormik.touched.company_name && profileFormik.errors.company_name ? (
+							<p className="text-sm text-red-600 !mb-0">{profileFormik.errors.company_name}</p>
+						) : null}
+					</div>
+					<div className="space-y-1">
+						<input
+							name="phone_number"
+							className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+							placeholder="Phone Number"
+							value={profileFormik.values.phone_number}
+							onChange={profileFormik.handleChange}
+							onBlur={profileFormik.handleBlur}
+						/>
+						{profileFormik.touched.phone_number && profileFormik.errors.phone_number ? (
+							<p className="text-sm text-red-600 !mb-0">{profileFormik.errors.phone_number}</p>
+						) : null}
+					</div>
+					<div className="space-y-1">
+						<input
+							name="country"
+							className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+							placeholder="Country"
+							value={profileFormik.values.country}
+							onChange={profileFormik.handleChange}
+							onBlur={profileFormik.handleBlur}
+						/>
+						{profileFormik.touched.country && profileFormik.errors.country ? (
+							<p className="text-sm text-red-600 !mb-0">{profileFormik.errors.country}</p>
+						) : null}
+					</div>
+					<div className="space-y-1">
+						<input
+							name="job_title"
+							className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+							placeholder="Job Title"
+							value={profileFormik.values.job_title}
+							onChange={profileFormik.handleChange}
+							onBlur={profileFormik.handleBlur}
+						/>
+						{profileFormik.touched.job_title && profileFormik.errors.job_title ? (
+							<p className="text-sm text-red-600 !mb-0">{profileFormik.errors.job_title}</p>
+						) : null}
+					</div>
+					<div className="space-y-1">
+						<input
+							name="industry"
+							className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+							placeholder="Industry"
+							value={profileFormik.values.industry}
+							onChange={profileFormik.handleChange}
+							onBlur={profileFormik.handleBlur}
+						/>
+						{profileFormik.touched.industry && profileFormik.errors.industry ? (
+							<p className="text-sm text-red-600 !mb-0">{profileFormik.errors.industry}</p>
+						) : null}
+					</div>
+					<div className="space-y-1 md:col-span-2">
+						<input
+							name="company_website"
+							className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+							placeholder="Company Website"
+							value={profileFormik.values.company_website}
+							onChange={profileFormik.handleChange}
+							onBlur={profileFormik.handleBlur}
+						/>
+						{profileFormik.touched.company_website && profileFormik.errors.company_website ? (
+							<p className="text-sm text-red-600 !mb-0">{profileFormik.errors.company_website}</p>
+						) : null}
+					</div>
+					<button
+						type="submit"
+						disabled={profileFormik.isSubmitting}
+						className="md:col-span-2 h-11 rounded-lg bg-blue-600 text-white font-semibold disabled:opacity-60"
+					>
+						{profileFormik.isSubmitting ? "Saving..." : "Save And Continue"}
+					</button>
+				</form>
+			</div>
+		</div>
+	) : null;
 
 	// Sub-pages (embed, customize, data-sources) always need the sidebar visible
 	useEffect(() => {
@@ -38,12 +214,17 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 
 	// Wizard mode: no sidebar, full-width content
 	if (!showSidebar) {
-		return <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">{children}</div>;
+		return (
+			<div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 relative">
+				{children}
+				{profileCompletionModal}
+			</div>
+		);
 	}
 
 	// Dashboard mode: sidebar + content
 	return (
-		<div className="flex h-screen overflow-hidden">
+		<div className="flex h-screen overflow-hidden relative">
 			<DashboardSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 			<div className="flex-1 flex flex-col overflow-hidden md:pt-16">
 				{/* Mobile header */}
@@ -57,6 +238,8 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 				</div>
 				<main className="flex-1 overflow-y-auto p-4">{children}</main>
 			</div>
+
+			{profileCompletionModal}
 		</div>
 	);
 }

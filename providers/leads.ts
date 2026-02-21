@@ -1,4 +1,6 @@
 import { frontendAxios } from "@/config/axios";
+import { PlanType } from "@/common/types/plan.types";
+import { sanitizeString } from "@/lib/inputSecurity";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export interface Lead {
@@ -25,8 +27,10 @@ export interface LeadsResponse {
 	meta: {
 		total: number;
 		page: number;
-		limit: number;
+		limit: number | null;
 		totalPages: number;
+		planLeadLimit?: number | null;
+		planType?: PlanType;
 	};
 }
 
@@ -47,7 +51,7 @@ async function fetchLeads(params: LeadListParams): Promise<LeadsResponse> {
 	const response = await frontendAxios.get(`/auth/leads?${query.toString()}`);
 	return {
 		leads: response.data?.data || [],
-		meta: response.data?.meta || { total: 0, page: 1, limit: 20, totalPages: 0 },
+		meta: response.data?.meta || { total: 0, page: 1, limit: 20, totalPages: 0, planLeadLimit: 20, planType: "free" },
 	};
 }
 
@@ -57,14 +61,26 @@ async function fetchLead(id: string): Promise<Lead> {
 }
 
 async function updateLeadStatus(params: { id: string; status: string }): Promise<Lead> {
-	const response = await frontendAxios.patch(`/auth/leads/${params.id}/status`, {
-		status: params.status,
+	const id = sanitizeString(params.id);
+	const status = sanitizeString(params.status).toLowerCase();
+	if (!/^[0-9a-f-]{36}$/i.test(id)) {
+		throw new Error("Invalid lead id");
+	}
+	if (!["new", "contacted", "qualified", "converted"].includes(status)) {
+		throw new Error("Invalid lead status");
+	}
+	const response = await frontendAxios.patch(`/auth/leads/${id}/status`, {
+		status,
 	});
 	return response.data?.data;
 }
 
 async function deleteLead(id: string): Promise<void> {
-	await frontendAxios.delete(`/auth/leads/${id}`);
+	const sanitizedId = sanitizeString(id);
+	if (!/^[0-9a-f-]{36}$/i.test(sanitizedId)) {
+		throw new Error("Invalid lead id");
+	}
+	await frontendAxios.delete(`/auth/leads/${sanitizedId}`);
 }
 
 export function useLeads(params: LeadListParams = {}) {

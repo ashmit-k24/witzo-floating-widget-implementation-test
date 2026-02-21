@@ -1,4 +1,5 @@
 import { frontendAxios } from "@/config/axios";
+import { PlanCapabilities, PlanType } from "@/common/types/plan.types";
 import { useQuery } from "@tanstack/react-query";
 
 export interface OverviewAnalyticsData {
@@ -16,7 +17,8 @@ export interface OverviewAnalyticsData {
 		conversationsRemaining: number;
 		isApproachingLimit: boolean;
 		isAtLimit: boolean;
-		planType: "free" | "basic";
+		planType: PlanType;
+		capabilities: PlanCapabilities;
 		resetDate: string;
 	};
 	knowledgeBase: {
