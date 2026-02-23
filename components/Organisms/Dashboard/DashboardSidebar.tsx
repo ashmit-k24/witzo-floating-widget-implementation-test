@@ -20,6 +20,7 @@ import {
 	SlidersHorizontal,
 	SquareCode,
 	Users,
+	Webhook,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -33,6 +34,7 @@ const navItems = [
 	{ label: "Chat History", href: "/dashboard/chat-history", icon: <MessageSquareText size={20} strokeWidth={1} /> },
 	{ label: "Leads", href: "/dashboard/leads", icon: <Users size={20} strokeWidth={1} /> },
 	{ label: "Feedback", href: "/dashboard/feedback", icon: <Lightbulb size={20} strokeWidth={1} /> },
+	{ label: "Lead Webhook", href: "/dashboard/lead-webhook", icon: <Webhook size={20} strokeWidth={1} /> },
 	{ label: "Customize Widget", href: "/dashboard/customize", icon: <SlidersHorizontal size={20} strokeWidth={1} /> },
 	{ label: "Embed Code", href: "/dashboard/embed", icon: <SquareCode size={20} strokeWidth={1} /> },
 ];

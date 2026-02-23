@@ -47,12 +47,17 @@ export default function EmbedCodeTab({ onBack, onComplete, mode = "wizard" }: St
 	const embedScriptUrl = widget.embedScriptUrl || `${apiUrl}/api/v1/embed/${widget.widgetKey}.js`;
 	const widgetScriptUrl = widget.widgetScriptUrl || "https://unpkg.com/@witzo-ai/chat-widget-embed";
 	const singleScriptCode = `<script src="${embedScriptUrl}"></script>`;
+	const defaultLanguageAttr =
+		typeof widget.widgetConfig?.defaultLanguage === "string" && widget.widgetConfig.defaultLanguage
+			? `\n  default-language="${widget.widgetConfig.defaultLanguage}"`
+			: "";
 
 	const manualEmbedCode = `<!-- Witzo Chat Widget -->
 <witzo-chat
   id="witzoChat"
   api-url="${apiUrl}/api/v1/webhook"
   widget-key="${widget.widgetKey}"
+${defaultLanguageAttr}
 ></witzo-chat>
 <script src="${widgetScriptUrl}" type="module"></script>`;
 

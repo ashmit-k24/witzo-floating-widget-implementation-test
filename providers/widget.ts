@@ -1,4 +1,5 @@
 import { frontendAxios } from "@/config/axios";
+import { SUPPORTED_CHAT_LANGUAGE_CODES } from "@/constants/languages.constants";
 import { isValidHttpUrl, normalizeHttpUrl, sanitizeString, sanitizeValue } from "@/lib/inputSecurity";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -23,6 +24,7 @@ export interface WidgetConfig {
 	showBranding?: boolean;
 	enableSoundNotifications?: boolean;
 	theme?: "light" | "dark" | "auto";
+	defaultLanguage?: string;
 	[key: string]: any;
 }
 
@@ -88,6 +90,14 @@ async function createWidget(request: CreateWidgetRequest): Promise<WidgetData> {
 	}
 	const allowedDomains = (request.allowedDomains || []).map((domain) => sanitizeString(domain)).filter(Boolean);
 	const normalizedConfig = sanitizeValue(request.widgetConfig || {});
+	const defaultLanguage = (normalizedConfig as WidgetConfig).defaultLanguage;
+	if (typeof defaultLanguage === "string" && defaultLanguage) {
+		const normalizedLanguage = defaultLanguage.trim().toLowerCase();
+		if (!SUPPORTED_CHAT_LANGUAGE_CODES.includes(normalizedLanguage as (typeof SUPPORTED_CHAT_LANGUAGE_CODES)[number])) {
+			throw new Error(`Invalid language. Supported values: ${SUPPORTED_CHAT_LANGUAGE_CODES.join(", ")}`);
+		}
+		(normalizedConfig as WidgetConfig).defaultLanguage = normalizedLanguage;
+	}
 	const payload: CreateWidgetRequest = {
 		widgetName,
 		allowedDomains,
@@ -138,6 +148,16 @@ async function updateWidget(request: UpdateWidgetRequest): Promise<WidgetData> {
 		request.allowedDomains?.map((domain) => sanitizeString(domain)).filter(Boolean) || undefined;
 	let normalizedConfig = request.widgetConfig ? sanitizeValue(request.widgetConfig) : undefined;
 	if (normalizedConfig) {
+		const defaultLanguage = (normalizedConfig as WidgetConfig).defaultLanguage;
+		if (typeof defaultLanguage === "string" && defaultLanguage) {
+			const normalizedLanguage = defaultLanguage.trim().toLowerCase();
+			if (
+				!SUPPORTED_CHAT_LANGUAGE_CODES.includes(normalizedLanguage as (typeof SUPPORTED_CHAT_LANGUAGE_CODES)[number])
+			) {
+				throw new Error(`Invalid language. Supported values: ${SUPPORTED_CHAT_LANGUAGE_CODES.join(", ")}`);
+			}
+			(normalizedConfig as WidgetConfig).defaultLanguage = normalizedLanguage;
+		}
 		const maybeLogo = (normalizedConfig as WidgetConfig).logoIcon;
 		const maybeBubble = (normalizedConfig as WidgetConfig).bubbleIcon;
 		if (typeof maybeLogo === "string" && maybeLogo) {

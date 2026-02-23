@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import { SUPPORTED_CHAT_LANGUAGES } from "@/constants/languages.constants";
 import { useCreateWidget, useUpdateWidget, useWidget, type WidgetConfig } from "@/providers/widget";
 import { ArrowLeft, CheckCircle2, Loader2, X } from "lucide-react";
 import Image from "next/image";
@@ -39,6 +40,7 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 		showBranding: true,
 		enableSoundNotifications: true,
 		theme: "light",
+		defaultLanguage: "en",
 	});
 
 	// Load existing widget config
@@ -204,6 +206,24 @@ export default function Step2WidgetCustomization({ onBack, onNext, mode = "wizar
 											onChange={(e) => handleConfigChange("placeholderText", e.target.value)}
 											className="mt-1 border border-black/30 h-12  focus:shadow-[0px]"
 										/>
+									</div>
+
+									<div>
+										<Label htmlFor="defaultLanguage" variant="auth" className="text-black/70">
+											Default Language
+										</Label>
+										<select
+											id="defaultLanguage"
+											value={config.defaultLanguage || "en"}
+											onChange={(e) => handleConfigChange("defaultLanguage", e.target.value)}
+											className="mt-1 border border-black/30 h-12 w-full rounded-md px-3 bg-white text-sm focus:outline-none"
+										>
+											{SUPPORTED_CHAT_LANGUAGES.map((language) => (
+												<option key={language.code} value={language.code}>
+													{language.label}
+												</option>
+											))}
+										</select>
 									</div>
 
 									<div>
