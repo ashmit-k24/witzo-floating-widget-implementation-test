@@ -9,7 +9,7 @@ import NavLogo from "@/public/assets/witzo-logo.svg";
 import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const navLinks = [
@@ -40,7 +40,6 @@ export default function Navbar() {
 	const [isGoogleOtpFlow, setIsGoogleOtpFlow] = useState(false);
 	const { isAuthenticated, logout, isLoading: isAuthLoading } = useAuth();
 	const router = useRouter();
-	const searchParams = useSearchParams();
 
 	const toggleMenu = () => setIsMenuOpen((prev) => !prev);
 	const closeMenu = () => {
@@ -82,8 +81,9 @@ export default function Navbar() {
 	}, [isMenuOpen, showMenu]);
 
 	useEffect(() => {
-		const authValue = searchParams.get("auth");
-		const emailValue = searchParams.get("email");
+		const params = new URLSearchParams(window.location.search);
+		const authValue = params.get("auth");
+		const emailValue = params.get("email");
 		if (authValue !== "google_otp" || !emailValue) {
 			return;
 		}
@@ -94,12 +94,11 @@ export default function Navbar() {
 		setIsGoogleOtpFlow(true);
 		setIsAuthModalOpen(true);
 
-		const params = new URLSearchParams(searchParams.toString());
 		params.delete("auth");
 		params.delete("email");
 		const nextQuery = params.toString();
 		router.replace(nextQuery ? `/?${nextQuery}` : "/");
-	}, [router, searchParams]);
+	}, [router]);
 
 	return (
 		<>
