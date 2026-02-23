@@ -134,6 +134,7 @@ frontendAxios.interceptors.response.use(
 			"/auth/csrf-token",
 			"/auth/google",
 			"/auth/google/callback",
+			"/auth/google/verify",
 		];
 
 		if (skipRefreshPaths.some((path) => requestUrl.includes(path))) {

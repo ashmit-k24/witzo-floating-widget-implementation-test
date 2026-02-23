@@ -35,9 +35,19 @@ export async function GET(req: NextRequest) {
 		});
 
 		const locationHeader = response.headers.location as string | undefined;
-		const redirectTarget = locationHeader
-			? new URL(locationHeader, req.url).toString()
-			: new URL("/dashboard", req.url).toString();
+		const fallbackTarget = new URL("/", req.url).toString();
+		let redirectTarget = fallbackTarget;
+
+		if (locationHeader) {
+			const candidateUrl = new URL(locationHeader, req.url);
+			if (candidateUrl.origin === req.nextUrl.origin) {
+				redirectTarget = candidateUrl.toString();
+			} else {
+				const fallbackUrl = new URL("/", req.url);
+				fallbackUrl.searchParams.set("error", "invalid_redirect");
+				redirectTarget = fallbackUrl.toString();
+			}
+		}
 
 		// Preserve backend redirect target (success/failure) when provided.
 		const nextResponse = NextResponse.redirect(redirectTarget);

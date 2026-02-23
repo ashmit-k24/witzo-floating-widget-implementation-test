@@ -5,8 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 export interface UsageData {
 	planType: PlanType;
 	conversationsUsed: number;
-	conversationsLimit: number;
-	conversationsRemaining: number;
+	conversationsLimit: number | null;
+	conversationsRemaining: number | null;
 	resetDate: string;
 	isApproachingLimit: boolean;
 	isAtLimit: boolean;

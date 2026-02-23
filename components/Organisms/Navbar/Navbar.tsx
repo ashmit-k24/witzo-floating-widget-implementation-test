@@ -9,7 +9,7 @@ import NavLogo from "@/public/assets/witzo-logo.svg";
 import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const navLinks = [
@@ -35,8 +35,12 @@ export default function Navbar() {
 	const [navTheme, setNavTheme] = useState<"light" | "dark">("light");
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 	const [authMode, setAuthMode] = useState<"login" | "signup">("login");
+	const [initialAuthEmail, setInitialAuthEmail] = useState("");
+	const [initialAuthStep, setInitialAuthStep] = useState<"EMAIL" | "OTP">("EMAIL");
+	const [isGoogleOtpFlow, setIsGoogleOtpFlow] = useState(false);
 	const { isAuthenticated, logout, isLoading: isAuthLoading } = useAuth();
 	const router = useRouter();
+	const searchParams = useSearchParams();
 
 	const toggleMenu = () => setIsMenuOpen((prev) => !prev);
 	const closeMenu = () => {
@@ -76,6 +80,26 @@ export default function Navbar() {
 			return () => clearTimeout(timeout);
 		}
 	}, [isMenuOpen, showMenu]);
+
+	useEffect(() => {
+		const authValue = searchParams.get("auth");
+		const emailValue = searchParams.get("email");
+		if (authValue !== "google_otp" || !emailValue) {
+			return;
+		}
+
+		setAuthMode("login");
+		setInitialAuthEmail(emailValue);
+		setInitialAuthStep("OTP");
+		setIsGoogleOtpFlow(true);
+		setIsAuthModalOpen(true);
+
+		const params = new URLSearchParams(searchParams.toString());
+		params.delete("auth");
+		params.delete("email");
+		const nextQuery = params.toString();
+		router.replace(nextQuery ? `/?${nextQuery}` : "/");
+	}, [router, searchParams]);
 
 	return (
 		<>
@@ -307,7 +331,20 @@ export default function Navbar() {
 			</div>
 
 			{/* Auth Modal */}
-			<AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} mode={authMode} />
+			<AuthModal
+				isOpen={isAuthModalOpen}
+				onClose={() => {
+					setIsAuthModalOpen(false);
+					setInitialAuthEmail("");
+					setInitialAuthStep("EMAIL");
+					setIsGoogleOtpFlow(false);
+				}}
+				mode={authMode}
+				initialEmail={initialAuthEmail}
+				initialStep={initialAuthStep}
+				lockEmail={isGoogleOtpFlow}
+				isGoogleOtpFlow={isGoogleOtpFlow}
+			/>
 		</>
 	);
 }

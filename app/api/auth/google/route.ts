@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import crypto from "crypto";
 
 /**
  * Google OAuth handler
@@ -12,14 +13,24 @@ export async function GET() {
 			return NextResponse.json({ error: "Backend URL not configured" }, { status: 500 });
 		}
 
+		const clientState = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
+
 		// Construct the full backend OAuth URL
-		const googleAuthUrl = `${backendUrl}/auth/google`;
+		const googleAuthUrl = `${backendUrl}/auth/google?clientState=${encodeURIComponent(clientState)}`;
 
 		console.log(`[OAuth] Redirecting to backend: ${googleAuthUrl}`);
 
 		// Redirect directly to backend OAuth endpoint
 		// The backend will handle the redirect to Google
-		return NextResponse.redirect(googleAuthUrl, 302);
+		const response = NextResponse.redirect(googleAuthUrl, 302);
+		response.cookies.set("google_oauth_client_state", clientState, {
+			httpOnly: true,
+			secure: process.env.NODE_ENV === "production",
+			sameSite: "lax",
+			path: "/api/auth/google",
+			maxAge: 60 * 10,
+		});
+		return response;
 	} catch (error) {
 		console.error("[OAuth] Error:", error);
 		return NextResponse.json(

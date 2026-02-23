@@ -13,8 +13,8 @@ export interface OverviewAnalyticsData {
 		totalSessions: number;
 		avgMessagesPerSession: number;
 		conversationsUsed: number;
-		conversationsLimit: number;
-		conversationsRemaining: number;
+		conversationsLimit: number | null;
+		conversationsRemaining: number | null;
 		isApproachingLimit: boolean;
 		isAtLimit: boolean;
 		planType: PlanType;
