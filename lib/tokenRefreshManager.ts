@@ -13,6 +13,8 @@ import { refreshToken } from "@/providers/refreshToken";
 
 type TokenRefreshCallback = (success: boolean, expiresIn?: number) => void;
 
+const isDev = process.env.NODE_ENV !== "production";
+
 class TokenRefreshManager {
 	private refreshTimer: NodeJS.Timeout | null = null;
 	private expiresIn: number = 0; // Token expiry time in seconds
@@ -29,7 +31,11 @@ class TokenRefreshManager {
 	 * @param refreshThreshold Refresh at this percentage of expiry (default 0.8 = 80%)
 	 */
 	start(expiresIn: number, refreshThreshold: number = 0.8): void {
-		console.log(`[TokenRefreshManager] Starting with expiresIn: ${expiresIn}s, threshold: ${refreshThreshold * 100}%`);
+		if (isDev) {
+			console.log(
+				`[TokenRefreshManager] Starting with expiresIn: ${expiresIn}s, threshold: ${refreshThreshold * 100}%`,
+			);
+		}
 
 		this.expiresIn = expiresIn;
 		this.refreshThreshold = refreshThreshold;
@@ -49,7 +55,7 @@ class TokenRefreshManager {
 	 * Stop the token refresh manager
 	 */
 	stop(): void {
-		console.log("[TokenRefreshManager] Stopping...");
+		if (isDev) console.log("[TokenRefreshManager] Stopping...");
 
 		if (this.refreshTimer) {
 			clearTimeout(this.refreshTimer);
@@ -75,7 +81,7 @@ class TokenRefreshManager {
 	 * Manually trigger a token refresh
 	 */
 	async refreshNow(): Promise<boolean> {
-		console.log("[TokenRefreshManager] Manual refresh triggered");
+		if (isDev) console.log("[TokenRefreshManager] Manual refresh triggered");
 		return this.performRefresh();
 	}
 
@@ -83,7 +89,7 @@ class TokenRefreshManager {
 	 * Update the expiry time (called after successful refresh)
 	 */
 	updateExpiry(expiresIn: number): void {
-		console.log(`[TokenRefreshManager] Updating expiry to ${expiresIn}s`);
+		if (isDev) console.log(`[TokenRefreshManager] Updating expiry to ${expiresIn}s`);
 		this.expiresIn = expiresIn;
 		this.lastRefreshTime = Date.now();
 
@@ -102,18 +108,18 @@ class TokenRefreshManager {
 	 * Schedule the next refresh
 	 */
 	private scheduleRefresh(): void {
-		// Clear existing timer
 		if (this.refreshTimer) {
 			clearTimeout(this.refreshTimer);
 			this.refreshTimer = null;
 		}
 
-		// Calculate when to refresh (at threshold % of expiry time)
 		const refreshInMs = this.expiresIn * 1000 * this.refreshThreshold;
 
-		console.log(
-			`[TokenRefreshManager] Next refresh scheduled in ${refreshInMs / 1000}s (${this.refreshThreshold * 100}% of ${this.expiresIn}s)`,
-		);
+		if (isDev) {
+			console.log(
+				`[TokenRefreshManager] Next refresh scheduled in ${refreshInMs / 1000}s (${this.refreshThreshold * 100}% of ${this.expiresIn}s)`,
+			);
+		}
 
 		this.refreshTimer = setTimeout(() => {
 			this.performRefresh();
@@ -124,74 +130,76 @@ class TokenRefreshManager {
 	 * Perform the actual token refresh
 	 */
 	private async performRefresh(): Promise<boolean> {
-		// Prevent concurrent refreshes
 		if (this.isRefreshing) {
-			console.log("[TokenRefreshManager] Refresh already in progress, skipping");
+			if (isDev) console.log("[TokenRefreshManager] Refresh already in progress, skipping");
 			return false;
 		}
 
-		// Rate limiting - prevent refreshes too frequently
 		const timeSinceLastRefresh = Date.now() - this.lastRefreshTime;
 		if (timeSinceLastRefresh < this.minRefreshInterval) {
-			console.log(`[TokenRefreshManager] Too soon since last refresh (${timeSinceLastRefresh}ms), skipping`);
+			if (isDev) {
+				console.log(`[TokenRefreshManager] Too soon since last refresh (${timeSinceLastRefresh}ms), skipping`);
+			}
 			return false;
 		}
 
-		// Skip refresh if tab is hidden
 		if (document.hidden) {
-			console.log("[TokenRefreshManager] Tab is hidden, deferring refresh");
-			// Schedule refresh for when tab becomes visible
+			if (isDev) console.log("[TokenRefreshManager] Tab is hidden, deferring refresh");
 			return false;
 		}
 
 		this.isRefreshing = true;
-		console.log("[TokenRefreshManager] Starting token refresh...");
+		if (isDev) console.log("[TokenRefreshManager] Starting token refresh...");
 
 		try {
 			const result = await refreshToken();
 
 			if (result.success) {
-				console.log("[TokenRefreshManager] Token refresh successful");
+				if (isDev) console.log("[TokenRefreshManager] Token refresh successful");
 				this.lastRefreshTime = Date.now();
 				const nextExpiresIn = result.expiresIn || this.expiresIn;
 
-				// Notify all callbacks
 				this.callbacks.forEach((callback) => {
 					try {
 						callback(true, nextExpiresIn);
 					} catch (error) {
-						console.error("[TokenRefreshManager] Error in refresh callback:", error);
+						if (isDev) {
+							console.error("[TokenRefreshManager] Error in refresh callback:", error);
+						}
 					}
 				});
 
-				// Schedule next refresh with updated expiry
 				this.expiresIn = nextExpiresIn;
 				this.scheduleRefresh();
 
 				return true;
 			} else {
-				console.error("[TokenRefreshManager] Token refresh failed:", result.message);
+				if (isDev) {
+					console.error("[TokenRefreshManager] Token refresh failed:", result.message);
+				}
 
-				// Notify all callbacks of failure
 				this.callbacks.forEach((callback) => {
 					try {
 						callback(false);
 					} catch (error) {
-						console.error("[TokenRefreshManager] Error in failure callback:", error);
+						if (isDev) {
+							console.error("[TokenRefreshManager] Error in failure callback:", error);
+						}
 					}
 				});
 
 				return false;
 			}
 		} catch (error) {
-			console.error("[TokenRefreshManager] Token refresh error:", error);
+			if (isDev) console.error("[TokenRefreshManager] Token refresh error:", error);
 
-			// Notify all callbacks of error
 			this.callbacks.forEach((callback) => {
 				try {
 					callback(false);
-				} catch (error) {
-					console.error("[TokenRefreshManager] Error in error callback:", error);
+				} catch (cbError) {
+					if (isDev) {
+						console.error("[TokenRefreshManager] Error in error callback:", cbError);
+					}
 				}
 			});
 
@@ -207,21 +215,23 @@ class TokenRefreshManager {
 	private setupVisibilityListener(): void {
 		this.visibilityChangeHandler = () => {
 			if (!document.hidden) {
-				console.log("[TokenRefreshManager] Tab became visible");
+				if (isDev) console.log("[TokenRefreshManager] Tab became visible");
 
-				// Calculate time since last refresh
 				const timeSinceLastRefresh = Date.now() - this.lastRefreshTime;
 				const expectedRefreshTime = this.expiresIn * 1000 * this.refreshThreshold;
 
-				// If we're past the refresh threshold, refresh immediately
 				if (timeSinceLastRefresh >= expectedRefreshTime) {
-					console.log("[TokenRefreshManager] Missed refresh window while hidden, refreshing now");
+					if (isDev) {
+						console.log("[TokenRefreshManager] Missed refresh window while hidden, refreshing now");
+					}
 					this.performRefresh();
 				} else {
-					console.log("[TokenRefreshManager] Still within refresh window, maintaining schedule");
+					if (isDev) {
+						console.log("[TokenRefreshManager] Still within refresh window, maintaining schedule");
+					}
 				}
 			} else {
-				console.log("[TokenRefreshManager] Tab became hidden");
+				if (isDev) console.log("[TokenRefreshManager] Tab became hidden");
 			}
 		};
 

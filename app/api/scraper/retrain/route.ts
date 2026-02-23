@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 
+const SCRAPER_DEFAULT_MAX_DEPTH = 3;
+const SCRAPER_MAX_DEPTH = 10;
+const SCRAPER_DEFAULT_MAX_PAGES = 300;
+const SCRAPER_MAX_PAGES = 300;
+
 export async function POST(req: NextRequest) {
 	try {
 		const body = await req.json();
@@ -24,6 +29,9 @@ export async function POST(req: NextRequest) {
 			return NextResponse.json({ error: "Backend URL not configured" }, { status: 500 });
 		}
 
+		const normalizedMaxDepth = Math.max(0, Math.min(SCRAPER_MAX_DEPTH, Number(maxDepth) || SCRAPER_DEFAULT_MAX_DEPTH));
+		const normalizedMaxPages = Math.max(1, Math.min(SCRAPER_MAX_PAGES, Number(maxPages) || SCRAPER_DEFAULT_MAX_PAGES));
+
 		const response = await fetch(`${backendUrl}/auth/scraper/retrain`, {
 			method: "POST",
 			headers: {
@@ -31,7 +39,11 @@ export async function POST(req: NextRequest) {
 				Cookie: cookies,
 				"x-csrf-token": csrfToken,
 			},
-			body: JSON.stringify({ url, maxDepth, maxPages }),
+			body: JSON.stringify({
+				url,
+				maxDepth: normalizedMaxDepth,
+				maxPages: normalizedMaxPages,
+			}),
 		});
 
 		const data = await response.json();

@@ -1,6 +1,18 @@
 import axios from "axios";
 import { NextRequest, NextResponse } from "next/server";
 
+const HOP_BY_HOP_HEADERS = new Set([
+	"connection",
+	"keep-alive",
+	"proxy-authenticate",
+	"proxy-authorization",
+	"te",
+	"trailer",
+	"transfer-encoding",
+	"upgrade",
+	"content-length",
+]);
+
 /**
  * Removes the base URL of the front end API from the passed URL,
  * including its query string, and prepends the BACKEND_V1_API_ENDPOINT.
@@ -20,58 +32,91 @@ function removeFrontEndAPIBaseURL(url: string): string {
 
 async function proxyRequest(req: NextRequest) {
 	try {
-		// Get pathname and query string from the request URL
 		const { pathname, search } = req.nextUrl;
 		const method = req.method;
 		const headers = Object.fromEntries(req.headers);
-		const body = await req.json().catch(() => ({}));
 
 		if (!pathname) throw new Error("Invalid URL");
 
 		const fullUrl = pathname + search;
 		const backendEndpoint = removeFrontEndAPIBaseURL(fullUrl);
 
-		console.log(`[Proxy] ${method} ${fullUrl} -> ${backendEndpoint}`);
+		if (process.env.NODE_ENV !== "production") {
+			console.log(`[Proxy] ${method} ${fullUrl} -> ${backendEndpoint}`);
+		}
 
-		const forwardHeaders = {
-			"content-type": headers["content-type"] || "application/json",
+		const forwardHeaders: Record<string, string | undefined> = {
+			accept: headers["accept"],
+			"content-type": headers["content-type"],
 			authorization: headers["authorization"],
 			"x-csrf-token": headers["x-csrf-token"],
 			cookie: headers["cookie"],
+			"user-agent": headers["user-agent"],
 		};
+
+		const hasRequestBody = !["GET", "HEAD"].includes(method);
+		let body: unknown = undefined;
+		if (hasRequestBody) {
+			const contentType = headers["content-type"]?.toLowerCase() || "";
+			const rawBody = await req.arrayBuffer();
+			if (rawBody.byteLength > 0) {
+				if (contentType.includes("application/json")) {
+					const rawText = Buffer.from(rawBody).toString("utf-8");
+					try {
+						body = JSON.parse(rawText);
+					} catch {
+						return NextResponse.json(
+							{
+								error: "Invalid JSON body",
+							},
+							{ status: 400 },
+						);
+					}
+				} else {
+					body = Buffer.from(rawBody);
+				}
+			} else {
+				body = undefined;
+			}
+		}
 
 		const response = await axios({
 			method,
 			url: backendEndpoint,
 			headers: forwardHeaders,
 			data: body,
-			responseType: "json",
-			validateStatus: () => true, // Accept all status codes
+			responseType: "arraybuffer",
+			validateStatus: () => true,
 		});
 
-		console.log(`[Proxy] Backend response status: ${response.status}`);
+		if (process.env.NODE_ENV !== "production") {
+			console.log(`[Proxy] Backend response status: ${response.status}`);
+		}
 
-		// Ensure the response data is not undefined
-		const responseData = response.data || {};
-		Object.keys(responseData).forEach((key) => {
-			if (responseData[key] === undefined) {
-				responseData[key] = null;
+		const responseHeaders = new Headers();
+		for (const [headerName, headerValue] of Object.entries(response.headers)) {
+			const normalizedName = headerName.toLowerCase();
+			if (normalizedName === "set-cookie" || HOP_BY_HOP_HEADERS.has(normalizedName)) {
+				continue;
 			}
-			if (Array.isArray(responseData[key]) && responseData[key].length === 0) {
-				responseData[key] = [];
-			}
-		});
 
-		// Create the response object
-		const nextResponse = NextResponse.json(responseData, {
+			if (Array.isArray(headerValue)) {
+				for (const value of headerValue) {
+					responseHeaders.append(headerName, value);
+				}
+				continue;
+			}
+
+			if (headerValue !== undefined) {
+				responseHeaders.set(headerName, String(headerValue));
+			}
+		}
+
+		const nextResponse = new NextResponse(response.data ? Buffer.from(response.data) : null, {
 			status: response.status,
-			headers: {
-				"Content-Type": "application/json",
-			},
+			headers: responseHeaders,
 		});
 
-		// Forward Set-Cookie header from backend to frontend
-		// This is critical for CSRF protection to work
 		const setCookie = response.headers["set-cookie"];
 		if (setCookie) {
 			if (Array.isArray(setCookie)) {
@@ -86,9 +131,12 @@ async function proxyRequest(req: NextRequest) {
 		return nextResponse;
 	} catch (error) {
 		console.error("[Proxy] API Error:", error);
-		// Don't mask the error with 500, let it through
+		const isDev = process.env.NODE_ENV !== "production";
 		return NextResponse.json(
-			{ error: "Request failed", details: error instanceof Error ? error.message : String(error) },
+			{
+				error: "Request failed",
+				...(isDev && { details: error instanceof Error ? error.message : String(error) }),
+			},
 			{ status: 500 },
 		);
 	}

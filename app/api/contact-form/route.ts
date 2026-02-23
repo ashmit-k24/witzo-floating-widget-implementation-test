@@ -57,6 +57,7 @@ function checkRequiredEnvVars(vars: string[]) {
 // Create transporter
 function createTransporter() {
 	checkRequiredEnvVars(["MAIL_HOST", "MAIL_PORT", "MAIL_USERNAME", "MAIL_PASSWORD", "MAIL_FROM_ADDRESS"]);
+	const allowInsecureTls = process.env.NODE_ENV !== "production" && process.env.MAIL_ALLOW_INSECURE_TLS === "true";
 
 	return nodemailer.createTransport({
 		host: process.env.MAIL_HOST,
@@ -66,7 +67,7 @@ function createTransporter() {
 			user: process.env.MAIL_USERNAME,
 			pass: process.env.MAIL_PASSWORD,
 		},
-		tls: { rejectUnauthorized: false },
+		...(allowInsecureTls ? { tls: { rejectUnauthorized: false } } : {}),
 		connectionTimeout: 10000,
 		greetingTimeout: 5000,
 	});
