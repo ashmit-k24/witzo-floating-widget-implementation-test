@@ -59,6 +59,15 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 		? String(usage?.conversationsUsed ?? 0)
 		: (usage?.conversationsRemaining ?? "-");
 	const limitLabel = isEnterprisePlan ? "Unlimited" : (usage?.conversationsLimit ?? "Custom");
+	const resetTimeLabel = usage?.resetDate
+		? new Date(usage.resetDate).toLocaleString(undefined, {
+				month: "short",
+				day: "numeric",
+				year: "numeric",
+				hour: "numeric",
+				minute: "2-digit",
+			})
+		: "-";
 
 	const initialProfileValues = useMemo<ProfileFormValues>(
 		() => ({
@@ -282,6 +291,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 								<p className="text-md font-semibold text-purple-900">
 									{remainingLabel} / {limitLabel}
 								</p>
+								<p className="mt-1 text-[12px] text-purple-700">Reset: {resetTimeLabel}</p>
 							</>
 						)}
 					</div>
