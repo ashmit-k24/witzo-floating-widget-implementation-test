@@ -25,7 +25,7 @@ export interface WidgetConfig {
 	enableSoundNotifications?: boolean;
 	theme?: "light" | "dark" | "auto";
 	defaultLanguage?: string;
-	floatingType?: "small" | "compact" | "full";
+	floatingType?: "small" | "compact";
 	floatingBtnColor?: string;
 	logoIcon?: string;
 	// Extended widget appearance
@@ -108,6 +108,12 @@ async function createWidget(request: CreateWidgetRequest): Promise<WidgetData> {
 		}
 		(normalizedConfig as WidgetConfig).defaultLanguage = normalizedLanguage;
 	}
+	const floatingType = (normalizedConfig as WidgetConfig).floatingType;
+	if (typeof floatingType === "string" && floatingType) {
+		const normalizedFloatingType = floatingType.trim().toLowerCase();
+		(normalizedConfig as WidgetConfig).floatingType =
+			normalizedFloatingType === "compact" ? "compact" : normalizedFloatingType === "full" ? "compact" : "small";
+	}
 	const payload: CreateWidgetRequest = {
 		widgetName,
 		allowedDomains,
@@ -167,6 +173,12 @@ async function updateWidget(request: UpdateWidgetRequest): Promise<WidgetData> {
 				throw new Error(`Invalid language. Supported values: ${SUPPORTED_CHAT_LANGUAGE_CODES.join(", ")}`);
 			}
 			(normalizedConfig as WidgetConfig).defaultLanguage = normalizedLanguage;
+		}
+		const floatingType = (normalizedConfig as WidgetConfig).floatingType;
+		if (typeof floatingType === "string" && floatingType) {
+			const normalizedFloatingType = floatingType.trim().toLowerCase();
+			(normalizedConfig as WidgetConfig).floatingType =
+				normalizedFloatingType === "compact" ? "compact" : normalizedFloatingType === "full" ? "compact" : "small";
 		}
 		const maybeLogo = (normalizedConfig as WidgetConfig).logoIcon;
 		const maybeBubble = (normalizedConfig as WidgetConfig).bubbleIcon;

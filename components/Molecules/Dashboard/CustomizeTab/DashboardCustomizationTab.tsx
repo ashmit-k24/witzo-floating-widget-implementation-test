@@ -18,6 +18,10 @@ interface Step2WidgetCustomizationProps {
 	mode?: "wizard" | "standalone";
 }
 
+const normalizeFloatingType = (value?: string): "small" | "compact" => {
+	return value === "compact" ? "compact" : "small";
+};
+
 export default function DashboardCustomizationTab({ onBack, onNext, mode = "wizard" }: Step2WidgetCustomizationProps) {
 	const { data: widget, isLoading: isLoadingWidget } = useWidget();
 	const { mutate: createWidget, isPending: isCreating } = useCreateWidget();
@@ -63,10 +67,12 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	// Load existing widget config
 	useEffect(() => {
 		if (widget) {
+			const normalizedFloatingType = normalizeFloatingType(widget.widgetConfig?.floatingType);
 			setWidgetName(widget.widgetName || "My Chatbot");
 			setConfig((prev) => ({
 				...prev,
 				...widget.widgetConfig,
+				floatingType: normalizedFloatingType,
 			}));
 		}
 	}, [widget]);
@@ -109,7 +115,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 				bannerTextParagraph: config.bannerTextParagraph,
 				bubbleIcon: config.bubbleIcon,
 				// Behaviour
-				floatingType: config.floatingType,
+				floatingType: normalizeFloatingType(config.floatingType),
 				autoOpen: config.autoOpen,
 				defaultLanguage: config.defaultLanguage,
 			};
@@ -127,6 +133,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	const handleSave = () => {
 		const normalizedConfig = {
 			...config,
+			floatingType: normalizeFloatingType(config.floatingType),
 			showBranding: true,
 			enableSoundNotifications: false,
 		};
@@ -162,6 +169,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	const handleSaveAndNext = () => {
 		const normalizedConfig = {
 			...config,
+			floatingType: normalizeFloatingType(config.floatingType),
 			showBranding: true,
 			enableSoundNotifications: false,
 		};
@@ -295,13 +303,12 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 										</Label>
 										<select
 											id="floatingType"
-											value={config.floatingType || "small"}
+											value={normalizeFloatingType(config.floatingType)}
 											onChange={(e) => handleConfigChange("floatingType", e.target.value)}
 											className="mt-1 border border-black/30 h-10 w-full rounded-md px-3 bg-white text-sm focus:outline-none"
 										>
 											<option value="small">Small (icon only)</option>
 											<option value="compact">Compact (icon + label)</option>
-											<option value="full">Full (banner style)</option>
 										</select>
 									</div>
 
