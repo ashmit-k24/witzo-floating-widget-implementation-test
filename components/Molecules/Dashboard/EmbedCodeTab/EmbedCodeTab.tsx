@@ -43,21 +43,44 @@ export default function EmbedCodeTab({ onBack, onComplete, mode = "wizard" }: St
 		setTimeout(() => setCopiedTab(null), 2000);
 	};
 
+	const encodeAttr = (value: string) => value.replace(/"/g, "&quot;");
+
 	const apiUrl = widget.apiBaseUrl || (typeof window !== "undefined" ? window.location.origin : "");
 	const embedScriptUrl = widget.embedScriptUrl || `${apiUrl}/api/v1/embed/${widget.widgetKey}.js`;
 	const widgetScriptUrl = widget.widgetScriptUrl || "https://unpkg.com/@witzo-ai/chat-widget-embed";
 	const singleScriptCode = `<script src="${embedScriptUrl}"></script>`;
-	const defaultLanguageAttr =
-		typeof widget.widgetConfig?.defaultLanguage === "string" && widget.widgetConfig.defaultLanguage
-			? `\n  default-language="${widget.widgetConfig.defaultLanguage}"`
-			: "";
+
+	const cfg = widget.widgetConfig || {};
+	const manualAttrs = [
+		`  header-title="${encodeAttr(cfg.headerTitle || "Text Support")}"`,
+		`  welcome-message="${encodeAttr(cfg.welcomeMessage || "Hello! How can I help you today?")}"`,
+		`  header-title-color="${encodeAttr(cfg.bannerTextColor || "#ffffff")}"`,
+		`  header-background-color="${encodeAttr(cfg.primaryColor || cfg.bannerColor || "#212121")}"`,
+		`  send-button-color="${encodeAttr(cfg.accentColor || cfg.sendColor || "#471791")}"`,
+		`  user-message-color="${encodeAttr(cfg.primaryColor || cfg.userChatColor || "#212121")}"`,
+		`  close-button-color="${encodeAttr(cfg.closeButtonColor || "#ffffff")}"`,
+		`  bot-color="${encodeAttr(cfg.botColor || "#ff6699")}"`,
+		`  launcher-color="${encodeAttr(cfg.floatingBtnColor || cfg.primaryColor || "#471791")}"`,
+		`  launcher-type="${encodeAttr(cfg.floatingType || "small")}"`,
+		`  launcher-icon-url="${encodeAttr(cfg.bubbleIcon || "")}"`,
+		`  header-logo-url="${encodeAttr(cfg.logoIcon || "")}"`,
+		`  input-placeholder="${encodeAttr(cfg.placeholderText || "Type your message...")}"`,
+		`  intro-title="${encodeAttr(cfg.introTitle || "Good to see you!")}"`,
+		`  intro-message="${encodeAttr(cfg.introMessage || "We're ready to help. Ask anything, from quick questions to complex topics.")}"`,
+		`  intro-primary-button-text="${encodeAttr(cfg.introPrimaryButtonText || "Let's Chat!")}"`,
+		`  intro-secondary-button-text="${encodeAttr(cfg.introSecondaryButtonText || "Just browsing")}"`,
+		`  intro-primary-button-background-color="${encodeAttr(cfg.introPrimaryButtonBackgroundColor || cfg.introPrimaryButtonColor || "#111827")}"`,
+		`  intro-secondary-button-background-color="${encodeAttr(cfg.introSecondaryButtonBackgroundColor || cfg.introSecondaryButtonColor || "#f3f4f6")}"`,
+		`  default-language="${encodeAttr(cfg.defaultLanguage || "en")}"`,
+		`  auto-open="${cfg.autoOpen ? "true" : "false"}"`,
+	];
 
 	const manualEmbedCode = `<!-- Witzo Chat Widget -->
 <witzo-chat
   id="witzoChat"
   api-url="${apiUrl}/api/v1/webhook"
   widget-key="${widget.widgetKey}"
-${defaultLanguageAttr}
+${manualAttrs.join("\n")}
 ></witzo-chat>
 <script src="${widgetScriptUrl}" type="module"></script>`;
 

@@ -52,8 +52,14 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		closeButtonColor: "#ffffff",
 		botColor: "#f1f5f9",
 		autoOpen: false,
-		bannerTextParagraph: "",
-		bannerTextParagraphColor: "#ffffff",
+		introTitle: "Good to see you!",
+		introMessage: "We're ready to help. Ask anything, from quick questions to complex topics.",
+		introPrimaryButtonText: "Let's Chat!",
+		introSecondaryButtonText: "Just browsing",
+		introPrimaryButtonColor: "#111827",
+		introSecondaryButtonColor: "#f3f4f6",
+		introPrimaryButtonBackgroundColor: "#111827",
+		introSecondaryButtonBackgroundColor: "#f3f4f6",
 	});
 
 	const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -68,10 +74,19 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	useEffect(() => {
 		if (widget) {
 			const normalizedFloatingType = normalizeFloatingType(widget.widgetConfig?.floatingType);
+			const loadedConfig = widget.widgetConfig || {};
 			setWidgetName(widget.widgetName || "My Chatbot");
 			setConfig((prev) => ({
 				...prev,
-				...widget.widgetConfig,
+				...loadedConfig,
+				introPrimaryButtonBackgroundColor:
+					loadedConfig.introPrimaryButtonBackgroundColor ||
+					loadedConfig.introPrimaryButtonColor ||
+					prev.introPrimaryButtonBackgroundColor,
+				introSecondaryButtonBackgroundColor:
+					loadedConfig.introSecondaryButtonBackgroundColor ||
+					loadedConfig.introSecondaryButtonColor ||
+					prev.introSecondaryButtonBackgroundColor,
 				floatingType: normalizedFloatingType,
 			}));
 		}
@@ -106,13 +121,20 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 				bannerTextColor: config.bannerTextColor,
 				closeButtonColor: config.closeButtonColor,
 				botColor: config.botColor,
-				bannerTextParagraphColor: config.bannerTextParagraphColor,
+				introPrimaryButtonColor: config.introPrimaryButtonColor,
+				introSecondaryButtonColor: config.introSecondaryButtonColor,
+				introPrimaryButtonBackgroundColor: config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor,
+				introSecondaryButtonBackgroundColor:
+					config.introSecondaryButtonBackgroundColor || config.introSecondaryButtonColor,
 				// Text / content
 				bannerText: config.headerTitle,
 				primaryText: config.welcomeMessage,
 				logoIcon: config.logoIcon,
 				placeholderText: config.placeholderText,
-				bannerTextParagraph: config.bannerTextParagraph,
+				introTitle: config.introTitle,
+				introMessage: config.introMessage,
+				introPrimaryButtonText: config.introPrimaryButtonText,
+				introSecondaryButtonText: config.introSecondaryButtonText,
 				bubbleIcon: config.bubbleIcon,
 				// Behaviour
 				floatingType: normalizeFloatingType(config.floatingType),
@@ -131,12 +153,14 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	};
 
 	const handleSave = () => {
-		const normalizedConfig = {
+		const normalizedConfig: WidgetConfig = {
 			...config,
 			floatingType: normalizeFloatingType(config.floatingType),
 			showBranding: true,
 			enableSoundNotifications: false,
 		};
+		delete normalizedConfig.bannerTextParagraph;
+		delete normalizedConfig.bannerTextParagraphColor;
 		const widgetData = {
 			widgetName,
 			widgetConfig: normalizedConfig,
@@ -167,12 +191,14 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	};
 
 	const handleSaveAndNext = () => {
-		const normalizedConfig = {
+		const normalizedConfig: WidgetConfig = {
 			...config,
 			floatingType: normalizeFloatingType(config.floatingType),
 			showBranding: true,
 			enableSoundNotifications: false,
 		};
+		delete normalizedConfig.bannerTextParagraph;
+		delete normalizedConfig.bannerTextParagraphColor;
 		const widgetData = {
 			widgetName,
 			widgetConfig: normalizedConfig,
@@ -257,7 +283,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 
 									<div>
 										<Label htmlFor="welcomeMessage" variant="auth" className="text-black/70">
-											Welcome Message
+											First Chat Message
 										</Label>
 										<Input
 											id="welcomeMessage"
@@ -355,15 +381,54 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 									</div>
 
 									<div>
-										<Label htmlFor="bannerTextParagraph" variant="auth" className="text-black/70">
-											Header Subtitle
+										<Label htmlFor="introTitle" variant="auth" className="text-black/70">
+											Intro Title
 										</Label>
 										<Input
-											id="bannerTextParagraph"
-											value={config.bannerTextParagraph || ""}
-											onChange={(e) => handleConfigChange("bannerTextParagraph", e.target.value)}
+											id="introTitle"
+											value={config.introTitle || ""}
+											onChange={(e) => handleConfigChange("introTitle", e.target.value)}
 											className="mt-1 border border-black/30 h-10"
-											placeholder="We typically reply in a few minutes"
+											placeholder="Good to see you!"
+										/>
+									</div>
+
+									<div>
+										<Label htmlFor="introMessage" variant="auth" className="text-black/70">
+											Intro Message
+										</Label>
+										<Input
+											id="introMessage"
+											value={config.introMessage || ""}
+											onChange={(e) => handleConfigChange("introMessage", e.target.value)}
+											className="mt-1 border border-black/30 h-10"
+											placeholder="We're ready to help. Ask anything..."
+										/>
+									</div>
+
+									<div>
+										<Label htmlFor="introPrimaryButtonText" variant="auth" className="text-black/70">
+											Let's Chat Button Text
+										</Label>
+										<Input
+											id="introPrimaryButtonText"
+											value={config.introPrimaryButtonText || ""}
+											onChange={(e) => handleConfigChange("introPrimaryButtonText", e.target.value)}
+											className="mt-1 border border-black/30 h-10"
+											placeholder="Let's Chat!"
+										/>
+									</div>
+
+									<div>
+										<Label htmlFor="introSecondaryButtonText" variant="auth" className="text-black/70">
+											Just Browsing Button Text
+										</Label>
+										<Input
+											id="introSecondaryButtonText"
+											value={config.introSecondaryButtonText || ""}
+											onChange={(e) => handleConfigChange("introSecondaryButtonText", e.target.value)}
+											className="mt-1 border border-black/30 h-10"
+											placeholder="Just browsing"
 										/>
 									</div>
 
@@ -474,21 +539,44 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 										</div>
 									</div>
 
-									{/* Header Subtitle Color */}
+									{/* Intro Let's Chat Button Color */}
 									<div>
 										<Label variant="auth" className="text-black/70">
-											Header Subtitle Color
+											Let's Chat Button Background Color
 										</Label>
 										<div className="flex gap-2 mt-1">
 											<Input
 												type="color"
-												value={config.bannerTextParagraphColor || "#ffffff"}
-												onChange={(e) => handleConfigChange("bannerTextParagraphColor", e.target.value)}
+												value={config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor || "#111827"}
+												onChange={(e) => handleConfigChange("introPrimaryButtonBackgroundColor", e.target.value)}
 												className="w-16 h-10 p-1"
 											/>
 											<Input
-												value={config.bannerTextParagraphColor || "#ffffff"}
-												onChange={(e) => handleConfigChange("bannerTextParagraphColor", e.target.value)}
+												value={config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor || "#111827"}
+												onChange={(e) => handleConfigChange("introPrimaryButtonBackgroundColor", e.target.value)}
+											/>
+										</div>
+									</div>
+
+									{/* Intro Just Browsing Button Color */}
+									<div>
+										<Label variant="auth" className="text-black/70">
+											Just Browsing Button Background Color
+										</Label>
+										<div className="flex gap-2 mt-1">
+											<Input
+												type="color"
+												value={
+													config.introSecondaryButtonBackgroundColor || config.introSecondaryButtonColor || "#f3f4f6"
+												}
+												onChange={(e) => handleConfigChange("introSecondaryButtonBackgroundColor", e.target.value)}
+												className="w-16 h-10 p-1"
+											/>
+											<Input
+												value={
+													config.introSecondaryButtonBackgroundColor || config.introSecondaryButtonColor || "#f3f4f6"
+												}
+												onChange={(e) => handleConfigChange("introSecondaryButtonBackgroundColor", e.target.value)}
 											/>
 										</div>
 									</div>

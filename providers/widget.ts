@@ -33,8 +33,14 @@ export interface WidgetConfig {
 	closeButtonColor?: string;
 	botColor?: string;
 	autoOpen?: boolean;
-	bannerTextParagraph?: string;
-	bannerTextParagraphColor?: string;
+	introTitle?: string;
+	introMessage?: string;
+	introPrimaryButtonText?: string;
+	introSecondaryButtonText?: string;
+	introPrimaryButtonColor?: string;
+	introSecondaryButtonColor?: string;
+	introPrimaryButtonBackgroundColor?: string;
+	introSecondaryButtonBackgroundColor?: string;
 	[key: string]: any;
 }
 
