@@ -25,6 +25,16 @@ export interface WidgetConfig {
 	enableSoundNotifications?: boolean;
 	theme?: "light" | "dark" | "auto";
 	defaultLanguage?: string;
+	floatingType?: "small" | "compact" | "full";
+	floatingBtnColor?: string;
+	logoIcon?: string;
+	// Extended widget appearance
+	bannerTextColor?: string;
+	closeButtonColor?: string;
+	botColor?: string;
+	autoOpen?: boolean;
+	bannerTextParagraph?: string;
+	bannerTextParagraphColor?: string;
 	[key: string]: any;
 }
 

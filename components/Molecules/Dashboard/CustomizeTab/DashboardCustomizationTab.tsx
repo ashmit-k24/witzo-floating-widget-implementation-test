@@ -7,9 +7,9 @@ import { Label } from "@/components/ui/label";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { SUPPORTED_CHAT_LANGUAGES } from "@/constants/languages.constants";
 import { useCreateWidget, useUpdateWidget, useWidget, type WidgetConfig } from "@/providers/widget";
-import { ArrowLeft, CheckCircle2, Loader2, X } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 interface Step2WidgetCustomizationProps {
@@ -33,7 +33,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		fontFamily: "system-ui, -apple-system, sans-serif",
 		fontSize: "14px",
 		borderRadius: "12px",
-		bubbleIcon: "?",
 		welcomeMessage: "Hi! How can I help you today?",
 		placeholderText: "Type your message...",
 		headerTitle: "Text Chat",
@@ -41,7 +40,25 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		enableSoundNotifications: true,
 		theme: "light",
 		defaultLanguage: "en",
+		floatingType: "small",
+		floatingBtnColor: "",
+		logoIcon: "",
+		bubbleIcon: "",
+		bannerTextColor: "#ffffff",
+		closeButtonColor: "#ffffff",
+		botColor: "#f1f5f9",
+		autoOpen: false,
+		bannerTextParagraph: "",
+		bannerTextParagraphColor: "#ffffff",
 	});
+
+	const iframeRef = useRef<HTMLIFrameElement>(null);
+	const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const [previewReady, setPreviewReady] = useState(false);
+
+	const previewUrl = widget?.widgetScriptUrl
+		? widget.widgetScriptUrl.replace("witzo-chat.js", "preview.html")
+		: (process.env.NEXT_PUBLIC_WIDGET_PREVIEW_URL ?? "http://localhost:3008/widget/preview.html");
 
 	// Load existing widget config
 	useEffect(() => {
@@ -53,6 +70,55 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			}));
 		}
 	}, [widget]);
+
+	// Listen for the iframe signalling it is ready
+	useEffect(() => {
+		function handleMessage(event: MessageEvent) {
+			if (event.data?.type === "witzo-preview-ready") {
+				setPreviewReady(true);
+			}
+		}
+		window.addEventListener("message", handleMessage);
+		return () => window.removeEventListener("message", handleMessage);
+	}, []);
+
+	// Send config to the iframe (debounced 250 ms) whenever config or readiness changes
+	useEffect(() => {
+		if (!previewReady) return;
+		if (debounceRef.current) clearTimeout(debounceRef.current);
+		debounceRef.current = setTimeout(() => {
+			const iframe = iframeRef.current;
+			if (!iframe?.contentWindow) return;
+			const previewConfig = {
+				widgetKey: widget?.widgetKey,
+				apiUrl: widget?.apiBaseUrl,
+				// Colors
+				bannerColor: config.primaryColor,
+				sendColor: config.accentColor,
+				floatingBtn: config.floatingBtnColor || config.primaryColor,
+				userChatColor: config.primaryColor,
+				bannerTextColor: config.bannerTextColor,
+				closeButtonColor: config.closeButtonColor,
+				botColor: config.botColor,
+				bannerTextParagraphColor: config.bannerTextParagraphColor,
+				// Text / content
+				bannerText: config.headerTitle,
+				primaryText: config.welcomeMessage,
+				logoIcon: config.logoIcon,
+				placeholderText: config.placeholderText,
+				bannerTextParagraph: config.bannerTextParagraph,
+				bubbleIcon: config.bubbleIcon,
+				// Behaviour
+				floatingType: config.floatingType,
+				autoOpen: config.autoOpen,
+				defaultLanguage: config.defaultLanguage,
+			};
+			iframe.contentWindow.postMessage({ type: "witzo-config-update", config: previewConfig }, "*");
+		}, 250);
+		return () => {
+			if (debounceRef.current) clearTimeout(debounceRef.current);
+		};
+	}, [config, previewReady, widget]);
 
 	const handleConfigChange = (key: keyof WidgetConfig, value: unknown) => {
 		setConfig((prev) => ({ ...prev, [key]: value }));
@@ -224,24 +290,38 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 									</div>
 
 									<div>
+										<Label htmlFor="floatingType" variant="auth" className="text-black/70">
+											Floating Button Style
+										</Label>
+										<select
+											id="floatingType"
+											value={config.floatingType || "small"}
+											onChange={(e) => handleConfigChange("floatingType", e.target.value)}
+											className="mt-1 border border-black/30 h-10 w-full rounded-md px-3 bg-white text-sm focus:outline-none"
+										>
+											<option value="small">Small (icon only)</option>
+											<option value="compact">Compact (icon + label)</option>
+											<option value="full">Full (banner style)</option>
+										</select>
+									</div>
+
+									<div>
 										<Label htmlFor="bubbleIcon" variant="auth" className="text-black/70">
-											Bubble Icon
+											Floating Button Icon URL
 										</Label>
 										<Input
 											id="bubbleIcon"
-											value={config.bubbleIcon}
+											value={config.bubbleIcon || ""}
 											onChange={(e) => {
 												const value = e.target.value;
 												if (/^(data:|blob:|javascript:)/i.test(value.trim())) {
-													toast.warning(
-														"Only direct image links are allowed. Use a URL starting with http:// or https://",
-													);
+													toast.warning("Only direct image links are allowed.");
 													return;
 												}
 												handleConfigChange("bubbleIcon", value);
 											}}
 											className="mt-1 border border-black/30 h-10"
-											placeholder="https://example.com/icon.png or ?"
+											placeholder="https://example.com/floating-icon.png"
 										/>
 									</div>
 
@@ -265,6 +345,36 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 											className="mt-1 border border-black/30 h-10"
 											placeholder="https://example.com/header-icon.png"
 										/>
+									</div>
+
+									<div>
+										<Label htmlFor="bannerTextParagraph" variant="auth" className="text-black/70">
+											Header Subtitle
+										</Label>
+										<Input
+											id="bannerTextParagraph"
+											value={config.bannerTextParagraph || ""}
+											onChange={(e) => handleConfigChange("bannerTextParagraph", e.target.value)}
+											className="mt-1 border border-black/30 h-10"
+											placeholder="We typically reply in a few minutes"
+										/>
+									</div>
+
+									<div className="flex items-center justify-between pt-1">
+										<Label htmlFor="autoOpen" variant="auth" className="text-black/70">
+											Auto-open widget on load
+										</Label>
+										<button
+											id="autoOpen"
+											role="switch"
+											aria-checked={config.autoOpen ? "true" : "false"}
+											onClick={() => handleConfigChange("autoOpen", !config.autoOpen)}
+											className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${config.autoOpen ? "bg-blue-600" : "bg-gray-300"}`}
+										>
+											<span
+												className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${config.autoOpen ? "translate-x-6" : "translate-x-1"}`}
+											/>
+										</button>
 									</div>
 								</div>
 							</AccordionContent>
@@ -315,6 +425,101 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 											<Input
 												value={config.accentColor}
 												onChange={(e) => handleConfigChange("accentColor", e.target.value)}
+											/>
+										</div>
+									</div>
+
+									{/* Floating Button Color */}
+									<div>
+										<Label variant="auth" className="text-black/70">
+											Floating Button Color
+										</Label>
+										<div className="flex gap-2 mt-1">
+											<Input
+												type="color"
+												value={config.floatingBtnColor || config.primaryColor || "#120B14"}
+												onChange={(e) => handleConfigChange("floatingBtnColor", e.target.value)}
+												className="w-16 h-10 p-1"
+											/>
+											<Input
+												value={config.floatingBtnColor || config.primaryColor || "#120B14"}
+												onChange={(e) => handleConfigChange("floatingBtnColor", e.target.value)}
+											/>
+										</div>
+									</div>
+
+									{/* Header Text Color */}
+									<div>
+										<Label variant="auth" className="text-black/70">
+											Header Text Color
+										</Label>
+										<div className="flex gap-2 mt-1">
+											<Input
+												type="color"
+												value={config.bannerTextColor || "#ffffff"}
+												onChange={(e) => handleConfigChange("bannerTextColor", e.target.value)}
+												className="w-16 h-10 p-1"
+											/>
+											<Input
+												value={config.bannerTextColor || "#ffffff"}
+												onChange={(e) => handleConfigChange("bannerTextColor", e.target.value)}
+											/>
+										</div>
+									</div>
+
+									{/* Header Subtitle Color */}
+									<div>
+										<Label variant="auth" className="text-black/70">
+											Header Subtitle Color
+										</Label>
+										<div className="flex gap-2 mt-1">
+											<Input
+												type="color"
+												value={config.bannerTextParagraphColor || "#ffffff"}
+												onChange={(e) => handleConfigChange("bannerTextParagraphColor", e.target.value)}
+												className="w-16 h-10 p-1"
+											/>
+											<Input
+												value={config.bannerTextParagraphColor || "#ffffff"}
+												onChange={(e) => handleConfigChange("bannerTextParagraphColor", e.target.value)}
+											/>
+										</div>
+									</div>
+
+									{/* Close Button Color */}
+									<div>
+										<Label variant="auth" className="text-black/70">
+											Close Button Color
+										</Label>
+										<div className="flex gap-2 mt-1">
+											<Input
+												type="color"
+												value={config.closeButtonColor || "#ffffff"}
+												onChange={(e) => handleConfigChange("closeButtonColor", e.target.value)}
+												className="w-16 h-10 p-1"
+											/>
+											<Input
+												value={config.closeButtonColor || "#ffffff"}
+												onChange={(e) => handleConfigChange("closeButtonColor", e.target.value)}
+											/>
+										</div>
+									</div>
+
+									{/* Bot Bubble Color */}
+									<div>
+										<Label variant="auth" className="text-black/70">
+											Bot Message Bubble Color
+										</Label>
+										<div className="flex gap-2 mt-1">
+											<Input
+												type="color"
+												value={config.botColor || "#f1f5f9"}
+												onChange={(e) => handleConfigChange("botColor", e.target.value)}
+												className="w-16 h-10 p-1"
+											/>
+											<Input
+												value={config.botColor || "#f1f5f9"}
+												onChange={(e) => handleConfigChange("botColor", e.target.value)}
 											/>
 										</div>
 									</div>
@@ -371,220 +576,18 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 					)}
 				</div>
 
-				{/* Live Preview */}
-				<div className="sticky top-6 self-start border border-[#E5E7EB] rounded-2xl mt-4 bg-white shadow min-h-[600px] overflow-hidden flex items-center justify-center p-8">
-					<div className="relative w-full h-full flex items-center justify-center">
-						<div className="relative">
-							{/* Widget Preview */}
-							<div className="relative">
-								{/* Chat Bubble */}
-								<div
-									className="w-14 h-14 absolute -bottom-10 -right-10 rounded-full shadow-lg flex items-center justify-center cursor-pointer hover:scale-110 transition-transform z-10"
-									style={{
-										backgroundColor: config.primaryColor,
-									}}
-								>
-									{config.bubbleIcon &&
-									(config.bubbleIcon.startsWith("http://") ||
-										config.bubbleIcon.startsWith("https://") ||
-										config.bubbleIcon.startsWith("data:")) ? (
-										// eslint-disable-next-line @next/next/no-img-element
-										<img src={config.bubbleIcon} alt="Bubble Icon" width={32} height={32} className="object-contain" />
-									) : (
-										<span className="text-2xl">{config.bubbleIcon}</span>
-									)}
-								</div>
-
-								{/* Chat Window */}
-								<div
-									className="relative w-80 xl:w-[450px] shadow-2xl overflow-hidden"
-									style={{
-										backgroundColor: config.backgroundColor,
-										borderRadius: config.borderRadius,
-									}}
-								>
-									{/* Header */}
-									<div
-										className="p-4 flex items-center gap-3"
-										style={{
-											background: config.primaryColor,
-										}}
-									>
-										{config.logoIcon &&
-										(config.logoIcon.startsWith("http://") || config.logoIcon.startsWith("https://")) ? (
-											// eslint-disable-next-line @next/next/no-img-element
-											<img src={config.logoIcon} alt="Header Icon" width={40} height={40} className="object-contain" />
-										) : (
-											<Image
-												src={IMAGE_URLS.WITZO_EQUALIZER_ICON}
-												alt="Witzo Logo"
-												width={40}
-												height={40}
-												className="object-contain"
-											/>
-										)}
-										<div className="flex justify-between items-center w-full gap-3">
-											<div className="flex items-center gap-2">
-												<div>
-													<h3 className="font-bold text-white text-sm lg:text-base">{config.headerTitle}</h3>
-												</div>
-												<div className="text-[10px] bg-[#281B2CDE] px-2 py-1 rounded-[23.28px] border border-[#FFFFFF]/60 text-white/80 whitespace-nowrap">
-													<span className="mr-1 text-[#50FF63]">●</span>Online
-												</div>
-											</div>
-
-											{/* Action buttons */}
-											<div className="flex items-center gap-2 lg:gap-4">
-												<X className="w-6 h-6 lg:w-8 lg:h-8 border-[2px] border-white rounded-full p-1 lg:p-1.5 text-white cursor-pointer hover:text-white transition-colors" />
-											</div>
-										</div>
-									</div>
-
-									{/* Messages */}
-									<div className="p-4 space-y-3 h-64 lg:h-80 overflow-y-auto">
-										{/* Bot message */}
-										<div className="flex gap-2">
-											<div
-												className="w-10 h-10 rounded-full flex justify-center items-center"
-												style={{
-													backgroundColor: `${config.accentColor}`,
-													color: config.textColor,
-												}}
-											>
-												<svg
-													xmlns="http://www.w3.org/2000/svg"
-													width="24"
-													height="24"
-													viewBox="0 0 31 30"
-													fill="currentColor"
-												>
-													<path
-														fillRule="evenodd"
-														clipRule="evenodd"
-														d="M15.4326 28.3869C15.4328 28.9464 16.0904 29.2471 16.5137 28.881L23.8389 22.5431L26.7051 20.0636L26.7354 20.0382C26.9024 19.9023 27.0644 19.7605 27.2236 19.6154L27.2607 19.5831C28.0839 18.8183 28.7916 17.9334 29.3574 16.9533C30.323 15.2848 30.876 13.3442 30.876 11.2716C30.8759 10.6139 30.82 9.96701 30.7129 9.34096C30.4828 7.99245 30.0162 6.72656 29.3564 5.58803C27.4223 2.24588 23.8337 0.00014669 19.7266 0.000137513L11.1592 0.000138262C7.05066 0.000138621 3.4615 2.24581 1.52734 5.58803C0.561693 7.25645 0.00789773 9.199 0.00781095 11.2716C0.00782123 13.3442 0.560869 15.2849 1.52637 16.9533C3.46047 20.297 7.05051 22.5431 11.1592 22.5431L14.7783 22.5431C15.1389 22.5431 15.4321 22.8359 15.4326 23.1964L15.4326 28.3869ZM16.1758 21.8019C15.8799 22.0472 15.4329 21.8366 15.4326 21.4523L15.4326 17.6076C15.4324 17.2469 15.1391 16.9533 14.7783 16.9533L10.9785 16.9533C10.8348 16.9519 10.6793 16.9469 10.5146 16.9337C10.3532 16.9206 10.2019 16.9014 10.0625 16.879L10.0615 16.8771L10.0596 16.8751C7.39193 16.4331 5.35647 14.0942 5.35644 11.2716C5.35668 8.44864 7.39284 6.10482 10.0625 5.66225C10.3604 5.61206 10.6663 5.58803 10.9785 5.58803L19.7607 5.58803L19.7617 5.58705L19.7627 5.58705C22.8672 5.58753 25.3835 8.13219 25.3838 11.2706C25.3837 12.1198 25.1345 12.9487 25.126 12.9767C24.7719 14.1034 24.1436 14.8521 23.7764 15.2287L23.292 15.6466L23.2812 15.6554L21.9482 16.8087L16.1758 21.8019Z"
-														fill="white"
-													/>
-													<rect x="17.125" y="9.35791" width="0.817293" height="4.49511" rx="0.408647" fill="white" />
-													<rect x="10.9922" y="9.76709" width="0.817293" height="3.67782" rx="0.408647" fill="white" />
-													<rect x="15.0781" y="8.94922" width="0.817293" height="5.31241" rx="0.408647" fill="white" />
-													<rect x="21.2109" y="10.583" width="0.817293" height="2.45188" rx="0.408647" fill="white" />
-													<rect x="8.94922" y="10.583" width="0.817293" height="2.45188" rx="0.408647" fill="white" />
-													<rect x="19.1602" y="9.76709" width="0.817293" height="3.67782" rx="0.408647" fill="white" />
-													<rect x="13.0312" y="9.35791" width="0.817293" height="4.49511" rx="0.408647" fill="white" />
-												</svg>
-											</div>
-											<div
-												className="px-4 py-2 max-w-[80%] !rounded-tl-[0]"
-												style={{
-													backgroundColor: `${config.accentColor}20`,
-													color: config.textColor,
-													borderRadius: config.borderRadius,
-												}}
-											>
-												<p className="text-xs lg:text-sm">{config.welcomeMessage}</p>
-											</div>
-										</div>
-
-										{/* User message */}
-										<div className="flex gap-2 justify-end">
-											<div
-												className="px-4 py-2 text-white max-w-[80%] !rounded-tr-[0]"
-												style={{
-													backgroundColor: config.primaryColor,
-													borderRadius: config.borderRadius,
-												}}
-											>
-												<p className="text-xs lg:text-sm">Hello! I have a question.</p>
-											</div>
-										</div>
-
-										{/* Bot response */}
-										<div className="flex gap-2">
-											<div
-												className="w-10 h-10 rounded-full flex justify-center items-center"
-												style={{
-													backgroundColor: `${config.accentColor}`,
-													color: config.textColor,
-												}}
-											>
-												<svg
-													xmlns="http://www.w3.org/2000/svg"
-													width="24"
-													height="24"
-													viewBox="0 0 31 30"
-													fill="currentColor"
-												>
-													<path
-														fillRule="evenodd"
-														clipRule="evenodd"
-														d="M15.4326 28.3869C15.4328 28.9464 16.0904 29.2471 16.5137 28.881L23.8389 22.5431L26.7051 20.0636L26.7354 20.0382C26.9024 19.9023 27.0644 19.7605 27.2236 19.6154L27.2607 19.5831C28.0839 18.8183 28.7916 17.9334 29.3574 16.9533C30.323 15.2848 30.876 13.3442 30.876 11.2716C30.8759 10.6139 30.82 9.96701 30.7129 9.34096C30.4828 7.99245 30.0162 6.72656 29.3564 5.58803C27.4223 2.24588 23.8337 0.00014669 19.7266 0.000137513L11.1592 0.000138262C7.05066 0.000138621 3.4615 2.24581 1.52734 5.58803C0.561693 7.25645 0.00789773 9.199 0.00781095 11.2716C0.00782123 13.3442 0.560869 15.2849 1.52637 16.9533C3.46047 20.297 7.05051 22.5431 11.1592 22.5431L14.7783 22.5431C15.1389 22.5431 15.4321 22.8359 15.4326 23.1964L15.4326 28.3869ZM16.1758 21.8019C15.8799 22.0472 15.4329 21.8366 15.4326 21.4523L15.4326 17.6076C15.4324 17.2469 15.1391 16.9533 14.7783 16.9533L10.9785 16.9533C10.8348 16.9519 10.6793 16.9469 10.5146 16.9337C10.3532 16.9206 10.2019 16.9014 10.0625 16.879L10.0615 16.8771L10.0596 16.8751C7.39193 16.4331 5.35647 14.0942 5.35644 11.2716C5.35668 8.44864 7.39284 6.10482 10.0625 5.66225C10.3604 5.61206 10.6663 5.58803 10.9785 5.58803L19.7607 5.58803L19.7617 5.58705L19.7627 5.58705C22.8672 5.58753 25.3835 8.13219 25.3838 11.2706C25.3837 12.1198 25.1345 12.9487 25.126 12.9767C24.7719 14.1034 24.1436 14.8521 23.7764 15.2287L23.292 15.6466L23.2812 15.6554L21.9482 16.8087L16.1758 21.8019Z"
-														fill="white"
-													/>
-													<rect x="17.125" y="9.35791" width="0.817293" height="4.49511" rx="0.408647" fill="white" />
-													<rect x="10.9922" y="9.76709" width="0.817293" height="3.67782" rx="0.408647" fill="white" />
-													<rect x="15.0781" y="8.94922" width="0.817293" height="5.31241" rx="0.408647" fill="white" />
-													<rect x="21.2109" y="10.583" width="0.817293" height="2.45188" rx="0.408647" fill="white" />
-													<rect x="8.94922" y="10.583" width="0.817293" height="2.45188" rx="0.408647" fill="white" />
-													<rect x="19.1602" y="9.76709" width="0.817293" height="3.67782" rx="0.408647" fill="white" />
-													<rect x="13.0312" y="9.35791" width="0.817293" height="4.49511" rx="0.408647" fill="white" />
-												</svg>
-											</div>
-											<div
-												className="px-4 py-2 max-w-[80%] !rounded-tl-[0]"
-												style={{
-													backgroundColor: `${config.accentColor}20`,
-													color: config.textColor,
-													borderRadius: config.borderRadius,
-												}}
-											>
-												<p className="text-xs lg:text-sm">
-													Of course! I&apos;d be happy to help. What would you like to know?
-												</p>
-											</div>
-										</div>
-									</div>
-
-									{/* Input */}
-									<div className="p-4 border-t border-gray-200">
-										<div
-											className="flex items-center gap-2 px-3 py-2 border shadow-[0px_16.83px_76.93px_-4.81px_#18274B1F,0px_9.62px_26.44px_-7.21px_#18274B1F]"
-											style={{
-												borderRadius: config.borderRadius,
-												borderColor: `${config.primaryColor}40`,
-											}}
-										>
-											<input
-												type="text"
-												placeholder={config.placeholderText}
-												className="flex-1 outline-none bg-transparent text-xs lg:text-sm"
-												style={{ color: config.textColor }}
-												disabled
-											/>
-											<button
-												className="p-1 rounded-full"
-												style={{
-													backgroundColor: config.accentColor,
-												}}
-											>
-												<svg
-													className="w-5 h-5 lg:w-6 lg:h-6 rotate-90 p-1 text-white"
-													fill="currentColor"
-													viewBox="0 0 20 20"
-												>
-													<path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
-												</svg>
-											</button>
-										</div>
-									</div>
-
-									{/* Branding */}
-									<div className="px-4 pb-2 text-center">
-										<p className="text-[10px] text-gray-400">Powered by Witzo</p>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
+				{/* Live Preview — real widget in iframe */}
+				<div
+					className="sticky top-6 self-start border border-[#E5E7EB] rounded-2xl mt-4 overflow-hidden"
+					style={{ height: "640px" }}
+				>
+					<iframe
+						ref={iframeRef}
+						src={previewUrl}
+						className="w-full h-full border-0"
+						title="Widget Live Preview"
+						allow="same-origin"
+					/>
 				</div>
 			</div>
 		</div>
