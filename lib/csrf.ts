@@ -18,7 +18,8 @@ export function getCSRFTokenFromCookie(): string | null {
 	const csrfCookie = cookies.find((cookie) => cookie.trim().startsWith("csrf_token="));
 
 	if (csrfCookie) {
-		return csrfCookie.split("=")[1];
+		const eqIndex = csrfCookie.indexOf("=");
+		return eqIndex !== -1 ? csrfCookie.slice(eqIndex + 1) : null;
 	}
 
 	return null;
