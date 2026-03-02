@@ -8,6 +8,7 @@ export interface OverviewAnalyticsData {
 		totalMessages: number;
 		uniqueVisitors: number;
 		engagementRate: number;
+		messagesPerView: number;
 	};
 	conversations: {
 		totalSessions: number;

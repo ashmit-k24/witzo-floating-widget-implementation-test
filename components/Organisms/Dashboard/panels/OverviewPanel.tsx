@@ -4,7 +4,6 @@ import ShinyText from "@/components/ShinyText";
 import { useOverviewAnalytics } from "@/providers/overview";
 import { useWidget } from "@/providers/widget";
 import {
-	Activity,
 	BarChart3,
 	Clock3,
 	Copy,
@@ -171,10 +170,10 @@ export default function OverviewPanel() {
 						accentClass="bg-[#3F90FF]/21"
 					/>
 					<MetricCard
-						title="Engagement Rate"
-						value={`${widgetStats.engagementRate}%`}
-						description="Messages per view"
-						icon={<Activity className="h-[40px] p-1 w-[40px] text-amber-600" strokeWidth={1.5} />}
+						title="Total Sessions"
+						value={conversations.totalSessions}
+						description={`${widgetStats.messagesPerView} avg messages per view`}
+						icon={<MessageSquareHeart className="h-[40px] p-1 w-[40px] text-amber-600" strokeWidth={1.5} />}
 						accentClass="bg-[#FEC53D]/21"
 					/>
 				</div>

@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { SUPPORTED_CHAT_LANGUAGES } from "@/constants/languages.constants";
 import { useCreateWidget, useUpdateWidget, useWidget, type WidgetConfig } from "@/providers/widget";
+import WidgetIconUploader from "./WidgetIconUploader";
 import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -22,21 +23,21 @@ const normalizeFloatingType = (value?: string): "small" | "compact" => {
 	return value === "compact" ? "compact" : "small";
 };
 
-const createFallbackAvatarSvg = () => {
-	const NS = "http://www.w3.org/2000/svg";
-	const svg = document.createElementNS(NS, "svg");
-	svg.setAttribute("width", "32");
-	svg.setAttribute("height", "32");
-	svg.setAttribute("viewBox", "0 0 24 24");
-	svg.setAttribute("fill", "white");
-	svg.setAttribute("xmlns", NS);
-	const path = document.createElementNS(NS, "path");
-	path.setAttribute(
-		"d",
-		"M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 6C13.66 6 15 7.34 15 9C15 10.66 13.66 12 12 12C10.34 12 9 10.66 9 9C9 7.34 10.34 6 12 6ZM12 19.2C9.5 19.2 7.29 17.92 6 15.98C6.03 13.99 10 12.9 12 12.9C13.99 12.9 17.97 13.99 18 15.98C16.71 17.92 14.5 19.2 12 19.2Z",
-	);
-	svg.appendChild(path);
-	return svg;
+const getDefaultPreviewIconUrl = (widgetEl: HTMLElement | null) => {
+	const apiBaseUrl =
+		widgetEl?.getAttribute("api-base-url") ||
+		widgetEl?.getAttribute("api-url")?.replace(/\/api\/v1\/webhook$/, "") ||
+		"";
+	if (!apiBaseUrl) return "";
+	return `${apiBaseUrl.replace(/\/+$/, "")}/assets/images/witzo.png`;
+};
+
+const createFallbackAvatarImg = (src: string) => {
+	const img = document.createElement("img");
+	img.id = "logoIcon";
+	img.alt = "Logo";
+	img.src = src;
+	return img;
 };
 
 export default function DashboardCustomizationTab({ onBack, onNext, mode = "wizard" }: Step2WidgetCustomizationProps) {
@@ -71,6 +72,10 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		autoOpen: false,
 		introTitle: "Good to see you!",
 		introMessage: "We're ready to help. Ask anything, from quick questions to complex topics.",
+		introHelpOptionOneText: "How Witzo works",
+		introHelpOptionOneUrl: "",
+		introHelpOptionTwoText: "Explore AI features",
+		introHelpOptionTwoUrl: "",
 		introPrimaryButtonText: "Let's Chat!",
 		introSecondaryButtonText: "Just browsing",
 		introPrimaryButtonColor: "#111827",
@@ -148,6 +153,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	}, [isLoadingWidget, widget, createWidget, autoCreateFailed]);
 
 	const getPreviewConfig = useCallback(() => {
+		const sharedIconUrl = config.logoIcon || config.bubbleIcon || "";
 		return {
 			apiUrl: widget?.apiBaseUrl || "",
 			apiBaseUrl: widget?.apiBaseUrl || "",
@@ -163,12 +169,16 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			botColor: config.botColor || "#f1f5f9",
 			floatingBtn: config.floatingBtnColor || config.primaryColor || "#120B14",
 			floatingType: normalizeFloatingType(config.floatingType),
-			bubbleIcon: config.bubbleIcon || "",
-			logoIcon: config.logoIcon || "",
+			bubbleIcon: sharedIconUrl,
+			logoIcon: sharedIconUrl,
 			defaultLanguage: config.defaultLanguage || "en",
 			autoOpen: true,
 			introTitle: config.introTitle || "Good to see you!",
 			introMessage: config.introMessage || "We're ready to help. Ask anything, from quick questions to complex topics.",
+			introHelpOptionOneText: config.introHelpOptionOneText || "How Witzo works",
+			introHelpOptionOneUrl: config.introHelpOptionOneUrl || "",
+			introHelpOptionTwoText: config.introHelpOptionTwoText || "Explore AI features",
+			introHelpOptionTwoUrl: config.introHelpOptionTwoUrl || "",
 			introPrimaryButtonText: config.introPrimaryButtonText || "Let's Chat!",
 			introSecondaryButtonText: config.introSecondaryButtonText || "Just browsing",
 			introPrimaryButtonBackgroundColor:
@@ -178,7 +188,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		};
 	}, [config, widget]);
 
-	const applyPreviewPatch = useCallback((widgetEl: any, patch: Record<string, unknown>) => {
+	const applyPreviewPatch = useCallback((widgetEl: any, patch: Record<string, unknown>, retryCount = 0) => {
 		if (!widgetEl) return;
 
 		const attrMap: Record<string, string> = {
@@ -202,6 +212,10 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			autoOpen: "auto-open",
 			introTitle: "intro-title",
 			introMessage: "intro-message",
+			introHelpOptionOneText: "intro-help-option-one-text",
+			introHelpOptionOneUrl: "intro-help-option-one-url",
+			introHelpOptionTwoText: "intro-help-option-two-text",
+			introHelpOptionTwoUrl: "intro-help-option-two-url",
 			introPrimaryButtonText: "intro-primary-button-text",
 			introSecondaryButtonText: "intro-secondary-button-text",
 			introPrimaryButtonBackgroundColor: "intro-primary-button-background-color",
@@ -235,7 +249,12 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		});
 
 		const shadow = widgetEl.shadowRoot as ShadowRoot | null;
-		if (!shadow) return;
+		if (!shadow) {
+			if (retryCount < 10) {
+				window.setTimeout(() => applyPreviewPatch(widgetEl, patch, retryCount + 1), 50);
+			}
+			return;
+		}
 		if (patch.headerTitle != null) {
 			const title = shadow.getElementById("banner-text");
 			if (title) title.textContent = String(patch.headerTitle);
@@ -256,6 +275,22 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			const introMessage = shadow.getElementById("introMessage");
 			if (introMessage) introMessage.textContent = String(patch.introMessage);
 		}
+		if (patch.introHelpOptionOneText != null) {
+			const option = shadow.getElementById("introHelpOptionOneText");
+			if (option) option.textContent = String(patch.introHelpOptionOneText);
+		}
+		if (patch.introHelpOptionOneUrl != null) {
+			const item = shadow.getElementById("introHelpOptionOne") as HTMLElement | null;
+			if (item) item.dataset.url = String(patch.introHelpOptionOneUrl || "");
+		}
+		if (patch.introHelpOptionTwoText != null) {
+			const option = shadow.getElementById("introHelpOptionTwoText");
+			if (option) option.textContent = String(patch.introHelpOptionTwoText);
+		}
+		if (patch.introHelpOptionTwoUrl != null) {
+			const item = shadow.getElementById("introHelpOptionTwo") as HTMLElement | null;
+			if (item) item.dataset.url = String(patch.introHelpOptionTwoUrl || "");
+		}
 		if (patch.introPrimaryButtonText != null) {
 			const btn = shadow.getElementById("introStartBtn");
 			if (btn) btn.textContent = String(patch.introPrimaryButtonText);
@@ -266,19 +301,19 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		}
 		if (patch.logoIcon != null) {
 			const logoUrl = String(patch.logoIcon || "").trim();
+			const fallbackIconUrl = getDefaultPreviewIconUrl(widgetEl);
+			const displayIconUrl = logoUrl || fallbackIconUrl;
 			const headerIconWrap = shadow.querySelector(".chat-icon") as HTMLElement | null;
 			const currentHeaderLogo = shadow.getElementById("logoIcon") as HTMLImageElement | null;
 			if (headerIconWrap) {
-				if (logoUrl) {
+				if (displayIconUrl) {
 					const nextLogo = currentHeaderLogo || document.createElement("img");
 					nextLogo.id = "logoIcon";
 					nextLogo.alt = "Logo";
-					nextLogo.src = logoUrl;
+					nextLogo.src = displayIconUrl;
 					if (!currentHeaderLogo) {
 						headerIconWrap.replaceChildren(nextLogo);
 					}
-				} else if (currentHeaderLogo) {
-					headerIconWrap.replaceChildren(createFallbackAvatarSvg());
 				}
 			}
 
@@ -286,17 +321,20 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			botIconWrappers.forEach((wrap) => {
 				const container = wrap as HTMLElement;
 				const existingImg = container.querySelector("img") as HTMLImageElement | null;
-				if (logoUrl) {
+				if (displayIconUrl) {
 					const nextLogo = existingImg || document.createElement("img");
 					nextLogo.alt = "Logo";
-					nextLogo.src = logoUrl;
+					nextLogo.src = displayIconUrl;
 					if (!existingImg) {
 						container.replaceChildren(nextLogo);
 					}
-				} else if (existingImg) {
-					container.replaceChildren(createFallbackAvatarSvg());
 				}
 			});
+
+			const introImage = shadow.querySelector(".intro-image") as HTMLImageElement | null;
+			if (introImage) {
+				introImage.src = displayIconUrl;
+			}
 
 			if (widgetEl.config) {
 				widgetEl.config.logoIcon = logoUrl || null;
@@ -392,6 +430,22 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 
 	const handleConfigChange = (key: keyof WidgetConfig, value: unknown) => {
 		setConfig((prev) => ({ ...prev, [key]: value }));
+	};
+
+	const handleSharedIconChange = (url: string) => {
+		setConfig((prev) => ({
+			...prev,
+			logoIcon: url,
+			bubbleIcon: url,
+		}));
+	};
+
+	const handleUrlConfigChange = (key: keyof WidgetConfig, value: string) => {
+		if (/^(data:|blob:|javascript:)/i.test(value.trim())) {
+			toast.warning("Only http:// or https:// links are allowed.");
+			return;
+		}
+		handleConfigChange(key, value);
 	};
 
 	const handleSave = () => {
@@ -593,45 +647,16 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 									</div>
 
 									<div>
-										<Label htmlFor="bubbleIcon" variant="auth" className="text-black/70">
-											Floating Button Icon URL
+										<Label variant="auth" className="text-black/70">
+											Widget Icon
 										</Label>
-										<Input
-											id="bubbleIcon"
-											value={config.bubbleIcon || ""}
-											onChange={(e) => {
-												const value = e.target.value;
-												if (/^(data:|blob:|javascript:)/i.test(value.trim())) {
-													toast.warning("Only direct image links are allowed.");
-													return;
-												}
-												handleConfigChange("bubbleIcon", value);
-											}}
-											className="mt-1 border border-black/30 h-10"
-											placeholder="https://example.com/floating-icon.png"
-										/>
-									</div>
-
-									<div>
-										<Label htmlFor="logoIcon" variant="auth" className="text-black/70">
-											Header Icon URL
-										</Label>
-										<Input
-											id="logoIcon"
-											value={config.logoIcon || ""}
-											onChange={(e) => {
-												const value = e.target.value;
-												if (/^(data:|blob:|javascript:)/i.test(value.trim())) {
-													toast.warning(
-														"Only direct image links are allowed. Use a URL starting with http:// or https://",
-													);
-													return;
-												}
-												handleConfigChange("logoIcon", value);
-											}}
-											className="mt-1 border border-black/30 h-10"
-											placeholder="https://example.com/header-icon.png"
-										/>
+										<div className="mt-1">
+											<WidgetIconUploader
+												value={config.logoIcon || config.bubbleIcon || ""}
+												onChange={handleSharedIconChange}
+												disabled={isPending}
+											/>
+										</div>
 									</div>
 
 									<div>
@@ -657,6 +682,60 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 											onChange={(e) => handleConfigChange("introMessage", e.target.value)}
 											className="mt-1 border border-black/30 h-10"
 											placeholder="We're ready to help. Ask anything..."
+										/>
+									</div>
+
+									<div>
+										<Label htmlFor="introHelpOptionOneText" variant="auth" className="text-black/70">
+											Quick Option 1 Text
+										</Label>
+										<Input
+											id="introHelpOptionOneText"
+											value={config.introHelpOptionOneText || ""}
+											onChange={(e) => handleConfigChange("introHelpOptionOneText", e.target.value)}
+											className="mt-1 border border-black/30 h-10"
+											placeholder="How Witzo works"
+										/>
+									</div>
+
+									<div>
+										<Label htmlFor="introHelpOptionOneUrl" variant="auth" className="text-black/70">
+											Quick Option 1 Link
+										</Label>
+										<Input
+											id="introHelpOptionOneUrl"
+											type="url"
+											value={config.introHelpOptionOneUrl || ""}
+											onChange={(e) => handleUrlConfigChange("introHelpOptionOneUrl", e.target.value)}
+											className="mt-1 border border-black/30 h-10"
+											placeholder="https://example.com/how-it-works"
+										/>
+									</div>
+
+									<div>
+										<Label htmlFor="introHelpOptionTwoText" variant="auth" className="text-black/70">
+											Quick Option 2 Text
+										</Label>
+										<Input
+											id="introHelpOptionTwoText"
+											value={config.introHelpOptionTwoText || ""}
+											onChange={(e) => handleConfigChange("introHelpOptionTwoText", e.target.value)}
+											className="mt-1 border border-black/30 h-10"
+											placeholder="Explore AI features"
+										/>
+									</div>
+
+									<div>
+										<Label htmlFor="introHelpOptionTwoUrl" variant="auth" className="text-black/70">
+											Quick Option 2 Link
+										</Label>
+										<Input
+											id="introHelpOptionTwoUrl"
+											type="url"
+											value={config.introHelpOptionTwoUrl || ""}
+											onChange={(e) => handleUrlConfigChange("introHelpOptionTwoUrl", e.target.value)}
+											className="mt-1 border border-black/30 h-10"
+											placeholder="https://example.com/features"
 										/>
 									</div>
 
