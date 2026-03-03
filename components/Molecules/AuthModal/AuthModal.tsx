@@ -125,7 +125,6 @@ export default function AuthModal({
 
 				toast.success("Login successful!");
 				login(currentUser, data.expiresIn);
-				handleClose();
 				router.push("/dashboard");
 			} catch {
 				toast.error("Unable to load user profile after login");
