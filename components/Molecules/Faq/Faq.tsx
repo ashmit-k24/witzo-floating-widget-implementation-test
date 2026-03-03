@@ -1,5 +1,5 @@
 import React from "react";
-import { Plus, MoveUpRight, ArrowUp } from "lucide-react";
+import { Plus, ArrowUp } from "lucide-react";
 import { AccordionV2, AccordionItemV2, AccordionTriggerV2, AccordionContentV2 } from "@/components/ui/accordionv2";
 import { cn } from "@/lib/utils";
 import FadeInUp from "@/components/Animations/FadeInUp";

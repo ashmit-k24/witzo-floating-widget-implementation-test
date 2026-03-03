@@ -9,7 +9,6 @@ import PricingSection from "@/components/Molecules/Homepage/PricingSection";
 import OurProcess from "@/components/Molecules/OurProcess/OurProcess";
 import WaveGoodBye from "@/components/Molecules/WaveGoodBye/WaveGoodBye";
 import { OurProcessContent } from "@/data/content/AgentEcommerce/OurProcess";
-import { HomeFaqs } from "@/data/content/Home/Faqs";
 
 export default function HomePage() {
 	return (

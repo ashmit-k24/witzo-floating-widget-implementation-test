@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Image from "next/image";
-import { ArrowUp, MoveUpRight } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import FadeInUp from "@/components/Animations/FadeInUp";
 

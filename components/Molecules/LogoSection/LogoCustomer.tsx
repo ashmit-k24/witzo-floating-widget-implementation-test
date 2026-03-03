@@ -1,20 +1,9 @@
-import { IMAGE_URLS } from "@/constants/images.constants";
 import { ArrowUp } from "lucide-react";
-import Image, { StaticImageData } from "next/image";
 import React from "react";
-import Marquee from "react-fast-marquee";
 import TechLogoMarquee from "./TechLogoMarquee";
 import FadeInUp from "@/components/Animations/FadeInUp";
 
-interface LogoItem {
-	src: StaticImageData;
-	alt: string;
-	width: number;
-	height: number;
-}
-interface LogoMarqueeProps {}
-
-const LogoCustomer: React.FC<LogoMarqueeProps> = () => {
+const LogoCustomer: React.FC = () => {
 	return (
 		<>
 			<section className="logo_marquee relative bg-VariantBlack border-y border-[#202026]">

@@ -2,8 +2,6 @@
 import { IMAGE_URLS } from "@/constants/images.constants";
 import Image from "next/image";
 import Link from "next/link";
-import ShinyText from "@/components/ShinyText";
-import { Button } from "@/components/ui/button";
 
 const QUICK_LINKS = [
 	{ label: "Home", href: "/" },

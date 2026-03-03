@@ -63,7 +63,7 @@ export const PricingCard = ({ plan }: PricingCardProps) => {
 
 				<ul className="space-y-4">
 					{plan.features.map((feature, i) => (
-						<FadeInUp delay={0.9}>
+						<FadeInUp key="" delay={0.9}>
 							<li key={i} className="flex gap-3 items-start text-[#D5D5D5]">
 								<CheckIcon size={18} className="mt-1 flex-shrink-0 text-white" />
 								<span className="text-[15px]">{feature}</span>
