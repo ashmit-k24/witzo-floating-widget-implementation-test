@@ -7,22 +7,28 @@ import DashboardImage1 from "@/components/Molecules/DashBoardImageSection/Dashbo
 // import DashboardImage2 from "@/components/Molecules/DashBoardImageSection/DashboardImage2";
 import ShinyText from "@/components/ShinyText";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import { useAuth } from "@/providers/AuthProvider";
+import { useUpdateOnboarding } from "@/providers/onboarding";
 import { useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 import { useState } from "react";
 
 interface DashboardFlowProps {
 	onSetupComplete?: () => void;
+	/** Step to start from (1–3). Used to resume after a page refresh. */
+	initialStep?: number;
 }
 
-export default function DashboardFlow({ onSetupComplete }: DashboardFlowProps) {
-	const [currentStep, setCurrentStep] = useState(1);
+export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: DashboardFlowProps) {
+	const [currentStep, setCurrentStep] = useState<number>(Math.min(Math.max(initialStep, 1), 3));
 	const queryClient = useQueryClient();
+	const { updateUser } = useAuth();
+	const { mutate: markStep } = useUpdateOnboarding();
 
 	const steps = [
 		{
 			number: 1,
-			title: "Let’s train your Witzo",
+			title: "Let's train your Witzo",
 			description:
 				"Add your website link so Noupe can learn from your public pages, or upload your own FAQs and documents to train it manually.",
 			completed: currentStep > 1,
@@ -48,6 +54,8 @@ export default function DashboardFlow({ onSetupComplete }: DashboardFlowProps) {
 
 	const handleNext = () => {
 		if (currentStep < 3) {
+			// Persist step completion to backend (fire-and-forget; UI advances immediately)
+			markStep(currentStep);
 			setCurrentStep(currentStep + 1);
 			window.scrollTo({ top: 0, behavior: "smooth" });
 		}
@@ -68,10 +76,21 @@ export default function DashboardFlow({ onSetupComplete }: DashboardFlowProps) {
 	};
 
 	const handleComplete = () => {
-		// Invalidate widget query so the parent page re-renders and shows the dashboard
-		queryClient.invalidateQueries({ queryKey: ["widget"] });
-		// Tell the parent page to switch from wizard to dashboard
-		onSetupComplete?.();
+		// Mark step 3 done on backend — this also sets onboarding_completed = TRUE
+		markStep(3, {
+			onSuccess: (updatedUser) => {
+				if (updatedUser) {
+					updateUser({ onboardingCompleted: true, onboardingStep: 3 });
+				}
+				queryClient.invalidateQueries({ queryKey: ["widget"] });
+				onSetupComplete?.();
+			},
+			onError: () => {
+				// Even on error, let the user proceed to the dashboard
+				queryClient.invalidateQueries({ queryKey: ["widget"] });
+				onSetupComplete?.();
+			},
+		});
 	};
 
 	return (

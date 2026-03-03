@@ -16,6 +16,8 @@ export interface User {
 	requiresProfileCompletion?: boolean;
 	profilePromptRequiredAt?: string | null;
 	profileCompletedAt?: string | null;
+	onboardingStep?: number;
+	onboardingCompleted?: boolean;
 	name?: string;
 	role?: string;
 }
