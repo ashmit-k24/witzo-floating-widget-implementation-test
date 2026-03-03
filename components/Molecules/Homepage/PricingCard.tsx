@@ -1,64 +1,74 @@
 import { Button } from "@/components/ui/button";
-import { CheckIcon, ChevronRightIcon } from "lucide-react";
-import { PRICING_PLANS } from "./Pricing_plan";
-
-type PricingCardProps = {
-	plan: (typeof PRICING_PLANS)[number];
-};
+import { CheckIcon, MoveUpRight } from "lucide-react";
+import { PricingCardProps } from "./Pricing_plan";
+import FadeInUp from "@/components/Animations/FadeInUp";
 
 export const PricingCard = ({ plan }: PricingCardProps) => {
+	const isEnterprise = plan.id === "enterprise";
+
 	return (
-		<div className="card p-6 border border-[#E8E8E8] rounded-[12px] bg-white">
-			<h3 className="text-[20px] font-[700]">{plan.title}</h3>
+		<div
+			className={`relative group p-8 border border-b-0 border-[#202026] flex flex-col h-full transition-all duration-300 ${
+				plan.isPopular ? "" : ""
+			}`}
+		>
+			{plan.isPopular && (
+				<div className="absolute top-4 right-4 bg-VariantBlack text-VariantGray text-xs px-3 py-1 rounded-full border border-[#202026]">
+					Popular
+				</div>
+			)}
 
-			<span className="text-[32px] font-[700] leading-[24px] pt-3 inline-block">{plan.price}</span>
+			<div className="mb-8">
+				<FadeInUp delay={0.3}>
+					<h3 className="text-[#F5F5F5] text-lg mb-6">{plan.title}</h3>
+				</FadeInUp>
+				<FadeInUp delay={0.5}>
+					<div className="flex items-baseline gap-2 mb-2">
+						<span className={`section-title-h2 ${isEnterprise ? "text-[#AA08FB]" : "text-white"}`}>{plan.price}</span>
+						{plan.duration && <span className="text-[#F5F5F5] text-xl">{plan.duration}</span>}
+					</div>
+					<p className="text-[#D5D5D5] mt-4 leading-relaxed">{plan.description}</p>
+				</FadeInUp>
+			</div>
 
-			<p className="text-[#838383] text-[12px] font-medium pt-2">{plan.duration}</p>
+			<div className="">
+				<FadeInUp delay={0.7}>
+					{plan.isPopular ? (
+						<div className="mb-12">
+							<Button variant="premium" size="premium" className="">
+								{plan.cta} <MoveUpRight size={18} />
+							</Button>
+						</div>
+					) : (
+						<div className="mb-12">
+							<Button variant="premium" size="premium" className="">
+								{plan.cta}
+							</Button>
+						</div>
+					)}
+				</FadeInUp>
 
-			<Button
-				className="px-8 w-full text-black border border-[#D9ECFF] bg-[#F8F9FA] hover:bg-[#D9ECFF] transition-all duration-300 flex justify-between py-3 mt-4
-    relative overflow-visible
-    ease-out
-    hover:-translate-y-1
-    hover:border-none
-    /* Gradient glow */
-    before:content-['']
-    before:absolute
-    before:inset-x-0
-    before:-bottom-[6px]
-    before:h-[40px]
-    before:rounded-[12px]
-    before:opacity-0
-    before:transition-all
-    before:duration-300
-    before:-z-20
-    before:bg-[#D9ECFF]
-    hover:before:opacity-100
+				<div className="relative flex items-center justify-center mb-8">
+					<div className="absolute inset-0 flex items-center">
+						<div className="w-full border-t border-[#202026]"></div>
+					</div>
+					<span className="relative px-4 bg-[#0C0B14] text-[14px] text-[#D5D5D5]">
+						{plan.id === "free"
+							? "Included"
+							: plan.id === "basic"
+								? "Everything in Free +"
+								: "Everything in Business +"}
+					</span>
+				</div>
 
-    /* White button bg layer */
-    after:content-['']
-    after:absolute
-    after:inset-0
-    after:bg-[#F8F9FA]
-    after:rounded-[8px]
-    after:-z-10
-  "
-			>
-				<span>{plan.cta}</span>
-				<ChevronRightIcon size={14} />
-			</Button>
-
-			<hr className="bg-[#E8E8E8] mt-[18px]" />
-
-			<div className="py-10">
-				<h4 className="uppercase pb-6 text-[#646464] font-medium">Key Features:</h4>
-
-				<ul className="space-y-5">
+				<ul className="space-y-4">
 					{plan.features.map((feature, i) => (
-						<li key={i} className="flex gap-3 items-center">
-							<CheckIcon size={14} strokeWidth={4} color="#646464" />
-							{feature}
-						</li>
+						<FadeInUp delay={0.9}>
+							<li key={i} className="flex gap-3 items-start text-[#D5D5D5]">
+								<CheckIcon size={18} className="mt-1 flex-shrink-0 text-white" />
+								<span className="text-[15px]">{feature}</span>
+							</li>
+						</FadeInUp>
 					))}
 				</ul>
 			</div>

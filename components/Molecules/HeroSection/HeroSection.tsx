@@ -1,100 +1,107 @@
 "use client";
 
+import FadeInUp from "@/components/Animations/FadeInUp";
 import ShinyText from "@/components/ShinyText";
 import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import { motion } from "framer-motion";
 import Image from "next/image";
 
 import { useMediaQuery } from "react-responsive";
 export default function HeroSection() {
 	const isMobile = useMediaQuery({ query: "(max-width: 768px)" });
 
-	const shiny_text = `More Than Chat.\nAn AI Agent That\nDelivers`;
+	const shiny_text = `More Than Chat.\n An AI Agent That Delivers`;
 	const shiny_text_mobile = `More Than Chat.An AI Agent That Delivers`;
 	return (
-		<section className="HeroSection sec-padding w-full relative overflow-hidden">
-			{/* TOP RIGHT GRADIENT */}
-			<div
-				className="
-					absolute
-					top-[-18%] right-[5%]
-					w-[240px] md:w-[317px]
-					h-[437px]
-					rotate-[45deg]
-					opacity-[0.4]
-					blur-[120px]
-					-z-0
-					bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
-
-
-				"
-			/>
-
-			{/* BOTTOM LEFT GRADIENT */}
-			<div
-				className="
-					absolute
-					bottom-[-400px] left-[6%]
-					w-[317px]
-					h-[759px]
-					rotate-[82deg]
-					opacity-[0.4]
-					blur-[160px]
-					-z-0
-					bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
-				"
-			/>
-
+		<section className="HeroSection sec-padding w-full relative overflow-hidden bg-VariantBlack">
 			<div className="wrapper pt-15 md:pt-10">
-				<div className="container relative z-10 flex flex-col md:flex-row">
-					<div className="w-full md:w-6/12 pr-0 md:pr-20">
-						<h1 className="section-title-h1 font-[700]">
-							<ShinyText
-								text={isMobile ? shiny_text_mobile : shiny_text}
-								direction="right"
-								speed={2.2}
-								spread={120}
-								yoyo={false}
-								pauseOnHover={false}
-								color="#202020"
-								shineColor="#8F8F8F"
-								className="shiny-inline whitespace-pre-line"
-							/>
-
-							<span className="inline-block align-baseline ml-2 translate-y-[4px]">
+				<div className="container relative z-10">
+					<div className="w-full">
+						<FadeInUp delay={0.2}>
+							<span className="mx-auto">
 								<Image
-									src={IMAGE_URLS.ANGRY_FACE}
+									src={IMAGE_URLS.ANGRY_LOGO}
 									alt="Hero Emoji"
 									width={70}
 									height={70}
-									className="inline-block align-baseline w-[30px] h-[30px] md:w-[50px] md:h-[50px] xl:w-[70px] xl:h-[70px]"
+									className="mx-auto w-[30px] h-[30px] md:w-[50px] md:h-[50px] xl:w-[70px] xl:h-[70px]"
 								/>
 							</span>
-						</h1>
-						<p className="pt4">
-							AI Agent instantly learns from your website and uses that knowledge to answer visitor questions —
-							automatically.
-						</p>
-						<div className="buttons-section flex flex-wrap gap-6 md:gap-0 mt-10 md:mt-15">
-							<Button>Train Your Agent</Button>
-							<Button variant="link" className="text-black font-normal">
-								<span className="pr-2">
-									<Image src={IMAGE_URLS.CREDIT_CARD} alt="Hero Section Image" width={22} height={19} />
-								</span>
-								No credit card required
-							</Button>
-						</div>
+						</FadeInUp>
+						<FadeInUp delay={0.3}>
+							<h1 className="section-title-h1 text-center font-[700]">
+								<ShinyText
+									text={isMobile ? shiny_text_mobile : shiny_text}
+									direction="right"
+									speed={2.2}
+									spread={120}
+									yoyo={false}
+									pauseOnHover={false}
+									color="#FFFFFF"
+									shineColor="#8F8F8F"
+									className="shiny-inline whitespace-pre-line font-medium"
+								/>
+							</h1>
+						</FadeInUp>
+						<FadeInUp delay={0.5}>
+							<p className="pt-6 text-center text-white text-[18px] font-[400] w-[50%] lg:w-[45%] mx-auto">
+								AI Agent instantly learns from your website and uses that knowledge to answer visitor questions —
+								automatically.
+							</p>
+						</FadeInUp>
+						<FadeInUp delay={0.7}>
+							<div className="buttons-section flex flex-wrap items-center justify-center gap-6 md:gap-7 mt-10 md:mt-10">
+								<Button variant="premium" size="premium" className="font-medium text-base py-2 px-8">
+									Train your Agent
+								</Button>
+								<Button variant="link" className="text-white/60 font-normal">
+									<span className="pr-2">
+										<Image src={IMAGE_URLS.CREDIT_CARD_LOGO} alt="Hero Section Image" width={22} height={19} />
+									</span>
+									No credit card required
+								</Button>
+							</div>
+						</FadeInUp>
 					</div>
-					<div className="w-full md:w-6/12">
-						<div className="img-container pt-6 md:pt-0">
-							<Image
-								src={IMAGE_URLS.HERO_SECTION}
-								alt="Hero Section Image"
-								width={500}
-								height={500}
-								className="w-full h-full object-cover"
-							/>
-						</div>
+
+					<div className="w-full mt-[100px] relative">
+						{/* Main Glow Aura */}
+						<motion.div
+							initial={{ scaleX: 0, opacity: 0 }}
+							animate={{ scaleX: 1, opacity: 1 }}
+							transition={{ duration: 1.5, delay: 0.5, ease: "easeOut" }}
+							className="absolute top-[-20px] left-1/2 -translate-x-1/2 w-[65%] h-[40px] bg-[#D946EF]/45 blur-[45px] z-20 origin-center"
+						></motion.div>
+
+						{/* Secondary Glow (more concentrated) */}
+						<motion.div
+							initial={{ scaleX: 0, opacity: 0 }}
+							animate={{ scaleX: 1, opacity: 1 }}
+							transition={{ duration: 1.2, delay: 0.8, ease: "easeOut" }}
+							className="absolute top-[-5px] left-1/2 -translate-x-1/2 w-[50%] h-[15px] bg-[#D946EF]/40 blur-[12px] z-10 origin-center"
+						></motion.div>
+
+						{/* The "Hot" Edge Line */}
+						<motion.div
+							initial={{ width: 0, opacity: 0 }}
+							animate={{ width: "40%", opacity: 0.9 }}
+							transition={{ duration: 1, delay: 1.2, ease: "circOut" }}
+							className="absolute top-0 left-1/2 -translate-x-1/2 h-[1px] bg-gradient-to-r from-transparent via-white to-transparent z-30"
+						></motion.div>
+						<motion.div
+							initial={{ width: 0, opacity: 0 }}
+							animate={{ width: "55%", opacity: 1 }}
+							transition={{ duration: 1, delay: 1.2, ease: "circOut" }}
+							className="absolute top-0 left-1/2 -translate-x-1/2 h-[1px] bg-gradient-to-r from-transparent via-[#D946EF] to-transparent shadow-[0_0_10px_rgba(217,70,239,1)] z-20"
+						></motion.div>
+						<Image
+							src={IMAGE_URLS.DASHBOARD_IMAGE}
+							alt="Dashboard Image"
+							width={1184}
+							height={728}
+							className="mx-auto w-auto h-auto object-contain relative z-10"
+						/>
 					</div>
 				</div>
 			</div>

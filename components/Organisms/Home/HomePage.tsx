@@ -1,32 +1,33 @@
 "use client";
 
-import Benefits from "@/components/Molecules/Benefits/Benefits";
-import Faq from "@/components/Molecules/Faq/Faq";
-// import Comparison from "@/components/Molecules/Comparison/Comparison";
 import HeroSection from "@/components/Molecules/HeroSection/HeroSection";
-import LaunchOnPlatform from "@/components/Molecules/HeroSection/LaunchOnPlatform";
-import DiscoverTheWitzo from "@/components/Molecules/Homepage/DiscoverTheWitzo";
+import WhyChoose from "@/components/Molecules/WhyChoose/WhyChoose";
+import HowItWorks from "@/components/Molecules/HowItWorks/HowItWorks";
+import TextRevealSection from "@/components/Organisms/Home/TextRevealSection";
+import LogoCustomer from "@/components/Molecules/LogoSection/LogoCustomer";
+import FeatureTabs from "@/components/Organisms/Home/FeatureTabs";
 import PricingSection from "@/components/Molecules/Homepage/PricingSection";
-import OurProcess from "@/components/Molecules/OurProcess/OurProcess";
-import WaveGoodBye from "@/components/Molecules/WaveGoodBye/WaveGoodBye";
-import { OurProcessContent } from "@/data/content/AgentEcommerce/OurProcess";
-import { HomeFaqs } from "@/data/content/Home/Faqs";
-
-// import { IndustryProps } from "@/data/content/Home/Industry";
+import Faq from "@/components/Molecules/Faq/Faq";
+import CTASection from "@/components/Organisms/Home/CTASection";
+import FadeInUp from "@/components/Animations/FadeInUp";
 
 export default function HomePage() {
 	return (
 		<>
 			<HeroSection />
-			<LaunchOnPlatform />
-			<DiscoverTheWitzo />
-			<Benefits />
-			<WaveGoodBye />
-			<OurProcess data={OurProcessContent} />
-			<div className="overflow-hidden">
-				<PricingSection />
-				<Faq data={HomeFaqs} />
-			</div>
+			<TextRevealSection />
+			<WhyChoose
+				data={{
+					Heading: "",
+					card: [],
+				}}
+			/>
+			<HowItWorks />
+			<LogoCustomer />
+			<FeatureTabs />
+			<PricingSection />
+			<Faq />
+			<CTASection />
 		</>
 	);
 }
