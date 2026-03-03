@@ -1,0 +1,359 @@
+import { frontendAxios, scraperAxios } from "@/config/axios";
+import { isValidHttpUrl, normalizeHttpUrl } from "@/lib/inputSecurity";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+interface ScrapeWebsiteRequest {
+	url: string;
+}
+
+const SCRAPER_DEFAULT_MAX_DEPTH = 3;
+const SCRAPER_MAX_PAGES = 300;
+
+function getValidationMessage(responseData: any): string | null {
+	const errors = responseData?.errors;
+	if (Array.isArray(errors) && errors.length > 0) {
+		return errors[0];
+	}
+	return null;
+}
+
+interface ScrapeWebsiteResponse {
+	success: boolean;
+	message?: string;
+	data?: any;
+	error?: string;
+}
+
+export interface Page {
+	url: string;
+	title: string;
+	chunks: number;
+	scrapedAt: string;
+}
+
+export interface Website {
+	rootUrl: string;
+	title: string;
+	totalChunks: number;
+	scrapedAt: string;
+	pages: Page[];
+}
+
+export interface DocumentSource {
+	url: string;
+	title: string;
+	chunks: number;
+	scrapedAt: string;
+	filename?: string;
+}
+
+export interface SourcesData {
+	websites: Website[];
+	documents: DocumentSource[];
+	summary?: {
+		totalWebsites: number;
+		totalPages: number;
+		totalChunks: number;
+		totalDocuments: number;
+	};
+	scraperUsage?: {
+		planType: string;
+		pagesUsed: number;
+		pagesLimit: number;
+		pagesRemaining: number;
+		isAtLimit: boolean;
+	};
+}
+
+interface DeleteResponse {
+	success: boolean;
+	message?: string;
+	error?: string;
+}
+
+interface UploadDocumentsResponse {
+	success: boolean;
+	message?: string;
+	uploadedFiles?: string[];
+	data?: {
+		totalFiles?: number;
+		successCount?: number;
+		failedCount?: number;
+		upgradeUrl?: string;
+		upgradeMessage?: string;
+		results?: Array<{
+			filename: string;
+			success: boolean;
+			error?: string;
+			limitExceeded?: boolean;
+			upgradeRequired?: boolean;
+		}>;
+		documentUsage?: {
+			planType: string;
+			documentsUsed: number;
+			documentsLimit: number;
+			documentsRemaining: number;
+			isAtLimit: boolean;
+		};
+	};
+	error?: string;
+}
+
+/**
+ * Scrapes a website using the backend scraper API
+ */
+async function scrapeWebsite(url: string): Promise<ScrapeWebsiteResponse> {
+	const normalizedUrl = normalizeHttpUrl(url);
+	if (!isValidHttpUrl(normalizedUrl)) {
+		throw new Error("Please enter a valid website URL");
+	}
+	const response = await scraperAxios.post<ScrapeWebsiteResponse>("/scraper/scrape", {
+		url: normalizedUrl,
+		maxDepth: SCRAPER_DEFAULT_MAX_DEPTH,
+		maxPages: SCRAPER_MAX_PAGES,
+	});
+
+	if (response.status !== 200) {
+		throw new Error(
+			getValidationMessage(response.data) ||
+				response.data?.error ||
+				response.data?.message ||
+				"Failed to scrape website",
+		);
+	}
+
+	return response.data;
+}
+
+/**
+ * Fetches all scraped sources grouped by website
+ */
+async function fetchSources(): Promise<SourcesData> {
+	try {
+		const response = await frontendAxios.get<any>("/scraper/sources", {
+			params: { _t: Date.now() },
+		});
+
+		if (response.status !== 200) {
+			throw new Error(response.data?.error || response.data?.message || "Failed to fetch sources");
+		}
+
+		const websites: Website[] = response.data?.data?.websites || [];
+		const documents: DocumentSource[] = (response.data?.data?.documents || []).map((doc: any) => ({
+			url: doc.url || "",
+			title: doc.title || doc.filename || doc.url?.replace("document://", "") || "Document",
+			chunks: doc.chunks || 0,
+			scrapedAt: doc.scrapedAt || doc.uploadedAt || "",
+			filename: doc.filename,
+		}));
+
+		return {
+			websites,
+			documents,
+			summary: response.data?.data?.summary,
+			scraperUsage: response.data?.data?.scraperUsage,
+		};
+	} catch (error) {
+		console.error("[fetchSources] Error:", error);
+		return { websites: [], documents: [] };
+	}
+}
+
+/**
+ * Deletes all pages for a specific website (domain-wide delete)
+ */
+async function deleteSource(url: string): Promise<DeleteResponse> {
+	const normalizedUrl = normalizeHttpUrl(url);
+	if (!isValidHttpUrl(normalizedUrl)) {
+		throw new Error("Invalid URL for delete source");
+	}
+	const response = await frontendAxios.delete<DeleteResponse>("/scraper/delete", {
+		data: { url: normalizedUrl },
+	});
+
+	if (response.status !== 200) {
+		throw new Error(response.data?.error || response.data?.message || "Failed to delete source");
+	}
+
+	return response.data;
+}
+
+/**
+ * Deletes a single page by exact URL match
+ */
+async function deletePage(url: string): Promise<DeleteResponse> {
+	const normalizedUrl = normalizeHttpUrl(url);
+	if (!isValidHttpUrl(normalizedUrl)) {
+		throw new Error("Invalid URL for delete page");
+	}
+	const response = await frontendAxios.delete<DeleteResponse>("/scraper/delete-page", {
+		data: { url: normalizedUrl },
+	});
+
+	if (response.status !== 200) {
+		throw new Error(response.data?.error || response.data?.message || "Failed to delete page");
+	}
+
+	return response.data;
+}
+
+/**
+ * Deletes all scraped sources for the user
+ */
+async function deleteAllSources(): Promise<DeleteResponse> {
+	const response = await frontendAxios.delete<DeleteResponse>("/scraper/delete-all");
+
+	if (response.status !== 200) {
+		throw new Error(response.data?.error || response.data?.message || "Failed to delete all sources");
+	}
+
+	return response.data;
+}
+
+/**
+ * Re-scrapes a website (deletes existing data then re-scrapes from scratch)
+ */
+async function retrainWebsite(url: string): Promise<ScrapeWebsiteResponse> {
+	const normalizedUrl = normalizeHttpUrl(url);
+	if (!isValidHttpUrl(normalizedUrl)) {
+		throw new Error("Please enter a valid website URL");
+	}
+	const response = await scraperAxios.post<ScrapeWebsiteResponse>("/scraper/retrain", {
+		url: normalizedUrl,
+		maxDepth: SCRAPER_DEFAULT_MAX_DEPTH,
+		maxPages: SCRAPER_MAX_PAGES,
+	});
+
+	if (response.status !== 200) {
+		throw new Error(
+			getValidationMessage(response.data) ||
+				response.data?.error ||
+				response.data?.message ||
+				"Failed to retrain website",
+		);
+	}
+
+	return response.data;
+}
+
+/**
+ * Uploads multiple documents
+ */
+async function uploadDocuments(files: File[]): Promise<UploadDocumentsResponse> {
+	const formData = new FormData();
+	files.forEach((file) => {
+		formData.append("documents", file);
+	});
+
+	const response = await frontendAxios.post<UploadDocumentsResponse>("/documents/upload-multiple", formData, {
+		headers: {
+			"Content-Type": "multipart/form-data",
+		},
+	});
+
+	if (response.status !== 200) {
+		throw new Error(response.data?.error || response.data?.message || "Failed to upload documents");
+	}
+
+	return response.data;
+}
+
+export function useScrapeWebsite() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (request: ScrapeWebsiteRequest) => scrapeWebsite(request.url),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: ["sources"] });
+		},
+		onError: (error: Error) => {
+			console.error("Scraping error:", error);
+		},
+	});
+}
+
+export function useFetchSources() {
+	return useQuery({
+		queryKey: ["sources"],
+		queryFn: fetchSources,
+	});
+}
+
+export function useDeleteSource() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (url: string) => deleteSource(url),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: ["sources"] });
+		},
+		onError: (error: Error) => {
+			console.error("Delete source error:", error);
+		},
+	});
+}
+
+export function useDeletePage() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (url: string) => deletePage(url),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: ["sources"] });
+		},
+		onError: (error: Error) => {
+			console.error("Delete page error:", error);
+		},
+	});
+}
+
+export function useDeleteAllSources() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: deleteAllSources,
+		onSuccess: () => {
+			queryClient.setQueryData(["sources"], {
+				websites: [],
+				documents: [],
+				summary: {
+					totalWebsites: 0,
+					totalPages: 0,
+					totalChunks: 0,
+					totalDocuments: 0,
+				},
+			});
+		},
+		onError: (error: Error) => {
+			console.error("Delete all sources error:", error);
+		},
+	});
+}
+
+export function useRetrainWebsite() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (url: string) => retrainWebsite(url),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: ["sources"] });
+		},
+		onError: (error: Error) => {
+			console.error("Retrain website error:", error);
+		},
+	});
+}
+
+export function useUploadDocuments() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (files: File[]) => uploadDocuments(files),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: ["sources"] });
+		},
+		onError: (error: Error) => {
+			console.error("Upload documents error:", error);
+		},
+	});
+}

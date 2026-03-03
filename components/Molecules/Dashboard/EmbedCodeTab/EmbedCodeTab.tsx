@@ -1,0 +1,309 @@
+"use client";
+
+import ShinyText from "@/components/ShinyText";
+import { Button } from "@/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import { useWidget } from "@/providers/widget";
+import { ArrowLeft, CheckCircle2, Shield } from "lucide-react";
+import Image from "next/image";
+import { useState } from "react";
+import { toast } from "sonner";
+
+interface Step3WidgetCodeProps {
+	onBack?: () => void;
+	onComplete?: () => void;
+	mode?: "wizard" | "standalone";
+}
+
+export default function EmbedCodeTab({ onBack, onComplete, mode = "wizard" }: Step3WidgetCodeProps) {
+	const { data: widget, isLoading } = useWidget();
+	const [copiedTab, setCopiedTab] = useState<string | null>(null);
+
+	if (isLoading || !widget) {
+		return (
+			<div className="flex items-center justify-center min-h-[400px]">
+				<div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600"></div>
+			</div>
+		);
+	}
+
+	const handleCopy = (text: string, tab: string) => {
+		navigator.clipboard.writeText(text);
+		setCopiedTab(tab);
+		toast.success("Copied to clipboard!");
+		setTimeout(() => setCopiedTab(null), 2000);
+	};
+
+	const apiUrl = widget.apiBaseUrl || (typeof window !== "undefined" ? window.location.origin : "");
+	const embedScriptUrl = widget.embedScriptUrl || `${apiUrl}/api/v1/embed/${widget.widgetKey}.js`;
+	const widgetScriptUrl = widget.widgetScriptUrl || "https://unpkg.com/@witzo-ai/chat-widget-embed";
+	const singleScriptCode = `<script src="${embedScriptUrl}"></script>`;
+	const defaultLanguageAttr =
+		typeof widget.widgetConfig?.defaultLanguage === "string" && widget.widgetConfig.defaultLanguage
+			? `\n  default-language="${widget.widgetConfig.defaultLanguage}"`
+			: "";
+
+	const manualEmbedCode = `<!-- Witzo Chat Widget -->
+<witzo-chat
+  id="witzoChat"
+  api-url="${apiUrl}/api/v1/webhook"
+  widget-key="${widget.widgetKey}"
+${defaultLanguageAttr}
+></witzo-chat>
+<script src="${widgetScriptUrl}" type="module"></script>`;
+
+	const reactCode = `import { useEffect } from 'react';
+
+function App() {
+  useEffect(() => {
+    // Load widget script
+    const script = document.createElement('script');
+    script.src = '${embedScriptUrl}';
+    script.async = true;
+    document.body.appendChild(script);
+
+    return () => {
+      // Cleanup
+      document.body.removeChild(script);
+      const widget = document.getElementById('witzoChat');
+      if (widget) widget.remove();
+    };
+  }, []);
+
+  return (
+    <div className="App">
+      {/* Your app content */}
+    </div>
+  );
+}
+
+export default App;`;
+
+	const nextjsCode = `// app/layout.tsx or pages/_app.tsx
+import Script from 'next/script';
+
+export default function RootLayout({ children }) {
+  return (
+    <html>
+      <body>
+        {children}
+        {/* Witzo Chat Widget */}
+        <Script
+          src="${embedScriptUrl}"
+          strategy="lazyOnload"
+        />
+      </body>
+    </html>
+  );
+}`;
+
+	const platforms = [
+		{
+			id: "html",
+			name: "HTML",
+			icon: IMAGE_URLS.HTML_ICONS,
+			description: "Add to any HTML website using a single script tag.",
+			code: singleScriptCode,
+			color: "text-gray-900",
+		},
+		{
+			id: "wordpress",
+			name: "WordPress",
+			icon: IMAGE_URLS.WORDPRESS_ICONS,
+			description: "Add to your theme's footer or use a Custom HTML widget.",
+			code: `<!-- Add this to your theme's footer.php or use a Custom HTML widget -->
+${singleScriptCode}
+
+<!-- Or use a plugin like "Insert Headers and Footers" -->`,
+			color: "text-[#21759B]",
+		},
+		{
+			id: "shopify",
+			name: "Shopify",
+			icon: IMAGE_URLS.SHOPIFY_ICONS,
+			description: "Install on Shopify store via theme settings or footer.",
+			code: singleScriptCode,
+			color: "text-[#95BF47]",
+		},
+		{
+			id: "wix",
+			name: "Wix",
+			icon: IMAGE_URLS.WIX_ICONS,
+			description: "Add via Settings > Custom Code in your Wix Dashboard.",
+			code: singleScriptCode,
+			color: "text-black",
+		},
+		{
+			id: "squarespace",
+			name: "Squarespace",
+			icon: IMAGE_URLS.SQUARESPACE_ICONS,
+			description: "Add via Settings > Advanced > Code Injection.",
+			code: singleScriptCode,
+			color: "text-black",
+		},
+		{
+			id: "react",
+			name: "React",
+			icon: IMAGE_URLS.REACT_ICONS,
+			description: "For React applications (CRA, Vite, etc.)",
+			code: reactCode,
+			color: "text-[#61DAFB]",
+		},
+		{
+			id: "nextjs",
+			name: "Next.js",
+			icon: IMAGE_URLS.NEXTJS_ICONS,
+			description: "For Next.js 13+ (App Router) or Pages Router.",
+			code: nextjsCode,
+			color: "text-black",
+		},
+		{
+			id: "manual",
+			name: "Advanced",
+			icon: IMAGE_URLS.JAVASCRIPT_ICONS,
+			description: "Manual embed for full control over the widget element.",
+			code: manualEmbedCode,
+			color: "text-gray-600",
+		},
+	];
+
+	return (
+		<div className="w-full space-y-6">
+			{/* Header */}
+			{mode === "wizard" && (
+				<div className="text-center mb-8">
+					<div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
+						<CheckCircle2 className="w-8 h-8 text-green-600" />
+					</div>
+					<h1 className="text-3xl font-bold text-gray-900 mb-2">Your Widget is Ready!</h1>
+					<p className="text-gray-600">
+						Copy the code below and add it to your website to start chatting with your visitors
+					</p>
+				</div>
+			)}
+
+			<div className="space-y-6">
+				{/* Single Script (Recommended) */}
+				<div className="space-y-3 mb-15 mt-10">
+					<div className="flex items-center justify-between mb-6">
+						<div>
+							<h3 className="text-lg font-semibold text-gray-900 flex items-center">
+								<Shield className="mr-2 h-5 w-5 text-purple-900" />
+								Single Script
+							</h3>
+						</div>
+						<span className="px-4 py-1 border border-green-700 text-green-700 text-xs font-extrabold rounded-full">
+							EASIEST
+						</span>
+					</div>
+
+					<div className="flex gap-2">
+						<div className="flex-1">
+							<Input
+								readOnly
+								value={singleScriptCode}
+								variant="auth"
+								className="font-mono bg-white text-sm h-12 border border-gray-200 shadow-none"
+							/>
+						</div>
+						<Button
+							onClick={() => handleCopy(singleScriptCode, "single-script")}
+							className="h-12 px-6 bg-[#111111] hover:bg-[#222222] text-white"
+						>
+							{copiedTab === "single-script" ? <>Copied!</> : <>Copy Code</>}
+						</Button>
+					</div>
+				</div>
+
+				<div className="space-y-4">
+					<h2 className="text-2xl font-semibold mb-6">
+						<ShinyText text="Set Up Witzo on Your Platform" shineColor="#111111" color="#111111" />
+					</h2>
+
+					<div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4  gap-4">
+						{platforms.map((platform) => (
+							<Dialog key={platform.id}>
+								<DialogTrigger asChild>
+									<button className="flex flex-col cursor-pointer items-center justify-center gap-4 px-6 py-8 bg-white border border-gray-200 shadow-xs hover:shadow-lg rounded-2xl transition-all group active:scale-95 ">
+										<div className="transform group-hover:scale-110 transition-transform duration-300">
+											<Image
+												src={platform.icon}
+												alt={platform.name}
+												width={50}
+												height={50}
+												className="w-[50px] h-[50px] object-contain"
+											/>
+										</div>
+										<span className="font-semibold text-gray-900">{platform.name}</span>
+									</button>
+								</DialogTrigger>
+								<DialogContent className="sm:max-w-[600px]">
+									<DialogHeader>
+										<div className="flex items-center gap-3 mb-2">
+											<div className="p-2 bg-gray-100 rounded-lg">
+												<Image
+													src={platform.icon}
+													alt={platform.name}
+													width={30}
+													height={30}
+													className="w-[30px] h-[30px] object-contain"
+												/>
+											</div>
+											<DialogTitle>{platform.name} Integration</DialogTitle>
+										</div>
+										<DialogDescription>{platform.description}</DialogDescription>
+									</DialogHeader>
+
+									<div className="relative mt-4">
+										<div className="bg-[#111111] rounded-xl p-5 font-mono text-xs overflow-x-auto max-h-[400px] text-gray-300">
+											<pre className="whitespace-pre-wrap break-all leading-relaxed">{platform.code}</pre>
+										</div>
+										<Button
+											onClick={() => handleCopy(platform.code, platform.id)}
+											className={`mt-4 w-full ${copiedTab === platform.id ? "bg-green-900 hover:bg-green-700" : "bg-[#111111] hover:bg-[#222222]"} text-white h-11`}
+										>
+											{copiedTab === platform.id ? "Copied!" : "Copy Installation Code"}
+										</Button>
+									</div>
+								</DialogContent>
+							</Dialog>
+						))}
+					</div>
+				</div>
+			</div>
+
+			{/* Navigation */}
+			{mode === "wizard" && (
+				<div className="flex justify-between pt-4">
+					<Button onClick={onBack} variant="outline" size="lg" className="px-8">
+						<ArrowLeft className="mr-2 h-5 w-5" />
+						Back to Customization
+					</Button>
+					<Button
+						onClick={() => {
+							if (onComplete) {
+								onComplete();
+							} else {
+								toast.success("You're all set! Deploy your widget and start chatting with visitors.");
+							}
+						}}
+						size="lg"
+						className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white px-8"
+					>
+						<CheckCircle2 className="mr-2 h-5 w-5" />
+						All Done!
+					</Button>
+				</div>
+			)}
+		</div>
+	);
+}

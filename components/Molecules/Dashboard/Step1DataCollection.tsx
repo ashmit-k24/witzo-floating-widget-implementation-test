@@ -1,0 +1,526 @@
+"use client";
+
+import UploadDropzone from "@/components/Atoms/UploadDropzone/UploadDropzone";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+	useDeleteAllSources,
+	useDeletePage,
+	useDeleteSource,
+	useFetchSources,
+	useRetrainWebsite,
+	useScrapeWebsite,
+	useUploadDocuments,
+} from "@/providers/webScraper";
+import { ChevronDown, ChevronRight, FileText, Globe, Loader2, RefreshCw, Trash2, Upload, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+
+interface Step1DataCollectionProps {
+	onNext?: () => void;
+	mode?: "wizard" | "standalone";
+}
+
+type ScrapePhase = "idle" | "starting" | "crawling" | "indexing" | "finalizing";
+
+export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1DataCollectionProps) {
+	const [url, setUrl] = useState("");
+	const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+	const [expandedWebsites, setExpandedWebsites] = useState<Set<string>>(new Set());
+	const [retrainingUrl, setRetrainingUrl] = useState<string | null>(null);
+	const [deletingWebsiteUrl, setDeletingWebsiteUrl] = useState<string | null>(null);
+	const [deletingPageUrl, setDeletingPageUrl] = useState<string | null>(null);
+	const [scrapeProgress, setScrapeProgress] = useState(0);
+	const [scrapePhase, setScrapePhase] = useState<ScrapePhase>("idle");
+	const fileInputRef = useRef<HTMLInputElement>(null);
+	const progressResetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+	const { mutate: scrapeWebsite, isPending: isScrapingWeb } = useScrapeWebsite();
+	const { data: sourcesData, isLoading: isLoadingSources, refetch } = useFetchSources();
+	const { mutate: deleteSource, isPending: isDeletingSource } = useDeleteSource();
+	const { mutate: deletePageMutation, isPending: isDeletingPage } = useDeletePage();
+	const { isPending: isDeletingAll } = useDeleteAllSources();
+	const { mutate: retrainWebsiteMutation, isPending: isRetreining } = useRetrainWebsite();
+	const { mutate: uploadDocuments, isPending: isUploading } = useUploadDocuments();
+
+	const websites = sourcesData?.websites || [];
+	const documents = sourcesData?.documents || [];
+
+	// Wizard mode: derive locked URL from first scraped website
+	const lockedUrl = mode === "wizard" && websites.length > 0 ? websites[0].rootUrl : null;
+	const isUrlLocked = mode === "wizard" && !!lockedUrl;
+	const isTrainingDone = mode === "wizard" && (websites.length > 0 || documents.length > 0);
+	const canProceed = isTrainingDone && !isScrapingWeb && !isDeletingSource && !isDeletingAll && !isUploading;
+
+	const validateUrl = (urlString: string): boolean => {
+		try {
+			const urlObj = new URL(urlString);
+			return ["http:", "https:"].includes(urlObj.protocol) && !!urlObj.hostname;
+		} catch {
+			return false;
+		}
+	};
+
+	useEffect(() => {
+		if (!isScrapingWeb) {
+			return;
+		}
+
+		setScrapePhase("starting");
+		setScrapeProgress((prev) => (prev > 0 ? prev : 8));
+
+		const intervalId = setInterval(() => {
+			setScrapeProgress((prev) => {
+				if (prev >= 92) {
+					return prev;
+				}
+
+				const next = Math.min(prev + Math.floor(Math.random() * 7) + 2, 92);
+				if (next >= 70) {
+					setScrapePhase("indexing");
+				} else if (next >= 30) {
+					setScrapePhase("crawling");
+				}
+				return next;
+			});
+		}, 550);
+
+		return () => clearInterval(intervalId);
+	}, [isScrapingWeb]);
+
+	useEffect(() => {
+		return () => {
+			if (progressResetTimeoutRef.current) {
+				clearTimeout(progressResetTimeoutRef.current);
+			}
+		};
+	}, []);
+
+	const resetScrapeProgress = () => {
+		if (progressResetTimeoutRef.current) {
+			clearTimeout(progressResetTimeoutRef.current);
+		}
+		progressResetTimeoutRef.current = setTimeout(() => {
+			setScrapeProgress(0);
+			setScrapePhase("idle");
+		}, 900);
+	};
+
+	const getScrapePhaseLabel = () => {
+		if (scrapePhase === "starting") return "Starting scraper...";
+		if (scrapePhase === "crawling") return "Crawling website pages...";
+		if (scrapePhase === "indexing") return "Training and indexing content...";
+		if (scrapePhase === "finalizing") return "Finalizing...";
+		return "Idle";
+	};
+
+	const handleScrape = async (e: React.FormEvent) => {
+		e.preventDefault();
+
+		if (!url.trim()) {
+			toast.error("Please enter a URL");
+			return;
+		}
+		if (!validateUrl(url)) {
+			toast.error("Please enter a valid URL (e.g., https://example.com)");
+			return;
+		}
+
+		scrapeWebsite(
+			{ url: url.trim() },
+			{
+				onSuccess: () => {
+					setScrapePhase("finalizing");
+					setScrapeProgress(100);
+					toast.success("Website scraped successfully!");
+					if (mode === "standalone") setUrl("");
+					refetch();
+					resetScrapeProgress();
+				},
+				onError: (error) => {
+					toast.error(error.message || "Something went wrong while scraping");
+					setScrapeProgress(0);
+					setScrapePhase("idle");
+				},
+			},
+		);
+	};
+
+	const handleDeleteWebsite = (rootUrl: string) => {
+		setDeletingWebsiteUrl(rootUrl);
+		deleteSource(rootUrl, {
+			onSuccess: () => {
+				toast.success("Website deleted successfully");
+				setDeletingWebsiteUrl(null);
+				refetch();
+			},
+			onError: (error) => {
+				toast.error(error.message || "Failed to delete website");
+				setDeletingWebsiteUrl(null);
+			},
+		});
+	};
+
+	const handleDeletePage = (pageUrl: string) => {
+		setDeletingPageUrl(pageUrl);
+		deletePageMutation(pageUrl, {
+			onSuccess: () => {
+				toast.success("Page deleted successfully");
+				setDeletingPageUrl(null);
+				refetch();
+			},
+			onError: (error) => {
+				toast.error(error.message || "Failed to delete page");
+				setDeletingPageUrl(null);
+			},
+		});
+	};
+
+	const handleRetrain = (rootUrl: string) => {
+		setRetrainingUrl(rootUrl);
+		retrainWebsiteMutation(rootUrl, {
+			onSuccess: () => {
+				toast.success("Website retrained successfully!");
+				setRetrainingUrl(null);
+				refetch();
+			},
+			onError: (error) => {
+				toast.error(error.message || "Failed to retrain website");
+				setRetrainingUrl(null);
+			},
+		});
+	};
+
+	const handleDeleteDocument = (docUrl: string) => {
+		deleteSource(docUrl, {
+			onSuccess: () => {
+				toast.success("Document deleted successfully");
+				refetch();
+			},
+			onError: (error) => {
+				toast.error(error.message || "Failed to delete document");
+			},
+		});
+	};
+
+	const toggleWebsite = (rootUrl: string) => {
+		setExpandedWebsites((prev) => {
+			const next = new Set(prev);
+			if (next.has(rootUrl)) {
+				next.delete(rootUrl);
+			} else {
+				next.add(rootUrl);
+			}
+			return next;
+		});
+	};
+
+	const handleFilesSelected = (files: File[]) => {
+		setSelectedFiles((prev) => [...prev, ...files]);
+	};
+
+	const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const files = Array.from(e.target.files || []);
+		setSelectedFiles((prev) => [...prev, ...files]);
+	};
+
+	const handleRemoveFile = (index: number) => {
+		setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
+	};
+
+	const handleUploadDocuments = () => {
+		if (selectedFiles.length === 0) {
+			toast.error("Please select at least one document");
+			return;
+		}
+
+		uploadDocuments(selectedFiles, {
+			onSuccess: () => {
+				toast.success(`${selectedFiles.length} document(s) uploaded successfully!`);
+				setSelectedFiles([]);
+				if (fileInputRef.current) fileInputRef.current.value = "";
+				refetch();
+			},
+			onError: (error) => {
+				toast.error(error.message || "Failed to upload documents");
+			},
+		});
+	};
+
+	const isPending = isScrapingWeb || isDeletingSource || isDeletingAll || isUploading || isRetreining || isDeletingPage;
+
+	if (isLoadingSources) {
+		return (
+			<div className="w-full flex-1 min-h-[200px] flex items-center justify-center">
+				<Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+			</div>
+		);
+	}
+
+	return (
+		<div className="w-full flex-1 min-h-full flex flex-col gap-6">
+			{/* Web Scraper Input */}
+			<form onSubmit={handleScrape} className="flex items-end w-full gap-2 justify-between">
+				<div className="w-full">
+					<div className="space-y-2">
+						<label htmlFor="scrape-url" className="text-[16px] font-medium leading-6 mb-2 inline-block">
+							Your website
+						</label>
+						<Input
+							id="scrape-url"
+							type="url"
+							variant="auth"
+							placeholder="https://www.yourwebsite.com"
+							value={mode === "wizard" && isUrlLocked ? lockedUrl! : url}
+							onChange={(e) => setUrl(e.target.value)}
+							disabled={isPending || isUrlLocked}
+							className="h-12 bg-white"
+						/>
+					</div>
+				</div>
+				<Button
+					type="submit"
+					disabled={isPending || isUrlLocked}
+					className={`h-12 ${isUrlLocked ? "bg-green-600 hover:bg-green-600" : ""}`}
+				>
+					{isScrapingWeb ? (
+						<>
+							<Loader2 className="mr-2 h-5 w-5 animate-spin" />
+							Scraping...
+						</>
+					) : isUrlLocked ? (
+						<span className="text-white">Training Done</span>
+					) : (
+						<>Train your Agent</>
+					)}
+				</Button>
+			</form>
+
+			{(isScrapingWeb || scrapeProgress > 0) && (
+				<div className="rounded-xl border border-blue-100 bg-blue-50 p-3">
+					<div className="mb-2 flex items-center justify-between text-xs font-medium text-blue-900">
+						<span>{getScrapePhaseLabel()}</span>
+						<span>{Math.round(scrapeProgress)}%</span>
+					</div>
+					<div className="h-2 w-full overflow-hidden rounded-full bg-blue-100">
+						<div
+							className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-500 ease-out"
+							style={{ width: `${scrapeProgress}%` }}
+						/>
+					</div>
+				</div>
+			)}
+
+			{/* Scraped Websites List — standalone only */}
+			{mode === "standalone" && websites.length > 0 && (
+				<div className="space-y-3">
+					<h2 className="text-[16px] font-medium">Scraped Websites ({websites.length})</h2>
+					{websites.map((website) => {
+						const isExpanded = expandedWebsites.has(website.rootUrl);
+						const isThisRetraining = retrainingUrl === website.rootUrl;
+						const isThisDeleting = deletingWebsiteUrl === website.rootUrl;
+
+						return (
+							<div
+								key={website.rootUrl}
+								className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden"
+							>
+								{/* Website header row */}
+								<div className="flex items-center gap-3 p-4">
+									<button
+										onClick={() => toggleWebsite(website.rootUrl)}
+										className="flex items-center gap-2 flex-1 min-w-0 text-left"
+									>
+										{isExpanded ? (
+											<ChevronDown className="h-4 w-4 text-gray-400 flex-shrink-0" />
+										) : (
+											<ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
+										)}
+										<Globe className="h-4 w-4 text-blue-500 flex-shrink-0" />
+										<span className="text-sm font-medium text-gray-800 truncate">{website.rootUrl}</span>
+									</button>
+
+									<span className="text-xs text-gray-500 flex-shrink-0 ml-2">
+										{website.pages.length} page{website.pages.length !== 1 ? "s" : ""}
+									</span>
+
+									{/* Retrain button */}
+									<Button
+										variant="outline"
+										size="sm"
+										className="h-8 text-xs flex-shrink-0"
+										disabled={isPending}
+										onClick={() => handleRetrain(website.rootUrl)}
+									>
+										{isThisRetraining ? (
+											<Loader2 className="h-3.5 w-3.5 animate-spin" />
+										) : (
+											<RefreshCw className="h-3.5 w-3.5" />
+										)}
+										<span className="ml-1">{isThisRetraining ? "Retraining..." : "Retrain"}</span>
+									</Button>
+
+									{/* Delete website button */}
+									<Button
+										variant="ghost"
+										size="sm"
+										className="h-8 text-xs text-red-500 hover:text-red-600 hover:bg-red-50 flex-shrink-0"
+										disabled={isPending}
+										onClick={() => handleDeleteWebsite(website.rootUrl)}
+									>
+										{isThisDeleting ? (
+											<Loader2 className="h-3.5 w-3.5 animate-spin" />
+										) : (
+											<Trash2 className="h-3.5 w-3.5" />
+										)}
+										<span className="ml-1">{isThisDeleting ? "Deleting..." : "Delete"}</span>
+									</Button>
+								</div>
+
+								{/* Expanded pages list */}
+								{isExpanded && website.pages.length > 0 && (
+									<div className="border-t border-gray-100 divide-y divide-gray-50">
+										{website.pages.map((page) => {
+											const isThisPageDeleting = deletingPageUrl === page.url;
+
+											return (
+												<div
+													key={page.url}
+													className="flex items-center gap-3 px-4 py-2.5 bg-gray-50 hover:bg-gray-100 transition-colors"
+												>
+													<span className="w-4" />
+													<Globe className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
+													<span className="text-xs text-gray-600 truncate flex-1 min-w-0" title={page.url}>
+														{page.url}
+													</span>
+													<button
+														onClick={() => handleDeletePage(page.url)}
+														disabled={isPending}
+														className="p-1 rounded hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors flex-shrink-0 disabled:opacity-50"
+														title="Delete this page"
+													>
+														{isThisPageDeleting ? (
+															<Loader2 className="h-3.5 w-3.5 animate-spin" />
+														) : (
+															<X className="h-3.5 w-3.5" />
+														)}
+													</button>
+												</div>
+											);
+										})}
+									</div>
+								)}
+							</div>
+						);
+					})}
+				</div>
+			)}
+
+			{/* Document Upload Section */}
+			<div>
+				<label htmlFor="upload-documents" className="text-[16px] font-medium leading-6 mb-2 inline-block">
+					Upload Documents
+				</label>
+				<UploadDropzone
+					label="Upload Documents"
+					helperText="Drag and drop your files here or upload files."
+					disabled={isPending}
+					multiple
+					onFilesSelected={handleFilesSelected}
+				/>
+
+				<input
+					ref={fileInputRef}
+					type="file"
+					multiple
+					onChange={handleFileSelect}
+					className="hidden"
+					disabled={isPending}
+				/>
+
+				<div className="flex items-center justify-between py-5">
+					<p className="text-sm text-gray-600">
+						{selectedFiles.length > 0 ? `${selectedFiles.length} file(s) selected` : "No files selected"}
+					</p>
+					<Button onClick={handleUploadDocuments} disabled={isPending || selectedFiles.length === 0} className="h-12">
+						{isUploading ? (
+							<>
+								<Loader2 className="mr-2 h-5 w-5 animate-spin" />
+								Training...
+							</>
+						) : (
+							<>
+								<Upload className="mr-2 h-5 w-5" />
+								Train Documents
+							</>
+						)}
+					</Button>
+				</div>
+
+				{selectedFiles.length > 0 && (
+					<div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+						<p className="text-sm font-medium text-gray-700 mb-3">Selected Files ({selectedFiles.length}):</p>
+						<div className="space-y-2 max-h-60 overflow-y-auto">
+							{selectedFiles.map((file, index) => (
+								<div
+									key={index}
+									className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-200"
+								>
+									<div className="flex items-center gap-3 flex-1 min-w-0">
+										<FileText className="h-4 w-4 text-gray-500 flex-shrink-0" />
+										<span className="text-sm text-gray-700 truncate">{file.name}</span>
+										<span className="text-xs text-gray-500 flex-shrink-0">({(file.size / 1024).toFixed(1)} KB)</span>
+									</div>
+									<button
+										onClick={() => handleRemoveFile(index)}
+										className="ml-2 p-1 hover:bg-gray-100 rounded transition-colors flex-shrink-0"
+										disabled={isPending}
+									>
+										<X className="h-4 w-4 text-gray-500" />
+									</button>
+								</div>
+							))}
+						</div>
+					</div>
+				)}
+			</div>
+
+			{/* Trained Documents List */}
+			{documents.length > 0 && (
+				<div className="space-y-3">
+					<h2 className="text-[16px] font-medium">Uploaded Documents ({documents.length})</h2>
+					<div className="space-y-2">
+						{documents.map((doc) => (
+							<div
+								key={doc.url}
+								className="flex items-center justify-between bg-white p-3 rounded-xl border border-gray-200 shadow-sm"
+							>
+								<div className="flex items-center gap-3 flex-1 min-w-0">
+									<FileText className="h-4 w-4 text-blue-500 flex-shrink-0" />
+									<span className="text-sm text-gray-700 truncate">{doc.title}</span>
+								</div>
+								<button
+									onClick={() => handleDeleteDocument(doc.url)}
+									disabled={isPending}
+									className="ml-3 p-1.5 rounded hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors flex-shrink-0 disabled:opacity-50"
+									title="Delete document"
+								>
+									<Trash2 className="h-4 w-4" />
+								</button>
+							</div>
+						))}
+					</div>
+				</div>
+			)}
+
+			{/* Next Button — wizard only */}
+			{mode === "wizard" && onNext && (
+				<div className="flex justify-end mt-auto">
+					<Button onClick={onNext} disabled={!canProceed}>
+						{canProceed ? <>Next: Customize Widget</> : "Complete training to continue"}
+					</Button>
+				</div>
+			)}
+		</div>
+	);
+}

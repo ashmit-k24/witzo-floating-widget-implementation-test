@@ -1,0 +1,110 @@
+import { PRICING_PLANS } from "./Pricing_plan";
+import { PricingCard } from "./PricingCard";
+import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { MoveRight } from "lucide-react";
+import FadeInUp from "@/components/Animations/FadeInUp";
+import Image from "next/image";
+
+const PricingSection = () => {
+	const [isYearly, setIsYearly] = useState(false);
+
+	return (
+		<div className="bg-VariantBlack">
+			<section className="PricingSection  border-t border-[#202026]">
+				<div className="container">
+					{/* Header Section */}
+					<div className="flex flex-col md:flex-row justify-between items-start border-b border-l border-r border-[#202026] p-6 gap-6">
+						<div className="max-w-xl">
+							<FadeInUp delay={0.3}>
+								<h2 className="section-title-h2 text-white leading-tight">
+									The best work solution, for the best price
+								</h2>
+							</FadeInUp>
+						</div>
+						<div className="max-w-md">
+							<FadeInUp delay={0.5}>
+								<p className="text-VariantGray">
+									Transparent pricing for every investor. Scale as you grow with no hidden fees or surprise charges.
+								</p>
+							</FadeInUp>
+						</div>
+					</div>
+
+					{/* Toggle Section */}
+					<FadeInUp delay={0.7}>
+						<div className="flex justify-center items-center gap-4 border-l border-r border-[#202026] p-6">
+							<span className={`text-lg ${!isYearly ? "text-white" : "text-gray-500"}`}>Monthly</span>
+							<div
+								className="relative w-14 h-7 bg-gray-800 rounded-full cursor-pointer p-1 transition-colors duration-300"
+								onClick={() => setIsYearly(!isYearly)}
+							>
+								<div
+									className={`absolute top-1 left-1 w-5 h-5 rounded-full transition-transform duration-300 ${isYearly ? "translate-x-7" : "translate-x-0"}`}
+									style={{
+										background:
+											"linear-gradient(242.44deg, rgba(107, 12, 222, 0.8) 7.02%, rgba(247, 73, 69, 0.8) 87.34%)",
+									}}
+								/>
+							</div>
+							<div className="flex items-center gap-2">
+								<span className={`text-lg ${isYearly ? "text-white" : "text-gray-500"}`}>Yearly</span>
+								<span className="bg-gray-800 text-gray-400 text-xs px-2 py-1 rounded-full border border-gray-700">
+									20% OFF
+								</span>
+							</div>
+						</div>
+					</FadeInUp>
+					{/* Pricing Cards Grid */}
+					<div className="grid grid-cols-1 md:grid-cols-3">
+						{PRICING_PLANS.map((plan) => (
+							<PricingCard key={plan.id} plan={plan} />
+						))}
+					</div>
+				</div>
+			</section>
+
+			<section className="border-t border-[#202026]">
+				<div className="container">
+					<div className="p-8 px-10 border-l border-b border-r border-[#202026] bg-gradient-to-r from-transparent via-gray-900/50 to-transparent flex flex-col md:flex-row justify-between items-center gap-8">
+						<div className="flex flex-col md:flex-row items-center gap-4">
+							<FadeInUp delay={0.3}>
+								<h3 className="section-title-h2 text-white !font-normal">
+									You don&apos;t just get <br /> a platform. You get a crew.
+								</h3>
+							</FadeInUp>
+
+							<FadeInUp delay={0.5}>
+								<div className="flex -space-x-4 overflow-hidden">
+									{[1, 2, 3, 4, 5].map((i) => (
+										<Image
+											key={i}
+											className="inline-block h-12 w-12 rounded-full ring-2 ring-gray-900"
+											src={`https://i.pravatar.cc/100?u=${i}`}
+											alt=""
+											height={48}
+											width={48}
+										/>
+									))}
+								</div>
+							</FadeInUp>
+						</div>
+						<FadeInUp delay={0.7}>
+							<Button variant="premium" size="premium" className="font-normal text-base">
+								Chat with our Experts <MoveRight size={18} />
+							</Button>
+						</FadeInUp>
+					</div>
+				</div>
+			</section>
+
+			<section className="">
+				<div className="container">
+					<div className="border-x h-[160px] border-[#202026]"></div>
+				</div>
+			</section>
+		</div>
+	);
+};
+
+export default PricingSection;

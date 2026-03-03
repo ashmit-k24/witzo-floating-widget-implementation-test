@@ -1,0 +1,319 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import ShinyText from "@/components/ShinyText";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import { useAuth } from "@/providers/AuthProvider";
+import { useCSRF } from "@/providers/CSRFProvider";
+import { getCurrentUser } from "@/providers/getCurrentUser";
+import { useCreateRequestCode } from "@/providers/requestCode";
+import { useVerifyGoogleOtp } from "@/providers/verifyGoogleOtp";
+import { useVerifyOtp } from "@/providers/verifyOtp";
+import { VerifyOtpResponse } from "@/types/auth";
+import { Loader2, Lock, Mail } from "lucide-react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+
+interface AuthModalProps {
+	isOpen: boolean;
+	onClose: () => void;
+	mode?: "login" | "signup";
+	initialEmail?: string;
+	initialStep?: AuthStep;
+	lockEmail?: boolean;
+	isGoogleOtpFlow?: boolean;
+}
+
+type AuthStep = "EMAIL" | "OTP";
+
+export default function AuthModal({
+	isOpen,
+	onClose,
+	mode = "login",
+	initialEmail = "",
+	initialStep = "EMAIL",
+	lockEmail = false,
+	isGoogleOtpFlow = false,
+}: AuthModalProps) {
+	const [step, setStep] = useState<AuthStep>("EMAIL");
+	const [email, setEmail] = useState("");
+	const [otp, setOtp] = useState("");
+	const router = useRouter();
+	// Hooks
+	const { csrfToken, isLoading: isCSRFLoading } = useCSRF();
+	const { login } = useAuth();
+	const { mutate: requestCode, isPending: isRequestingCode } = useCreateRequestCode();
+	const { mutate: verifyOtp, isPending: isVerifyingOtp } = useVerifyOtp();
+	const { mutate: verifyGoogleOtp, isPending: isVerifyingGoogleOtp } = useVerifyGoogleOtp();
+
+	useEffect(() => {
+		if (!isOpen) {
+			return;
+		}
+		setStep(initialStep);
+		setEmail(initialEmail);
+	}, [initialEmail, initialStep, isOpen]);
+
+	const handleRequestCode = async (e: React.FormEvent) => {
+		e.preventDefault();
+
+		if (!email) {
+			toast.error("Please enter your email address");
+			return;
+		}
+
+		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+		if (!emailRegex.test(email)) {
+			toast.error("Please enter a valid email address");
+			return;
+		}
+
+		if (!csrfToken) {
+			toast.error("Security token not available. Please refresh the page and try again.");
+			return;
+		}
+
+		requestCode(
+			{ email },
+			{
+				onSuccess: (data) => {
+					if (data?.success) {
+						toast.success("Verification code sent to your email!");
+						setStep("OTP");
+					} else {
+						toast.error(data?.message || "Failed to send verification code");
+					}
+				},
+				onError: (error) => {
+					toast.error(error.message || "Something went wrong. Please try again.");
+				},
+			},
+		);
+	};
+
+	const handleVerifyOtp = async (e: React.FormEvent) => {
+		e.preventDefault();
+
+		if (!/^\d{6}$/.test(otp.trim())) {
+			toast.error("Please enter a valid 6-digit verification code");
+			return;
+		}
+
+		const onSuccess = async (data: VerifyOtpResponse) => {
+			if (!data.success) {
+				toast.error(data.message || "Invalid verification code");
+				return;
+			}
+
+			try {
+				const currentUser = await getCurrentUser();
+				if (!currentUser) {
+					toast.error("Unable to load user profile after login");
+					return;
+				}
+
+				toast.success("Login successful!");
+				login(currentUser, data.expiresIn);
+				handleClose();
+				router.push("/dashboard");
+			} catch {
+				toast.error("Unable to load user profile after login");
+			}
+		};
+
+		const onError = (error: Error) => {
+			toast.error(error.message || "Failed to verify code");
+		};
+
+		if (isGoogleOtpFlow) {
+			verifyGoogleOtp({ code: otp.trim() }, { onSuccess, onError });
+			return;
+		}
+
+		verifyOtp({ email, code: otp.trim() }, { onSuccess, onError });
+	};
+
+	const handleGoogleLogin = () => {
+		// Redirect to Google OAuth endpoint
+		window.location.href = "/api/auth/google";
+	};
+
+	const handleClose = () => {
+		setEmail("");
+		setOtp("");
+		setStep("EMAIL");
+		onClose();
+	};
+
+	const isPending = isRequestingCode || isVerifyingOtp || isVerifyingGoogleOtp;
+	const isLogin = mode === "login";
+
+	return (
+		<Dialog open={isOpen} onOpenChange={handleClose}>
+			<DialogContent className="sm:max-w-[500px] bg-gradient-to-br from-white to-gray-50 border-2 border-gray-200">
+				<DialogHeader>
+					<Image
+						src={IMAGE_URLS.WITZO_LOGO}
+						width={90}
+						height={90}
+						alt="Witzo Logo"
+						className="w-[90px] h-[90px] mx-auto object-contain"
+					/>
+					<DialogTitle className="md:text-[32px] text-[24px] text-center font-bold">
+						<ShinyText
+							text={step === "EMAIL" ? (isLogin ? "Login to Witzo" : "Sign up for Free") : "Verify Email"}
+							className="font-bold"
+							color="#111111"
+							shineColor="#878787ff"
+						/>
+					</DialogTitle>
+					<DialogDescription className="text-black text-center w-[80%] mx-auto">
+						{step === "EMAIL"
+							? "No training. No scripts. Just one line of code and real conversations begin."
+							: `Enter the verification code sent to ${email}`}
+					</DialogDescription>
+				</DialogHeader>
+
+				{step === "EMAIL" ? (
+					<form onSubmit={handleRequestCode}>
+						<div className="grid gap-3 py-1 mx-auto">
+							<div className="space-y-2">
+								<div className="relative">
+									<Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+									<Input
+										id="email"
+										type="email"
+										placeholder="Enter your Email Address"
+										value={email}
+										onChange={(e) => setEmail(e.target.value)}
+										className="pl-10 mt-1 mb-4 border border-black/30 h-12  focus:shadow-[0px]"
+										disabled={isPending || isCSRFLoading || lockEmail}
+									/>
+								</div>
+							</div>
+
+							<DialogFooter>
+								<Button
+									type="submit"
+									// disabled={isPending || isCSRFLoading || !csrfToken}
+									className="w-full bg-[radial-gradient(109.32%_72.43%_at_50%_12.35%,#101010_0%,#242424_100%),radial-gradient(75.97%_70.09%_at_86.36%_93.51%,rgba(208,208,208,0.2)_0%,rgba(255,255,255,0)_100%)] shadow-xl"
+								>
+									{isRequestingCode ? (
+										<>
+											<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+											Sending Code...
+										</>
+									) : isCSRFLoading ? (
+										<>
+											<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+											Loading...
+										</>
+									) : (
+										<>Send Verification Code</>
+									)}
+								</Button>
+							</DialogFooter>
+							{/* Google Login Button */}
+							<Button
+								type="button"
+								onClick={handleGoogleLogin}
+								variant="outline"
+								className="w-full bg-[#007AFF]/90 hover:bg-[#007AFF] text-white shadow-xl font-medium transition-all duration-200"
+							>
+								<div className="google-icon bg-white rounded-full h-7 w-7 flex justify-center items-center ">
+									<svg className="mr-2 h-5 w-5 translate-x-1 scale-135" viewBox="0 0 24 24">
+										<path
+											fill="#4285F4"
+											d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+										/>
+										<path
+											fill="#34A853"
+											d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+										/>
+										<path
+											fill="#FBBC05"
+											d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+										/>
+										<path
+											fill="#EA4335"
+											d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+										/>
+									</svg>
+								</div>
+								Login with Google
+							</Button>
+						</div>
+					</form>
+				) : (
+					<form onSubmit={handleVerifyOtp}>
+						<div className="grid gap-6 pb-4">
+							<div className="space-y-2">
+								<label htmlFor="otp" className="text-sm font-medium text-gray-700">
+									Verification Code
+								</label>
+								<div className="relative">
+									<Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+									<Input
+										id="otp"
+										type="text"
+										placeholder="Enter 6-digit code"
+										value={otp}
+										onChange={(e) => setOtp(e.target.value)}
+										className="pl-10 mt-1 border border-black/30 h-12  focus:shadow-[0px]"
+										disabled={isPending}
+										autoFocus
+										maxLength={6}
+									/>
+								</div>
+								<div className="text-right">
+									{!isGoogleOtpFlow && (
+										<Button
+											type="button"
+											variant="link"
+											className="px-0 text-sm underline font-normal text-gray-700"
+											onClick={() => setStep("EMAIL")}
+											disabled={isPending}
+										>
+											Change Email
+										</Button>
+									)}
+								</div>
+							</div>
+						</div>
+						<DialogFooter>
+							<Button
+								type="submit"
+								disabled={isPending}
+								variant="default"
+								className="w-full text-white font-medium transition-all duration-200 transform hover:scale-[1.02]"
+							>
+								{isVerifyingOtp || isVerifyingGoogleOtp ? (
+									<>
+										<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+										Verifying...
+									</>
+								) : (
+									<>
+										<Lock className="mr-2 h-4 w-4" />
+										Verify & Login
+									</>
+								)}
+							</Button>
+						</DialogFooter>
+					</form>
+				)}
+			</DialogContent>
+		</Dialog>
+	);
+}

@@ -2,6 +2,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import Lottie from "react-lottie-player";
 import lottieJson from "../../../public/assets/json/Benefits.json";
+import ShinyText from "@/components/ShinyText";
 
 export default function Benefits() {
 	const containerRef = useRef<HTMLDivElement>(null);
@@ -84,8 +85,9 @@ export default function Benefits() {
 
 	return (
 		<section
-			className="sec-padding rounded-t-[24px] md:rounded-t-[60px] bg-cover bg-center relative"
-			style={{ backgroundImage: "url('/assets/Benefits-bg.webp')" }}
+			data-nav-theme="dark"
+			className="sec-padding bg-cover bg-center relative bg-[#07030A]"
+			style={{ backgroundImage: "url('/assets/benefits-of-our-agent.webp')" }}
 		>
 			<div ref={containerRef} className="container relative max-w-[1279px] mx-auto">
 				{/* Desktop SVG with curved lines */}
@@ -239,8 +241,18 @@ export default function Benefits() {
 					</svg>
 				</div>
 
-				<h2 className="section-title-h2 text-center text-white">
-					Benefits of our AI agent <br /> development services for your business
+				<h2 className="section-title-h2 text-center">
+					<ShinyText
+						text={`Benefits of our AI agent\n development services for your business`}
+						direction="right"
+						speed={2.2}
+						spread={120}
+						yoyo={false}
+						pauseOnHover={false}
+						color="#ffffff" // base text color (white)
+						shineColor="#8F8F8F" // shimmer glow
+						className="shiny-inline whitespace-pre-line text-center"
+					/>
 				</h2>
 
 				<div className="flex justify-between flex-col md:flex-row items-center mt-10 md:mt-20">

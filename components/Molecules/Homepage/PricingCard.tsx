@@ -1,0 +1,77 @@
+import { Button } from "@/components/ui/button";
+import { CheckIcon, MoveUpRight } from "lucide-react";
+import { PricingCardProps } from "./Pricing_plan";
+import FadeInUp from "@/components/Animations/FadeInUp";
+
+export const PricingCard = ({ plan }: PricingCardProps) => {
+	const isEnterprise = plan.id === "enterprise";
+
+	return (
+		<div
+			className={`relative group p-8 border border-b-0 border-[#202026] flex flex-col h-full transition-all duration-300 ${
+				plan.isPopular ? "" : ""
+			}`}
+		>
+			{plan.isPopular && (
+				<div className="absolute top-4 right-4 bg-VariantBlack text-VariantGray text-xs px-3 py-1 rounded-full border border-[#202026]">
+					Popular
+				</div>
+			)}
+
+			<div className="mb-8">
+				<FadeInUp delay={0.3}>
+					<h3 className="text-[#F5F5F5] text-lg mb-6">{plan.title}</h3>
+				</FadeInUp>
+				<FadeInUp delay={0.5}>
+					<div className="flex items-baseline gap-2 mb-2">
+						<span className={`section-title-h2 ${isEnterprise ? "text-[#AA08FB]" : "text-white"}`}>{plan.price}</span>
+						{plan.duration && <span className="text-[#F5F5F5] text-xl">{plan.duration}</span>}
+					</div>
+					<p className="text-[#D5D5D5] mt-4 leading-relaxed">{plan.description}</p>
+				</FadeInUp>
+			</div>
+
+			<div className="">
+				<FadeInUp delay={0.7}>
+					{plan.isPopular ? (
+						<div className="mb-12">
+							<Button variant="premium" size="premium" className="">
+								{plan.cta} <MoveUpRight size={18} />
+							</Button>
+						</div>
+					) : (
+						<div className="mb-12">
+							<Button variant="premium" size="premium" className="">
+								{plan.cta}
+							</Button>
+						</div>
+					)}
+				</FadeInUp>
+
+				<div className="relative flex items-center justify-center mb-8">
+					<div className="absolute inset-0 flex items-center">
+						<div className="w-full border-t border-[#202026]"></div>
+					</div>
+					<span className="relative px-4 bg-[#0C0B14] text-[14px] text-[#D5D5D5]">
+						{plan.id === "free"
+							? "Included"
+							: plan.id === "basic"
+								? "Everything in Free +"
+								: "Everything in Business +"}
+					</span>
+				</div>
+
+				<ul className="space-y-4">
+					{plan.features.map((feature, i) => (
+						<FadeInUp key="" delay={0.9}>
+							<li key={i} className="flex gap-3 items-start text-[#D5D5D5]">
+								<CheckIcon size={18} className="mt-1 flex-shrink-0 text-white" />
+								<span className="text-[15px]">{feature}</span>
+							</li>
+						</FadeInUp>
+					))}
+				</ul>
+			</div>
+		</div>
+	);
+};

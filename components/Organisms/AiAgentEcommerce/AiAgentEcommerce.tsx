@@ -1,5 +1,4 @@
 import StartYourJourney from "@/components/Molecules/BusinessCall/StartYourJourney";
-import Faq from "@/components/Molecules/Faq/Faq";
 import OmnichannelAI from "@/components/Molecules/OmnichannelAI/OmnichannelAI";
 import OurProcess from "@/components/Molecules/OurProcess/OurProcess";
 import StrugglingWithSlowSupport from "@/components/Molecules/StrugglingWithSlowSupport/StrugglingWithSlowSupport";
@@ -7,13 +6,11 @@ import VoiceAgentBannerSection from "@/components/Molecules/VoiceAgent/VoiceAgen
 import WhyChoose from "@/components/Molecules/WhyChoose/WhyChoose";
 import YourNeed from "@/components/Molecules/YourNeeds/YourNeed";
 import { EcommerceBannerData } from "@/data/content/AgentEcommerce/EcommerceBannerData";
-import { EcommerceFaqs } from "@/data/content/AgentEcommerce/Faqs";
 import { EcommerceOmniChannelcards } from "@/data/content/AgentEcommerce/Omnichannel";
 import { OurProcessContent } from "@/data/content/AgentEcommerce/OurProcess";
 import { StrugglingWithSlowSupportContent } from "@/data/content/AgentEcommerce/StrugglingWithSlowSupport";
 import { WhyChooseProps } from "@/data/content/AgentEcommerce/WhyChoose";
 import { YourNeedContent } from "@/data/content/AgentEcommerce/YourNeed";
-import React from "react";
 
 export default function AiAgentEcommerce() {
 	return (
@@ -36,7 +33,7 @@ export default function AiAgentEcommerce() {
 
 			<YourNeed data={YourNeedContent} />
 
-			<Faq data={EcommerceFaqs} customPadding={""} />
+			{/* <Faq data={EcommerceFaqs} customPadding={""} /> */}
 		</>
 	);
 }

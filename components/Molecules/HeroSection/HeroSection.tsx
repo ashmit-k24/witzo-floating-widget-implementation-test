@@ -1,78 +1,110 @@
 "use client";
-import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
-import Lottie from "react-lottie-player";
-import BannerJson from "../../../public/assets/json/banner.json";
 
+import FadeInUp from "@/components/Animations/FadeInUp";
+import ShinyText from "@/components/ShinyText";
+import { Button } from "@/components/ui/button";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import { motion } from "framer-motion";
+import Image from "next/image";
+
+import { useMediaQuery } from "react-responsive";
 export default function HeroSection() {
-	return (
-		<section
-			className="h-auto 
-         bg-[url('/assets/Banner_image.webp')] bg-center bg-no-repeat bg-cover sec-padding block md:hidden"
-		>
-			<div className="container relative ">
-				<h1 className="text-white text-center mt-8 !text-[32px] font-bold">AI Agent Development Company</h1>
-				<Lottie
-					loop
-					animationData={BannerJson}
-					play
-					className="
-						h-auto w-full
-						object-contain
-						transition
-						p-8
-					"
-				/>
+	const isMobile = useMediaQuery({ query: "(max-width: 768px)" });
 
-				<div className="content overflow-x-hidden">
-					<div className="flex flex-col md:flex-row justify-between items-center w-full">
-						<div className="left-content">
-							<p className="text-white text-base text-center">
-								Ready to power your business with smart AI agents? Join Witzo’s waitlist today and be among the first to
-								experience innovation that is shaping the future of business operations. Don’t miss out - join the
-								waitlist today!
+	const shiny_text = `More Than Chat.\n An AI Agent That Delivers`;
+	const shiny_text_mobile = `More Than Chat.An AI Agent That Delivers`;
+	return (
+		<section className="HeroSection sec-padding w-full relative overflow-hidden bg-VariantBlack">
+			<div className="wrapper pt-15 md:pt-10">
+				<div className="container relative z-10">
+					<div className="w-full">
+						<FadeInUp delay={0.2}>
+							<span className="mx-auto">
+								<Image
+									src={IMAGE_URLS.ANGRY_LOGO}
+									alt="Hero Emoji"
+									width={70}
+									height={70}
+									className="mx-auto w-[30px] h-[30px] md:w-[50px] md:h-[50px] xl:w-[70px] xl:h-[70px]"
+								/>
+							</span>
+						</FadeInUp>
+						<FadeInUp delay={0.3}>
+							<h1 className="section-title-h1 text-center font-[700]">
+								<ShinyText
+									text={isMobile ? shiny_text_mobile : shiny_text}
+									direction="right"
+									speed={2.2}
+									spread={120}
+									yoyo={false}
+									pauseOnHover={false}
+									color="#FFFFFF"
+									shineColor="#8F8F8F"
+									className="shiny-inline whitespace-pre-line font-medium"
+								/>
+							</h1>
+						</FadeInUp>
+						<FadeInUp delay={0.5}>
+							<p className="pt-6 text-center text-white text-[18px] font-[400] w-[50%] lg:w-[45%] mx-auto">
+								AI Agent instantly learns from your website and uses that knowledge to answer visitor questions —
+								automatically.
 							</p>
-						</div>
-						<div className="right-content flex gap-7 mt-5 justify-end">
-							<AnimatedButton href="/contact-us" variant="filled" className=" border-none bg-white/13 backdrop-blur-lg">
-								Build for me
-							</AnimatedButton>
-						</div>
+						</FadeInUp>
+						<FadeInUp delay={0.7}>
+							<div className="buttons-section flex flex-wrap items-center justify-center gap-6 md:gap-7 mt-10 md:mt-10">
+								<Button variant="premium" size="premium" className="font-medium text-base py-2 px-8">
+									Train your Agent
+								</Button>
+								<Button variant="link" className="text-white/60 font-normal">
+									<span className="pr-2">
+										<Image src={IMAGE_URLS.CREDIT_CARD_LOGO} alt="Hero Section Image" width={22} height={19} />
+									</span>
+									No credit card required
+								</Button>
+							</div>
+						</FadeInUp>
+					</div>
+
+					<div className="w-full mt-[100px] relative">
+						{/* Main Glow Aura */}
+						<motion.div
+							initial={{ scaleX: 0, opacity: 0 }}
+							animate={{ scaleX: 1, opacity: 1 }}
+							transition={{ duration: 1.5, delay: 0.5, ease: "easeOut" }}
+							className="absolute top-[-20px] left-1/2 -translate-x-1/2 w-[65%] h-[40px] bg-[#D946EF]/45 blur-[45px] z-20 origin-center"
+						></motion.div>
+
+						{/* Secondary Glow (more concentrated) */}
+						<motion.div
+							initial={{ scaleX: 0, opacity: 0 }}
+							animate={{ scaleX: 1, opacity: 1 }}
+							transition={{ duration: 1.2, delay: 0.8, ease: "easeOut" }}
+							className="absolute top-[-5px] left-1/2 -translate-x-1/2 w-[50%] h-[15px] bg-[#D946EF]/40 blur-[12px] z-10 origin-center"
+						></motion.div>
+
+						{/* The "Hot" Edge Line */}
+						<motion.div
+							initial={{ width: 0, opacity: 0 }}
+							animate={{ width: "40%", opacity: 0.9 }}
+							transition={{ duration: 1, delay: 1.2, ease: "circOut" }}
+							className="absolute top-0 left-1/2 -translate-x-1/2 h-[1px] bg-gradient-to-r from-transparent via-white to-transparent z-30"
+						></motion.div>
+						<motion.div
+							initial={{ width: 0, opacity: 0 }}
+							animate={{ width: "55%", opacity: 1 }}
+							transition={{ duration: 1, delay: 1.2, ease: "circOut" }}
+							className="absolute top-0 left-1/2 -translate-x-1/2 h-[1px] bg-gradient-to-r from-transparent via-[#D946EF] to-transparent shadow-[0_0_10px_rgba(217,70,239,1)] z-20"
+						></motion.div>
+						<Image
+							src={IMAGE_URLS.DASHBOARD_IMAGE}
+							alt="Dashboard Image"
+							width={1184}
+							height={728}
+							className="mx-auto w-auto h-auto object-contain relative z-10"
+						/>
 					</div>
 				</div>
 			</div>
-
-			{/* <div className="container relative hidden md:block">
-				<Lottie
-					loop
-					animationData={BannerJson}
-					play
-					className="
-						h-[500px] w-[500px]
-						object-contain
-						transition
-						p-6
-						mx-auto
-					"
-				/>
-
-				<div className="content absolute bottom-[-60px] left-0 container overflow-x-hidden z-50">
-					<div className="flex justify-between items-end w-full">
-						<div className="left-content">
-							<h1 className="text-white font-bold">
-								AI Agent
-								<br />
-								Development Company
-							</h1>
-							<p className="text-white text-[24px] mt-3">Built For Smooth Workflow</p>
-						</div>
-						<div className="right-content  flex gap-7 justify-end">
-							<AnimatedButton href="/contact-us" variant="filled" className=" border-none bg-white/13 backdrop-blur-lg">
-								Build for me
-							</AnimatedButton>
-						</div>
-					</div>
-				</div>
-			</div> */}
 		</section>
 	);
 }

@@ -10,6 +10,7 @@ import "swiper/css/effect-fade";
 import type { Swiper as SwiperClass } from "swiper/types";
 import type { SwiperRef } from "swiper/react";
 import Image from "next/image";
+import ShinyText from "@/components/ShinyText";
 
 export interface OurProcessStep {
 	id: string | number;
@@ -22,7 +23,7 @@ export interface OurProcessStep {
 // Define props for the OurProcess component
 export interface OurProcessProps {
 	data: {
-		small_heading: string;
+		small_heading?: string;
 		heading: string;
 		data: OurProcessStep[];
 	};
@@ -33,7 +34,7 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 	const [isZooming, setIsZooming] = useState<boolean>(false);
 
 	const swiperRef = useRef<SwiperRef | null>(null);
-	const { small_heading, heading, data: steps } = data;
+	const { heading, data: steps } = data;
 
 	useEffect(() => {
 		if (swiperRef.current) {
@@ -58,13 +59,21 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 	};
 
 	return (
-		<section className="OurProcess sec-padding">
+		<section className="OurProcess sec-padding relative overflow-hidden">
 			<div className="container mx-auto px-4">
-				<p className="text-base font-semibold uppercase bg-clip-text text-transparent bg-[linear-gradient(0deg,#F9DAC3_-5.59%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)]">
-					{small_heading || ""}
-				</p>
-
-				<h2 className="mt-3 section-title-h2" dangerouslySetInnerHTML={{ __html: heading || "" }} />
+				<h2 className="mt-3 section-title-h2 text-center">
+					<ShinyText
+						text={(heading || "").replace(/<br\s*\/?>/gi, "\n")}
+						direction="right"
+						speed={2.2}
+						spread={120}
+						yoyo={false}
+						pauseOnHover={false}
+						color="#202020"
+						shineColor="#8F8F8F"
+						className="shiny-inline whitespace-pre-line text-center"
+					/>
+				</h2>
 
 				<div className="grid lg:grid-cols-2 gap-12 items-start mt-10 lg:mt-20">
 					{/* Steps List */}
@@ -73,22 +82,13 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 							<div
 								key={step.id}
 								onClick={() => handleStepClick(index)}
-								className={`px-6 py-4 rounded-xl cursor-pointer border transition-all duration-300 ${
-									activeStep === index ? "bg-white border-[#E4E4E7] transform md:scale-105" : "border-transparent"
+								className={`px-10 py-6 rounded-xl cursor-pointer border transition-all duration-300 ${
+									activeStep === index ? "bg-white border-[#E4E4E7] transform md:scale-105 " : "border-transparent"
 								}`}
 							>
 								<div className="flex items-start gap-[10px]">
 									<div className="flex-1">
 										<div className="flex gap-4 items-center mb-2">
-											<span
-												className={`text-[20px] md:text-2xl mt-0.5 transition-colors duration-300 ${
-													activeStep === index
-														? "bg-[linear-gradient(0deg,#F9DAC3_-5.59%,#FE4D3A_28.89%,#BD23A1_62.71%,#7908FB_100.44%,#471791_129.71%)] bg-clip-text text-transparent font-medium"
-														: "text-gray-400 font-normal"
-												}`}
-											>
-												{step.step}
-											</span>
 											<h3
 												className={`text-[20px] md:text-[24px] font-nunito transition-colors duration-300 ${
 													activeStep === index ? "text-midnightBlue font-medium" : "text-content-body-text font-normal"
@@ -97,7 +97,7 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 												{step.title}
 											</h3>
 										</div>
-										<div className="w-full md:w-[91%] ml-auto">
+										<div className="w-full">
 											{activeStep === index && (
 												<>
 													<p className="text-base text-content-body-text">{step.description || ""}</p>
@@ -150,6 +150,39 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 					</div>
 				</div>
 			</div>
+
+			{/*bottom right side gradient */}
+
+			<div
+				className="
+					absolute
+					bottom-[200px] right-[-3%]
+					w-[240px] md:w-[317px]
+					h-[337px]
+					rotate-[130deg]
+					opacity-[0.4]
+					blur-[153.6px]
+					-z-0
+					bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
+
+				"
+			/>
+
+			{/* LEFT GRADIENT */}
+			<div
+				className="
+					absolute
+					top-[-5%] left-[-3%]
+					w-[367px]
+					h-[147px]
+					rotate-[130deg]
+					opacity-[0.4]
+					blur-[100px]
+					-z-0
+					bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
+
+				"
+			/>
 		</section>
 	);
 };
