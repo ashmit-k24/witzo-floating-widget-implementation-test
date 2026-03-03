@@ -9,7 +9,6 @@ import FeatureTabs from "@/components/Organisms/Home/FeatureTabs";
 import PricingSection from "@/components/Molecules/Homepage/PricingSection";
 import Faq from "@/components/Molecules/Faq/Faq";
 import CTASection from "@/components/Organisms/Home/CTASection";
-import FadeInUp from "@/components/Animations/FadeInUp";
 
 export default function HomePage() {
 	return (

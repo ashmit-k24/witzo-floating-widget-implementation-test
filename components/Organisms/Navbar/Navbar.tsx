@@ -1,12 +1,10 @@
 "use client";
 
-import FadeInUp from "@/components/Animations/FadeInUp";
 import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
 import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { useAuth } from "@/providers/AuthProvider";
-import NavLogo from "@/public/assets/witzo-logo.svg";
 import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";

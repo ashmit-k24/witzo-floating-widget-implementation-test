@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import { useMediaQuery } from "react-responsive";
 
 import BuiltToPerform from "@/components/Molecules/BuiltToPerform/BuiltToPerform";
-import Faq from "@/components/Molecules/Faq/Faq";
 import FeatureSet from "@/components/Molecules/FeatureSet/FeatureSet";
 import Industry from "@/components/Molecules/Industry/Industry";
 import KeyBenefit from "@/components/Molecules/KeyBenifit/KeyBenifit";
@@ -16,7 +15,6 @@ import YourNeed from "@/components/Molecules/YourNeeds/YourNeed";
 import YourNeedMobile from "@/components/Molecules/YourNeeds/YourNeedMobile";
 
 import { BuiltToPerformContent } from "@/data/content/AiChatAgent/BuiltToPerform";
-import { VoiceAgentFaqs } from "@/data/content/AiChatAgent/Faqs";
 import { featuresData } from "@/data/content/AiChatAgent/FeatureSet";
 import { IndustryProps } from "@/data/content/AiChatAgent/Industry";
 import { OmniChannelcards } from "@/data/content/AiChatAgent/Omnichannel";
@@ -69,9 +67,9 @@ const AiChatAgentPage = () => {
 				<WhyChoose data={WhyChooseProps} />
 			</div>
 
-			<div className="mt-14 md:mt-0">
+			{/* <div className="mt-14 md:mt-0">
 				<Faq data={VoiceAgentFaqs} />
-			</div>
+			</div> */}
 		</>
 	);
 };

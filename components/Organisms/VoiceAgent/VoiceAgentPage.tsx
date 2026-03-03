@@ -1,6 +1,5 @@
 import BuiltToPerform from "@/components/Molecules/BuiltToPerform/BuiltToPerform";
 import BusinessCall from "@/components/Molecules/BusinessCall/BusinessCall";
-import Faq from "@/components/Molecules/Faq/Faq";
 import FeatureSet from "@/components/Molecules/FeatureSet/FeatureSet";
 import Industry from "@/components/Molecules/Industry/Industry";
 import KeyBenefit from "@/components/Molecules/KeyBenifit/KeyBenifit";
@@ -9,7 +8,6 @@ import StrugglingWithSlowSupport from "@/components/Molecules/StrugglingWithSlow
 import VoiceAgentBannerSection from "@/components/Molecules/VoiceAgent/VoiceAgentBannerSection";
 import WhyChoose from "@/components/Molecules/WhyChoose/WhyChoose";
 import { BuiltToPerformContent } from "@/data/content/VoiceAgent/BuiltToPerform";
-import { VoiceAgentFaqs } from "@/data/content/VoiceAgent/Faqs";
 import { featuresData } from "@/data/content/VoiceAgent/FeatureSet";
 import { IndustryProps } from "@/data/content/VoiceAgent/Industry";
 import { KeyBenefits } from "@/data/content/VoiceAgent/KeyBenifit";
@@ -44,7 +42,7 @@ const VoiceAgentPage = () => {
 
 			<WhyChoose data={WhyChooseProps} />
 
-			<Faq data={VoiceAgentFaqs} />
+			{/* <Faq data={VoiceAgentFaqs} /> */}
 		</>
 	);
 };
