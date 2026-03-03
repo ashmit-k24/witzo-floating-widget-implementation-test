@@ -7,11 +7,11 @@ import { Label } from "@/components/ui/label";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { SUPPORTED_CHAT_LANGUAGES } from "@/constants/languages.constants";
 import { useCreateWidget, useUpdateWidget, useWidget, type WidgetConfig } from "@/providers/widget";
-import WidgetIconUploader from "./WidgetIconUploader";
 import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import WidgetIconUploader from "./WidgetIconUploader";
 
 interface Step2WidgetCustomizationProps {
 	onBack?: () => void;
@@ -23,6 +23,27 @@ const normalizeFloatingType = (value?: string): "small" | "compact" => {
 	return value === "compact" ? "compact" : "small";
 };
 
+interface WitzoChatElement extends HTMLElement {
+	config?: {
+		logoIcon?: string | null;
+		bubbleIcon?: string | null;
+		floatingType?: string;
+	};
+	updateFloatingType?: (type: string) => void;
+}
+
+const getNormalizedConfig = (source: WidgetConfig): WidgetConfig => {
+	const normalizedConfig: WidgetConfig = {
+		...source,
+		floatingType: normalizeFloatingType(source.floatingType),
+		showBranding: true,
+		enableSoundNotifications: false,
+	};
+	delete normalizedConfig.bannerTextParagraph;
+	delete normalizedConfig.bannerTextParagraphColor;
+	return normalizedConfig;
+};
+
 const getDefaultPreviewIconUrl = (widgetEl: HTMLElement | null) => {
 	const apiBaseUrl =
 		widgetEl?.getAttribute("api-base-url") ||
@@ -30,14 +51,6 @@ const getDefaultPreviewIconUrl = (widgetEl: HTMLElement | null) => {
 		"";
 	if (!apiBaseUrl) return "";
 	return `${apiBaseUrl.replace(/\/+$/, "")}/assets/images/witzo.png`;
-};
-
-const createFallbackAvatarImg = (src: string) => {
-	const img = document.createElement("img");
-	img.id = "logoIcon";
-	img.alt = "Logo";
-	img.src = src;
-	return img;
 };
 
 export default function DashboardCustomizationTab({ onBack, onNext, mode = "wizard" }: Step2WidgetCustomizationProps) {
@@ -48,29 +61,29 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	const [widgetName, setWidgetName] = useState("My Chatbot");
 
 	const [config, setConfig] = useState<WidgetConfig>({
-		primaryColor: "#120B14",
-		accentColor: "#FC0E3F",
+		primaryColor: "#121212",
+		accentColor: "#471791",
 		textColor: "#1f2937",
 		backgroundColor: "#ffffff",
 		fontFamily: "system-ui, -apple-system, sans-serif",
 		fontSize: "14px",
 		borderRadius: "12px",
-		welcomeMessage: "Hi! How can I help you today?",
+		welcomeMessage: "**Hello! To assist you better**, may i have your full name ?",
 		placeholderText: "Type your message...",
-		headerTitle: "Text Chat",
+		headerTitle: "Text Support",
 		showBranding: true,
 		enableSoundNotifications: true,
 		theme: "light",
 		defaultLanguage: "en",
 		floatingType: "small",
-		floatingBtnColor: "",
+		floatingBtnColor: "#471791",
 		logoIcon: "",
 		bubbleIcon: "",
 		bannerTextColor: "#ffffff",
 		closeButtonColor: "#ffffff",
-		botColor: "#f1f5f9",
-		autoOpen: false,
-		introTitle: "Good to see you!",
+		botColor: "#ff6699",
+		autoOpen: true,
+		introTitle: "Witzo AI",
 		introMessage: "We're ready to help. Ask anything, from quick questions to complex topics.",
 		introHelpOptionOneText: "How Witzo works",
 		introHelpOptionOneUrl: "",
@@ -78,14 +91,14 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		introHelpOptionTwoUrl: "",
 		introPrimaryButtonText: "Let's Chat!",
 		introSecondaryButtonText: "Just browsing",
-		introPrimaryButtonColor: "#111827",
+		introPrimaryButtonColor: "#121212",
 		introSecondaryButtonColor: "#f3f4f6",
-		introPrimaryButtonBackgroundColor: "#111827",
+		introPrimaryButtonBackgroundColor: "#121212",
 		introSecondaryButtonBackgroundColor: "#f3f4f6",
 	});
 
 	const previewHostRef = useRef<HTMLDivElement>(null);
-	const previewWidgetRef = useRef<HTMLElement | null>(null);
+	const previewWidgetRef = useRef<WitzoChatElement | null>(null);
 	const previewConfigRef = useRef<Record<string, unknown>>({});
 	const autoCreateAttemptedRef = useRef(false);
 	const [isPreparingWidget, setIsPreparingWidget] = useState(false);
@@ -114,18 +127,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		}
 	}, [widget]);
 
-	const getNormalizedConfig = (source: WidgetConfig): WidgetConfig => {
-		const normalizedConfig: WidgetConfig = {
-			...source,
-			floatingType: normalizeFloatingType(source.floatingType),
-			showBranding: true,
-			enableSoundNotifications: false,
-		};
-		delete normalizedConfig.bannerTextParagraph;
-		delete normalizedConfig.bannerTextParagraphColor;
-		return normalizedConfig;
-	};
-
 	// Ensure widget exists before showing customization + preview
 	useEffect(() => {
 		if (isLoadingWidget || widget || autoCreateAttemptedRef.current || autoCreateFailed) return;
@@ -150,7 +151,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 				toast.error(error.message || "Failed to prepare widget customization");
 			},
 		});
-	}, [isLoadingWidget, widget, createWidget, autoCreateFailed]);
+	}, [isLoadingWidget, widget, createWidget, autoCreateFailed, config, widgetName]);
 
 	const getPreviewConfig = useCallback(() => {
 		const sharedIconUrl = config.logoIcon || config.bubbleIcon || "";
@@ -158,22 +159,22 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			apiUrl: widget?.apiBaseUrl || "",
 			apiBaseUrl: widget?.apiBaseUrl || "",
 			widgetKey: widget?.widgetKey || "",
-			headerTitle: config.headerTitle || "Text Chat",
-			welcomeMessage: config.welcomeMessage || "Hi! How can I help you today?",
+			headerTitle: config.headerTitle || "Text Support",
+			welcomeMessage: config.welcomeMessage || "**Hello! To assist you better**, may i have your full name ?",
 			placeholderText: config.placeholderText || "Type your message...",
 			bannerTextColor: config.bannerTextColor || "#ffffff",
-			bannerColor: config.primaryColor || "#120B14",
-			sendColor: config.accentColor || "#FC0E3F",
-			userChatColor: config.primaryColor || "#120B14",
+			bannerColor: config.primaryColor || "#121212",
+			sendColor: config.accentColor || "#471791",
+			userChatColor: config.primaryColor || "#121212",
 			closeButtonColor: config.closeButtonColor || "#ffffff",
-			botColor: config.botColor || "#f1f5f9",
-			floatingBtn: config.floatingBtnColor || config.primaryColor || "#120B14",
+			botColor: config.botColor || "#ff6699",
+			floatingBtn: config.floatingBtnColor || config.primaryColor || "#471791",
 			floatingType: normalizeFloatingType(config.floatingType),
 			bubbleIcon: sharedIconUrl,
 			logoIcon: sharedIconUrl,
 			defaultLanguage: config.defaultLanguage || "en",
 			autoOpen: true,
-			introTitle: config.introTitle || "Good to see you!",
+			introTitle: config.introTitle || "Witzo AI",
 			introMessage: config.introMessage || "We're ready to help. Ask anything, from quick questions to complex topics.",
 			introHelpOptionOneText: config.introHelpOptionOneText || "How Witzo works",
 			introHelpOptionOneUrl: config.introHelpOptionOneUrl || "",
@@ -182,179 +183,182 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			introPrimaryButtonText: config.introPrimaryButtonText || "Let's Chat!",
 			introSecondaryButtonText: config.introSecondaryButtonText || "Just browsing",
 			introPrimaryButtonBackgroundColor:
-				config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor || "#111827",
+				config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor || "#121212",
 			introSecondaryButtonBackgroundColor:
 				config.introSecondaryButtonBackgroundColor || config.introSecondaryButtonColor || "#f3f4f6",
 		};
 	}, [config, widget]);
 
-	const applyPreviewPatch = useCallback((widgetEl: any, patch: Record<string, unknown>, retryCount = 0) => {
-		if (!widgetEl) return;
+	const applyPreviewPatch = useCallback(
+		(widgetEl: WitzoChatElement, patch: Record<string, unknown>, retryCount = 0) => {
+			if (!widgetEl) return;
 
-		const attrMap: Record<string, string> = {
-			apiUrl: "api-url",
-			apiBaseUrl: "api-base-url",
-			widgetKey: "widget-key",
-			headerTitle: "header-title",
-			welcomeMessage: "welcome-message",
-			placeholderText: "input-placeholder",
-			bannerTextColor: "header-title-color",
-			bannerColor: "header-background-color",
-			sendColor: "send-button-color",
-			userChatColor: "user-message-color",
-			closeButtonColor: "close-button-color",
-			botColor: "bot-color",
-			floatingBtn: "launcher-color",
-			floatingType: "launcher-type",
-			bubbleIcon: "launcher-icon-url",
-			logoIcon: "header-logo-url",
-			defaultLanguage: "default-language",
-			autoOpen: "auto-open",
-			introTitle: "intro-title",
-			introMessage: "intro-message",
-			introHelpOptionOneText: "intro-help-option-one-text",
-			introHelpOptionOneUrl: "intro-help-option-one-url",
-			introHelpOptionTwoText: "intro-help-option-two-text",
-			introHelpOptionTwoUrl: "intro-help-option-two-url",
-			introPrimaryButtonText: "intro-primary-button-text",
-			introSecondaryButtonText: "intro-secondary-button-text",
-			introPrimaryButtonBackgroundColor: "intro-primary-button-background-color",
-			introSecondaryButtonBackgroundColor: "intro-secondary-button-background-color",
-		};
+			const attrMap: Record<string, string> = {
+				apiUrl: "api-url",
+				apiBaseUrl: "api-base-url",
+				widgetKey: "widget-key",
+				headerTitle: "header-title",
+				welcomeMessage: "welcome-message",
+				placeholderText: "input-placeholder",
+				bannerTextColor: "header-title-color",
+				bannerColor: "header-background-color",
+				sendColor: "send-button-color",
+				userChatColor: "user-message-color",
+				closeButtonColor: "close-button-color",
+				botColor: "bot-color",
+				floatingBtn: "launcher-color",
+				floatingType: "launcher-type",
+				bubbleIcon: "launcher-icon-url",
+				logoIcon: "header-logo-url",
+				defaultLanguage: "default-language",
+				autoOpen: "auto-open",
+				introTitle: "intro-title",
+				introMessage: "intro-message",
+				introHelpOptionOneText: "intro-help-option-one-text",
+				introHelpOptionOneUrl: "intro-help-option-one-url",
+				introHelpOptionTwoText: "intro-help-option-two-text",
+				introHelpOptionTwoUrl: "intro-help-option-two-url",
+				introPrimaryButtonText: "intro-primary-button-text",
+				introSecondaryButtonText: "intro-secondary-button-text",
+				introPrimaryButtonBackgroundColor: "intro-primary-button-background-color",
+				introSecondaryButtonBackgroundColor: "intro-secondary-button-background-color",
+			};
 
-		Object.entries(patch).forEach(([key, value]) => {
-			const attr = attrMap[key];
-			if (!attr) return;
-			if (value === undefined || value === null) {
-				widgetEl.removeAttribute(attr);
-				return;
-			}
-			widgetEl.setAttribute(attr, String(value));
-		});
-
-		const colorMap: Record<string, string> = {
-			sendColor: "--color-primary",
-			bannerColor: "--color-banner-bg",
-			userChatColor: "--color-user-bubble",
-			floatingBtn: "--color-floating-btn",
-			botColor: "--color-bot-icon",
-			closeButtonColor: "--color-close-btn",
-			introPrimaryButtonBackgroundColor: "--color-intro-primary-btn",
-			introSecondaryButtonBackgroundColor: "--color-intro-secondary-btn",
-		};
-		Object.entries(patch).forEach(([key, value]) => {
-			const cssVar = colorMap[key];
-			if (!cssVar || value == null) return;
-			widgetEl.style.setProperty(cssVar, String(value));
-		});
-
-		const shadow = widgetEl.shadowRoot as ShadowRoot | null;
-		if (!shadow) {
-			if (retryCount < 10) {
-				window.setTimeout(() => applyPreviewPatch(widgetEl, patch, retryCount + 1), 50);
-			}
-			return;
-		}
-		if (patch.headerTitle != null) {
-			const title = shadow.getElementById("banner-text");
-			if (title) title.textContent = String(patch.headerTitle);
-		}
-		if (patch.bannerTextColor != null) {
-			const title = shadow.getElementById("banner-text") as HTMLElement | null;
-			if (title) title.style.color = String(patch.bannerTextColor);
-		}
-		if (patch.placeholderText != null) {
-			const input = shadow.getElementById("textMessageInput") as HTMLInputElement | null;
-			if (input) input.placeholder = String(patch.placeholderText);
-		}
-		if (patch.introTitle != null) {
-			const introTitle = shadow.getElementById("introTitle");
-			if (introTitle) introTitle.textContent = String(patch.introTitle);
-		}
-		if (patch.introMessage != null) {
-			const introMessage = shadow.getElementById("introMessage");
-			if (introMessage) introMessage.textContent = String(patch.introMessage);
-		}
-		if (patch.introHelpOptionOneText != null) {
-			const option = shadow.getElementById("introHelpOptionOneText");
-			if (option) option.textContent = String(patch.introHelpOptionOneText);
-		}
-		if (patch.introHelpOptionOneUrl != null) {
-			const item = shadow.getElementById("introHelpOptionOne") as HTMLElement | null;
-			if (item) item.dataset.url = String(patch.introHelpOptionOneUrl || "");
-		}
-		if (patch.introHelpOptionTwoText != null) {
-			const option = shadow.getElementById("introHelpOptionTwoText");
-			if (option) option.textContent = String(patch.introHelpOptionTwoText);
-		}
-		if (patch.introHelpOptionTwoUrl != null) {
-			const item = shadow.getElementById("introHelpOptionTwo") as HTMLElement | null;
-			if (item) item.dataset.url = String(patch.introHelpOptionTwoUrl || "");
-		}
-		if (patch.introPrimaryButtonText != null) {
-			const btn = shadow.getElementById("introStartBtn");
-			if (btn) btn.textContent = String(patch.introPrimaryButtonText);
-		}
-		if (patch.introSecondaryButtonText != null) {
-			const btn = shadow.getElementById("introBrowseBtn");
-			if (btn) btn.textContent = String(patch.introSecondaryButtonText);
-		}
-		if (patch.logoIcon != null) {
-			const logoUrl = String(patch.logoIcon || "").trim();
-			const fallbackIconUrl = getDefaultPreviewIconUrl(widgetEl);
-			const displayIconUrl = logoUrl || fallbackIconUrl;
-			const headerIconWrap = shadow.querySelector(".chat-icon") as HTMLElement | null;
-			const currentHeaderLogo = shadow.getElementById("logoIcon") as HTMLImageElement | null;
-			if (headerIconWrap) {
-				if (displayIconUrl) {
-					const nextLogo = currentHeaderLogo || document.createElement("img");
-					nextLogo.id = "logoIcon";
-					nextLogo.alt = "Logo";
-					nextLogo.src = displayIconUrl;
-					if (!currentHeaderLogo) {
-						headerIconWrap.replaceChildren(nextLogo);
-					}
+			Object.entries(patch).forEach(([key, value]) => {
+				const attr = attrMap[key];
+				if (!attr) return;
+				if (value === undefined || value === null) {
+					widgetEl.removeAttribute(attr);
+					return;
 				}
-			}
-
-			const botIconWrappers = shadow.querySelectorAll(".bot-msg-chat-icon");
-			botIconWrappers.forEach((wrap) => {
-				const container = wrap as HTMLElement;
-				const existingImg = container.querySelector("img") as HTMLImageElement | null;
-				if (displayIconUrl) {
-					const nextLogo = existingImg || document.createElement("img");
-					nextLogo.alt = "Logo";
-					nextLogo.src = displayIconUrl;
-					if (!existingImg) {
-						container.replaceChildren(nextLogo);
-					}
-				}
+				widgetEl.setAttribute(attr, String(value));
 			});
 
-			const introImage = shadow.querySelector(".intro-image") as HTMLImageElement | null;
-			if (introImage) {
-				introImage.src = displayIconUrl;
-			}
+			const colorMap: Record<string, string> = {
+				sendColor: "--color-primary",
+				bannerColor: "--color-banner-bg",
+				userChatColor: "--color-user-bubble",
+				floatingBtn: "--color-floating-btn",
+				botColor: "--color-bot-icon",
+				closeButtonColor: "--color-close-btn",
+				introPrimaryButtonBackgroundColor: "--color-intro-primary-btn",
+				introSecondaryButtonBackgroundColor: "--color-intro-secondary-btn",
+			};
+			Object.entries(patch).forEach(([key, value]) => {
+				const cssVar = colorMap[key];
+				if (!cssVar || value == null) return;
+				widgetEl.style.setProperty(cssVar, String(value));
+			});
 
-			if (widgetEl.config) {
-				widgetEl.config.logoIcon = logoUrl || null;
+			const shadow = widgetEl.shadowRoot as ShadowRoot | null;
+			if (!shadow) {
+				if (retryCount < 10) {
+					window.setTimeout(() => applyPreviewPatch(widgetEl, patch, retryCount + 1), 50);
+				}
+				return;
 			}
-		}
-		if (patch.floatingType != null || patch.bubbleIcon != null) {
-			if (patch.bubbleIcon != null && widgetEl.config) {
-				widgetEl.config.bubbleIcon = patch.bubbleIcon || null;
+			if (patch.headerTitle != null) {
+				const title = shadow.getElementById("banner-text");
+				if (title) title.textContent = String(patch.headerTitle);
 			}
-			if (typeof widgetEl.updateFloatingType === "function") {
-				widgetEl.updateFloatingType((patch.floatingType as string) || widgetEl.config?.floatingType || "small");
+			if (patch.bannerTextColor != null) {
+				const title = shadow.getElementById("banner-text") as HTMLElement | null;
+				if (title) title.style.color = String(patch.bannerTextColor);
 			}
-		}
-	}, []);
+			if (patch.placeholderText != null) {
+				const input = shadow.getElementById("textMessageInput") as HTMLInputElement | null;
+				if (input) input.placeholder = String(patch.placeholderText);
+			}
+			if (patch.introTitle != null) {
+				const introTitle = shadow.getElementById("introTitle");
+				if (introTitle) introTitle.textContent = String(patch.introTitle);
+			}
+			if (patch.introMessage != null) {
+				const introMessage = shadow.getElementById("introMessage");
+				if (introMessage) introMessage.textContent = String(patch.introMessage);
+			}
+			if (patch.introHelpOptionOneText != null) {
+				const option = shadow.getElementById("introHelpOptionOneText");
+				if (option) option.textContent = String(patch.introHelpOptionOneText);
+			}
+			if (patch.introHelpOptionOneUrl != null) {
+				const item = shadow.getElementById("introHelpOptionOne") as HTMLElement | null;
+				if (item) item.dataset.url = String(patch.introHelpOptionOneUrl || "");
+			}
+			if (patch.introHelpOptionTwoText != null) {
+				const option = shadow.getElementById("introHelpOptionTwoText");
+				if (option) option.textContent = String(patch.introHelpOptionTwoText);
+			}
+			if (patch.introHelpOptionTwoUrl != null) {
+				const item = shadow.getElementById("introHelpOptionTwo") as HTMLElement | null;
+				if (item) item.dataset.url = String(patch.introHelpOptionTwoUrl || "");
+			}
+			if (patch.introPrimaryButtonText != null) {
+				const btn = shadow.getElementById("introStartBtn");
+				if (btn) btn.textContent = String(patch.introPrimaryButtonText);
+			}
+			if (patch.introSecondaryButtonText != null) {
+				const btn = shadow.getElementById("introBrowseBtn");
+				if (btn) btn.textContent = String(patch.introSecondaryButtonText);
+			}
+			if (patch.logoIcon != null) {
+				const logoUrl = String(patch.logoIcon || "").trim();
+				const fallbackIconUrl = getDefaultPreviewIconUrl(widgetEl);
+				const displayIconUrl = logoUrl || fallbackIconUrl;
+				const headerIconWrap = shadow.querySelector(".chat-icon") as HTMLElement | null;
+				const currentHeaderLogo = shadow.getElementById("logoIcon") as HTMLImageElement | null;
+				if (headerIconWrap) {
+					if (displayIconUrl) {
+						const nextLogo = currentHeaderLogo || document.createElement("img");
+						nextLogo.id = "logoIcon";
+						nextLogo.alt = "Logo";
+						nextLogo.src = displayIconUrl;
+						if (!currentHeaderLogo) {
+							headerIconWrap.replaceChildren(nextLogo);
+						}
+					}
+				}
+
+				const botIconWrappers = shadow.querySelectorAll(".bot-msg-chat-icon");
+				botIconWrappers.forEach((wrap) => {
+					const container = wrap as HTMLElement;
+					const existingImg = container.querySelector("img") as HTMLImageElement | null;
+					if (displayIconUrl) {
+						const nextLogo = existingImg || document.createElement("img");
+						nextLogo.alt = "Logo";
+						nextLogo.src = displayIconUrl;
+						if (!existingImg) {
+							container.replaceChildren(nextLogo);
+						}
+					}
+				});
+
+				const introImage = shadow.querySelector(".intro-image") as HTMLImageElement | null;
+				if (introImage) {
+					introImage.src = displayIconUrl;
+				}
+
+				if (widgetEl.config) {
+					widgetEl.config.logoIcon = logoUrl || null;
+				}
+			}
+			if (patch.floatingType != null || patch.bubbleIcon != null) {
+				if (patch.bubbleIcon != null && widgetEl.config) {
+					widgetEl.config.bubbleIcon = (patch.bubbleIcon as string) || null;
+				}
+				if (typeof widgetEl.updateFloatingType === "function") {
+					widgetEl.updateFloatingType((patch.floatingType as string) || widgetEl.config?.floatingType || "small");
+				}
+			}
+		},
+		[],
+	);
 
 	const mountPreviewWidget = useCallback(() => {
 		if (!widget || !previewHostRef.current) return;
 		const host = previewHostRef.current;
 		host.innerHTML = "";
-		const el = document.createElement("witzo-chat") as any;
+		const el = document.createElement("witzo-chat") as WitzoChatElement;
 		el.setAttribute("preview-mode", "embedded");
 		host.appendChild(el);
 		previewWidgetRef.current = el;
@@ -410,7 +414,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	}, [widget?.widgetKey, widget?.widgetScriptUrl, widget?.apiBaseUrl, mountPreviewWidget]);
 
 	useEffect(() => {
-		const el = previewWidgetRef.current as any;
+		const el = previewWidgetRef.current;
 		if (!el || !widget) return;
 		const nextConfig = getPreviewConfig();
 		const previousConfig = previewConfigRef.current || {};
@@ -668,7 +672,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 											value={config.introTitle || ""}
 											onChange={(e) => handleConfigChange("introTitle", e.target.value)}
 											className="mt-1 border border-black/30 h-10"
-											placeholder="Good to see you!"
+											placeholder="Witzo AI"
 										/>
 									</div>
 
@@ -741,7 +745,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 
 									<div>
 										<Label htmlFor="introPrimaryButtonText" variant="auth" className="text-black/70">
-											Let's Chat Button Text
+											Let&apos;s Chat Button Text
 										</Label>
 										<Input
 											id="introPrimaryButtonText"
@@ -842,12 +846,12 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 										<div className="flex gap-2 mt-1">
 											<Input
 												type="color"
-												value={config.floatingBtnColor || config.primaryColor || "#120B14"}
+												value={config.floatingBtnColor || config.primaryColor || "#471791"}
 												onChange={(e) => handleConfigChange("floatingBtnColor", e.target.value)}
 												className="w-16 h-10 p-1"
 											/>
 											<Input
-												value={config.floatingBtnColor || config.primaryColor || "#120B14"}
+												value={config.floatingBtnColor || config.primaryColor || "#471791"}
 												onChange={(e) => handleConfigChange("floatingBtnColor", e.target.value)}
 											/>
 										</div>
@@ -875,17 +879,17 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 									{/* Intro Let's Chat Button Color */}
 									<div>
 										<Label variant="auth" className="text-black/70">
-											Let's Chat Button Background Color
+											Let&apos;s Chat Button Background Color
 										</Label>
 										<div className="flex gap-2 mt-1">
 											<Input
 												type="color"
-												value={config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor || "#111827"}
+												value={config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor || "#121212"}
 												onChange={(e) => handleConfigChange("introPrimaryButtonBackgroundColor", e.target.value)}
 												className="w-16 h-10 p-1"
 											/>
 											<Input
-												value={config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor || "#111827"}
+												value={config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor || "#121212"}
 												onChange={(e) => handleConfigChange("introPrimaryButtonBackgroundColor", e.target.value)}
 											/>
 										</div>

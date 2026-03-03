@@ -27,12 +27,21 @@ export async function POST(req: NextRequest) {
 			body: formData,
 		});
 
-		const data = await response.json();
+		const responseText = await response.text();
+		const responseContentType = response.headers.get("content-type") || "";
+		const isJsonResponse = responseContentType.toLowerCase().includes("application/json");
+		const data = isJsonResponse && responseText ? JSON.parse(responseText) : null;
 		if (!response.ok) {
-			return NextResponse.json(data, { status: response.status });
+			if (data) {
+				return NextResponse.json(data, { status: response.status });
+			}
+			return NextResponse.json({ error: responseText || "Widget icon upload failed" }, { status: response.status });
 		}
 
-		return NextResponse.json(data, { status: 200 });
+		if (data) {
+			return NextResponse.json(data, { status: 200 });
+		}
+		return NextResponse.json({ error: "Unexpected response from widget icon upload" }, { status: 502 });
 	} catch (error) {
 		console.error("[Widget Icon Upload] Error:", error);
 		return NextResponse.json(
