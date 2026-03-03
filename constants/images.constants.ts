@@ -174,4 +174,38 @@ export enum IMAGE_URLS {
 	SQUARESPACE_ICONS = "/assets/icons/witzo-platform-icons/squarespace-icon.webp",
 	WIX_ICONS = "/assets/icons/witzo-platform-icons/wix-icon.webp",
 	WORDPRESS_ICONS = "/assets/icons/witzo-platform-icons/wordpress-icon.webp",
+
+	ANGRY_LOGO = "/assets/new-home/angry_logo.svg",
+	CREDIT_CARD_LOGO = "/assets/new-home/Credit_card.svg",
+	DASHBOARD_IMAGE = "/assets/new-home/dashboard.webp",
+	HEADER_LOGO = "/assets/new-home/logo.svg",
+	SMART_AUTOMATION = "/assets/new-home/Smart-Automation.svg",
+	SCALABLE_CUSTOMIZABLE = "/assets/new-home/Scalable-Customizable.svg",
+	COST_EFFECTIVE_GROWTH = "/assets/new-home/Cost-Effective-Growth.svg",
+	CUSTOMER_ENGAGEMENT = "/assets/new-home/247-Customer-Engagement.svg",
+
+	LET_TRAIN_YOUR_AGENT = "/assets/new-home/Let’s-train-your-Agent.webp",
+	CUSTOMIZE_THE_WIDGETS = "/assets/new-home/Customize-the-widgets.webp",
+	GET_YOUR_EMBED_CODE = "/assets/new-home/Get-your-Embed-Code.webp",
+
+	SHAPE_1 = "/assets/new-home/shape-1.webp",
+	SHAPE_2 = "/assets/new-home/shape-2.webp",
+	SHAPE_3 = "/assets/new-home/shape-3.webp",
+
+	BLOGGER_LOGO = "/assets/new-home/logo/Blogger_logo.svg",
+	FRAMER_LOGO = "/assets/new-home/logo/Framer_logo.svg",
+	GODADDY_LOGO = "/assets/new-home/logo/godaddy.svg",
+	GOOGLE_SITE_LOGO = "/assets/new-home/logo/google-site.svg",
+	HTML_LOGO = "/assets/new-home/logo/html.svg",
+	NEXT_JS_LOGO = "/assets/new-home/logo/Next.js_logo.svg",
+	SHOPIFY_LOGO = "/assets/new-home/logo/Shopify_logo.svg",
+	SQUARESPACE_LOGO = "/assets/new-home/logo/Squarespace_Logo.svg",
+	TUMBLR_LOGO = "/assets/new-home/logo/tumblr_logo.svg",
+	WEEBLY_LOGO = "/assets/new-home/logo/Weebly_logo.svg",
+	WIX_LOGO = "/assets/new-home/logo/wix_logo.svg",
+	WOOCOMMERCE_LOGO = "/assets/new-home/logo/woocommerce_logo.svg",
+	WORDPRESS_LOGO = "/assets/new-home/logo/wordpress_logo.svg",
+
+	TESTIMONIAL_CARDS = "/assets/new-home/TestimonialCards.webp",
+	TESTIMONIAL_CARDS_BG = "/assets/new-home/TestimonialCards-bg.webp",
 }

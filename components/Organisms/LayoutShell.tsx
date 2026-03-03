@@ -9,8 +9,9 @@ import ScrollToTop from "@/providers/ScrollToTop";
 export default function LayoutShell({ children }: { children: React.ReactNode }) {
 	const pathname = usePathname();
 	const isDashboard = pathname.startsWith("/dashboard");
+	const isHelp = pathname.startsWith("/help");
 
-	if (isDashboard) {
+	if (isDashboard || isHelp) {
 		return <>{children}</>;
 	}
 

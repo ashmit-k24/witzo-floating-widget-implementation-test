@@ -16,12 +16,14 @@ const buttonVariants = cva(
 				secondary: "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",
 				ghost: "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
 				link: "text-black text-[16px] font-[900]",
+				premium: "btn-premium",
 			},
 			size: {
 				default: "h-[45px] px-[32px] py-[18px] has-[>svg]:px-3",
 				sm: "h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5",
 				lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
 				icon: "size-9",
+				premium: "h-[56px] px-[48px] text-[20px] font-semibold tracking-tight",
 			},
 		},
 		defaultVariants: {
@@ -42,6 +44,15 @@ function Button({
 		asChild?: boolean;
 	}) {
 	const Comp = asChild ? Slot : "button";
+
+	if (variant === "premium") {
+		return (
+			<div className="btn-premium-container">
+				<Comp data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />
+				<div className="btn-premium-lip" />
+			</div>
+		);
+	}
 
 	return <Comp data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />;
 }

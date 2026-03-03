@@ -2,127 +2,95 @@
 import React from "react";
 import Image from "next/image";
 import { IMAGE_URLS } from "@/constants/images.constants";
-import WhyChooseMobile from "./WhyChooseMobile";
-import { useMediaQuery } from "react-responsive";
+import FadeInUp from "@/components/Animations/FadeInUp";
+
+interface BenefitCardProps {
+	title: string;
+	description: string;
+	icon: string;
+}
+
+const BenefitCard: React.FC<BenefitCardProps> = ({ title, description, icon }) => {
+	return (
+		<div className="p-5 border-r first:border-l border-[#202026] h-full">
+			<FadeInUp delay={0.4}>
+				<div className="w-16 h-16 rounded-full border border-[#303036] flex items-center justify-center mb-8 bg-[#0C0C12] relative group">
+					<div className="absolute inset-0 rounded-full bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+					<Image src={icon} alt={title} width={28} height={28} className="object-contain" />
+				</div>
+			</FadeInUp>
+			<FadeInUp delay={0.6}>
+				<h3 className="text-[20px] text-white font-normal mb-2">{title}</h3>
+			</FadeInUp>
+			<FadeInUp delay={0.8}>
+				<p className="text-VariantGray text-[16px] leading-[1.6]">{description}</p>
+			</FadeInUp>
+		</div>
+	);
+};
 
 interface WhyChooseProps {
 	data: {
 		Heading: string;
-		card: { title: string; description: string; icon?: string }[];
+		card: { title: string; description: string; iconType?: string }[];
 	};
 	customPadding?: string;
 }
 
-const WhyChoose: React.FC<WhyChooseProps> = ({ data, customPadding }) => {
-	const firstGridFeatures = data.card.slice(0, 3);
-	const secondGridFeatures = data.card.slice(3, 7);
-	const thirdGridFeatures = data.card.slice(7, 10);
-
-	const isMobile = useMediaQuery({
-		query: "(max-width: 768px)",
-	});
+const WhyChoose: React.FC<WhyChooseProps> = ({ data }) => {
+	const features =
+		data.card.length > 0
+			? data.card
+			: [
+					{
+						title: "Smart Automation",
+						description: "Automates repetitive tasks and streamlines workflows to boost productivity.",
+						iconType: IMAGE_URLS.SMART_AUTOMATION,
+					},
+					{
+						title: "24/7 Customer Engagement",
+						description: "AI chat & voice agents capture leads and support customers anytime, anywhere.",
+						iconType: IMAGE_URLS.CUSTOMER_ENGAGEMENT,
+					},
+					{
+						title: "Cost-Effective Growth",
+						description: "Reduces operational costs while increasing conversions and sales.",
+						iconType: IMAGE_URLS.COST_EFFECTIVE_GROWTH,
+					},
+					{
+						title: "Scalable & Customizable",
+						description: "Tailored AI solutions that grow with your business across industries.",
+						iconType: IMAGE_URLS.SCALABLE_CUSTOMIZABLE,
+					},
+				];
 
 	return (
-		<section className={`why-choose relative md:overflow-hidden sec-padding !pt-0 ${customPadding}`}>
-			{/* Gradient Shapes */}
-			<div className="right-shape w-[187px] h-[707px] -z-0 rotate-[45deg] opacity-[0.4] absolute -left-[12%] -top-[10%] md:top-[20%] blur-[100px] hidden xl:block bg-[linear-gradient(180.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]" />
-			<div className="right-shape w-[217px] h-[707px] z-0 rotate-[45deg] opacity-[0.4] absolute -right-[12%] top-[80%] md:top-[10%] blur-[100px] hidden xl:block bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]" />
-
-			{/* Heading */}
+		<section className="bg-VariantBlack -mt-2">
 			<div className="container">
-				<h2
-					className="section-title-h2 text-center md:mb-10"
-					dangerouslySetInnerHTML={{
-						__html: data.Heading || "",
-					}}
-				/>
+				<FadeInUp delay={0.3}>
+					<h2 className="section-title-h2 text-white font-medium text-center mb-4">Why Choose Witzo ?</h2>
+				</FadeInUp>
+				<FadeInUp delay={0.5}>
+					<p className="text-center text-VariantGray max-w-[400px] mx-auto text-base">
+						Benefits designed to provide a seamless, secure, and accessible experience for all users.
+					</p>
+				</FadeInUp>
 			</div>
 
-			{/* Desktop View */}
-			<div className="hidden xl:block container">
-				{/* Grid 1 */}
-				<div className="grid sm:grid-cols-2 md:grid-cols-3 max-w-[1100px] mx-auto mt-12 border-b-[1.87px] border-solid border-transparent [border-image-slice:1] [border-image-source:radial-gradient(42.59%_32235792.51%_at_50.05%_0%,_#000000_0%,_rgba(29,59,64,0)_100%)]">
-					{firstGridFeatures.map((item, idx) => (
-						<div key={idx} className="col group">
-							<div className="relative why-choose-card h-auto lg:h-[320px] text-center px-3 lg:px-6 py-7">
-								<div
-									aria-hidden="true"
-									className="absolute inset-y-0 right-0 w-[2px] [background-image:linear-gradient(to_top,_#000000_4.63%,_rgba(29,59,64,0)_90.62%)] group-last:hidden"
-								/>
-								<Image
-									src={item.icon || IMAGE_URLS.AUTOMATE_REPETITIVE_TASKS}
-									height={60}
-									width={60}
-									alt=""
-									className="h-[60px] w-[60px] mx-auto object-contain"
-								/>
-								<h3 className="mt-4 text-[18px] lg:text-[22px] leading-[1.2] text-midnightBlue font-nunito font-semibold">
-									{item.title}
-								</h3>
-								<p className="mt-2 text-content-body-text text-sm lg:text-base">{item.description}</p>
-							</div>
-						</div>
-					))}
-				</div>
-
-				{/* Grid 2 */}
-				<div className="grid sm:grid-cols-2 lg:grid-cols-4 mt-12 border-b-[1.87px] border-solid border-transparent [border-image-slice:1] [border-image-source:radial-gradient(42.59%_32235792.51%_at_50.05%_0%,_#000000_0%,_rgba(29,59,64,0)_100%)]">
-					{secondGridFeatures.map((item, idx) => (
-						<div key={idx} className="col group">
-							<div className="relative why-choose-card h-[340px] text-center px-6 py-7">
-								<div
-									aria-hidden="true"
-									className="absolute inset-y-0 right-0 w-[2px] [background-image:linear-gradient(to_top,_#000000_4.63%,_rgba(29,59,64,0)_90.62%)] group-last:hidden"
-								/>
-								<Image
-									src={item.icon || IMAGE_URLS.AUTOMATE_REPETITIVE_TASKS}
-									height={47}
-									width={47}
-									alt=""
-									className="h-[47px] w-[47px] mx-auto object-contain"
-								/>
-								<h3 className="mt-4 text-[18px] lg:text-[22px]  leading-[1.2] text-midnightBlue font-nunito font-semibold">
-									{item.title}
-								</h3>
-								<p className="mt-2 text-content-body-text text-base">{item.description}</p>
-							</div>
-						</div>
-					))}
-				</div>
-
-				{/* Grid 3 */}
-				{thirdGridFeatures.length > 0 && (
-					<div className="grid sm:grid-cols-2 md:grid-cols-3 max-w-[1100px] mx-auto mt-12 border-b-[1.87px] border-solid border-transparent [border-image-slice:1] [border-image-source:radial-gradient(42.59%_32235792.51%_at_50.05%_0%,_#000000_0%,_rgba(29,59,64,0)_100%)]">
-						{thirdGridFeatures.map((item, idx) => (
-							<div key={idx} className="col group">
-								<div className="relative why-choose-card h-auto md:h-[340px] text-center px-3 lg:px-6 py-7">
-									<div
-										aria-hidden="true"
-										className="absolute inset-y-0 right-0 w-[2px] [background-image:linear-gradient(to_top,_#000000_4.63%,_rgba(29,59,64,0)_90.62%)] group-last:hidden"
-									/>
-									<Image
-										src={item.icon || IMAGE_URLS.AUTOMATE_REPETITIVE_TASKS}
-										height={47}
-										width={47}
-										alt=""
-										className="h-[47px] w-[47px] mx-auto object-contain"
-									/>
-									<h3 className="mt-4 text-[18px] lg:text-[22px]  leading-[1.2] text-midnightBlue font-nunito font-semibold">
-										{item.title}
-									</h3>
-									<p className="mt-2 text-content-body-text text-sm lg:text-base">{item.description}</p>
-								</div>
-							</div>
+			<div className="w-full border-y border-[#202026] mt-16 bg-[#08070E]">
+				<div className="container">
+					<div className="grid grid-cols-1 md:grid-cols-4">
+						{features.map((feature, index) => (
+							<BenefitCard
+								key={index}
+								title={feature.title}
+								description={feature.description}
+								icon={feature.iconType || IMAGE_URLS.SMART_AUTOMATION}
+							/>
 						))}
 					</div>
-				)}
+				</div>
 			</div>
-
-			{isMobile && (
-				<>
-					<WhyChooseMobile data={data} />
-				</>
-			)}
 		</section>
 	);
 };

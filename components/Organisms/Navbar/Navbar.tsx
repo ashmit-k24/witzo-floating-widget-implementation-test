@@ -1,5 +1,6 @@
 "use client";
 
+import FadeInUp from "@/components/Animations/FadeInUp";
 import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
 import { Button } from "@/components/ui/button";
@@ -25,13 +26,12 @@ const navLinks = [
 	},
 	{ label: "Resources", href: "/resources" },
 	{ label: "Pricing", href: "#" },
-	{ label: "Blog", href: "/blog" },
 ];
 
 export default function Navbar() {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 	const [showMenu, setShowMenu] = useState(false);
-	const [isWhiteBg] = useState(true);
+	const [isWhiteBg, setIsWhiteBg] = useState(false);
 	const [navTheme, setNavTheme] = useState<"light" | "dark">("light");
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 	const [authMode, setAuthMode] = useState<"login" | "signup">("login");
@@ -72,6 +72,21 @@ export default function Navbar() {
 	}, []);
 
 	useEffect(() => {
+		const handleScroll = () => {
+			if (window.scrollY > 20) {
+				setIsWhiteBg(true);
+			} else {
+				setIsWhiteBg(false);
+			}
+		};
+
+		window.addEventListener("scroll", handleScroll);
+		// Initial check
+		handleScroll();
+		return () => window.removeEventListener("scroll", handleScroll);
+	}, []);
+
+	useEffect(() => {
 		if (isMenuOpen) {
 			setShowMenu(true);
 		} else {
@@ -103,7 +118,12 @@ export default function Navbar() {
 	return (
 		<>
 			<div
-				className={`container fixed top-4 left-1/2 w-full transition-all duration-200 rounded-2xl -translate-x-1/2 z-[999999] ${isWhiteBg ? "bg-white/10 backdrop-blur-2xl drop-shadow-xl" : ""} `}
+				className={`fixed top-4 left-1/2 -translate-x-1/2 z-[999999] transition-all duration-700 ease-in-out rounded-2xl
+					${
+						isWhiteBg
+							? "w-[100%] xl:w-[100%] container-header bg-black/5 backdrop-blur-2xl drop-shadow-xl border border-white/10"
+							: "w-full container bg-transparent border-transparent"
+					}`}
 			>
 				<div
 					className={`flex items-center justify-between rounded-full px-4 lg:px-0 py-3 lg:py-3  relative transition-colors duration-300
@@ -115,7 +135,13 @@ export default function Navbar() {
 					></div>
 
 					<Link href="/" className="flex z-[9999] items-center gap-2" onClick={closeMenu}>
-						<Image src={NavLogo} alt="WITZO Logo" width={124} height={46} className="w-[100px] md:w-[150px]" />
+						<Image
+							src={IMAGE_URLS.HEADER_LOGO}
+							alt="WITZO Logo"
+							width={124}
+							height={46}
+							className="w-[100px] md:w-[150px]"
+						/>
 					</Link>
 
 					{/* Desktop Links */}
@@ -125,7 +151,7 @@ export default function Navbar() {
 						{navLinks.map((link) => (
 							<li
 								key={link.label}
-								className={`relative group font-nunito text-base font-semibold ${navTheme === "dark" ? "text-white" : "text-black"}`}
+								className={`relative group font-nunito text-base font-semibold ${navTheme === "dark" ? "text-white" : "text-[#D5D5D5]"}`}
 							>
 								<Link href={link.href} className="flex items-center gap-1 rounded transition-colors">
 									{link.label}
@@ -139,8 +165,8 @@ export default function Navbar() {
 									<div className="">
 										<ul
 											className={`absolute top-[55px]  left-0 py-2 px-2 w-[250px] rounded-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition duration-200 ease-in-out
-					  ${isWhiteBg ? "bg-white text-black" : "bg-white/10 backdrop-blur-2xl text-black"}
-					`}
+												${isWhiteBg ? "bg-white text-black" : "bg-white/10 backdrop-blur-2xl text-black"}
+											`}
 										>
 											{link.submenu.map((item) => (
 												<li key={item.label}>
@@ -165,8 +191,8 @@ export default function Navbar() {
 							</li>
 						))}
 					</ul>
-
 					{/* Desktop Buttons */}
+
 					<div className="hidden lg:flex z-[9999] items-center gap-0">
 						{isAuthLoading ? (
 							<div className="h-9 w-40 bg-gray-200 animate-pulse rounded-full" />
@@ -178,7 +204,7 @@ export default function Navbar() {
 										setIsAuthModalOpen(true);
 									}}
 									variant="link"
-									className={navTheme === "dark" ? "!text-white" : "!text-black"}
+									className={navTheme === "dark" ? "!text-white" : "!text-white"}
 								>
 									Login
 								</Button>
@@ -187,6 +213,7 @@ export default function Navbar() {
 										setAuthMode("signup");
 										setIsAuthModalOpen(true);
 									}}
+									variant="premium"
 								>
 									Sign Up for free
 								</Button>
