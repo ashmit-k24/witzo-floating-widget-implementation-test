@@ -5,6 +5,7 @@ import { useState } from "react";
 import { MoveRight } from "lucide-react";
 import FadeInUp from "@/components/Animations/FadeInUp";
 import Image from "next/image";
+import { IMAGE_URLS } from "@/constants/images.constants";
 
 const PricingSection = () => {
 	const [isYearly, setIsYearly] = useState(false);
@@ -67,7 +68,7 @@ const PricingSection = () => {
 			<section className="border-t border-[#202026]">
 				<div className="container">
 					<div className="p-8 px-10 border-l border-b border-r border-[#202026] bg-gradient-to-r from-transparent via-gray-900/50 to-transparent flex flex-col md:flex-row justify-between items-center gap-8">
-						<div className="flex flex-col md:flex-row items-center gap-4">
+						<div className="flex flex-col md:flex-row items-center gap-4 relative">
 							<FadeInUp delay={0.3}>
 								<h3 className="section-title-h2 text-white !font-normal">
 									You don&apos;t just get <br /> a platform. You get a crew.
@@ -75,17 +76,8 @@ const PricingSection = () => {
 							</FadeInUp>
 
 							<FadeInUp delay={0.5}>
-								<div className="flex -space-x-4 overflow-hidden">
-									{[1, 2, 3, 4, 5].map((i) => (
-										<Image
-											key={i}
-											className="inline-block h-12 w-12 rounded-full ring-2 ring-gray-900"
-											src={`https://i.pravatar.cc/100?u=${i}`}
-											alt=""
-											height={48}
-											width={48}
-										/>
-									))}
+								<div className="">
+									<Image src={IMAGE_URLS.GROUP_IMAGE} alt="" height={55} width={200} className="h-auto w-auto" />
 								</div>
 							</FadeInUp>
 						</div>
