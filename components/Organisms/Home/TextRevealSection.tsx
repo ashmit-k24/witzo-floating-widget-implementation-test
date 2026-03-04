@@ -54,8 +54,8 @@ const TextRevealSection = () => {
 			ref={sectionRef}
 			className="bg-VariantBlack min-h-screen flex items-center justify-center relative overflow-hidden"
 		>
-			<div className="max-w-[60%] mx-auto px-6">
-				<h2 ref={textRef} className="section-title-h2 font-medium leading-[1.3] text-center">
+			<div className="lg:max-w-[60%] mx-auto px-4 md:px-6">
+				<h2 ref={textRef} className="section-title-h2 font-medium !leading-[1.1] md:leading-[1.3] text-center">
 					{text.split(" ").map((word, index) => (
 						<span
 							key={index}

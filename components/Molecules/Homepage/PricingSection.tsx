@@ -67,8 +67,8 @@ const PricingSection = () => {
 
 			<section className="border-t border-[#202026]">
 				<div className="container">
-					<div className="p-8 px-10 border-l border-b border-r border-[#202026] bg-gradient-to-r from-transparent via-gray-900/50 to-transparent flex flex-col md:flex-row justify-between items-center gap-8">
-						<div className="flex flex-col md:flex-row items-center gap-4 relative">
+					<div className="p-8 px-6 lg:px-10 border-l border-b border-r border-[#202026] bg-gradient-to-r from-transparent via-gray-900/50 to-transparent flex flex-col lg:flex-row justify-between items-center gap-8">
+						<div className="flex flex-col lg:flex-row items-center gap-4 relative">
 							<FadeInUp delay={0.3}>
 								<h3 className="section-title-h2 text-white !font-normal">
 									You don&apos;t just get <br /> a platform. You get a crew.
@@ -92,7 +92,7 @@ const PricingSection = () => {
 
 			<section className="">
 				<div className="container">
-					<div className="border-x h-[160px] border-[#202026]"></div>
+					<div className="border-x h-[100px] lg:h-[160px] border-[#202026]"></div>
 				</div>
 			</section>
 		</div>

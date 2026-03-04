@@ -9,9 +9,9 @@ const LogoCustomer: React.FC = () => {
 			<section className="logo_marquee relative bg-VariantBlack border-y border-[#202026]">
 				<div className="container">
 					<div className="border-x border-[#202026]">
-						<div className="flex">
-							<div className="w-1/2  border-r border-[#202026]">
-								<div className="p-6">
+						<div className="flex flex-col md:flex-row">
+							<div className="md:w-1/2  border-r border-[#202026]">
+								<div className="p-3 md:p-6">
 									<FadeInUp delay={0.3}>
 										<h2 className="section-title-h2 text-white">Inject our AI Agent into any software</h2>
 									</FadeInUp>
@@ -22,7 +22,7 @@ const LogoCustomer: React.FC = () => {
 										</p>
 									</FadeInUp>
 								</div>
-								<div className="h-[80px] w-full"></div>
+								<div className="lg:h-[80px] w-full"></div>
 								<div className="p-6 border-t border-[#202026] w-full md:p-6">
 									<FadeInUp delay={0.7}>
 										<a
@@ -35,7 +35,7 @@ const LogoCustomer: React.FC = () => {
 									</FadeInUp>
 								</div>
 							</div>
-							<div className="w-1/2">
+							<div className="md:w-1/2">
 								<TechLogoMarquee />
 							</div>
 						</div>
@@ -44,7 +44,7 @@ const LogoCustomer: React.FC = () => {
 			</section>
 			<section className="bg-VariantBlack">
 				<div className="container">
-					<div className="border-x h-[160px] border-[#202026]"></div>
+					<div className="border-x h-[100px] lg:h-[160px] border-[#202026]"></div>
 				</div>
 			</section>
 		</>

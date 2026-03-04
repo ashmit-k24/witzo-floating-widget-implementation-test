@@ -22,8 +22,9 @@ const navLinks = [
 			{ icon: IMAGE_URLS.E_COM, label: "Solutions 3", href: "#" },
 		],
 	},
-	{ label: "Resources", href: "/resources" },
+	{ label: "Resources", href: "/blog" },
 	{ label: "Pricing", href: "#" },
+	{ label: "Docs", href: "/help" },
 ];
 
 export default function Navbar() {
@@ -119,7 +120,7 @@ export default function Navbar() {
 				className={`fixed top-4 left-1/2 -translate-x-1/2 z-[999999] transition-all duration-700 ease-in-out rounded-2xl
 					${
 						isWhiteBg
-							? "w-[100%] xl:w-[100%] container-header bg-black/5 backdrop-blur-2xl drop-shadow-xl border border-white/10"
+							? "w-[96%] xl:w-[100%] container-header bg-black/5 backdrop-blur-2xl drop-shadow-xl border border-white/10"
 							: "w-full container bg-transparent border-transparent"
 					}`}
 			>
