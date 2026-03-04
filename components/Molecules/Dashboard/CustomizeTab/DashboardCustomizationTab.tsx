@@ -29,19 +29,68 @@ interface WitzoChatElement extends HTMLElement {
 		bubbleIcon?: string | null;
 		floatingType?: string;
 	};
+	isOpen?: boolean;
+	toggleChat?: () => void;
 	updateFloatingType?: (type: string) => void;
 }
 
 const getNormalizedConfig = (source: WidgetConfig): WidgetConfig => {
+	const primaryColor =
+		source.primaryColor ||
+		source.bannerColor ||
+		source.userChatColor ||
+		source.sendColor ||
+		source.floatingBtn ||
+		source.floatingBtnColor ||
+		"#121212";
 	const normalizedConfig: WidgetConfig = {
 		...source,
+		primaryColor,
+		bannerColor: primaryColor,
+		userChatColor: primaryColor,
+		sendColor: primaryColor,
+		floatingBtn: primaryColor,
 		floatingType: normalizeFloatingType(source.floatingType),
 		showBranding: true,
 		enableSoundNotifications: false,
 	};
+	delete normalizedConfig.accentColor;
+	delete normalizedConfig.floatingBtnColor;
+	delete normalizedConfig.closeButtonColor;
 	delete normalizedConfig.bannerTextParagraph;
 	delete normalizedConfig.bannerTextParagraphColor;
 	return normalizedConfig;
+};
+
+const hydrateDashboardConfig = (source: WidgetConfig, fallback: WidgetConfig): WidgetConfig => {
+	const normalizedFloatingType = normalizeFloatingType(source.floatingType);
+	const sharedIconUrl = source.logoIcon || source.bubbleIcon || fallback.logoIcon || fallback.bubbleIcon || "";
+
+	return {
+		...fallback,
+		...source,
+		primaryColor:
+			source.primaryColor ||
+			source.bannerColor ||
+			source.userChatColor ||
+			source.sendColor ||
+			source.floatingBtn ||
+			source.floatingBtnColor ||
+			fallback.primaryColor,
+		welcomeMessage: source.welcomeMessage || source.primaryText || fallback.welcomeMessage,
+		headerTitle: source.headerTitle || source.bannerText || fallback.headerTitle,
+		logoIcon: sharedIconUrl,
+		bubbleIcon: sharedIconUrl,
+		floatingType: normalizedFloatingType,
+		introPrimaryButtonBackgroundColor:
+			source.introPrimaryButtonBackgroundColor ||
+			source.introPrimaryButtonColor ||
+			fallback.introPrimaryButtonBackgroundColor,
+		introSecondaryButtonBackgroundColor:
+			source.introSecondaryButtonBackgroundColor ||
+			source.introSecondaryButtonColor ||
+			fallback.introSecondaryButtonBackgroundColor,
+	};
 };
 
 const getDefaultPreviewIconUrl = (widgetEl: HTMLElement | null) => {
@@ -53,6 +102,40 @@ const getDefaultPreviewIconUrl = (widgetEl: HTMLElement | null) => {
 	return `${apiBaseUrl.replace(/\/+$/, "")}/assets/images/witzo.png`;
 };
 
+const DEFAULT_DASHBOARD_WIDGET_CONFIG: WidgetConfig = {
+	primaryColor: "#121212",
+	textColor: "#1f2937",
+	backgroundColor: "#ffffff",
+	fontFamily: "system-ui, -apple-system, sans-serif",
+	fontSize: "14px",
+	borderRadius: "12px",
+	welcomeMessage: "**Hello! To assist you better**, may i have your full name ?",
+	placeholderText: "Type your message...",
+	headerTitle: "Text Support",
+	showBranding: true,
+	enableSoundNotifications: true,
+	theme: "light",
+	defaultLanguage: "en",
+	floatingType: "small",
+	logoIcon: "",
+	bubbleIcon: "",
+	bannerTextColor: "#ffffff",
+	botColor: "#ff6699",
+	autoOpen: true,
+	introTitle: "Witzo AI",
+	introMessage: "We're ready to help. Ask anything, from quick questions to complex topics.",
+	introHelpOptionOneText: "How Witzo works",
+	introHelpOptionOneUrl: "",
+	introHelpOptionTwoText: "Explore AI features",
+	introHelpOptionTwoUrl: "",
+	introPrimaryButtonText: "Let's Chat!",
+	introSecondaryButtonText: "Just browsing",
+	introPrimaryButtonColor: "#121212",
+	introSecondaryButtonColor: "#f3f4f6",
+	introPrimaryButtonBackgroundColor: "#121212",
+	introSecondaryButtonBackgroundColor: "#f3f4f6",
+};
+
 export default function DashboardCustomizationTab({ onBack, onNext, mode = "wizard" }: Step2WidgetCustomizationProps) {
 	const { data: widget, isLoading: isLoadingWidget } = useWidget();
 	const { mutate: createWidget, isPending: isCreating } = useCreateWidget();
@@ -60,42 +143,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 
 	const [widgetName, setWidgetName] = useState("My Chatbot");
 
-	const [config, setConfig] = useState<WidgetConfig>({
-		primaryColor: "#121212",
-		accentColor: "#471791",
-		textColor: "#1f2937",
-		backgroundColor: "#ffffff",
-		fontFamily: "system-ui, -apple-system, sans-serif",
-		fontSize: "14px",
-		borderRadius: "12px",
-		welcomeMessage: "**Hello! To assist you better**, may i have your full name ?",
-		placeholderText: "Type your message...",
-		headerTitle: "Text Support",
-		showBranding: true,
-		enableSoundNotifications: true,
-		theme: "light",
-		defaultLanguage: "en",
-		floatingType: "small",
-		floatingBtnColor: "#471791",
-		logoIcon: "",
-		bubbleIcon: "",
-		bannerTextColor: "#ffffff",
-		closeButtonColor: "#ffffff",
-		botColor: "#ff6699",
-		autoOpen: true,
-		introTitle: "Witzo AI",
-		introMessage: "We're ready to help. Ask anything, from quick questions to complex topics.",
-		introHelpOptionOneText: "How Witzo works",
-		introHelpOptionOneUrl: "",
-		introHelpOptionTwoText: "Explore AI features",
-		introHelpOptionTwoUrl: "",
-		introPrimaryButtonText: "Let's Chat!",
-		introSecondaryButtonText: "Just browsing",
-		introPrimaryButtonColor: "#121212",
-		introSecondaryButtonColor: "#f3f4f6",
-		introPrimaryButtonBackgroundColor: "#121212",
-		introSecondaryButtonBackgroundColor: "#f3f4f6",
-	});
+	const [config, setConfig] = useState<WidgetConfig>(DEFAULT_DASHBOARD_WIDGET_CONFIG);
 
 	const previewHostRef = useRef<HTMLDivElement>(null);
 	const previewWidgetRef = useRef<WitzoChatElement | null>(null);
@@ -108,22 +156,8 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	// Load existing widget config
 	useEffect(() => {
 		if (widget) {
-			const normalizedFloatingType = normalizeFloatingType(widget.widgetConfig?.floatingType);
-			const loadedConfig = widget.widgetConfig || {};
 			setWidgetName(widget.widgetName || "My Chatbot");
-			setConfig((prev) => ({
-				...prev,
-				...loadedConfig,
-				introPrimaryButtonBackgroundColor:
-					loadedConfig.introPrimaryButtonBackgroundColor ||
-					loadedConfig.introPrimaryButtonColor ||
-					prev.introPrimaryButtonBackgroundColor,
-				introSecondaryButtonBackgroundColor:
-					loadedConfig.introSecondaryButtonBackgroundColor ||
-					loadedConfig.introSecondaryButtonColor ||
-					prev.introSecondaryButtonBackgroundColor,
-				floatingType: normalizedFloatingType,
-			}));
+			setConfig((prev) => hydrateDashboardConfig(widget.widgetConfig || {}, prev));
 		}
 	}, [widget]);
 
@@ -155,25 +189,35 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 
 	const getPreviewConfig = useCallback(() => {
 		const sharedIconUrl = config.logoIcon || config.bubbleIcon || "";
+		const primaryColor =
+			config.primaryColor ||
+			config.bannerColor ||
+			config.userChatColor ||
+			config.sendColor ||
+			config.floatingBtn ||
+			"#121212";
+		const headerTitle = config.headerTitle || config.bannerText || "Text Support";
+		const welcomeMessage =
+			config.welcomeMessage || config.primaryText || "**Hello! To assist you better**, may i have your full name ?";
 		return {
 			apiUrl: widget?.apiBaseUrl || "",
 			apiBaseUrl: widget?.apiBaseUrl || "",
 			widgetKey: widget?.widgetKey || "",
-			headerTitle: config.headerTitle || "Text Support",
-			welcomeMessage: config.welcomeMessage || "**Hello! To assist you better**, may i have your full name ?",
+			headerTitle,
+			welcomeMessage,
 			placeholderText: config.placeholderText || "Type your message...",
 			bannerTextColor: config.bannerTextColor || "#ffffff",
-			bannerColor: config.primaryColor || "#121212",
-			sendColor: config.accentColor || "#471791",
-			userChatColor: config.primaryColor || "#121212",
-			closeButtonColor: config.closeButtonColor || "#ffffff",
+			bannerColor: primaryColor,
+			sendColor: primaryColor,
+			userChatColor: primaryColor,
+			closeButtonColor: "#ffffff",
 			botColor: config.botColor || "#ff6699",
-			floatingBtn: config.floatingBtnColor || config.primaryColor || "#471791",
+			floatingBtn: primaryColor,
 			floatingType: normalizeFloatingType(config.floatingType),
 			bubbleIcon: sharedIconUrl,
 			logoIcon: sharedIconUrl,
 			defaultLanguage: config.defaultLanguage || "en",
-			autoOpen: false,
+			autoOpen: Boolean(config.autoOpen),
 			introTitle: config.introTitle || "Witzo AI",
 			introMessage: config.introMessage || "We're ready to help. Ask anything, from quick questions to complex topics.",
 			introHelpOptionOneText: config.introHelpOptionOneText || "How Witzo works",
@@ -204,7 +248,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 				bannerColor: "header-background-color",
 				sendColor: "send-button-color",
 				userChatColor: "user-message-color",
-				closeButtonColor: "close-button-color",
 				botColor: "bot-color",
 				floatingBtn: "launcher-color",
 				floatingType: "launcher-type",
@@ -240,7 +283,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 				userChatColor: "--color-user-bubble",
 				floatingBtn: "--color-floating-btn",
 				botColor: "--color-bot-icon",
-				closeButtonColor: "--color-close-btn",
 				introPrimaryButtonBackgroundColor: "--color-intro-primary-btn",
 				introSecondaryButtonBackgroundColor: "--color-intro-secondary-btn",
 			};
@@ -300,6 +342,14 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			if (patch.introSecondaryButtonText != null) {
 				const btn = shadow.getElementById("introBrowseBtn");
 				if (btn) btn.textContent = String(patch.introSecondaryButtonText);
+			}
+			if (patch.autoOpen != null && typeof widgetEl.toggleChat === "function") {
+				const shouldOpen = Boolean(patch.autoOpen);
+				if (shouldOpen && !widgetEl.isOpen) {
+					widgetEl.toggleChat();
+				} else if (!shouldOpen && widgetEl.isOpen) {
+					widgetEl.toggleChat();
+				}
 			}
 			if (patch.logoIcon != null) {
 				const logoUrl = String(patch.logoIcon || "").trim();
@@ -363,16 +413,11 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		host.appendChild(el);
 		previewWidgetRef.current = el;
 		previewConfigRef.current = {};
-		const basePreviewConfig = {
-			apiUrl: widget.apiBaseUrl || "",
-			apiBaseUrl: widget.apiBaseUrl || "",
-			widgetKey: widget.widgetKey || "",
-			autoOpen: false,
-		};
-		applyPreviewPatch(el, basePreviewConfig);
-		previewConfigRef.current = basePreviewConfig;
+		const initialPreviewConfig = getPreviewConfig();
+		applyPreviewPatch(el, initialPreviewConfig);
+		previewConfigRef.current = initialPreviewConfig;
 		setIsPreviewBooting(false);
-	}, [widget, applyPreviewPatch]);
+	}, [widget, applyPreviewPatch, getPreviewConfig]);
 
 	useEffect(() => {
 		if (!widget?.widgetKey) return;
@@ -819,44 +864,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 										</div>
 									</div>
 
-									{/* Accent Color */}
-									<div>
-										<Label variant="auth" className="text-black/70">
-											Accent Color
-										</Label>
-										<div className="flex gap-2 mt-1">
-											<Input
-												type="color"
-												value={config.accentColor}
-												onChange={(e) => handleConfigChange("accentColor", e.target.value)}
-												className="w-16 h-10 p-1"
-											/>
-											<Input
-												value={config.accentColor}
-												onChange={(e) => handleConfigChange("accentColor", e.target.value)}
-											/>
-										</div>
-									</div>
-
-									{/* Floating Button Color */}
-									<div>
-										<Label variant="auth" className="text-black/70">
-											Floating Button Color
-										</Label>
-										<div className="flex gap-2 mt-1">
-											<Input
-												type="color"
-												value={config.floatingBtnColor || config.primaryColor || "#471791"}
-												onChange={(e) => handleConfigChange("floatingBtnColor", e.target.value)}
-												className="w-16 h-10 p-1"
-											/>
-											<Input
-												value={config.floatingBtnColor || config.primaryColor || "#471791"}
-												onChange={(e) => handleConfigChange("floatingBtnColor", e.target.value)}
-											/>
-										</div>
-									</div>
-
 									{/* Header Text Color */}
 									<div>
 										<Label variant="auth" className="text-black/70">
@@ -914,25 +921,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 													config.introSecondaryButtonBackgroundColor || config.introSecondaryButtonColor || "#f3f4f6"
 												}
 												onChange={(e) => handleConfigChange("introSecondaryButtonBackgroundColor", e.target.value)}
-											/>
-										</div>
-									</div>
-
-									{/* Close Button Color */}
-									<div>
-										<Label variant="auth" className="text-black/70">
-											Close Button Color
-										</Label>
-										<div className="flex gap-2 mt-1">
-											<Input
-												type="color"
-												value={config.closeButtonColor || "#ffffff"}
-												onChange={(e) => handleConfigChange("closeButtonColor", e.target.value)}
-												className="w-16 h-10 p-1"
-											/>
-											<Input
-												value={config.closeButtonColor || "#ffffff"}
-												onChange={(e) => handleConfigChange("closeButtonColor", e.target.value)}
 											/>
 										</div>
 									</div>
