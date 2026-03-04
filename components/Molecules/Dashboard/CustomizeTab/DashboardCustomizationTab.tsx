@@ -173,7 +173,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			bubbleIcon: sharedIconUrl,
 			logoIcon: sharedIconUrl,
 			defaultLanguage: config.defaultLanguage || "en",
-			autoOpen: true,
+			autoOpen: false,
 			introTitle: config.introTitle || "Witzo AI",
 			introMessage: config.introMessage || "We're ready to help. Ask anything, from quick questions to complex topics.",
 			introHelpOptionOneText: config.introHelpOptionOneText || "How Witzo works",
@@ -367,7 +367,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			apiUrl: widget.apiBaseUrl || "",
 			apiBaseUrl: widget.apiBaseUrl || "",
 			widgetKey: widget.widgetKey || "",
-			autoOpen: true,
+			autoOpen: false,
 		};
 		applyPreviewPatch(el, basePreviewConfig);
 		previewConfigRef.current = basePreviewConfig;

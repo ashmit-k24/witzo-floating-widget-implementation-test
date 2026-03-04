@@ -191,7 +191,7 @@ export default function Navbar() {
 					</ul>
 					{/* Desktop Buttons */}
 
-					<div className="hidden lg:flex z-[9999] items-center gap-0">
+					<div className="hidden lg:flex z-[9999] items-center gap-3">
 						{isAuthLoading ? (
 							<div className="h-9 w-40 bg-gray-200 animate-pulse rounded-full" />
 						) : !isAuthenticated ? (

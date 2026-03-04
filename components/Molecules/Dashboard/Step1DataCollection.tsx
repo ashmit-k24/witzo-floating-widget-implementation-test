@@ -13,7 +13,7 @@ import {
 	useUploadDocuments,
 } from "@/providers/webScraper";
 import { ChevronDown, ChevronRight, FileText, Globe, Loader2, RefreshCw, Trash2, Upload, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 interface Step1DataCollectionProps {
@@ -28,6 +28,8 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 	const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 	const [expandedWebsites, setExpandedWebsites] = useState<Set<string>>(new Set());
 	const [retrainingUrl, setRetrainingUrl] = useState<string | null>(null);
+	const [pendingWebsiteUrl, setPendingWebsiteUrl] = useState<string | null>(null);
+	const [hasPendingDocumentTraining, setHasPendingDocumentTraining] = useState(false);
 	const [deletingWebsiteUrl, setDeletingWebsiteUrl] = useState<string | null>(null);
 	const [deletingPageUrl, setDeletingPageUrl] = useState<string | null>(null);
 	const [scrapeProgress, setScrapeProgress] = useState(0);
@@ -43,14 +45,17 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 	const { mutate: retrainWebsiteMutation, isPending: isRetreining } = useRetrainWebsite();
 	const { mutate: uploadDocuments, isPending: isUploading } = useUploadDocuments();
 
-	const websites = sourcesData?.websites || [];
-	const documents = sourcesData?.documents || [];
+	const websites = useMemo(() => sourcesData?.websites || [], [sourcesData]);
+	const documents = useMemo(() => sourcesData?.documents || [], [sourcesData]);
 
 	// Wizard mode: derive locked URL from first scraped website
-	const lockedUrl = mode === "wizard" && websites.length > 0 ? websites[0].rootUrl : null;
+	const lockedUrl = mode === "wizard" ? (pendingWebsiteUrl ?? websites[0]?.rootUrl ?? null) : null;
+	const hasWebsiteTraining = mode === "wizard" && (websites.length > 0 || !!pendingWebsiteUrl);
+	const hasDocumentTraining = mode === "wizard" && (documents.length > 0 || hasPendingDocumentTraining);
 	const isUrlLocked = mode === "wizard" && !!lockedUrl;
-	const isTrainingDone = mode === "wizard" && (websites.length > 0 || documents.length > 0);
-	const canProceed = isTrainingDone && !isScrapingWeb && !isDeletingSource && !isDeletingAll && !isUploading;
+	const isTrainingDone = mode === "wizard" && (hasWebsiteTraining || hasDocumentTraining);
+	const canProceed =
+		isTrainingDone && !isScrapingWeb && !isDeletingSource && !isDeletingAll && !isUploading && !isDeletingPage;
 
 	const validateUrl = (urlString: string): boolean => {
 		try {
@@ -96,6 +101,20 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 		};
 	}, []);
 
+	useEffect(() => {
+		if (mode !== "wizard") {
+			return;
+		}
+
+		if (pendingWebsiteUrl && websites.some((website) => website.rootUrl === pendingWebsiteUrl)) {
+			setPendingWebsiteUrl(null);
+		}
+
+		if (hasPendingDocumentTraining && documents.length > 0) {
+			setHasPendingDocumentTraining(false);
+		}
+	}, [documents.length, hasPendingDocumentTraining, mode, pendingWebsiteUrl, websites]);
+
 	const resetScrapeProgress = () => {
 		if (progressResetTimeoutRef.current) {
 			clearTimeout(progressResetTimeoutRef.current);
@@ -114,6 +133,18 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 		return "Idle";
 	};
 
+	const waitForSourcesConsistency = async (matches: (data: typeof sourcesData) => boolean) => {
+		for (let attempt = 0; attempt < 6; attempt += 1) {
+			const result = await refetch();
+			if (matches(result.data)) {
+				return true;
+			}
+			await new Promise((resolve) => setTimeout(resolve, 500));
+		}
+
+		return false;
+	};
+
 	const handleScrape = async (e: React.FormEvent) => {
 		e.preventDefault();
 
@@ -130,11 +161,20 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 			{ url: url.trim() },
 			{
 				onSuccess: () => {
+					const normalizedUrl = url.trim();
 					setScrapePhase("finalizing");
 					setScrapeProgress(100);
 					toast.success("Website scraped successfully!");
-					if (mode === "standalone") setUrl("");
-					refetch();
+					if (mode === "wizard") {
+						setPendingWebsiteUrl(normalizedUrl);
+						setUrl(normalizedUrl);
+						void waitForSourcesConsistency((data) =>
+							(data?.websites || []).some((website) => website.rootUrl === normalizedUrl),
+						);
+					} else {
+						setUrl("");
+						refetch();
+					}
 					resetScrapeProgress();
 				},
 				onError: (error) => {
@@ -235,11 +275,23 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 		}
 
 		uploadDocuments(selectedFiles, {
-			onSuccess: () => {
-				toast.success(`${selectedFiles.length} document(s) uploaded successfully!`);
+			onSuccess: (response) => {
+				const successCount = response?.data?.successCount ?? selectedFiles.length;
+				if (successCount > 0) {
+					toast.success(`${successCount} document(s) uploaded successfully!`);
+					if (mode === "wizard") {
+						setHasPendingDocumentTraining(true);
+						void waitForSourcesConsistency((data) => (data?.documents || []).length > 0);
+					}
+				} else {
+					toast.error(response?.message || "No documents were uploaded");
+				}
+
 				setSelectedFiles([]);
 				if (fileInputRef.current) fileInputRef.current.value = "";
-				refetch();
+				if (mode === "standalone") {
+					refetch();
+				}
 			},
 			onError: (error) => {
 				toast.error(error.message || "Failed to upload documents");

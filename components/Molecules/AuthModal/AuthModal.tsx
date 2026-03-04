@@ -22,7 +22,7 @@ import { VerifyOtpResponse } from "@/types/auth";
 import { Loader2, Lock, Mail } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 interface AuthModalProps {
@@ -36,6 +36,7 @@ interface AuthModalProps {
 }
 
 type AuthStep = "EMAIL" | "OTP";
+const DIALOG_CLOSE_DURATION_MS = 220;
 
 export default function AuthModal({
 	isOpen,
@@ -49,6 +50,7 @@ export default function AuthModal({
 	const [step, setStep] = useState<AuthStep>("EMAIL");
 	const [email, setEmail] = useState("");
 	const [otp, setOtp] = useState("");
+	const redirectTimeoutRef = useRef<number | null>(null);
 	const router = useRouter();
 	// Hooks
 	const { csrfToken, isLoading: isCSRFLoading } = useCSRF();
@@ -64,6 +66,14 @@ export default function AuthModal({
 		setStep(initialStep);
 		setEmail(initialEmail);
 	}, [initialEmail, initialStep, isOpen]);
+
+	useEffect(() => {
+		return () => {
+			if (redirectTimeoutRef.current !== null) {
+				window.clearTimeout(redirectTimeoutRef.current);
+			}
+		};
+	}, []);
 
 	const handleRequestCode = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -125,7 +135,12 @@ export default function AuthModal({
 
 				toast.success("Login successful!");
 				login(currentUser, data.expiresIn);
-				router.push("/dashboard");
+				handleClose();
+				// Let the close animation finish before the page unmounts, otherwise Radix can
+				// try to clean up a portal node that Next.js already removed during navigation.
+				redirectTimeoutRef.current = window.setTimeout(() => {
+					router.push("/dashboard");
+				}, DIALOG_CLOSE_DURATION_MS);
 			} catch {
 				toast.error("Unable to load user profile after login");
 			}
@@ -155,11 +170,17 @@ export default function AuthModal({
 		onClose();
 	};
 
+	const handleOpenChange = (open: boolean) => {
+		if (!open) {
+			handleClose();
+		}
+	};
+
 	const isPending = isRequestingCode || isVerifyingOtp || isVerifyingGoogleOtp;
 	const isLogin = mode === "login";
 
 	return (
-		<Dialog open={isOpen} onOpenChange={handleClose}>
+		<Dialog open={isOpen} onOpenChange={handleOpenChange}>
 			<DialogContent className="sm:max-w-[500px] bg-gradient-to-br from-white to-gray-50 border-2 border-gray-200">
 				<DialogHeader>
 					<Image

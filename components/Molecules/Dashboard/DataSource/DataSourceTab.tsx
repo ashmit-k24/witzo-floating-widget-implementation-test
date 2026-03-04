@@ -33,8 +33,9 @@ type ScrapePhase = "idle" | "starting" | "crawling" | "indexing" | "finalizing";
 
 export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataCollectionProps) {
 	const [url, setUrl] = useState("");
-	const [isTrainingDone, setIsTrainingDone] = useState(false);
 	const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+	const [pendingWebsiteUrl, setPendingWebsiteUrl] = useState<string | null>(null);
+	const [hasPendingDocumentTraining, setHasPendingDocumentTraining] = useState(false);
 	const [deletingWebsiteUrl, setDeletingWebsiteUrl] = useState<string | null>(null);
 	const [deletingPageUrl, setDeletingPageUrl] = useState<string | null>(null);
 	const [deletingDocumentUrl, setDeletingDocumentUrl] = useState<string | null>(null);
@@ -56,18 +57,27 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const { mutate: uploadDocuments, isPending: isUploading } = useUploadDocuments();
 
 	useEffect(() => {
-		if (mode === "wizard" && websites.length > 0) {
+		if (mode === "wizard" && websites.length > 0 && !pendingWebsiteUrl) {
 			const latestWebsite = websites.slice().sort((a, b) => (b.scrapedAt || "").localeCompare(a.scrapedAt || ""))[0];
 			if (latestWebsite?.rootUrl) {
 				setUrl(latestWebsite.rootUrl);
-				setIsTrainingDone(true);
 			}
 		}
+	}, [mode, pendingWebsiteUrl, websites]);
 
-		if (mode === "wizard" && documents.length > 0) {
-			setIsTrainingDone(true);
+	useEffect(() => {
+		if (mode !== "wizard") {
+			return;
 		}
-	}, [mode, websites, documents]);
+
+		if (pendingWebsiteUrl && websites.some((website) => website.rootUrl === pendingWebsiteUrl)) {
+			setPendingWebsiteUrl(null);
+		}
+
+		if (hasPendingDocumentTraining && documents.length > 0) {
+			setHasPendingDocumentTraining(false);
+		}
+	}, [documents.length, hasPendingDocumentTraining, mode, pendingWebsiteUrl, websites]);
 
 	useEffect(() => {
 		if (!isScrapingWeb) {
@@ -124,7 +134,20 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 		return "Idle";
 	};
 
-	const isUrlLocked = mode === "wizard" && websites.length > 0;
+	const waitForSourcesConsistency = async (matches: (data: typeof sourcesData) => boolean) => {
+		for (let attempt = 0; attempt < 6; attempt += 1) {
+			const result = await refetch();
+			if (matches(result.data)) {
+				return true;
+			}
+			await new Promise((resolve) => setTimeout(resolve, 500));
+		}
+
+		return false;
+	};
+
+	const wizardLockedUrl = mode === "wizard" ? (pendingWebsiteUrl ?? websites[0]?.rootUrl ?? null) : null;
+	const isUrlLocked = mode === "wizard" && !!wizardLockedUrl;
 
 	const validateUrl = (urlString: string): boolean => {
 		try {
@@ -158,17 +181,20 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 			{ url: url.trim() },
 			{
 				onSuccess: () => {
+					const normalizedUrl = url.trim();
 					setScrapePhase("finalizing");
 					setScrapeProgress(100);
 					toast.success("Website scraped successfully!");
-					const normalizedUrl = url.trim();
 					if (mode === "wizard") {
 						setUrl(normalizedUrl);
-						setIsTrainingDone(true);
+						setPendingWebsiteUrl(normalizedUrl);
+						void waitForSourcesConsistency((data) =>
+							(data?.websites || []).some((website) => website.rootUrl === normalizedUrl),
+						);
 					} else {
 						setUrl("");
+						refetch();
 					}
-					refetch();
 					resetScrapeProgress();
 				},
 				onError: (error) => {
@@ -216,10 +242,13 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 				if (fileInputRef.current) {
 					fileInputRef.current.value = "";
 				}
-				if (mode === "wizard") {
-					setIsTrainingDone(true);
+				if (successCount > 0 && mode === "wizard") {
+					setHasPendingDocumentTraining(true);
+					void waitForSourcesConsistency((data) => (data?.documents || []).length > 0);
 				}
-				refetch();
+				if (mode === "standalone") {
+					refetch();
+				}
 			},
 			onError: (error) => {
 				toast.error(error.message || "Failed to upload documents");
@@ -232,8 +261,10 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const visibleDocuments = useMemo(() => (isDeleteAllSyncing ? [] : documents), [isDeleteAllSyncing, documents]);
 	const isPending =
 		isScraping || isDeletingSource || isDeletingPage || isDeletingAll || isUploading || isDeleteAllSyncing;
-	const hasData = visibleWebsites.length > 0 || visibleDocuments.length > 0;
-	const canProceed = hasData && isTrainingDone && !isPending;
+	const isTrainingDone =
+		mode === "wizard" &&
+		(visibleWebsites.length > 0 || visibleDocuments.length > 0 || !!pendingWebsiteUrl || hasPendingDocumentTraining);
+	const canProceed = isTrainingDone && !isPending;
 	const sortedWebsites = useMemo(
 		() => visibleWebsites.slice().sort((a, b) => (b.scrapedAt || "").localeCompare(a.scrapedAt || "")),
 		[visibleWebsites],
@@ -322,6 +353,8 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const confirmDeleteAllData = async () => {
 		try {
 			await deleteAllSourcesAsync();
+			setPendingWebsiteUrl(null);
+			setHasPendingDocumentTraining(false);
 			const isConsistent = await waitForDeleteAllConsistency();
 			setIsDeleteAllModalOpen(false);
 			if (isConsistent) {
@@ -379,7 +412,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 									type="url"
 									variant="auth"
 									placeholder="www.yourwebsite.com"
-									value={url}
+									value={mode === "wizard" && wizardLockedUrl ? wizardLockedUrl : url}
 									onChange={(e) => setUrl(e.target.value)}
 									disabled={isPending || isUrlLocked}
 									className="h-12 bg-white shadow-[0px] !pl-6 rounded-[10px] !ml-0 border border-black/30 focus:shadow-[0px]"
