@@ -73,6 +73,7 @@ export interface WidgetData {
 	widgetName: string;
 	isActive: boolean;
 	allowedDomains: string[];
+	previewOriginToken?: string;
 	widgetConfig: WidgetConfig;
 	usageCount?: number;
 	lastUsedAt?: string;
@@ -177,8 +178,8 @@ async function createWidget(request: CreateWidgetRequest): Promise<WidgetData> {
 	});
 	const payload: CreateWidgetRequest = {
 		widgetName,
-		allowedDomains,
 		widgetConfig: normalizedConfig,
+		...(allowedDomains.length > 0 ? { allowedDomains } : {}),
 	};
 	const response = await frontendAxios.post<WidgetResponse>("/widget/create", payload);
 
@@ -256,8 +257,12 @@ async function updateWidget(request: UpdateWidgetRequest): Promise<WidgetData> {
 	const payload: UpdateWidgetRequest = {
 		widgetName: normalizedWidgetName,
 		isActive: request.isActive,
-		allowedDomains: normalizedAllowedDomains,
 		widgetConfig: normalizedConfig,
+		...(normalizedAllowedDomains && normalizedAllowedDomains.length > 0
+			? {
+					allowedDomains: normalizedAllowedDomains,
+				}
+			: {}),
 	};
 	const response = await frontendAxios.put<WidgetResponse>("/widget/update", payload);
 

@@ -170,7 +170,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		const widgetData = {
 			widgetName,
 			widgetConfig: getNormalizedConfig(config),
-			allowedDomains: [],
 		};
 
 		createWidget(widgetData, {
@@ -217,6 +216,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			bubbleIcon: sharedIconUrl,
 			logoIcon: sharedIconUrl,
 			defaultLanguage: config.defaultLanguage || "en",
+			originToken: widget?.previewOriginToken || "",
 			autoOpen: Boolean(config.autoOpen),
 			introTitle: config.introTitle || "Witzo AI",
 			introMessage: config.introMessage || "We're ready to help. Ask anything, from quick questions to complex topics.",
@@ -254,6 +254,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 				bubbleIcon: "launcher-icon-url",
 				logoIcon: "header-logo-url",
 				defaultLanguage: "default-language",
+				originToken: "origin-token",
 				autoOpen: "auto-open",
 				introTitle: "intro-title",
 				introMessage: "intro-message",
@@ -502,7 +503,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		const widgetData = {
 			widgetName,
 			widgetConfig: normalizedConfig,
-			allowedDomains: [], // Can be empty for now
 		};
 
 		if (widget) {
@@ -533,7 +533,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		const widgetData = {
 			widgetName,
 			widgetConfig: normalizedConfig,
-			allowedDomains: [],
 		};
 
 		if (widget) {

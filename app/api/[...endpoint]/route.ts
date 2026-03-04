@@ -13,6 +13,19 @@ const HOP_BY_HOP_HEADERS = new Set([
 	"content-length",
 ]);
 
+const ALLOWED_BACKEND_PREFIXES = new Set([
+	"auth",
+	"usage",
+	"overview",
+	"scraper",
+	"chat",
+	"documents",
+	"widget",
+	"lead-webhook",
+	"feedback",
+	"leads",
+]);
+
 /**
  * Removes the base URL of the front end API from the passed URL,
  * including its query string, and prepends the BACKEND_V1_API_ENDPOINT.
@@ -30,6 +43,12 @@ function removeFrontEndAPIBaseURL(url: string): string {
 	return process.env.BACKEND_V1_API_ENDPOINT + url.replace(regex, "");
 }
 
+function isAllowedBackendPath(pathname: string): boolean {
+	const backendPath = pathname.replace(/^\/api\/?/, "");
+	const [prefix] = backendPath.split("/");
+	return ALLOWED_BACKEND_PREFIXES.has(prefix || "");
+}
+
 async function proxyRequest(req: NextRequest) {
 	try {
 		const { pathname, search } = req.nextUrl;
@@ -37,6 +56,9 @@ async function proxyRequest(req: NextRequest) {
 		const headers = Object.fromEntries(req.headers);
 
 		if (!pathname) throw new Error("Invalid URL");
+		if (!isAllowedBackendPath(pathname)) {
+			return NextResponse.json({ error: "Endpoint not allowed" }, { status: 404 });
+		}
 
 		const fullUrl = pathname + search;
 		const backendEndpoint = removeFrontEndAPIBaseURL(fullUrl);
@@ -48,7 +70,6 @@ async function proxyRequest(req: NextRequest) {
 		const forwardHeaders: Record<string, string | undefined> = {
 			accept: headers["accept"],
 			"content-type": headers["content-type"],
-			authorization: headers["authorization"],
 			"x-csrf-token": headers["x-csrf-token"],
 			cookie: headers["cookie"],
 			"user-agent": headers["user-agent"],
