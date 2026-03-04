@@ -315,7 +315,7 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 			<form onSubmit={handleScrape} className="flex items-end w-full gap-2 justify-between">
 				<div className="w-full">
 					<div className="space-y-2">
-						<label htmlFor="scrape-url" className="text-[16px] font-medium leading-6 mb-2 inline-block">
+						<label htmlFor="scrape-url" className="text-[16px] font-medium leading-6 mb-2 inline-block text-white">
 							Your website
 						</label>
 						<Input
@@ -326,14 +326,14 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 							value={mode === "wizard" && isUrlLocked ? lockedUrl! : url}
 							onChange={(e) => setUrl(e.target.value)}
 							disabled={isPending || isUrlLocked}
-							className="h-12 bg-white"
+							className="h-12 border border-gray-medium placeholder:text-gray-medium/40 text-white"
 						/>
 					</div>
 				</div>
 				<Button
 					type="submit"
 					disabled={isPending || isUrlLocked}
-					className={`h-12 ${isUrlLocked ? "bg-green-600 hover:bg-green-600" : ""}`}
+					className={`h-12 border border-gray-medium hover:bg-black rounded-[4px] ${isUrlLocked ? "bg-green-600 hover:bg-green-600" : ""}`}
 				>
 					{isScrapingWeb ? (
 						<>
