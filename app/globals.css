@@ -441,6 +441,12 @@ h1 {
 		padding: 0 16px !important;
 	}
 
+	.container-header {
+		margin: 0 auto;
+		max-width: 1440px !important;
+		padding: 0 0px !important;
+	}
+
 	br {
 		display: none !important;
 	}
@@ -466,7 +472,7 @@ h1 {
 		font-family: var(--font-DMSans);
 		font-weight: 500;
 		font-size: 36px;
-		line-height: 48px;
+		line-height: 44px;
 		letter-spacing: 0em;
 	}
 
@@ -483,7 +489,7 @@ h1 {
 		font-family: var(--font-DMSans);
 		font-weight: 500;
 		font-size: 34px;
-		line-height: 48px;
+		line-height: 42px;
 		letter-spacing: 0em;
 	}
 }
@@ -493,7 +499,7 @@ h1 {
 		font-family: var(--font-DMSans);
 		font-weight: 500;
 		font-size: 30px;
-		line-height: 48px;
+		line-height: 38px;
 		letter-spacing: 0em;
 	}
 }
@@ -503,7 +509,7 @@ h1 {
 		font-family: var(--font-DMSans);
 		font-weight: 500;
 		font-size: 28px;
-		line-height: 48px;
+		line-height: 36px;
 		letter-spacing: 0em;
 	}
 

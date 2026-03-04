@@ -25,12 +25,12 @@ export default function HeroSection() {
 									alt="Hero Emoji"
 									width={70}
 									height={70}
-									className="mx-auto w-[30px] h-[30px] md:w-[50px] md:h-[50px] xl:w-[70px] xl:h-[70px]"
+									className="mx-auto mb-5 lg:mb-0 w-[70px] h-[70px] md:w-[90px] md:h-[90px]"
 								/>
 							</span>
 						</FadeInUp>
 						<FadeInUp delay={0.3}>
-							<h1 className="section-title-h1 text-center font-[700]">
+							<h1 className="section-title-h1 text-center font-[700] w-full md:w-[80%] mx-auto lg:w-full">
 								<ShinyText
 									text={isMobile ? shiny_text_mobile : shiny_text}
 									direction="right"
@@ -45,7 +45,7 @@ export default function HeroSection() {
 							</h1>
 						</FadeInUp>
 						<FadeInUp delay={0.5}>
-							<p className="pt-6 text-center text-white text-[18px] font-[400] w-[50%] lg:w-[45%] mx-auto">
+							<p className="pt-6 text-center text-white text-base md:text-[18px] font-[400] w-[100%] lg:w-[68%] xl:w-[45%] mx-auto">
 								AI Agent instantly learns from your website and uses that knowledge to answer visitor questions —
 								automatically.
 							</p>
@@ -65,13 +65,13 @@ export default function HeroSection() {
 						</FadeInUp>
 					</div>
 
-					<div className="w-full mt-[100px] relative">
+					<div className="w-full mt-[70px] md:mt-[100px] relative">
 						{/* Main Glow Aura */}
 						<motion.div
 							initial={{ scaleX: 0, opacity: 0 }}
 							animate={{ scaleX: 1, opacity: 1 }}
 							transition={{ duration: 1.5, delay: 0.5, ease: "easeOut" }}
-							className="absolute top-[-20px] left-1/2 -translate-x-1/2 w-[65%] h-[40px] bg-[#D946EF]/45 blur-[45px] z-20 origin-center"
+							className="absolute top-[-20px] left-1/2 -translate-x-1/2 w-[90%] md:w-[80%] h-[40px] bg-[#D946EF]/45 blur-[45px] z-20 origin-center"
 						></motion.div>
 
 						{/* Secondary Glow (more concentrated) */}
@@ -79,7 +79,7 @@ export default function HeroSection() {
 							initial={{ scaleX: 0, opacity: 0 }}
 							animate={{ scaleX: 1, opacity: 1 }}
 							transition={{ duration: 1.2, delay: 0.8, ease: "easeOut" }}
-							className="absolute top-[-5px] left-1/2 -translate-x-1/2 w-[50%] h-[15px] bg-[#D946EF]/40 blur-[12px] z-10 origin-center"
+							className="absolute top-[-5px] left-1/2 -translate-x-1/2 w-[90%] md:w-[65%] h-[15px] bg-[#D946EF]/40 blur-[12px] z-10 origin-center"
 						></motion.div>
 
 						{/* The "Hot" Edge Line */}
