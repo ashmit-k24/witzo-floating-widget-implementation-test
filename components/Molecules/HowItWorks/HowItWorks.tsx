@@ -19,10 +19,10 @@ const StepCard: React.FC<StepCardProps> = ({ number, title, description, image, 
 			className="border-r last:border-r-0 border-[#202026] flex flex-col h-full group"
 			style={{ backgroundImage: `url(${bgImage})`, backgroundSize: "cover", backgroundPosition: "center" }}
 		>
-			<div className="mb-10 relative">
+			<div className="mb-3 xl:mb-10 relative">
 				<FadeInUp delay={0.3}>
 					<div
-						className="w-[30px] h-[30px] absolute top-4 left-4 rounded-full flex items-center justify-center text-sm text-white font-medium z-10"
+						className="w-[20px] lg:w-[30px] h-[20px] lg:h-[30px] absolute top-3 lg:top-4 left-4 rounded-full flex items-center justify-center text-[12px] lg:text-sm text-white font-medium z-10"
 						style={{
 							background:
 								"linear-gradient(#1A1A1E, #1A1A1E) padding-box, conic-gradient(from 102.21deg at 52.75% 38.75%, rgba(249, 249, 249, 0.5) -32.95deg, rgba(64, 64, 64, 0.5) 10.52deg, rgba(64, 64, 64, 0.35) 32.12deg, rgba(255, 255, 255, 0.5) 60.28deg, rgba(255, 255, 255, 0.5) 107.79deg, rgba(64, 64, 64, 0.35) 187.59deg, #F9F9F9 207.58deg, rgba(255, 255, 255, 0.5) 287.31deg, rgba(249, 249, 249, 0.5) 327.05deg, rgba(64, 64, 64, 0.5) 370.52deg) border-box",
@@ -36,19 +36,19 @@ const StepCard: React.FC<StepCardProps> = ({ number, title, description, image, 
 					</div>
 				</FadeInUp>
 				<FadeInUp delay={0.5}>
-					<div className="flex justify-center items-center min-h-[240px]">
-						<div className="relative w-full h-[270px] rounded-xl overflow-hidden shadow-2xl transition-all duration-500">
+					<div className="flex justify-center items-center xl:min-h-[240px]">
+						<div className="relative w-full xl:h-[270px] rounded-xl overflow-hidden shadow-2xl transition-all duration-500">
 							<Image src={image} alt={title} height={270} width={394} className="object-contain" />
 						</div>
 					</div>
 				</FadeInUp>
 			</div>
-			<div className="mt-auto p-6">
+			<div className="xl:mt-auto p-3 lg:p-6">
 				<FadeInUp delay={0.7}>
-					<h3 className="text-[20px] text-white font-medium mb-4">{title}</h3>
+					<h3 className="text-[18px] lg:text-[20px] text-white font-medium mb-4">{title}</h3>
 				</FadeInUp>
 				<FadeInUp delay={0.9}>
-					<p className="text-VariantGray text-[16px] leading-[1.6]">{description}</p>
+					<p className="text-[14px] lg:text-[16px] text-VariantGray leading-[1.6]">{description}</p>
 				</FadeInUp>
 			</div>
 		</div>
@@ -84,7 +84,7 @@ const HowItWorks: React.FC = () => {
 		<>
 			<section className="bg-VariantBlack">
 				<div className="container">
-					<div className="border-x h-[160px] border-[#202026]"></div>
+					<div className="border-x h-[100px] lg:h-[160px] border-[#202026]"></div>
 				</div>
 			</section>
 			<section className="bg-VariantBlack border-y border-[#202026]">
@@ -92,7 +92,7 @@ const HowItWorks: React.FC = () => {
 					<div className="border-x border-[#202026]">
 						{/* Top Header Section */}
 						<div className="grid grid-cols-1 lg:grid-cols-3 border-b border-[#202026]">
-							<div className="lg:col-span-2 p-6 md:p-6 border-r border-[#202026]">
+							<div className="lg:col-span-2 p-3 md:p-6 border-r border-[#202026]">
 								<FadeInUp delay={0.3}>
 									<h2 className="section-title-h2 text-white">How It Works</h2>
 								</FadeInUp>
@@ -104,7 +104,7 @@ const HowItWorks: React.FC = () => {
 								</FadeInUp>
 							</div>
 							<div className="flex flex-col items-center justify-center lg:justify-end bg-[#08070E]">
-								<div className="h-[92px] border-b border-[#202026] w-full"></div>
+								<div className="lg:h-[92px] border-b border-[#202026] w-full"></div>
 								<div className="p-6 md:p-6 text-end">
 									<FadeInUp delay={0.7}>
 										<a
@@ -137,7 +137,7 @@ const HowItWorks: React.FC = () => {
 			</section>
 			<section className="bg-VariantBlack">
 				<div className="container">
-					<div className="border-x h-[160px] border-[#202026]"></div>
+					<div className="border-x h-[100px] lg:h-[160px] border-[#202026]"></div>
 				</div>
 			</section>
 		</>

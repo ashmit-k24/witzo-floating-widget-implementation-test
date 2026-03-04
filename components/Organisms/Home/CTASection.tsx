@@ -14,7 +14,7 @@ const CTASection = () => {
 						</h2>
 					</FadeInUp>
 					<FadeInUp delay={0.5}>
-						<p className="text-VariantGray text-base mt-5">
+						<p className="text-VariantGray text-base mt-5 px-3">
 							See how Our AI agents automate tasks, and increase your Buisness efficiency.
 						</p>
 					</FadeInUp>

@@ -76,7 +76,7 @@ const Faq = () => {
 								</FadeInUp>
 							</div>
 							<div className="flex flex-col items-center justify-center lg:justify-end bg-[#08070E]">
-								<div className="h-[68px] border-b border-[#202026] w-full"></div>
+								<div className="lg:h-[68px] border-b border-[#202026] w-full"></div>
 								<div className="p-6 md:p-6 text-end">
 									<FadeInUp delay={0.7}>
 										<a
@@ -93,21 +93,21 @@ const Faq = () => {
 
 						{/* FAQ Grid */}
 						<AccordionV2 type="single" collapsible className="w-full">
-							<div className="grid grid-cols-1 md:grid-cols-2">
+							<div className="grid grid-cols-1 xl:grid-cols-2">
 								{/* Left Column */}
 								<FadeInUp delay={0.9}>
-									<div className="flex flex-col md:border-r border-[#202026]">
+									<div className="flex flex-col xl:border-r border-[#202026]">
 										{leftFaqs.map((item, index) => (
 											<AccordionItemV2
 												key={item.value}
 												value={item.value}
 												className={cn(
-													"border-0 border-b border-[#202026] p-0 !rounded-[0px] data-[state=open]:bg-[#0A0A0A] transition-colors px-6",
+													"border-0 border-b border-[#202026] !rounded-[0px] data-[state=open]:bg-[#0A0A0A] transition-colors ",
 													index === leftFaqs.length - 1 ? "lg:border-b-0" : "",
 												)}
 											>
 												<AccordionTriggerV2 className="py-2 hover:no-underline group [&>span]:hidden">
-													<h3 className="text-xl !font-normal text-white group-hover:text-white group-data-[state=open]:text-white text-left">
+													<h3 className="text-base lg:text-xl !font-normal text-white group-hover:text-white group-data-[state=open]:text-white text-left">
 														{item.question}
 													</h3>
 													<Plus className="w-6 h-6 text-[#FFA664] transition-transform duration-200 group-data-[state=open]:rotate-45" />
@@ -127,12 +127,12 @@ const Faq = () => {
 												key={item.value}
 												value={item.value}
 												className={cn(
-													"border-0 border-b border-[#202026] p-0 !rounded-[0px] data-[state=open]:bg-[#0A0A0A] transition-colors px-6",
-													index === rightFaqs.length - 1 ? "border-b-0" : "",
+													"border-0 border-b border-[#202026] !rounded-[0px] data-[state=open]:bg-[#0A0A0A] transition-colors",
+													index === rightFaqs.length - 1 ? "xl:border-b-0" : "",
 												)}
 											>
 												<AccordionTriggerV2 className="py-2 hover:no-underline group [&>span]:hidden">
-													<h3 className="text-xl !font-normal text-white group-hover:text-white group-data-[state=open]:text-white text-left">
+													<h3 className="text-base lg:text-xl !font-normal text-white group-hover:text-white group-data-[state=open]:text-white text-left">
 														{item.question}
 													</h3>
 													<Plus className="w-6 h-6 text-[#FFA664] transition-transform duration-200 group-data-[state=open]:rotate-45" />
@@ -152,7 +152,7 @@ const Faq = () => {
 
 			<section className="border-t border-[#202026] ">
 				<div className="container">
-					<div className="border-x h-[160px] border-[#202026]"></div>
+					<div className="border-x h-[100px] lg:h-[160px] border-[#202026]"></div>
 				</div>
 			</section>
 		</div>
