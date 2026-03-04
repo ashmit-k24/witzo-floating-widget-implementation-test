@@ -50,6 +50,11 @@
 	--color-dark-purple: #e1bcf9;
 	--color-VariantBlack: #08070e;
 	--color-VariantGray: #d5d5d5;
+	--color-white-60-opacity: rgba(255, 255, 255, 0.6);
+	--color-border-gray: #202026;
+	--color-gray-medium: #7d7d89;
+	--color-orange-variant: #fb9c87;
+	--color-orange-dark-variant: #c46853;
 }
 
 :root {

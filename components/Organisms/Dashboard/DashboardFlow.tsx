@@ -94,8 +94,8 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 	};
 
 	return (
-		<div className={`${currentStep === 1 ? "h-screen " : "min-h-screen"} bg-black`}>
-			<div className=" flex flex-col xl:flex-row items-stretch">
+		<div className={`${currentStep === 1 ? "min-h-screen " : "min-h-screen"} bg-black sm:py-10 sm:px-20`}>
+			<div className=" flex flex-col xl:flex-row items-stretch  border border-border-gray">
 				<div className={`${currentStep !== 2 ? "xl:w-6/12" : "xl:w-12/12"} w-full min-h-screen px-15 pb-12 pt-10`}>
 					<div className="">
 						<Image
@@ -112,11 +112,11 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 									<ShinyText
 										text={activeStep.title}
 										className="font-bold section-title-h2 mb-1"
-										color="#202020"
+										color="#ffffff"
 										shineColor="#8F8F8F"
 										speed={3}
 									/>
-									<p className="text-black mt-1">{activeStep.description}</p>
+									<p className="text-white-60-opacity mt-1">{activeStep.description}</p>
 								</div>
 							)}
 						</div>
