@@ -68,12 +68,12 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 		}
 	};
 
-	const handleStepClick = (stepNumber: number) => {
-		if (stepNumber <= currentStep) {
-			setCurrentStep(stepNumber);
-			window.scrollTo({ top: 0, behavior: "smooth" });
-		}
-	};
+	// const handleStepClick = (stepNumber: number) => {
+	// 	if (stepNumber <= currentStep) {
+	// 		setCurrentStep(stepNumber);
+	// 		window.scrollTo({ top: 0, behavior: "smooth" });
+	// 	}
+	// };
 
 	const handleComplete = () => {
 		// Mark step 3 done on backend — this also sets onboarding_completed = TRUE
@@ -94,7 +94,7 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 	};
 
 	return (
-		<div className={`${currentStep === 1 ? "h-screen " : "min-h-screen"} `}>
+		<div className={`${currentStep === 1 ? "h-screen " : "min-h-screen"} bg-black`}>
 			<div className=" flex flex-col xl:flex-row items-stretch">
 				<div className={`${currentStep !== 2 ? "xl:w-6/12" : "xl:w-12/12"} w-full min-h-screen px-15 pb-12 pt-10`}>
 					<div className="">
@@ -107,33 +107,6 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 						/>
 
 						<div className="mb-6">
-							<div className="max-w-[400px]">
-								<div className="flex items-center gap-4">
-									{steps.map((step) => {
-										const isActive = currentStep === step.number;
-										const isCompleted = step.completed;
-										const isClickable = step.number <= currentStep;
-
-										return (
-											<div key={step.number} className="flex-1">
-												<div
-													className={`h-1 rounded-full overflow-hidden ${isClickable ? "cursor-pointer" : "cursor-not-allowed"}`}
-													onClick={() => isClickable && handleStepClick(step.number)}
-												>
-													<div className="h-full bg-gray-300" />
-													<div
-														className={`-mt-1 h-1 transition-all duration-500 ${isCompleted ? "w-full" : isActive ? "w-full" : "w-0"}`}
-														style={{
-															background: "linear-gradient(90deg, #f97316 0%, #a855f7 100%)",
-														}}
-													/>
-												</div>
-											</div>
-										);
-									})}
-								</div>
-							</div>
-
 							{activeStep && (
 								<div className="mt-4">
 									<ShinyText
