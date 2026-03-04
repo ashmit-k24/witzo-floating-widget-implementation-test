@@ -7,6 +7,7 @@ This guide provides step-by-step instructions to build and run the application o
 Before proceeding, ensure you have the following:
 
 
+
 1. **Docker Installed**: Install [Docker](https://docs.docker.com/get-docker/) on your server.
 2. **Access to Docker Hub**: Ensure you have access to the required Docker Hub repository (if applicable).
 3. **Clone the Repository**: Run the following commands to clone the repository and navigate to the backend directory:
