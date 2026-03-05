@@ -94,12 +94,7 @@ const hydrateDashboardConfig = (source: WidgetConfig, fallback: WidgetConfig): W
 };
 
 const getDefaultPreviewIconUrl = (widgetEl: HTMLElement | null) => {
-	const apiBaseUrl =
-		widgetEl?.getAttribute("api-base-url") ||
-		widgetEl?.getAttribute("api-url")?.replace(/\/api\/v1\/webhook$/, "") ||
-		"";
-	if (!apiBaseUrl) return "";
-	return `${apiBaseUrl.replace(/\/+$/, "")}/assets/images/witzo.png`;
+	return "/api/widget/preview-icon";
 };
 
 const DEFAULT_DASHBOARD_WIDGET_CONFIG: WidgetConfig = {
@@ -187,7 +182,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	}, [isLoadingWidget, widget, createWidget, autoCreateFailed, config, widgetName]);
 
 	const getPreviewConfig = useCallback(() => {
-		const sharedIconUrl = config.logoIcon || config.bubbleIcon || "";
+		const sharedIconUrl = config.logoIcon || config.bubbleIcon || "/api/widget/preview-icon";
 		const primaryColor =
 			config.primaryColor ||
 			config.bannerColor ||
@@ -433,7 +428,8 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			return;
 		}
 
-		const scriptSrc = widget.widgetScriptUrl || `${widget.apiBaseUrl || "http://localhost:3008"}/widget/witzo-chat.js`;
+		// Load via same-origin proxy route so preview works under strict CSP (script-src 'self').
+		const scriptSrc = "/api/widget/preview-script";
 		let script = document.querySelector(`script[data-witzo-preview-src="${scriptSrc}"]`) as HTMLScriptElement | null;
 
 		const onLoad = () => initPreview();
@@ -457,7 +453,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			script?.removeEventListener("load", onLoad);
 			script?.removeEventListener("error", onError);
 		};
-	}, [widget?.widgetKey, widget?.widgetScriptUrl, widget?.apiBaseUrl, mountPreviewWidget]);
+	}, [widget?.widgetKey, mountPreviewWidget]);
 
 	useEffect(() => {
 		const el = previewWidgetRef.current;
