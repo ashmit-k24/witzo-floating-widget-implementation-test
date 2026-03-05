@@ -288,18 +288,22 @@ export default function SubscriptionDashboardPage() {
 							Yearly
 						</button>
 					</div>
-					<button
-						type="button"
-						onClick={() => void handleCancel()}
-						disabled={cancelLoading || !subscription || hasScheduledCancellation}
-						className="rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-700 disabled:cursor-not-allowed disabled:opacity-60"
-					>
-						{cancelLoading
-							? "Cancelling..."
-							: hasScheduledCancellation
-								? "Cancellation Scheduled"
-								: "Cancel Subscription"}
-					</button>
+					{subscription ? (
+						<button
+							type="button"
+							onClick={() => void handleCancel()}
+							disabled={cancelLoading || hasScheduledCancellation}
+							className="rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+						>
+							{cancelLoading
+								? "Cancelling..."
+								: hasScheduledCancellation
+									? "Cancellation Scheduled"
+									: "Cancel Subscription"}
+						</button>
+					) : (
+						<p className="flex items-center text-sm text-gray-500">No active subscription to cancel</p>
+					)}
 				</div>
 			</div>
 
