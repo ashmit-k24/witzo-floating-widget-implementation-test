@@ -84,6 +84,7 @@ type RazorpaySuccessPayload = {
 
 let razorpayLoader: Promise<void> | null = null;
 const PAYMENT_NOT_CHANGED_MESSAGE = "Payment failed or was cancelled. Your plan has not been changed.";
+const ACTIVATION_PENDING_HINT = "activation is in progress";
 
 function extractData<T>(response: { status: number; data: ApiEnvelope<T> }): T {
 	if (response.status >= 400) {
@@ -143,6 +144,29 @@ function toPaymentErrorMessage(error: unknown): string {
 		return PAYMENT_NOT_CHANGED_MESSAGE;
 	}
 	return message;
+}
+
+const sleep = (ms: number): Promise<void> =>
+	new Promise((resolve) => {
+		setTimeout(resolve, ms);
+	});
+
+async function waitForSubscriptionActivation(razorpaySubscriptionId: string): Promise<CurrentSubscriptionData | null> {
+	for (let attempt = 1; attempt <= 8; attempt++) {
+		await sleep(1500);
+		try {
+			const current = await fetchCurrentSubscription();
+			if (
+				current.subscription?.razorpaySubscriptionId === razorpaySubscriptionId &&
+				current.subscription.status === "active"
+			) {
+				return current;
+			}
+		} catch {
+			// Retry until timeout.
+		}
+	}
+	return null;
 }
 
 export async function cancelUserSubscription(cancelAtCycleEnd: boolean): Promise<CurrentSubscriptionData> {
@@ -237,6 +261,24 @@ export async function startSubscriptionCheckout(input: {
 					const verified = await verifyUserPayment(payload);
 					resolveOnce(verified);
 				} catch (error) {
+					const normalizedMessage = error instanceof Error ? error.message.toLowerCase().trim() : "";
+					if (normalizedMessage.includes(ACTIVATION_PENDING_HINT)) {
+						const activated = await waitForSubscriptionActivation(created.checkout.subscriptionId);
+						if (activated?.subscription) {
+							resolveOnce({
+								subscription: activated.subscription,
+								payment: {
+									id: `activation-${Date.now()}`,
+									razorpayPaymentId: String(response.razorpay_payment_id ?? ""),
+									amount: created.checkout.amount,
+									currency: created.checkout.currency,
+									status: "captured",
+									createdAt: new Date().toISOString(),
+								},
+							});
+							return;
+						}
+					}
 					rejectOnce(error);
 				}
 			},
