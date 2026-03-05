@@ -193,40 +193,39 @@ export default function Navbar() {
 					{/* Desktop Buttons */}
 
 					<div className="hidden lg:flex z-[9999] items-center gap-3">
-						{isAuthLoading ? (
-							<div className="h-9 w-40 bg-gray-200 animate-pulse rounded-full" />
-						) : !isAuthenticated ? (
-							<>
-								<Button
-									onClick={() => {
-										setAuthMode("login");
-										setIsAuthModalOpen(true);
-									}}
-									variant="link"
-									className={navTheme === "dark" ? "!text-white" : "!text-white"}
-								>
-									Login
-								</Button>
-								<Button
-									onClick={() => {
-										setAuthMode("signup");
-										setIsAuthModalOpen(true);
-									}}
-									variant="premium"
-								>
-									Sign Up for free
-								</Button>
-							</>
-						) : (
-							<>
-								<Button onClick={() => router.push("/dashboard")} variant="default">
-									Dashboard
-								</Button>
-								<Button onClick={logout} variant="outline" className={isWhiteBg ? "!bg-black !text-white" : ""}>
-									Logout
-								</Button>
-							</>
-						)}
+						{!isAuthLoading &&
+							(!isAuthenticated ? (
+								<>
+									<Button
+										onClick={() => {
+											setAuthMode("login");
+											setIsAuthModalOpen(true);
+										}}
+										variant="link"
+										className={navTheme === "dark" ? "!text-white" : "!text-white"}
+									>
+										Login
+									</Button>
+									<Button
+										onClick={() => {
+											setAuthMode("signup");
+											setIsAuthModalOpen(true);
+										}}
+										variant="premium"
+									>
+										Sign Up for free
+									</Button>
+								</>
+							) : (
+								<>
+									<Button onClick={() => router.push("/dashboard")} variant="default">
+										Dashboard
+									</Button>
+									<Button onClick={logout} variant="outline" className={isWhiteBg ? "!bg-black !text-white" : ""}>
+										Logout
+									</Button>
+								</>
+							))}
 					</div>
 
 					{/* Mobile Hamburger */}
@@ -302,53 +301,52 @@ export default function Navbar() {
 							</ul>
 
 							<div className="flex flex-col gap-4 w-full items-start lg:items-center">
-								{isAuthLoading ? (
-									<div className="h-9 w-40 bg-gray-200 animate-pulse rounded-full" />
-								) : !isAuthenticated ? (
-									<>
-										<AnimatedButton
-											onClick={() => {
-												setAuthMode("signup");
-												setIsAuthModalOpen(true);
-												closeMenu();
-											}}
-											variant="filled"
-										>
-											Sign Up for free
-										</AnimatedButton>
-										<AnimatedButton
-											onClick={() => {
-												setAuthMode("login");
-												setIsAuthModalOpen(true);
-												closeMenu();
-											}}
-											variant="outline"
-											className={
-												isWhiteBg ? "!bg-black !text-white w-[208px] justify-center" : "w-[208px] justify-center"
-											}
-										>
-											Login
-										</AnimatedButton>
-									</>
-								) : (
-									<>
-										<AnimatedButton onClick={() => router.push("/dashboard")} variant="filled">
-											Dashboard
-										</AnimatedButton>
-										<AnimatedButton
-											onClick={() => {
-												logout();
-												closeMenu();
-											}}
-											variant="outline"
-											className={
-												isWhiteBg ? "!bg-black !text-white w-[208px] justify-center" : "w-[208px] justify-center"
-											}
-										>
-											Logout
-										</AnimatedButton>
-									</>
-								)}
+								{!isAuthLoading &&
+									(!isAuthenticated ? (
+										<>
+											<AnimatedButton
+												onClick={() => {
+													setAuthMode("signup");
+													setIsAuthModalOpen(true);
+													closeMenu();
+												}}
+												variant="filled"
+											>
+												Sign Up for free
+											</AnimatedButton>
+											<AnimatedButton
+												onClick={() => {
+													setAuthMode("login");
+													setIsAuthModalOpen(true);
+													closeMenu();
+												}}
+												variant="outline"
+												className={
+													isWhiteBg ? "!bg-black !text-white w-[208px] justify-center" : "w-[208px] justify-center"
+												}
+											>
+												Login
+											</AnimatedButton>
+										</>
+									) : (
+										<>
+											<AnimatedButton onClick={() => router.push("/dashboard")} variant="filled">
+												Dashboard
+											</AnimatedButton>
+											<AnimatedButton
+												onClick={() => {
+													logout();
+													closeMenu();
+												}}
+												variant="outline"
+												className={
+													isWhiteBg ? "!bg-black !text-white w-[208px] justify-center" : "w-[208px] justify-center"
+												}
+											>
+												Logout
+											</AnimatedButton>
+										</>
+									))}
 							</div>
 						</div>
 					</>

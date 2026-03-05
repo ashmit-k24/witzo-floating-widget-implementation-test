@@ -63,10 +63,6 @@ async function proxyRequest(req: NextRequest) {
 		const fullUrl = pathname + search;
 		const backendEndpoint = removeFrontEndAPIBaseURL(fullUrl);
 
-		if (process.env.NODE_ENV !== "production") {
-			console.log(`[Proxy] ${method} ${fullUrl} -> ${backendEndpoint}`);
-		}
-
 		const forwardHeaders: Record<string, string | undefined> = {
 			accept: headers["accept"],
 			"content-type": headers["content-type"],
@@ -109,10 +105,6 @@ async function proxyRequest(req: NextRequest) {
 			responseType: "arraybuffer",
 			validateStatus: () => true,
 		});
-
-		if (process.env.NODE_ENV !== "production") {
-			console.log(`[Proxy] Backend response status: ${response.status}`);
-		}
 
 		const responseHeaders = new Headers();
 		for (const [headerName, headerValue] of Object.entries(response.headers)) {

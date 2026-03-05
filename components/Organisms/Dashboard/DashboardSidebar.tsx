@@ -48,7 +48,6 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 	const pathname = usePathname();
 	const { user, logout, updateUser } = useAuth();
 	const { data: usage } = useUsage();
-	console.log(usage, "uses");
 
 	const [isCollapsed, setIsCollapsed] = useState(false);
 	const [isProfileOpen, setIsProfileOpen] = useState(false);

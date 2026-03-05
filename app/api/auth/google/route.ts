@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
 import crypto from "crypto";
+import { NextResponse } from "next/server";
 
 /**
  * Google OAuth handler
@@ -17,8 +17,6 @@ export async function GET() {
 
 		// Construct the full backend OAuth URL
 		const googleAuthUrl = `${backendUrl}/auth/google?clientState=${encodeURIComponent(clientState)}`;
-
-		console.log(`[OAuth] Redirecting to backend: ${googleAuthUrl}`);
 
 		// Redirect directly to backend OAuth endpoint
 		// The backend will handle the redirect to Google

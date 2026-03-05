@@ -10,7 +10,13 @@ const websiteContentSecurityPolicy = [
 	"form-action 'self'",
 	"img-src 'self' data: blob: https:",
 	"font-src 'self' data: https:",
-	["script-src 'self' 'unsafe-inline'", isDevelopment ? "'unsafe-eval'" : "", "https://www.googletagmanager.com"]
+	[
+		"script-src 'self' 'unsafe-inline'",
+		isDevelopment ? "'unsafe-eval'" : "",
+		"https://www.googletagmanager.com",
+		"https://www.clarity.ms",
+		"https://scripts.clarity.ms",
+	]
 		.filter(Boolean)
 		.join(" "),
 	["style-src 'self' 'unsafe-inline'", "https://fonts.googleapis.com"].join(" "),
@@ -19,6 +25,8 @@ const websiteContentSecurityPolicy = [
 		"https://www.google-analytics.com",
 		"https://region1.google-analytics.com",
 		"https://www.googletagmanager.com",
+		"https://www.clarity.ms",
+		"https://*.clarity.ms",
 	].join(" "),
 	"frame-src 'self'",
 ].join("; ");

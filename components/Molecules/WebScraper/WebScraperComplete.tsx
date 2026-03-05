@@ -20,7 +20,7 @@ export default function WebScraperComplete() {
 
 	// Hooks
 	const { mutate: scrapeWebsite, isPending: isScrapingWeb } = useScrapeWebsite();
-	const { data: sourcesData, isLoading: isLoadingSources, error: sourcesError, refetch } = useFetchSources();
+	const { data: sourcesData, isLoading: isLoadingSources, refetch } = useFetchSources();
 	const { mutate: deleteSource, isPending: isDeletingSource } = useDeleteSource();
 	const { mutate: deleteAllSources, isPending: isDeletingAll } = useDeleteAllSources();
 	const { mutate: uploadDocuments, isPending: isUploading } = useUploadDocuments();
@@ -39,11 +39,6 @@ export default function WebScraperComplete() {
 			type: "document" as const,
 		})),
 	];
-
-	// Debug logging
-	console.log("[WebScraper] sourcesData:", sourcesData);
-	console.log("[WebScraper] isLoadingSources:", isLoadingSources);
-	console.log("[WebScraper] sourcesError:", sourcesError);
 
 	const validateUrl = (urlString: string): boolean => {
 		try {
