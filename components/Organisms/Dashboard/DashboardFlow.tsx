@@ -3,6 +3,7 @@
 import Step1DataCollection from "@/components/Molecules/Dashboard/Step1DataCollection";
 import Step2WidgetCustomization from "@/components/Molecules/Dashboard/Step2WidgetCustomization";
 import Step3WidgetCode from "@/components/Molecules/Dashboard/Step3WidgetCode";
+import { type ScrapeStatusSnapshot } from "@/components/Molecules/Dashboard/scrapePhase";
 import DashboardImage1 from "@/components/Molecules/DashBoardImageSection/DashboardImage1";
 // import DashboardImage2 from "@/components/Molecules/DashBoardImageSection/DashboardImage2";
 import ShinyText from "@/components/ShinyText";
@@ -21,6 +22,12 @@ interface DashboardFlowProps {
 
 export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: DashboardFlowProps) {
 	const [currentStep, setCurrentStep] = useState<number>(Math.min(Math.max(initialStep, 1), 3));
+	const [scrapeStatus, setScrapeStatus] = useState<ScrapeStatusSnapshot>({
+		phase: "idle",
+		progress: 0,
+		isScraping: false,
+		isTrainingDone: false,
+	});
 	const queryClient = useQueryClient();
 	const { updateUser } = useAuth();
 	const { mutate: markStep } = useUpdateOnboarding();
@@ -94,16 +101,16 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 	};
 
 	return (
-		<div className={`${currentStep === 1 ? "min-h-screen " : "min-h-screen"} bg-black sm:py-10 sm:px-20`}>
+		<div className={`${currentStep === 1 ? "min-h-screen " : "min-h-screen"} bg-black sm:py-6 sm:px-14`}>
 			<div className=" flex flex-col xl:flex-row items-stretch  border border-border-gray">
-				<div className={`${currentStep !== 2 ? "xl:w-6/12" : "xl:w-12/12"} w-full min-h-screen px-15 pb-12 pt-10`}>
+				<div className={`${currentStep !== 2 ? "xl:w-6/12" : "xl:w-12/12"} relative w-full min-h-screen px-15 py-6`}>
 					<div className="">
 						<Image
 							src={IMAGE_URLS.WITZO_LOGO_TEXT}
 							alt="Step 1 Data Collection"
 							width={162}
 							height={57}
-							className="mb-9 -translate-x-4"
+							className="mb-6 -translate-x-4"
 						/>
 
 						<div className="mb-6">
@@ -123,7 +130,9 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 
 						<div className="">
 							<div className="bg-transparent">
-								{currentStep === 1 && <Step1DataCollection onNext={handleNext} mode="wizard" />}
+								{currentStep === 1 && (
+									<Step1DataCollection onNext={handleNext} mode="wizard" onScrapeStatusChange={setScrapeStatus} />
+								)}
 								{currentStep === 2 && (
 									<Step2WidgetCustomization onBack={handleBack} onNext={handleNext} mode="wizard" />
 								)}
@@ -135,7 +144,7 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 
 				{currentStep !== 2 && (
 					<div className="xl:w-6/12  w-full min-h-screen overflow-hidden">
-						{currentStep === 1 && <DashboardImage1 />}
+						{currentStep === 1 && <DashboardImage1 scrapeStatus={scrapeStatus} />}
 					</div>
 				)}
 			</div>
