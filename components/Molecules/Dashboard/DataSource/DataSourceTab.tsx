@@ -13,6 +13,11 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
+	DOCUMENT_UPLOAD_ACCEPT,
+	splitSupportedDocumentFiles,
+	UNSUPPORTED_DOCUMENT_TYPE_MESSAGE,
+} from "@/lib/documentUpload";
+import {
 	useDeleteAllSources,
 	useDeletePage,
 	useDeleteSource,
@@ -125,9 +130,24 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 		}, 900);
 	};
 
+	const getErrorStatus = (error: unknown): number | undefined => {
+		if (typeof error !== "object" || error === null || !("status" in error)) {
+			return undefined;
+		}
+		const status = (error as { status?: unknown }).status;
+		return typeof status === "number" ? status : undefined;
+	};
+
 	const waitForSourcesConsistency = async (matches: (data: typeof sourcesData) => boolean) => {
 		for (let attempt = 0; attempt < 6; attempt += 1) {
 			const result = await refetch();
+			if (result.error) {
+				const status = getErrorStatus(result.error);
+				if (status === 429) {
+					return false;
+				}
+				return false;
+			}
 			if (matches(result.data)) {
 				return true;
 			}
@@ -184,7 +204,6 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 						);
 					} else {
 						setUrl("");
-						refetch();
 					}
 					resetScrapeProgress();
 				},
@@ -199,11 +218,23 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 
 	const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const files = Array.from(e.target.files || []);
-		setSelectedFiles((prev) => [...prev, ...files]);
+		const { validFiles, invalidFiles } = splitSupportedDocumentFiles(files);
+		if (invalidFiles.length > 0) {
+			toast.error(UNSUPPORTED_DOCUMENT_TYPE_MESSAGE);
+		}
+		if (validFiles.length > 0) {
+			setSelectedFiles((prev) => [...prev, ...validFiles]);
+		}
 	};
 
 	const handleFilesSelected = (files: File[]) => {
-		setSelectedFiles((prev) => [...prev, ...files]);
+		const { validFiles, invalidFiles } = splitSupportedDocumentFiles(files);
+		if (invalidFiles.length > 0) {
+			toast.error(UNSUPPORTED_DOCUMENT_TYPE_MESSAGE);
+		}
+		if (validFiles.length > 0) {
+			setSelectedFiles((prev) => [...prev, ...validFiles]);
+		}
 	};
 
 	const handleRemoveFile = (index: number) => {
@@ -213,6 +244,12 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const handleUploadDocuments = () => {
 		if (selectedFiles.length === 0) {
 			toast.error("Please select at least one document");
+			return;
+		}
+
+		const { invalidFiles } = splitSupportedDocumentFiles(selectedFiles);
+		if (invalidFiles.length > 0) {
+			toast.error(UNSUPPORTED_DOCUMENT_TYPE_MESSAGE);
 			return;
 		}
 
@@ -236,9 +273,6 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 				if (successCount > 0 && mode === "wizard") {
 					setHasPendingDocumentTraining(true);
 					void waitForSourcesConsistency((data) => (data?.documents || []).length > 0);
-				}
-				if (mode === "standalone") {
-					refetch();
 				}
 			},
 			onError: (error) => {
@@ -274,7 +308,6 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 			onSuccess: () => {
 				toast.success("Website deleted successfully");
 				setDeletingWebsiteUrl(null);
-				refetch();
 			},
 			onError: (error) => {
 				toast.error(error.message || "Failed to delete website");
@@ -289,7 +322,6 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 			onSuccess: () => {
 				toast.success("Page deleted successfully");
 				setDeletingPageUrl(null);
-				refetch();
 			},
 			onError: (error) => {
 				toast.error(error.message || "Failed to delete page");
@@ -304,7 +336,6 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 			onSuccess: () => {
 				toast.success("Document deleted successfully");
 				setDeletingDocumentUrl(null);
-				refetch();
 			},
 			onError: (error) => {
 				toast.error(error.message || "Failed to delete document");
@@ -326,6 +357,15 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 
 		for (let attempt = 0; attempt < 8; attempt += 1) {
 			const result = await refetch();
+			if (result.error) {
+				const status = getErrorStatus(result.error);
+				if (status === 429) {
+					setIsDeleteAllSyncing(false);
+					return false;
+				}
+				setIsDeleteAllSyncing(false);
+				return false;
+			}
 			const currentWebsites = result.data?.websites || [];
 			const currentDocuments = result.data?.documents || [];
 
@@ -369,7 +409,6 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 		try {
 			await Promise.all(sortedDocuments.map((doc) => deleteSourceAsync(doc.url)));
 			toast.success("All documents deleted");
-			refetch();
 		} catch (error) {
 			toast.error(error instanceof Error ? error.message : "Failed to delete all documents");
 		}
@@ -456,12 +495,14 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 						helperText="Drag and drop your files here or upload files."
 						disabled={isPending}
 						multiple
+						accept={DOCUMENT_UPLOAD_ACCEPT}
 						onFilesSelected={handleFilesSelected}
 					/>
 
 					<input
 						ref={fileInputRef}
 						type="file"
+						accept={DOCUMENT_UPLOAD_ACCEPT}
 						multiple
 						onChange={handleFileSelect}
 						className="hidden"

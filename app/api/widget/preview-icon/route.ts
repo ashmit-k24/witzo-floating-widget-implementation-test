@@ -8,11 +8,15 @@ function getBackendDefaultIconUrl(): string | null {
 	return `${backendOrigin.replace(/\/+$/, "")}/assets/images/witzo.png`;
 }
 
-export async function GET() {
+function getFallbackIconResponse(request: Request) {
+	return NextResponse.redirect(new URL("/assets/logo/witzo-logo.svg", request.url));
+}
+
+export async function GET(request: Request) {
 	try {
 		const iconUrl = getBackendDefaultIconUrl();
 		if (!iconUrl) {
-			return NextResponse.json({ error: "Backend URL not configured" }, { status: 500 });
+			return getFallbackIconResponse(request);
 		}
 
 		const response = await fetch(iconUrl, {
@@ -21,13 +25,7 @@ export async function GET() {
 		});
 
 		if (!response.ok) {
-			return NextResponse.json(
-				{
-					error: "Failed to fetch widget preview icon",
-					details: `Upstream status: ${response.status}`,
-				},
-				{ status: response.status },
-			);
+			return getFallbackIconResponse(request);
 		}
 
 		const buffer = await response.arrayBuffer();
@@ -44,12 +42,6 @@ export async function GET() {
 		});
 	} catch (error) {
 		console.error("[Widget Preview Icon] Error:", error);
-		return NextResponse.json(
-			{
-				error: "Failed to load widget preview icon",
-				details: error instanceof Error ? error.message : String(error),
-			},
-			{ status: 500 },
-		);
+		return getFallbackIconResponse(request);
 	}
 }

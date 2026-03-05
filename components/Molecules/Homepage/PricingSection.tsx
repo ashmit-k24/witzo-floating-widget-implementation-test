@@ -1,14 +1,85 @@
-import { PRICING_PLANS } from "./Pricing_plan";
 import { PricingCard } from "./PricingCard";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MoveRight } from "lucide-react";
 import FadeInUp from "@/components/Animations/FadeInUp";
 import Image from "next/image";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import { fetchBillingPlans } from "@/providers/subscription";
+import { BillingPlan } from "@/types/subscription";
+
+const PLAN_DISPLAY_ORDER: Record<string, number> = {
+	free: 1,
+	basic: 2,
+	enterprise: 3,
+};
+
+const capitalize = (value: string): string => value.charAt(0).toUpperCase() + value.slice(1);
+
+const formatPrice = (amountInPaise: number): string => `INR ${(amountInPaise / 100).toLocaleString("en-IN")}`;
+
+const toFeatureList = (features: unknown): string[] => {
+	if (!Array.isArray(features)) {
+		return [];
+	}
+	return features.map((feature) => String(feature)).filter(Boolean);
+};
 
 const PricingSection = () => {
 	const [isYearly, setIsYearly] = useState(false);
+	const [plans, setPlans] = useState<BillingPlan[]>([]);
+	const [isLoadingPlans, setIsLoadingPlans] = useState(true);
+	const [plansError, setPlansError] = useState<string | null>(null);
+
+	useEffect(() => {
+		let mounted = true;
+
+		const loadPlans = async () => {
+			try {
+				const fetched = await fetchBillingPlans();
+				if (!mounted) {
+					return;
+				}
+				setPlansError(null);
+				setPlans(fetched.filter((plan) => plan.isActive));
+			} catch (error) {
+				console.error("Failed to load pricing plans", error);
+				if (mounted) {
+					setPlansError("Unable to load latest pricing right now.");
+				}
+			} finally {
+				if (mounted) {
+					setIsLoadingPlans(false);
+				}
+			}
+		};
+
+		void loadPlans();
+
+		return () => {
+			mounted = false;
+		};
+	}, []);
+
+	const pricingPlans = useMemo(() => {
+		return [...plans]
+			.sort((a, b) => (PLAN_DISPLAY_ORDER[a.name] ?? 99) - (PLAN_DISPLAY_ORDER[b.name] ?? 99))
+			.map((plan) => {
+				const amount = isYearly ? plan.yearlyPrice : plan.monthlyPrice;
+				const features = toFeatureList(plan.features);
+
+				return {
+					id: plan.name,
+					title: capitalize(plan.name),
+					price: formatPrice(amount),
+					duration: `/${isYearly ? "year" : "month"}`,
+					description: plan.description ?? undefined,
+					cta: plan.name === "enterprise" ? "Contact Sales" : "Get Started",
+					isPopular: plan.name === "basic",
+					features,
+				};
+			});
+	}, [isYearly, plans]);
 
 	return (
 		<div className="bg-VariantBlack">
@@ -58,10 +129,23 @@ const PricingSection = () => {
 					</FadeInUp>
 					{/* Pricing Cards Grid */}
 					<div className="grid grid-cols-1 md:grid-cols-3">
-						{PRICING_PLANS.map((plan) => (
+						{pricingPlans.map((plan) => (
 							<PricingCard key={plan.id} plan={plan} />
 						))}
 					</div>
+					{isLoadingPlans ? (
+						<p className="border-l border-r border-[#202026] px-6 pb-6 text-sm text-VariantGray">
+							Loading latest pricing...
+						</p>
+					) : null}
+					{!isLoadingPlans && plansError ? (
+						<p className="border-l border-r border-[#202026] px-6 pb-6 text-sm text-red-300">{plansError}</p>
+					) : null}
+					{!isLoadingPlans && !plansError && pricingPlans.length === 0 ? (
+						<p className="border-l border-r border-[#202026] px-6 pb-6 text-sm text-VariantGray">
+							No active plans available right now.
+						</p>
+					) : null}
 				</div>
 			</section>
 

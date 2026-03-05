@@ -3,6 +3,11 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
+	DOCUMENT_UPLOAD_ACCEPT,
+	splitSupportedDocumentFiles,
+	UNSUPPORTED_DOCUMENT_TYPE_MESSAGE,
+} from "@/lib/documentUpload";
+import {
 	useDeleteAllSources,
 	useDeleteSource,
 	useFetchSources,
@@ -20,7 +25,7 @@ export default function WebScraperComplete() {
 
 	// Hooks
 	const { mutate: scrapeWebsite, isPending: isScrapingWeb } = useScrapeWebsite();
-	const { data: sourcesData, isLoading: isLoadingSources, refetch } = useFetchSources();
+	const { data: sourcesData, isLoading: isLoadingSources } = useFetchSources();
 	const { mutate: deleteSource, isPending: isDeletingSource } = useDeleteSource();
 	const { mutate: deleteAllSources, isPending: isDeletingAll } = useDeleteAllSources();
 	const { mutate: uploadDocuments, isPending: isUploading } = useUploadDocuments();
@@ -74,7 +79,6 @@ export default function WebScraperComplete() {
 				onSuccess: () => {
 					toast.success("Website scraped successfully!");
 					setUrl("");
-					refetch();
 				},
 				onError: (error) => {
 					toast.error(error.message || "Something went wrong while scraping");
@@ -85,7 +89,13 @@ export default function WebScraperComplete() {
 
 	const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const files = Array.from(e.target.files || []);
-		setSelectedFiles((prev) => [...prev, ...files]);
+		const { validFiles, invalidFiles } = splitSupportedDocumentFiles(files);
+		if (invalidFiles.length > 0) {
+			toast.error(UNSUPPORTED_DOCUMENT_TYPE_MESSAGE);
+		}
+		if (validFiles.length > 0) {
+			setSelectedFiles((prev) => [...prev, ...validFiles]);
+		}
 	};
 
 	const handleRemoveFile = (index: number) => {
@@ -98,6 +108,12 @@ export default function WebScraperComplete() {
 			return;
 		}
 
+		const { invalidFiles } = splitSupportedDocumentFiles(selectedFiles);
+		if (invalidFiles.length > 0) {
+			toast.error(UNSUPPORTED_DOCUMENT_TYPE_MESSAGE);
+			return;
+		}
+
 		uploadDocuments(selectedFiles, {
 			onSuccess: () => {
 				toast.success(`${selectedFiles.length} document(s) uploaded successfully!`);
@@ -105,7 +121,6 @@ export default function WebScraperComplete() {
 				if (fileInputRef.current) {
 					fileInputRef.current.value = "";
 				}
-				refetch();
 			},
 			onError: (error) => {
 				toast.error(error.message || "Failed to upload documents");
@@ -117,7 +132,6 @@ export default function WebScraperComplete() {
 		deleteSource(sourceUrl, {
 			onSuccess: () => {
 				toast.success("Source deleted successfully!");
-				refetch();
 			},
 			onError: (error) => {
 				toast.error(error.message || "Failed to delete source");
@@ -135,7 +149,6 @@ export default function WebScraperComplete() {
 			deleteAllSources(undefined, {
 				onSuccess: () => {
 					toast.success("All sources deleted successfully!");
-					refetch();
 				},
 				onError: (error) => {
 					toast.error(error.message || "Failed to delete all sources");
@@ -211,6 +224,7 @@ export default function WebScraperComplete() {
 						<input
 							ref={fileInputRef}
 							type="file"
+							accept={DOCUMENT_UPLOAD_ACCEPT}
 							multiple
 							onChange={handleFileSelect}
 							className="hidden"

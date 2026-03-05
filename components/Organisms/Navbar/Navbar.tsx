@@ -23,7 +23,7 @@ const navLinks = [
 		],
 	},
 	{ label: "Resources", href: "/blog" },
-	{ label: "Pricing", href: "#" },
+	{ label: "Pricing", href: "/pricing" },
 	{ label: "Docs", href: "/help" },
 ];
 

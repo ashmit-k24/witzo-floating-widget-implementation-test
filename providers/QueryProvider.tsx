@@ -3,7 +3,19 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactNode } from "react";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+	defaultOptions: {
+		queries: {
+			// Do not retry failed API calls from the frontend by default.
+			retry: false,
+			refetchOnWindowFocus: false,
+			refetchOnReconnect: false,
+		},
+		mutations: {
+			retry: false,
+		},
+	},
+});
 
 export function QueryProvider({ children }: { children: ReactNode }) {
 	return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;

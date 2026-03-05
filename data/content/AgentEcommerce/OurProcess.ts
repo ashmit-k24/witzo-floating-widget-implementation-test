@@ -40,7 +40,7 @@ export const OurProcessContent = {
 			step: "05.",
 			title: "Custom First Message",
 			description:
-				"We focus on building and integrating AI agents that help in secure payments while protecting customer details. Razorpay, Stripe, PayPal, Cashfree, Authorize.Net, etc., are some of the gateways we integrate with.",
+				"We focus on building and integrating AI agents that help in secure payments while protecting customer details. We support integrations with major payment gateways based on your stack requirements.",
 			image: IMAGE_URLS.PAYMENT_GATEWAYS,
 		},
 	],
