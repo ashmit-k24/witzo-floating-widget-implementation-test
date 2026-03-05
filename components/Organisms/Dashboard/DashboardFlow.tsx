@@ -13,6 +13,8 @@ import { useUpdateOnboarding } from "@/providers/onboarding";
 import { useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 import { useState } from "react";
+import DashboardImage2 from "@/components/Molecules/DashBoardImageSection/DashboardImage2";
+import DashboardImage3 from "@/components/Molecules/DashBoardImageSection/DashboardImage3";
 
 interface DashboardFlowProps {
 	onSetupComplete?: () => void;
@@ -101,12 +103,12 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 	};
 
 	return (
-		<div className={`${currentStep === 1 ? "min-h-screen " : "min-h-screen"} bg-black sm:py-6 sm:px-14`}>
-			<div className=" flex flex-col xl:flex-row items-stretch  border border-border-gray">
-				<div className={`${currentStep !== 2 ? "xl:w-6/12" : "xl:w-12/12"} relative w-full min-h-screen px-15 py-6`}>
+		<div className={`${currentStep !== 2 ? "min-h-screen " : "h-screen overflow-auto"}  bg-black sm:py-6 sm:px-13`}>
+			<div className=" flex flex-col xl:flex-row items-stretch border border-border-gray">
+				<div className={`xl:w-6/12 relative w-full min-h-[600px] md:min-h-screen px-6 md:px-14 py-6 z-30`}>
 					<div className="">
 						<Image
-							src={IMAGE_URLS.WITZO_LOGO_TEXT}
+							src={IMAGE_URLS.WITZO_WHITE_LOGO_V2}
 							alt="Step 1 Data Collection"
 							width={162}
 							height={57}
@@ -142,9 +144,13 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 					</div>
 				</div>
 
-				{currentStep !== 2 && (
-					<div className="xl:w-6/12  w-full min-h-screen overflow-hidden">
+				{currentStep && (
+					<div
+						className={`xl:w-6/12 ${currentStep === 2 ? "sticky h-full top-0" : "min-h-[80vh] md:min-h-screen overflow-hidden"} w-full `}
+					>
 						{currentStep === 1 && <DashboardImage1 scrapeStatus={scrapeStatus} />}
+						{currentStep === 2 && <DashboardImage2 />}
+						{currentStep === 3 && <DashboardImage3 />}
 					</div>
 				)}
 			</div>

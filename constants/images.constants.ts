@@ -139,6 +139,7 @@ export enum IMAGE_URLS {
 	WIDGETS_IMG = "/assets/discover-the-witzo/widgets.webp",
 	WITZO_LOGO = "/assets/logo/witzo-logo.svg",
 	WITZO_LOGO_TEXT = "/assets/witzo-logo.svg",
+	WITZO_WHITE_LOGO_V2 = "/assets/logo/witzo-logo-white-v2.png",
 	DASHBOARD_BG_ELEMENT = "/assets/dashboard/dashboard-bg-element.webp",
 	WITZO_WHITE_EYES = "/assets/logo/witzo-white-eyes.svg",
 	WITZO_EQUALIZER_ICON = "/assets/logo/witzo-equalizer-icon.svg",
