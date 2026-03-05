@@ -2,18 +2,74 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import PaymentStatusModal from "@/components/Molecules/Payments/PaymentStatusModal";
 import { useAuth } from "@/providers/AuthProvider";
 import {
 	cancelUserSubscription,
 	fetchBillingPlans,
 	fetchCurrentSubscription,
 	startSubscriptionCheckout,
+	SubscriptionCheckoutStatus,
+	SubscriptionCheckoutStatusPayload,
 } from "@/providers/subscription";
 import { BillingCycle, BillingPlan, CurrentSubscriptionData } from "@/types/subscription";
 
-const formatCurrency = (amountInPaise: number): string => `₹${(amountInPaise / 100).toLocaleString("en-IN")}`;
+const formatCurrency = (amountInPaise: number): string => `INR ${(amountInPaise / 100).toLocaleString("en-IN")}`;
 
 const formatDate = (value: string | null): string => (value ? new Date(value).toLocaleDateString() : "-");
+
+type PaymentUiState = {
+	open: boolean;
+	status: SubscriptionCheckoutStatus;
+	title: string;
+	message: string;
+};
+
+type LatestPaymentStatus = {
+	status: SubscriptionCheckoutStatus;
+	message: string;
+	updatedAt: string;
+};
+
+const STATUS_TITLES: Record<SubscriptionCheckoutStatus, string> = {
+	creating_subscription: "Preparing Checkout",
+	checkout_opening: "Opening Checkout",
+	checkout_opened: "Awaiting Payment",
+	verifying_payment: "Verifying Payment",
+	activation_pending: "Activating Subscription",
+	completed: "Payment Successful",
+	cancelled: "Payment Cancelled",
+	failed: "Payment Failed",
+};
+
+const INITIAL_PAYMENT_UI_STATE: PaymentUiState = {
+	open: false,
+	status: "creating_subscription",
+	title: STATUS_TITLES.creating_subscription,
+	message: "Preparing your subscription...",
+};
+
+const FINAL_PAYMENT_STATES: SubscriptionCheckoutStatus[] = ["completed", "cancelled", "failed"];
+
+const STATUS_TEXT_CLASSES: Record<SubscriptionCheckoutStatus, string> = {
+	creating_subscription: "text-blue-700",
+	checkout_opening: "text-blue-700",
+	checkout_opened: "text-blue-700",
+	verifying_payment: "text-blue-700",
+	activation_pending: "text-amber-700",
+	completed: "text-emerald-700",
+	cancelled: "text-gray-700",
+	failed: "text-rose-700",
+};
+
+function mapEventToUi(payload: SubscriptionCheckoutStatusPayload): PaymentUiState {
+	return {
+		open: true,
+		status: payload.status,
+		title: STATUS_TITLES[payload.status],
+		message: payload.message,
+	};
+}
 
 export default function SubscriptionDashboardPage() {
 	const { user } = useAuth();
@@ -23,6 +79,8 @@ export default function SubscriptionDashboardPage() {
 	const [loading, setLoading] = useState(true);
 	const [actionPlanId, setActionPlanId] = useState<number | null>(null);
 	const [cancelLoading, setCancelLoading] = useState(false);
+	const [paymentUi, setPaymentUi] = useState<PaymentUiState>(INITIAL_PAYMENT_UI_STATE);
+	const [latestPaymentStatus, setLatestPaymentStatus] = useState<LatestPaymentStatus | null>(null);
 
 	const loadData = async () => {
 		try {
@@ -56,6 +114,16 @@ export default function SubscriptionDashboardPage() {
 	}, [plans]);
 
 	const currentPlanName = current?.currentPlan?.name ?? user?.plan_type ?? "free";
+	const subscription = current?.subscription ?? null;
+	const hasScheduledCancellation = Boolean(subscription?.cancelAtCycleEnd);
+	const subscriptionStatusLabel = hasScheduledCancellation
+		? `${subscription?.status ?? "active"} (cancels at period end)`
+		: (subscription?.status ?? "free");
+	const renewalLabel = subscription ? (subscription.autoRenew ? "On" : "Off") : "-";
+	const cancellationLabel = subscription ? (hasScheduledCancellation ? "Scheduled" : "Not scheduled") : "-";
+	const effectiveEndDate = hasScheduledCancellation
+		? (subscription?.nextBillingDate ?? subscription?.endDate ?? null)
+		: (subscription?.endDate ?? null);
 
 	const handleChoosePlan = async (plan: BillingPlan) => {
 		if (!user) {
@@ -68,26 +136,76 @@ export default function SubscriptionDashboardPage() {
 		}
 		try {
 			setActionPlanId(plan.id);
+			setPaymentUi({
+				open: true,
+				status: "creating_subscription",
+				title: STATUS_TITLES.creating_subscription,
+				message: "Preparing your subscription...",
+			});
 			await startSubscriptionCheckout({
 				planId: plan.id,
 				billingCycle,
 				user,
 				cancelCurrent: true,
+				onStatusChange: (payload) => {
+					setPaymentUi(mapEventToUi(payload));
+					setLatestPaymentStatus({
+						status: payload.status,
+						message: payload.message,
+						updatedAt: new Date().toISOString(),
+					});
+				},
 			});
 			toast.success("Subscription updated successfully.");
 			await loadData();
 		} catch (error) {
-			toast.error(error instanceof Error ? error.message : "Failed to update subscription.");
+			const fallbackMessage = error instanceof Error ? error.message : "Failed to update subscription.";
+			const lowered = fallbackMessage.toLowerCase();
+			const mappedStatus: SubscriptionCheckoutStatus = lowered.includes("cancel") ? "cancelled" : "failed";
+			if (!FINAL_PAYMENT_STATES.includes(paymentUi.status)) {
+				setPaymentUi({
+					open: true,
+					status: mappedStatus,
+					title: STATUS_TITLES[mappedStatus],
+					message: fallbackMessage,
+				});
+			}
+			setLatestPaymentStatus({
+				status: mappedStatus,
+				message: fallbackMessage,
+				updatedAt: new Date().toISOString(),
+			});
+			toast.error(fallbackMessage);
 		} finally {
 			setActionPlanId(null);
 		}
 	};
 
 	const handleCancel = async () => {
+		if (!subscription) {
+			toast.error("No active subscription found.");
+			return;
+		}
+		if (subscription.cancelAtCycleEnd) {
+			toast.info("Cancellation is already scheduled for cycle end.");
+			return;
+		}
+
 		try {
 			setCancelLoading(true);
 			await cancelUserSubscription(true);
 			toast.success("Subscription will be cancelled at cycle end.");
+			setLatestPaymentStatus({
+				status: "cancelled",
+				message: "Subscription cancellation scheduled.",
+				updatedAt: new Date().toISOString(),
+			});
+			setPaymentUi({
+				open: true,
+				status: "cancelled",
+				title: "Cancellation Scheduled",
+				message: "Auto-renew is now off. Your subscription will end on the next billing date.",
+			});
 			await loadData();
 		} catch (error) {
 			toast.error(error instanceof Error ? error.message : "Failed to cancel subscription.");
@@ -106,6 +224,12 @@ export default function SubscriptionDashboardPage() {
 		<div className="space-y-6">
 			<div className="rounded-xl border border-gray-200 bg-white p-5">
 				<h1 className="text-xl font-semibold text-gray-900">Subscription</h1>
+				{latestPaymentStatus ? (
+					<p className={`mt-2 text-xs font-medium ${STATUS_TEXT_CLASSES[latestPaymentStatus.status]}`}>
+						Latest payment: {STATUS_TITLES[latestPaymentStatus.status]} (
+						{new Date(latestPaymentStatus.updatedAt).toLocaleTimeString()})
+					</p>
+				) : null}
 				{loading ? (
 					<p className="mt-2 text-sm text-gray-600">Loading...</p>
 				) : (
@@ -114,14 +238,26 @@ export default function SubscriptionDashboardPage() {
 							<span className="font-medium">Current Plan:</span> {currentPlanName}
 						</p>
 						<p>
-							<span className="font-medium">Billing Cycle:</span> {current?.subscription?.billingCycle ?? "-"}
+							<span className="font-medium">Billing Cycle:</span> {subscription?.billingCycle ?? "-"}
 						</p>
 						<p>
-							<span className="font-medium">Subscription Status:</span> {current?.subscription?.status ?? "free"}
+							<span className="font-medium">Subscription Status:</span> {subscriptionStatusLabel}
 						</p>
 						<p>
 							<span className="font-medium">Next Billing Date:</span>{" "}
-							{formatDate(current?.subscription?.nextBillingDate ?? null)}
+							{formatDate(subscription?.nextBillingDate ?? null)}
+						</p>
+						<p>
+							<span className="font-medium">Auto Renew:</span> {renewalLabel}
+						</p>
+						<p>
+							<span className="font-medium">Cancellation:</span> {cancellationLabel}
+						</p>
+						<p>
+							<span className="font-medium">Effective End Date:</span> {formatDate(effectiveEndDate)}
+						</p>
+						<p className="truncate">
+							<span className="font-medium">Subscription ID:</span> {subscription?.razorpaySubscriptionId ?? "-"}
 						</p>
 					</div>
 				)}
@@ -146,10 +282,14 @@ export default function SubscriptionDashboardPage() {
 					<button
 						type="button"
 						onClick={() => void handleCancel()}
-						disabled={cancelLoading || !current?.subscription}
+						disabled={cancelLoading || !subscription || hasScheduledCancellation}
 						className="rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-700 disabled:cursor-not-allowed disabled:opacity-60"
 					>
-						{cancelLoading ? "Cancelling..." : "Cancel Subscription"}
+						{cancelLoading
+							? "Cancelling..."
+							: hasScheduledCancellation
+								? "Cancellation Scheduled"
+								: "Cancel Subscription"}
 					</button>
 				</div>
 			</div>
@@ -189,6 +329,19 @@ export default function SubscriptionDashboardPage() {
 					);
 				})}
 			</div>
+
+			<PaymentStatusModal
+				open={paymentUi.open}
+				status={paymentUi.status}
+				title={paymentUi.title}
+				message={paymentUi.message}
+				onClose={() =>
+					setPaymentUi((prev) => ({
+						...prev,
+						open: false,
+					}))
+				}
+			/>
 		</div>
 	);
 }

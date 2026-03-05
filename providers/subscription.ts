@@ -82,6 +82,21 @@ type RazorpaySuccessPayload = {
 	razorpay_signature: string;
 };
 
+export type SubscriptionCheckoutStatus =
+	| "creating_subscription"
+	| "checkout_opening"
+	| "checkout_opened"
+	| "verifying_payment"
+	| "activation_pending"
+	| "completed"
+	| "cancelled"
+	| "failed";
+
+export type SubscriptionCheckoutStatusPayload = {
+	status: SubscriptionCheckoutStatus;
+	message: string;
+};
+
 let razorpayLoader: Promise<void> | null = null;
 const PAYMENT_NOT_CHANGED_MESSAGE = "Payment failed or was cancelled. Your plan has not been changed.";
 const ACTIVATION_PENDING_HINT = "activation is in progress";
@@ -213,7 +228,13 @@ export async function startSubscriptionCheckout(input: {
 	billingCycle: BillingCycle;
 	user: User;
 	cancelCurrent?: boolean;
+	onStatusChange?: (payload: SubscriptionCheckoutStatusPayload) => void;
 }): Promise<VerifyPaymentResponse> {
+	input.onStatusChange?.({
+		status: "creating_subscription",
+		message: "Preparing your subscription...",
+	});
+
 	const created = await createUserSubscription({
 		planId: input.planId,
 		billingCycle: input.billingCycle,
@@ -229,14 +250,22 @@ export async function startSubscriptionCheckout(input: {
 
 	return new Promise<VerifyPaymentResponse>((resolve, reject) => {
 		let settled = false;
-		const rejectOnce = (error: unknown) => {
+		const rejectOnce = (error: unknown, status: SubscriptionCheckoutStatus = "failed") => {
 			if (settled) return;
 			settled = true;
+			input.onStatusChange?.({
+				status,
+				message: toPaymentErrorMessage(error),
+			});
 			reject(new Error(toPaymentErrorMessage(error)));
 		};
 		const resolveOnce = (value: VerifyPaymentResponse) => {
 			if (settled) return;
 			settled = true;
+			input.onStatusChange?.({
+				status: "completed",
+				message: "Payment successful. Subscription activated.",
+			});
 			resolve(value);
 		};
 
@@ -251,6 +280,10 @@ export async function startSubscriptionCheckout(input: {
 				contact: input.user.phoneNumber ?? "",
 			},
 			handler: async (response: Record<string, unknown>) => {
+				input.onStatusChange?.({
+					status: "verifying_payment",
+					message: "Verifying payment...",
+				});
 				try {
 					const payload: RazorpaySuccessPayload = {
 						razorpay_subscription_id: String(response.razorpay_subscription_id ?? ""),
@@ -263,6 +296,10 @@ export async function startSubscriptionCheckout(input: {
 				} catch (error) {
 					const normalizedMessage = error instanceof Error ? error.message.toLowerCase().trim() : "";
 					if (normalizedMessage.includes(ACTIVATION_PENDING_HINT)) {
+						input.onStatusChange?.({
+							status: "activation_pending",
+							message: "Payment received. Activating subscription...",
+						});
 						const activated = await waitForSubscriptionActivation(created.checkout.subscriptionId);
 						if (activated?.subscription) {
 							resolveOnce({
@@ -279,25 +316,33 @@ export async function startSubscriptionCheckout(input: {
 							return;
 						}
 					}
-					rejectOnce(error);
+					rejectOnce(error, "failed");
 				}
 			},
 			modal: {
 				ondismiss: () => {
-					rejectOnce(new Error(PAYMENT_NOT_CHANGED_MESSAGE));
+					rejectOnce(new Error(PAYMENT_NOT_CHANGED_MESSAGE), "cancelled");
 				},
 			},
 		});
 
 		checkout.on("payment.failed", (failed: Record<string, unknown>) => {
 			const errorDetails = (failed.error as Record<string, unknown> | undefined) ?? {};
-			rejectOnce(new Error(String(errorDetails.description ?? PAYMENT_NOT_CHANGED_MESSAGE)));
+			rejectOnce(new Error(String(errorDetails.description ?? PAYMENT_NOT_CHANGED_MESSAGE)), "failed");
 		});
 
 		try {
+			input.onStatusChange?.({
+				status: "checkout_opening",
+				message: "Opening secure Razorpay checkout...",
+			});
 			checkout.open();
+			input.onStatusChange?.({
+				status: "checkout_opened",
+				message: "Complete payment in the Razorpay popup.",
+			});
 		} catch (error) {
-			rejectOnce(new Error("Payment popup was blocked. Your plan has not been changed."));
+			rejectOnce(new Error("Payment popup was blocked. Your plan has not been changed."), "failed");
 		}
 	});
 }

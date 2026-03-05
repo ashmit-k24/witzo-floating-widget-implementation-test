@@ -2,11 +2,18 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import PaymentStatusModal from "@/components/Molecules/Payments/PaymentStatusModal";
 import { useAuth } from "@/providers/AuthProvider";
-import { fetchBillingPlans, fetchCurrentSubscription, startSubscriptionCheckout } from "@/providers/subscription";
+import {
+	fetchBillingPlans,
+	fetchCurrentSubscription,
+	startSubscriptionCheckout,
+	SubscriptionCheckoutStatus,
+	SubscriptionCheckoutStatusPayload,
+} from "@/providers/subscription";
 import { BillingCycle, BillingPlan, CurrentSubscriptionData } from "@/types/subscription";
 
-const formatCurrency = (amountInPaise: number): string => `₹${(amountInPaise / 100).toLocaleString("en-IN")}`;
+const formatCurrency = (amountInPaise: number): string => `INR ${(amountInPaise / 100).toLocaleString("en-IN")}`;
 
 const toFeatureList = (features: unknown): string[] => {
 	if (Array.isArray(features)) {
@@ -15,6 +22,59 @@ const toFeatureList = (features: unknown): string[] => {
 	return [];
 };
 
+type PaymentUiState = {
+	open: boolean;
+	status: SubscriptionCheckoutStatus;
+	title: string;
+	message: string;
+};
+
+type LatestPaymentStatus = {
+	status: SubscriptionCheckoutStatus;
+	message: string;
+	updatedAt: string;
+};
+
+const STATUS_TITLES: Record<SubscriptionCheckoutStatus, string> = {
+	creating_subscription: "Preparing Checkout",
+	checkout_opening: "Opening Checkout",
+	checkout_opened: "Awaiting Payment",
+	verifying_payment: "Verifying Payment",
+	activation_pending: "Activating Subscription",
+	completed: "Payment Successful",
+	cancelled: "Payment Cancelled",
+	failed: "Payment Failed",
+};
+
+const INITIAL_PAYMENT_UI_STATE: PaymentUiState = {
+	open: false,
+	status: "creating_subscription",
+	title: STATUS_TITLES.creating_subscription,
+	message: "Preparing your subscription...",
+};
+
+const FINAL_PAYMENT_STATES: SubscriptionCheckoutStatus[] = ["completed", "cancelled", "failed"];
+
+const STATUS_TEXT_CLASSES: Record<SubscriptionCheckoutStatus, string> = {
+	creating_subscription: "text-blue-700",
+	checkout_opening: "text-blue-700",
+	checkout_opened: "text-blue-700",
+	verifying_payment: "text-blue-700",
+	activation_pending: "text-amber-700",
+	completed: "text-emerald-700",
+	cancelled: "text-gray-700",
+	failed: "text-rose-700",
+};
+
+function mapEventToUi(payload: SubscriptionCheckoutStatusPayload): PaymentUiState {
+	return {
+		open: true,
+		status: payload.status,
+		title: STATUS_TITLES[payload.status],
+		message: payload.message,
+	};
+}
+
 export default function PricingPage() {
 	const { user } = useAuth();
 	const [plans, setPlans] = useState<BillingPlan[]>([]);
@@ -22,6 +82,8 @@ export default function PricingPage() {
 	const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
 	const [loading, setLoading] = useState(true);
 	const [actionPlanId, setActionPlanId] = useState<number | null>(null);
+	const [paymentUi, setPaymentUi] = useState<PaymentUiState>(INITIAL_PAYMENT_UI_STATE);
+	const [latestPaymentStatus, setLatestPaymentStatus] = useState<LatestPaymentStatus | null>(null);
 
 	useEffect(() => {
 		const load = async () => {
@@ -64,11 +126,26 @@ export default function PricingPage() {
 
 		try {
 			setActionPlanId(plan.id);
+			setPaymentUi({
+				open: true,
+				status: "creating_subscription",
+				title: STATUS_TITLES.creating_subscription,
+				message: "Preparing your subscription...",
+			});
+
 			const verified = await startSubscriptionCheckout({
 				planId: plan.id,
 				billingCycle,
 				user,
 				cancelCurrent: true,
+				onStatusChange: (payload) => {
+					setPaymentUi(mapEventToUi(payload));
+					setLatestPaymentStatus({
+						status: payload.status,
+						message: payload.message,
+						updatedAt: new Date().toISOString(),
+					});
+				},
 			});
 
 			toast.success(`Subscription activated: ${verified.subscription.planName}`);
@@ -76,7 +153,23 @@ export default function PricingPage() {
 			const refreshed = await fetchCurrentSubscription();
 			setCurrentSubscription(refreshed);
 		} catch (error) {
-			toast.error(error instanceof Error ? error.message : "Failed to complete checkout.");
+			const fallbackMessage = error instanceof Error ? error.message : "Failed to complete checkout.";
+			const lowered = fallbackMessage.toLowerCase();
+			const mappedStatus: SubscriptionCheckoutStatus = lowered.includes("cancel") ? "cancelled" : "failed";
+			if (!FINAL_PAYMENT_STATES.includes(paymentUi.status)) {
+				setPaymentUi({
+					open: true,
+					status: mappedStatus,
+					title: STATUS_TITLES[mappedStatus],
+					message: fallbackMessage,
+				});
+			}
+			setLatestPaymentStatus({
+				status: mappedStatus,
+				message: fallbackMessage,
+				updatedAt: new Date().toISOString(),
+			});
+			toast.error(fallbackMessage);
 		} finally {
 			setActionPlanId(null);
 		}
@@ -88,6 +181,12 @@ export default function PricingPage() {
 				<div>
 					<h1 className="text-3xl font-bold text-gray-900">Pricing</h1>
 					<p className="text-sm text-gray-600">Choose your plan and billing cycle.</p>
+					{latestPaymentStatus ? (
+						<p className={`mt-2 text-xs font-medium ${STATUS_TEXT_CLASSES[latestPaymentStatus.status]}`}>
+							Latest payment: {STATUS_TITLES[latestPaymentStatus.status]} (
+							{new Date(latestPaymentStatus.updatedAt).toLocaleTimeString()})
+						</p>
+					) : null}
 				</div>
 				<div className="inline-flex rounded-lg border border-gray-300 p-1">
 					<button
@@ -156,6 +255,19 @@ export default function PricingPage() {
 					})}
 				</div>
 			)}
+
+			<PaymentStatusModal
+				open={paymentUi.open}
+				status={paymentUi.status}
+				title={paymentUi.title}
+				message={paymentUi.message}
+				onClose={() =>
+					setPaymentUi((prev) => ({
+						...prev,
+						open: false,
+					}))
+				}
+			/>
 		</div>
 	);
 }
