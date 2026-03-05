@@ -30,7 +30,7 @@ const DashboardImage3 = () => {
         .ring-scale-rotate { animation: ring-scale-rotate 3s ease-in-out infinite; }
         .float-rotate { animation: float-rotate 6s ease-in-out infinite; }
       `}</style>
-			<section className="DashboardImage3 relative h-full">
+			<section className="DashboardImage3 relative h-[80vh] xl:h-full">
 				<Image
 					src={IMAGE_URLS.DASHBOARD_BG_ELEMENT}
 					alt="Dashboard Background"
@@ -45,7 +45,7 @@ const DashboardImage3 = () => {
 					priority
 					className="float-rotate object-cover z-10 opacity-80"
 				/>
-				<div className=" flex flex-col items-center justify-center py-8 top-[50%] -translate-y-[55%] relative">
+				<div className=" flex flex-col items-center justify-center py-8 top-[20%] xl:top-[50%] xl:-translate-y-[55%] relative">
 					<h6 className="text-[24px] font-bold text-white">Set Up Witzo on Your Platform</h6>
 					<StepLogoMarquee />
 				</div>

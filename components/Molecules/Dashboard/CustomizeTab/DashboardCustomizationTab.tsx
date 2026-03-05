@@ -651,7 +651,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 					<div className="absolute bottom-0 right-0 w-full border border-border-gray">
 						{mode === "wizard" ? (
 							<div className="w-full flex justify-between">
-								<Button onClick={onBack} className="w-6/12">
+								<Button onClick={onBack} className="w-6/12  border-none" variant={"step_button"}>
 									<ArrowLeft className="mr-2 h-5 w-5" />
 									Back
 								</Button>

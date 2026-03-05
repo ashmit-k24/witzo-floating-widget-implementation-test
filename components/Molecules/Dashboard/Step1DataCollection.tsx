@@ -348,7 +348,7 @@ export default function Step1DataCollection({
 	}
 
 	return (
-		<div className="w-full flex-1 min-h-full flex flex-col gap-6">
+		<div className="w-full flex-1 min-h-full flex flex-col gap-6 pb-20 md:pb-0">
 			{/* Web Scraper Input */}
 			<form onSubmit={handleScrape} className="flex md:flex-row flex-col items-end w-full gap-2 justify-between">
 				<div className="w-full">
@@ -604,7 +604,6 @@ export default function Step1DataCollection({
 					</div>
 				</div>
 			)}
-
 			<div className="absolute bottom-0 right-0 w-full border border-border-gray">
 				{/* Next Button — wizard only */}
 				{mode === "wizard" && onNext && (
