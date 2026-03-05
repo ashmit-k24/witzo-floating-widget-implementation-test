@@ -210,6 +210,7 @@ export enum IMAGE_URLS {
 	TESTIMONIAL_CARDS_BG = "/assets/new-home/TestimonialCards-bg.webp",
 	GROUP_IMAGE = "/assets/new-home/group-image.webp",
 
+	DASHBOARD_LOGO = "/assets/new-home/dashboard-logo.svg",
 	DASHBOARD_STEP_BG_ELEMENT = "/assets/elements/grid-dots-elements.png",
 
 	WITZO_WHITE_LOGO = "/assets/logo/witzo-logo-white.svg",

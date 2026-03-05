@@ -12,40 +12,65 @@ const TextRevealSection = () => {
 		"Simplicity, performance, and security, empowering you to navigate the digital world with confidence and agility.";
 
 	useEffect(() => {
-		gsap.registerPlugin(ScrollTrigger);
+		const section = sectionRef.current;
+		if (!section) return;
 
-		if (!textRef.current || !sectionRef.current) return;
+		let ctx: gsap.Context;
 
-		const words = textRef.current.querySelectorAll(".word");
-		gsap.set(words, {
-			opacity: 0.7,
-			filter: "blur(3px)",
-			color: "rgba(255, 255, 255, 0.6)",
-		});
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries[0].isIntersecting) {
+					// Initialize GSAP only when section is reached/in view
+					ctx = gsap.context(() => {
+						gsap.registerPlugin(ScrollTrigger);
+						const words = textRef.current?.querySelectorAll(".word");
+						if (!words || !section) return;
 
-		const tl = gsap.timeline({
-			scrollTrigger: {
-				id: "text-reveal-trigger",
-				trigger: sectionRef.current,
-				start: "top top",
-				end: "+=100%",
-				scrub: 1,
-				pin: true,
-				pinSpacing: true,
+						// Restore "old" initial state: 0.7 opacity and 3px blur
+						gsap.set(words, {
+							opacity: 0.7,
+							filter: "blur(3px)",
+							color: "rgba(255, 255, 255, 0.6)",
+						});
+
+						const tl = gsap.timeline({
+							scrollTrigger: {
+								trigger: section,
+								start: "top top",
+								end: "+=100%",
+								scrub: 1,
+								pin: true,
+								pinSpacing: true,
+								anticipatePin: 1,
+								// markers: true,
+							},
+						});
+
+						tl.to(words, {
+							opacity: 1,
+							filter: "blur(0px)",
+							color: "rgba(255, 255, 255, 1)",
+							stagger: 0.1,
+							ease: "none",
+						});
+					}, sectionRef);
+
+					// Small delay to ensure pinning calculations are accurate
+					setTimeout(() => {
+						ScrollTrigger.refresh();
+					}, 100);
+
+					observer.disconnect();
+				}
 			},
-		});
+			{ threshold: 0.1 },
+		);
 
-		tl.to(words, {
-			opacity: 1,
-			filter: "blur(0px)",
-			color: "rgba(255, 255, 255, 1)",
-			stagger: 0.1,
-			ease: "none",
-		});
+		observer.observe(section);
 
 		return () => {
-			const trigger = ScrollTrigger.getById("text-reveal-trigger");
-			if (trigger) trigger.kill();
+			observer.disconnect();
+			if (ctx) ctx.revert();
 		};
 	}, []);
 
@@ -59,8 +84,8 @@ const TextRevealSection = () => {
 					{text.split(" ").map((word, index) => (
 						<span
 							key={index}
-							className="word inline-block mr-[0.3em] mb-2 text-white/20"
-							style={{ filter: "blur(8px)" }}
+							className="word inline-block mr-[0.3em] mb-2 text-white/60"
+							style={{ filter: "blur(3px)" }}
 						>
 							{word}
 						</span>

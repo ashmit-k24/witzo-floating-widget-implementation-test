@@ -8,7 +8,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const navLinks = [
@@ -17,9 +17,9 @@ const navLinks = [
 		href: "#",
 		dropdown: true,
 		submenu: [
-			{ icon: IMAGE_URLS.VOICE, label: "Solutions 1", href: "#" },
-			{ icon: IMAGE_URLS.CHATAGENT, label: "Solutions 2", href: "#" },
-			{ icon: IMAGE_URLS.E_COM, label: "Solutions 3", href: "#" },
+			{ icon: IMAGE_URLS.VOICE, label: "Voice Agents", href: "#" },
+			{ icon: IMAGE_URLS.CHATAGENT, label: "Chat Agents", href: "#" },
+			{ icon: IMAGE_URLS.E_COM, label: "E-commerce Ai Agent", href: "#" },
 		],
 	},
 	{ label: "Resources", href: "/blog" },
@@ -39,6 +39,8 @@ export default function Navbar() {
 	const [isGoogleOtpFlow, setIsGoogleOtpFlow] = useState(false);
 	const { isAuthenticated, logout, isLoading: isAuthLoading } = useAuth();
 	const router = useRouter();
+	const pathname = usePathname();
+	const searchParams = useSearchParams();
 
 	const toggleMenu = () => setIsMenuOpen((prev) => !prev);
 	const closeMenu = () => {
@@ -117,7 +119,7 @@ export default function Navbar() {
 	return (
 		<>
 			<div
-				className={`fixed top-4 left-1/2 -translate-x-1/2 z-[999999] transition-all duration-700 ease-in-out rounded-2xl
+				className={`fixed top-4 left-1/2 -translate-x-1/2 z-[999] transition-all duration-700 ease-in-out rounded-2xl
 					${
 						isWhiteBg
 							? "w-[96%] xl:w-[100%] container-header bg-black/5 backdrop-blur-2xl drop-shadow-xl border border-white/10"
