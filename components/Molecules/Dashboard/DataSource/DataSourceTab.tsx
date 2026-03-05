@@ -1,6 +1,7 @@
 "use client";
 
 import ScrapedWebsitesSection from "@/components/Molecules/Dashboard/DataSource/ScrapedWebsitesSection";
+import { getScrapePhaseLabel, type ScrapePhase } from "@/components/Molecules/Dashboard/scrapePhase";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -11,6 +12,11 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import {
+	DOCUMENT_UPLOAD_ACCEPT,
+	splitSupportedDocumentFiles,
+	UNSUPPORTED_DOCUMENT_TYPE_MESSAGE,
+} from "@/lib/documentUpload";
 import {
 	useDeleteAllSources,
 	useDeletePage,
@@ -29,8 +35,6 @@ interface Step1DataCollectionProps {
 	onNext?: () => void;
 	mode?: "wizard" | "standalone";
 }
-
-type ScrapePhase = "idle" | "starting" | "crawling" | "indexing" | "finalizing";
 
 export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataCollectionProps) {
 	const [url, setUrl] = useState("");
@@ -127,17 +131,24 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 		}, 900);
 	};
 
-	const getScrapePhaseLabel = () => {
-		if (scrapePhase === "starting") return "Starting scraper...";
-		if (scrapePhase === "crawling") return "Crawling website pages...";
-		if (scrapePhase === "indexing") return "Training and indexing content...";
-		if (scrapePhase === "finalizing") return "Finalizing...";
-		return "Idle";
+	const getErrorStatus = (error: unknown): number | undefined => {
+		if (typeof error !== "object" || error === null || !("status" in error)) {
+			return undefined;
+		}
+		const status = (error as { status?: unknown }).status;
+		return typeof status === "number" ? status : undefined;
 	};
 
 	const waitForSourcesConsistency = async (matches: (data: typeof sourcesData) => boolean) => {
 		for (let attempt = 0; attempt < 6; attempt += 1) {
 			const result = await refetch();
+			if (result.error) {
+				const status = getErrorStatus(result.error);
+				if (status === 429) {
+					return false;
+				}
+				return false;
+			}
 			if (matches(result.data)) {
 				return true;
 			}
@@ -194,7 +205,6 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 						);
 					} else {
 						setUrl("");
-						refetch();
 					}
 					resetScrapeProgress();
 				},
@@ -209,11 +219,23 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 
 	const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const files = Array.from(e.target.files || []);
-		setSelectedFiles((prev) => [...prev, ...files]);
+		const { validFiles, invalidFiles } = splitSupportedDocumentFiles(files);
+		if (invalidFiles.length > 0) {
+			toast.error(UNSUPPORTED_DOCUMENT_TYPE_MESSAGE);
+		}
+		if (validFiles.length > 0) {
+			setSelectedFiles((prev) => [...prev, ...validFiles]);
+		}
 	};
 
 	const handleFilesSelected = (files: File[]) => {
-		setSelectedFiles((prev) => [...prev, ...files]);
+		const { validFiles, invalidFiles } = splitSupportedDocumentFiles(files);
+		if (invalidFiles.length > 0) {
+			toast.error(UNSUPPORTED_DOCUMENT_TYPE_MESSAGE);
+		}
+		if (validFiles.length > 0) {
+			setSelectedFiles((prev) => [...prev, ...validFiles]);
+		}
 	};
 
 	const handleRemoveFile = (index: number) => {
@@ -223,6 +245,12 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const handleUploadDocuments = () => {
 		if (selectedFiles.length === 0) {
 			toast.error("Please select at least one document");
+			return;
+		}
+
+		const { invalidFiles } = splitSupportedDocumentFiles(selectedFiles);
+		if (invalidFiles.length > 0) {
+			toast.error(UNSUPPORTED_DOCUMENT_TYPE_MESSAGE);
 			return;
 		}
 
@@ -246,9 +274,6 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 				if (successCount > 0 && mode === "wizard") {
 					setHasPendingDocumentTraining(true);
 					void waitForSourcesConsistency((data) => (data?.documents || []).length > 0);
-				}
-				if (mode === "standalone") {
-					refetch();
 				}
 			},
 			onError: (error) => {
@@ -284,7 +309,6 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 			onSuccess: () => {
 				toast.success("Website deleted successfully");
 				setDeletingWebsiteUrl(null);
-				refetch();
 			},
 			onError: (error) => {
 				toast.error(error.message || "Failed to delete website");
@@ -299,7 +323,6 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 			onSuccess: () => {
 				toast.success("Page deleted successfully");
 				setDeletingPageUrl(null);
-				refetch();
 			},
 			onError: (error) => {
 				toast.error(error.message || "Failed to delete page");
@@ -314,7 +337,6 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 			onSuccess: () => {
 				toast.success("Document deleted successfully");
 				setDeletingDocumentUrl(null);
-				refetch();
 			},
 			onError: (error) => {
 				toast.error(error.message || "Failed to delete document");
@@ -336,6 +358,15 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 
 		for (let attempt = 0; attempt < 8; attempt += 1) {
 			const result = await refetch();
+			if (result.error) {
+				const status = getErrorStatus(result.error);
+				if (status === 429) {
+					setIsDeleteAllSyncing(false);
+					return false;
+				}
+				setIsDeleteAllSyncing(false);
+				return false;
+			}
 			const currentWebsites = result.data?.websites || [];
 			const currentDocuments = result.data?.documents || [];
 
@@ -379,7 +410,6 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 		try {
 			await Promise.all(sortedDocuments.map((doc) => deleteSourceAsync(doc.url)));
 			toast.success("All documents deleted");
-			refetch();
 		} catch (error) {
 			toast.error(error instanceof Error ? error.message : "Failed to delete all documents");
 		}
@@ -433,7 +463,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 								<Button
 									type="submit"
 									disabled={isPending || isUrlLocked}
-									className={`h-12 ${isUrlLocked ? "bg-green-600 hover:bg-green-600" : "bg-black dark:bg-black border border-[#222222] text-white text-base"}`}
+									className={`h-12 ${isUrlLocked ? "bg-green-600 hover:bg-green-600" : ""}`}
 								>
 									{isScraping ? (
 										<>
@@ -449,14 +479,14 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 							</div>
 						</form>
 						{(isScraping || scrapeProgress > 0) && (
-							<div className="mt-4 bg-transparent p-3">
-								<div className="mb-2 flex items-center justify-between text-sm font-medium text-[#fb9c87]">
-									<span>{getScrapePhaseLabel()}</span>
+							<div className="mt-4 rounded-xl border border-blue-100 bg-blue-50 p-3">
+								<div className="mb-2 flex items-center justify-between text-xs font-medium text-blue-900">
+									<span>{getScrapePhaseLabel(scrapePhase)}</span>
 									<span>{Math.round(scrapeProgress)}%</span>
 								</div>
 								<div className="h-2 w-full overflow-hidden rounded-full bg-blue-100">
 									<div
-										className="h-full rounded-full bg-gradient-to-r from-[#6B0CDE] to-[#F74945] transition-all duration-500 ease-out"
+										className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-500 ease-out"
 										style={{ width: `${scrapeProgress}%` }}
 									/>
 								</div>
@@ -473,12 +503,14 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 								helperText="Drag and drop your files here or upload files."
 								disabled={isPending}
 								multiple
+								accept={DOCUMENT_UPLOAD_ACCEPT}
 								onFilesSelected={handleFilesSelected}
 							/>
 
 							<input
 								ref={fileInputRef}
 								type="file"
+								accept={DOCUMENT_UPLOAD_ACCEPT}
 								multiple
 								onChange={handleFileSelect}
 								className="hidden"
@@ -509,144 +541,206 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 							</div>
 
 							{selectedFiles.length > 0 && (
-								<div className="bg-[#F3F4F8] dark:bg-[#121212] rounded-lg p-4 mt-4">
-									<p className="text-sm font-medium text-[#202224] dark:text-white mb-3">
-										Selected Files ({selectedFiles.length}):
-									</p>
+								<div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+									<p className="text-sm font-medium text-gray-700 mb-3">Selected Files ({selectedFiles.length}):</p>
 									<div className="space-y-2 max-h-60 overflow-y-auto">
 										{selectedFiles.map((file, index) => (
 											<div
-												key={index}
-												className="flex items-center justify-between bg-[#F3F4F8] dark:bg-[#121212] p-3 rounded-lg border border-[#202224]"
-											>
-												<div className="flex items-center gap-3 flex-1 min-w-0">
-													<FileText className="h-4 w-4 text-pink-400 flex-shrink-0" />
-													<span className="text-sm text-pink-400 truncate">{file.name}</span>
-													<span className="text-xs text-pink-400 flex-shrink-0">
-														({(file.size / 1024).toFixed(1)} KB)
-													</span>
-												</div>
-												<button
-													onClick={() => handleRemoveFile(index)}
-													className="ml-2 p-1 hover:bg-gray-100 rounded transition-colors flex-shrink-0"
-													disabled={isPending}
-												>
-													<X className="h-4 w-4 text-gray-500" />
-												</button>
-											</div>
+												className="h-full rounded-full bg-gradient-to-r from-[#6B0CDE] to-[#F74945] transition-all duration-500 ease-out"
+												style={{ width: `${scrapeProgress}%` }}
+											/>
 										))}
 									</div>
 								</div>
 							)}
-						</div>
-					</div>
 
-					<ScrapedWebsitesSection
-						websites={sortedWebsites}
-						isPending={isPending}
-						deletingWebsiteUrl={deletingWebsiteUrl}
-						deletingPageUrl={deletingPageUrl}
-						onDeleteAll={handleDeleteAllData}
-						onDeleteWebsite={handleDeleteWebsite}
-						onDeletePage={handleDeletePage}
-					/>
-
-					{sortedDocuments.length > 0 && (
-						<div className="rounded-2xl border border-green-100 bg-white p-4 shadow-sm">
-							<div className="mb-3 flex items-center justify-between gap-3">
-								<div className="flex items-center gap-2">
-									<CheckCircle2 className="h-4 w-4 text-green-600" />
-									<h2 className="text-base font-semibold text-gray-900">
-										Trained Documents ({sortedDocuments.length})
-									</h2>
-								</div>
-								<Button
-									variant="outline"
-									size="sm"
-									onClick={handleDeleteAllDocuments}
+							{/* Document Upload Section */}
+							<div className="mt-3">
+								<label htmlFor="upload-documents" className="text-[16px] font-medium leading-6 mb-2 inline-block">
+									Upload Documents
+								</label>
+								<UploadDropzone2
+									label="Upload Documents"
+									helperText="Drag and drop your files here or upload files."
 									disabled={isPending}
-									className="text-red-600 border-red-200 hover:bg-red-50"
-								>
-									<Trash2 className="h-4 w-4 mr-1" />
-									Delete All
-								</Button>
-							</div>
-							<div className="space-y-2">
-								{sortedDocuments.map((doc) => (
-									<div
-										key={doc.url}
-										className="flex items-center justify-between rounded-lg border border-green-100 bg-green-50 p-3"
+									multiple
+									accept={DOCUMENT_UPLOAD_ACCEPT}
+									onFilesSelected={handleFilesSelected}
+								/>
+
+								<input
+									ref={fileInputRef}
+									type="file"
+									multiple
+									accept={DOCUMENT_UPLOAD_ACCEPT}
+									onChange={handleFileSelect}
+									className="hidden"
+									disabled={isPending}
+								/>
+
+								<div className="flex items-center justify-between pt-5">
+									<p className="text-sm text-gray-600">
+										{selectedFiles.length > 0 ? `${selectedFiles.length} file(s) selected` : "No files selected"}
+									</p>
+									<Button
+										onClick={handleUploadDocuments}
+										disabled={isPending || selectedFiles.length === 0}
+										className="h-12"
 									>
-										<div className="flex min-w-0 items-center gap-3">
-											<FileText className="h-4 w-4 flex-shrink-0 text-green-600" />
-											<div className="min-w-0">
-												<p className="truncate text-sm font-medium text-gray-900">
-													{doc.title || doc.url?.replace("document://", "")}
-												</p>
-												<p className="truncate text-xs text-gray-600">{doc.filename || doc.url}</p>
-											</div>
+										{isUploading ? (
+											<>
+												<Loader2 className="mr-2 h-5 w-5 animate-spin" />
+												Training...
+											</>
+										) : (
+											<>
+												<Upload className="mr-2 h-5 w-5" />
+												Train Documents
+											</>
+										)}
+									</Button>
+								</div>
+
+								{selectedFiles.length > 0 && (
+									<div className="bg-[#F3F4F8] dark:bg-[#121212] rounded-lg p-4 mt-4">
+										<p className="text-sm font-medium text-[#202224] dark:text-white mb-3">
+											Selected Files ({selectedFiles.length}):
+										</p>
+										<div className="space-y-2 max-h-60 overflow-y-auto">
+											{selectedFiles.map((file, index) => (
+												<div
+													key={index}
+													className="flex items-center justify-between bg-[#F3F4F8] dark:bg-[#121212] p-3 rounded-lg border border-[#202224]"
+												>
+													<div className="flex items-center gap-3 flex-1 min-w-0">
+														<FileText className="h-4 w-4 text-pink-400 flex-shrink-0" />
+														<span className="text-sm text-pink-400 truncate">{file.name}</span>
+														<span className="text-xs text-pink-400 flex-shrink-0">
+															({(file.size / 1024).toFixed(1)} KB)
+														</span>
+													</div>
+													<button
+														onClick={() => handleRemoveFile(index)}
+														className="ml-2 p-1 hover:bg-gray-100 rounded transition-colors flex-shrink-0"
+														disabled={isPending}
+													>
+														<X className="h-4 w-4 text-gray-500" />
+													</button>
+												</div>
+											))}
 										</div>
-										<Button
-											variant="ghost"
-											size="sm"
-											onClick={() => handleDeleteDocument(doc.url)}
-											disabled={isPending}
-											className="text-red-600 hover:bg-red-50"
-										>
-											{deletingDocumentUrl === doc.url ? (
-												<Loader2 className="h-4 w-4 animate-spin" />
-											) : (
-												<Trash2 className="h-4 w-4" />
-											)}
-										</Button>
 									</div>
-								))}
+								)}
 							</div>
 						</div>
-					)}
 
-					{/* Next Button */}
-					{mode === "wizard" && onNext && (
-						<div className="flex justify-end mt-auto">
-							<Button onClick={onNext} disabled={!canProceed}>
-								{canProceed ? <>Next: Customize Widget</> : "Complete training to continue"}
-							</Button>
-						</div>
-					)}
+						<ScrapedWebsitesSection
+							websites={sortedWebsites}
+							isPending={isPending}
+							deletingWebsiteUrl={deletingWebsiteUrl}
+							deletingPageUrl={deletingPageUrl}
+							onDeleteAll={handleDeleteAllData}
+							onDeleteWebsite={handleDeleteWebsite}
+							onDeletePage={handleDeletePage}
+						/>
 
-					<Dialog open={isDeleteAllModalOpen} onOpenChange={setIsDeleteAllModalOpen}>
-						<DialogContent className="sm:max-w-md">
-							<DialogHeader>
-								<DialogTitle>Delete All Data Sources?</DialogTitle>
-								<DialogDescription>
-									This will permanently delete all scraped websites and uploaded documents from your account.
-								</DialogDescription>
-							</DialogHeader>
-							<DialogFooter>
-								<Button
-									variant="secondary"
-									onClick={() => setIsDeleteAllModalOpen(false)}
-									disabled={isDeletingAll || isDeleteAllSyncing}
-								>
-									No
+						{sortedDocuments.length > 0 && (
+							<div className="rounded-2xl border border-green-100 bg-white p-4 shadow-sm">
+								<div className="mb-3 flex items-center justify-between gap-3">
+									<div className="flex items-center gap-2">
+										<CheckCircle2 className="h-4 w-4 text-green-600" />
+										<h2 className="text-base font-semibold text-gray-900">
+											Trained Documents ({sortedDocuments.length})
+										</h2>
+									</div>
+									<Button
+										variant="outline"
+										size="sm"
+										onClick={handleDeleteAllDocuments}
+										disabled={isPending}
+										className="text-red-600 border-red-200 hover:bg-red-50"
+									>
+										<Trash2 className="h-4 w-4 mr-1" />
+										Delete All
+									</Button>
+								</div>
+								<div className="space-y-2">
+									{sortedDocuments.map((doc) => (
+										<div
+											key={doc.url}
+											className="flex items-center justify-between rounded-lg border border-green-100 bg-green-50 p-3"
+										>
+											<div className="flex min-w-0 items-center gap-3">
+												<FileText className="h-4 w-4 flex-shrink-0 text-green-600" />
+												<div className="min-w-0">
+													<p className="truncate text-sm font-medium text-gray-900">
+														{doc.title || doc.url?.replace("document://", "")}
+													</p>
+													<p className="truncate text-xs text-gray-600">{doc.filename || doc.url}</p>
+												</div>
+											</div>
+											<Button
+												variant="ghost"
+												size="sm"
+												onClick={() => handleDeleteDocument(doc.url)}
+												disabled={isPending}
+												className="text-red-600 hover:bg-red-50"
+											>
+												{deletingDocumentUrl === doc.url ? (
+													<Loader2 className="h-4 w-4 animate-spin" />
+												) : (
+													<Trash2 className="h-4 w-4" />
+												)}
+											</Button>
+										</div>
+									))}
+								</div>
+							</div>
+						)}
+
+						{/* Next Button */}
+						{mode === "wizard" && onNext && (
+							<div className="flex justify-end mt-auto">
+								<Button onClick={onNext} disabled={!canProceed}>
+									{canProceed ? <>Next: Customize Widget</> : "Complete training to continue"}
 								</Button>
-								<Button
-									variant="destructive"
-									onClick={confirmDeleteAllData}
-									disabled={isDeletingAll || isDeleteAllSyncing}
-								>
-									{isDeletingAll || isDeleteAllSyncing ? (
-										<>
-											<Loader2 className="mr-2 h-4 w-4 animate-spin" />
-											Deleting...
-										</>
-									) : (
-										"Yes, Delete All"
-									)}
-								</Button>
-							</DialogFooter>
-						</DialogContent>
-					</Dialog>
+							</div>
+						)}
+
+						<Dialog open={isDeleteAllModalOpen} onOpenChange={setIsDeleteAllModalOpen}>
+							<DialogContent className="sm:max-w-md">
+								<DialogHeader>
+									<DialogTitle>Delete All Data Sources?</DialogTitle>
+									<DialogDescription>
+										This will permanently delete all scraped websites and uploaded documents from your account.
+									</DialogDescription>
+								</DialogHeader>
+								<DialogFooter>
+									<Button
+										variant="secondary"
+										onClick={() => setIsDeleteAllModalOpen(false)}
+										disabled={isDeletingAll || isDeleteAllSyncing}
+									>
+										No
+									</Button>
+									<Button
+										variant="destructive"
+										onClick={confirmDeleteAllData}
+										disabled={isDeletingAll || isDeleteAllSyncing}
+									>
+										{isDeletingAll || isDeleteAllSyncing ? (
+											<>
+												<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+												Deleting...
+											</>
+										) : (
+											"Yes, Delete All"
+										)}
+									</Button>
+								</DialogFooter>
+							</DialogContent>
+						</Dialog>
+					</div>
 				</div>
 			</div>
 		</div>

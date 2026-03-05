@@ -17,54 +17,78 @@ interface AuthContextType {
 	logout: () => void;
 }
 
+interface AuthProviderProps {
+	children: React.ReactNode;
+	initialUser?: User | null;
+	initialAuthResolved?: boolean;
+}
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-	const [user, setUser] = useState<User | null>(null);
-	// isLoading stays true until the server has confirmed (or denied) the session.
-	// isAuthenticated is derived from BOTH user AND !isLoading, so it never briefly
-	// returns true from a stale localStorage value before the API call resolves.
-	const [isLoading, setIsLoading] = useState(true);
+export function AuthProvider({ children, initialUser = null, initialAuthResolved = false }: AuthProviderProps) {
+	const [user, setUser] = useState<User | null>(initialUser);
+	const [isLoading, setIsLoading] = useState(!initialAuthResolved);
 	const refreshUnsubscribeRef = useRef<(() => void) | null>(null);
 
-	// Validate session against the server
-	const { data: apiUser, isError, isLoading: isApiLoading } = useGetCurrentUser();
+	// When auth is already resolved on the server, avoid an immediate duplicate /auth/me request from the client.
+	const { data: apiUser, isError, isLoading: isApiLoading } = useGetCurrentUser(!initialAuthResolved);
 
 	useEffect(() => {
-		// Pre-populate user from localStorage for optimistic UI (avatars, names, etc.)
-		// but isAuthenticated remains false until API confirms — see context value below.
+		if (initialAuthResolved) {
+			return;
+		}
+
 		const storedUser = localStorage.getItem("witzo_user");
-		if (storedUser) {
-			try {
-				const parsedUser = JSON.parse(storedUser);
-				setUser(parsedUser);
-			} catch (e) {
-				if (isDev) console.error("Failed to parse stored user", e);
-				localStorage.removeItem("witzo_user");
-			}
+		if (!storedUser) {
+			return;
 		}
-	}, []);
 
-	// Sync with API result
+		try {
+			const parsedUser = JSON.parse(storedUser) as User;
+			setUser(parsedUser);
+		} catch (error) {
+			if (isDev) {
+				console.error("Failed to parse stored user", error);
+			}
+			localStorage.removeItem("witzo_user");
+		}
+	}, [initialAuthResolved]);
+
 	useEffect(() => {
-		if (!isApiLoading) {
-			if (apiUser) {
-				setUser(apiUser);
-				localStorage.setItem("witzo_user", JSON.stringify(apiUser));
-
-				const storedExpiry = localStorage.getItem("witzo_token_expiry");
-				const expiresIn = storedExpiry ? parseInt(storedExpiry, 10) : 900;
-				startTokenRefresh(expiresIn);
-			} else if (isError || apiUser === null) {
-				setUser(null);
-				localStorage.removeItem("witzo_user");
-				stopTokenRefresh();
-			}
-			setIsLoading(false);
+		if (!initialAuthResolved) {
+			return;
 		}
+
+		if (initialUser) {
+			localStorage.setItem("witzo_user", JSON.stringify(initialUser));
+			return;
+		}
+
+		localStorage.removeItem("witzo_user");
+		localStorage.removeItem("witzo_token_expiry");
+	}, [initialAuthResolved, initialUser]);
+
+	useEffect(() => {
+		if (isApiLoading) {
+			return;
+		}
+
+		if (apiUser) {
+			setUser(apiUser);
+			localStorage.setItem("witzo_user", JSON.stringify(apiUser));
+
+			const storedExpiry = localStorage.getItem("witzo_token_expiry");
+			const expiresIn = storedExpiry ? parseInt(storedExpiry, 10) : 900;
+			startTokenRefresh(expiresIn);
+		} else if (isError || apiUser === null) {
+			setUser(null);
+			localStorage.removeItem("witzo_user");
+			stopTokenRefresh();
+		}
+
+		setIsLoading(false);
 	}, [apiUser, isError, isApiLoading]);
 
-	// Cleanup on unmount
 	useEffect(() => {
 		return () => {
 			stopTokenRefresh();
@@ -72,27 +96,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 	}, []);
 
 	const startTokenRefresh = (expiresIn: number) => {
-		if (isDev) console.log("[AuthProvider] Starting token refresh manager with expiresIn:", expiresIn);
-
 		stopTokenRefresh();
 		tokenRefreshManager.start(expiresIn);
 
 		refreshUnsubscribeRef.current = tokenRefreshManager.onRefresh((success, newExpiresIn) => {
 			if (success) {
-				if (isDev) console.log("[AuthProvider] Token refreshed successfully");
 				if (newExpiresIn) {
 					localStorage.setItem("witzo_token_expiry", newExpiresIn.toString());
 					tokenRefreshManager.updateExpiry(newExpiresIn);
 				}
-			} else {
-				if (isDev) console.error("[AuthProvider] Token refresh failed, logging out");
-				logout();
+				return;
 			}
+
+			if (isDev) {
+				console.error("[AuthProvider] Token refresh failed, logging out");
+			}
+			logout();
 		});
 	};
 
 	const stopTokenRefresh = () => {
-		if (isDev) console.log("[AuthProvider] Stopping token refresh manager");
 		tokenRefreshManager.stop();
 
 		if (refreshUnsubscribeRef.current) {
@@ -128,7 +151,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 		try {
 			await frontendAxios.post("/auth/logout");
 		} catch (error) {
-			if (isDev) console.error("Logout error", error);
+			if (isDev) {
+				console.error("Logout error", error);
+			}
 		} finally {
 			setUser(null);
 			localStorage.removeItem("witzo_user");
@@ -142,8 +167,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 			value={{
 				user,
 				isLoading,
-				// isAuthenticated is false during the initial server validation window
-				// to prevent premature access to protected routes from stale localStorage.
 				isAuthenticated: !!user && !isLoading,
 				login,
 				updateUser,

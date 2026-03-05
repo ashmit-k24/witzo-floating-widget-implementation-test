@@ -23,8 +23,6 @@ export async function GET(req: NextRequest) {
 		// Construct the backend callback URL with all query parameters
 		const callbackUrl = `${backendUrl}/auth/google/callback?${queryString}`;
 
-		console.log(`[OAuth Callback] Forwarding to: ${callbackUrl}`);
-
 		// Forward the callback to backend
 		const response = await axios.get(callbackUrl, {
 			headers: {

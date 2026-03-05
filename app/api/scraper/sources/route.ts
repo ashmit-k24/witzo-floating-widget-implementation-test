@@ -9,8 +9,6 @@ export async function GET(req: NextRequest) {
 			return NextResponse.json({ error: "Backend URL not configured" }, { status: 500 });
 		}
 
-		console.log("[Sources API] Fetching from:", `${backendUrl}/auth/scraper/sources`);
-
 		const response = await fetch(`${backendUrl}/auth/scraper/sources`, {
 			method: "GET",
 			cache: "no-store",

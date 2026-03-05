@@ -1,8 +1,8 @@
-import type { InternalAxiosRequestConfig } from "axios";
 import { getCSRFTokenFromCookie } from "@/lib/csrf";
 import { sanitizeValue } from "@/lib/inputSecurity";
 import { tokenRefreshManager } from "@/lib/tokenRefreshManager";
 import { refreshToken } from "@/providers/refreshToken";
+import type { InternalAxiosRequestConfig } from "axios";
 import axios from "axios";
 
 // ─── Shared request interceptor helpers ─────────────────────────────────────
@@ -115,10 +115,6 @@ const isDev = process.env.NODE_ENV !== "production";
 // Response interceptor — handles 401s with queued token refresh
 frontendAxios.interceptors.response.use(
 	(response) => {
-		if (isDev) {
-			console.log(`[Axios] ${response.config.method?.toUpperCase()} ${response.config.url} → ${response.status}`);
-		}
-
 		if (response.status !== 401) {
 			return response;
 		}

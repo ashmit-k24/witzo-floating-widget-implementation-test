@@ -94,12 +94,7 @@ const hydrateDashboardConfig = (source: WidgetConfig, fallback: WidgetConfig): W
 };
 
 const getDefaultPreviewIconUrl = (widgetEl: HTMLElement | null) => {
-	const apiBaseUrl =
-		widgetEl?.getAttribute("api-base-url") ||
-		widgetEl?.getAttribute("api-url")?.replace(/\/api\/v1\/webhook$/, "") ||
-		"";
-	if (!apiBaseUrl) return "";
-	return `${apiBaseUrl.replace(/\/+$/, "")}/assets/images/witzo.png`;
+	return "/api/widget/preview-icon";
 };
 
 const DEFAULT_DASHBOARD_WIDGET_CONFIG: WidgetConfig = {
@@ -187,7 +182,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	}, [isLoadingWidget, widget, createWidget, autoCreateFailed, config, widgetName]);
 
 	const getPreviewConfig = useCallback(() => {
-		const sharedIconUrl = config.logoIcon || config.bubbleIcon || "";
+		const sharedIconUrl = config.logoIcon || config.bubbleIcon || "/api/widget/preview-icon";
 		const primaryColor =
 			config.primaryColor ||
 			config.bannerColor ||
@@ -433,7 +428,8 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			return;
 		}
 
-		const scriptSrc = widget.widgetScriptUrl || `${widget.apiBaseUrl || "http://localhost:3008"}/widget/witzo-chat.js`;
+		// Load via same-origin proxy route so preview works under strict CSP (script-src 'self').
+		const scriptSrc = "/api/widget/preview-script";
 		let script = document.querySelector(`script[data-witzo-preview-src="${scriptSrc}"]`) as HTMLScriptElement | null;
 
 		const onLoad = () => initPreview();
@@ -457,7 +453,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			script?.removeEventListener("load", onLoad);
 			script?.removeEventListener("error", onError);
 		};
-	}, [widget?.widgetKey, widget?.widgetScriptUrl, widget?.apiBaseUrl, mountPreviewWidget]);
+	}, [widget?.widgetKey, mountPreviewWidget]);
 
 	useEffect(() => {
 		const el = previewWidgetRef.current;
@@ -603,11 +599,11 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 				<div className="space-y-6">
 					<Accordion type="multiple" defaultValue={["basic", "appearance"]} className="space-y-4">
 						{/* ---------------- Basic Settings ---------------- */}
-						<AccordionItem value="basic" className="border border-[#E5E7EB] rounded-xl bg-white">
+						<AccordionItem value="basic" className="border border-gray-medium rounded-xl text-white">
 							<AccordionTrigger className="hover:no-underline !shadow-none">
 								<div className="flex items-center gap-3">
 									<Image src={IMAGE_URLS.BASIC_SETTINGS} alt="Basic Settings" width={20} height={20} />
-									<span className="text-lg font-semibold text-gray-900">Basic Settings</span>
+									<span className="text-lg font-normal text-white">Basic Settings</span>
 								</div>
 							</AccordionTrigger>
 
@@ -834,11 +830,11 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 						</AccordionItem>
 
 						{/* ---------------- Appearance ---------------- */}
-						<AccordionItem value="appearance" className="border border-[#E5E7EB] rounded-xl bg-white">
+						<AccordionItem value="appearance" className="border border-gray-medium rounded-xl text-white">
 							<AccordionTrigger className="hover:no-underline">
 								<div className="flex items-center gap-3">
 									<Image src={IMAGE_URLS.APPEARANCE} alt="Appearance" width={20} height={20} />
-									<span className="text-lg font-semibold text-gray-900">Appearance</span>
+									<span className="text-lg font-normal text-white">Appearance</span>
 								</div>
 							</AccordionTrigger>
 
@@ -995,7 +991,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 
 				{/* Live Preview — embedded widget (no iframe feel) */}
 				<div
-					className="sticky top-6 self-start border border-[#E5E7EB] rounded-2xl mt-4 overflow-hidden relative bg-[#F6F7FB]"
+					className="absolute top-0 w-[47%] right-0 self-start border border-[#E5E7EB] overflow-hidden bg-[#F6F7FB]"
 					style={{ height: "640px" }}
 				>
 					<div ref={previewHostRef} className="w-full h-full relative" />

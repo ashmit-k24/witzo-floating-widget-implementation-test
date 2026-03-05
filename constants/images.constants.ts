@@ -139,7 +139,7 @@ export enum IMAGE_URLS {
 	WIDGETS_IMG = "/assets/discover-the-witzo/widgets.webp",
 	WITZO_LOGO = "/assets/logo/witzo-logo.svg",
 	WITZO_LOGO_TEXT = "/assets/witzo-logo.svg",
-	DASHBOARD_BG_ELEMENT = "/assets/dashboard/dashboard-bg-element.svg",
+	DASHBOARD_BG_ELEMENT = "/assets/dashboard/dashboard-bg-element.webp",
 	WITZO_WHITE_EYES = "/assets/logo/witzo-white-eyes.svg",
 	WITZO_EQUALIZER_ICON = "/assets/logo/witzo-equalizer-icon.svg",
 	BASIC_SETTINGS = "/assets/logo/basic-settings.svg",
@@ -211,4 +211,8 @@ export enum IMAGE_URLS {
 	GROUP_IMAGE = "/assets/new-home/group-image.webp",
 
 	DASHBOARD_LOGO = "/assets/new-home/dashboard-logo.svg",
+	DASHBOARD_STEP_BG_ELEMENT = "/assets/elements/grid-dots-elements.png",
+
+	WITZO_WHITE_LOGO = "/assets/logo/witzo-logo-white.svg",
+	WITZO_LOGO_GRADIENT_RING = "/assets/logo/gradient-circle.svg",
 }

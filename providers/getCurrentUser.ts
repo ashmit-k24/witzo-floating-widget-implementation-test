@@ -8,21 +8,11 @@ import { useQuery } from "@tanstack/react-query";
 export const getCurrentUser = async (): Promise<User | null> => {
 	try {
 		const logEnabled = process.env.NODE_ENV !== "production";
-		if (logEnabled) {
-			console.log("[GetCurrentUser] Fetching current user...");
-		}
-		const response = await frontendAxios.get<{ user: any }>("/auth/me");
 
-		if (logEnabled) {
-			console.log("[GetCurrentUser] Response status:", response.status);
-			console.log("[GetCurrentUser] Response data:", response.data);
-		}
+		const response = await frontendAxios.get<{ user: User }>("/auth/me");
 
 		// Check if the response is successful
 		if (response.status === 200 && response.data?.user) {
-			if (logEnabled) {
-				console.log("[GetCurrentUser] User fetched successfully");
-			}
 			return response.data.user;
 		}
 		if (response.status === 401) {
