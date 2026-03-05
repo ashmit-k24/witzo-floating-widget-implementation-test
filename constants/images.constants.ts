@@ -209,4 +209,6 @@ export enum IMAGE_URLS {
 	TESTIMONIAL_CARDS = "/assets/new-home/TestimonialCards.webp",
 	TESTIMONIAL_CARDS_BG = "/assets/new-home/TestimonialCards-bg.webp",
 	GROUP_IMAGE = "/assets/new-home/group-image.webp",
+
+	DASHBOARD_LOGO = "/assets/new-home/dashboard-logo.svg",
 }
