@@ -30,7 +30,8 @@ export function AuthProvider({ children, initialUser = null, initialAuthResolved
 	const [isLoading, setIsLoading] = useState(!initialAuthResolved);
 	const refreshUnsubscribeRef = useRef<(() => void) | null>(null);
 
-	const { data: apiUser, isError, isLoading: isApiLoading } = useGetCurrentUser();
+	// When auth is already resolved on the server, avoid an immediate duplicate /auth/me request from the client.
+	const { data: apiUser, isError, isLoading: isApiLoading } = useGetCurrentUser(!initialAuthResolved);
 
 	useEffect(() => {
 		if (initialAuthResolved) {
