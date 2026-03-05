@@ -42,10 +42,10 @@ export default function Step3WidgetCode({ onBack, onComplete, mode = "wizard" }:
 		<div className="w-full space-y-6">
 			{/* Installation Tabs */}
 
-			<div className="py-6 space-y-6 flex gap-4">
-				<div className="bg-white border border-[#E1E1E1] rounded-lg p-4 copy-code font-mono text-sm overflow-hidden">
+			<div className="py-6 space-y-6 flex gap-2">
+				<div className=" border border-gray-medium rounded-[4px] p-4 copy-code font-mono text-sm overflow-hidden">
 					<pre
-						className="text-[#6D6D6D] px-1 overflow-x-auto"
+						className="text-green-800 px-1 overflow-x-auto"
 						style={{
 							scrollbarWidth: "none",
 							msOverflowStyle: "none",
@@ -63,11 +63,7 @@ export default function Step3WidgetCode({ onBack, onComplete, mode = "wizard" }:
 					</pre>
 				</div>
 				<div className="flex gap-2">
-					<Button
-						variant="default"
-						onClick={() => handleCopy(singleScriptCode, "single-script")}
-						className=" text-white !py-6.5"
-					>
+					<Button variant="step_button" onClick={() => handleCopy(singleScriptCode, "single-script")} className="h-13">
 						{copiedTab === "single-script" ? (
 							<>
 								<CheckCircle2 className="mr-2 h-4 w-4" />
@@ -107,7 +103,7 @@ export default function Step3WidgetCode({ onBack, onComplete, mode = "wizard" }:
 				</div>
 			)}
 
-			<div className="fixed right-0 top-0 w-1/2 h-screen z-50 overflow-hidden">
+			{/* <div className="fixed right-0 top-0 w-1/2 h-screen z-50 overflow-hidden">
 				<Image
 					src={IMAGE_URLS.DASHBOARD_BG_ELEMENT}
 					alt="Dashboard Background"
@@ -119,7 +115,7 @@ export default function Step3WidgetCode({ onBack, onComplete, mode = "wizard" }:
 					<h6 className="text-[24px] font-bold text-white">Set Up Witzo on Your Platform</h6>
 					<StepLogoMarquee />
 				</div>
-			</div>
+			</div> */}
 		</div>
 	);
 }

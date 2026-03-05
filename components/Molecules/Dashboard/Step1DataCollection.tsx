@@ -150,7 +150,6 @@ export default function Step1DataCollection({
 			}
 			await new Promise((resolve) => setTimeout(resolve, 500));
 		}
-
 		return false;
 	};
 
@@ -321,7 +320,7 @@ export default function Step1DataCollection({
 	return (
 		<div className="w-full flex-1 min-h-full flex flex-col gap-6">
 			{/* Web Scraper Input */}
-			<form onSubmit={handleScrape} className="flex items-end w-full gap-2 justify-between">
+			<form onSubmit={handleScrape} className="flex md:flex-row flex-col items-end w-full gap-2 justify-between">
 				<div className="w-full">
 					<div className="space-y-2">
 						<Input

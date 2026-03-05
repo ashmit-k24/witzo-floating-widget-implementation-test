@@ -282,22 +282,22 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 				onChange={handleFileSelection}
 			/>
 
-			<div className="rounded-2xl border border-dashed border-black/20 bg-slate-50 p-4">
+			<div className="rounded-2xl border border-dashed border-black/20 p-4">
 				<div className="flex items-start gap-4">
-					<div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-slate-200">
+					<div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full shadow-sm ring-1 ring-slate-200">
 						{value ? (
 							// eslint-disable-next-line @next/next/no-img-element -- small user-uploaded preview; next/image not beneficial here
 							<img src={value} alt="Widget icon preview" className="h-full w-full object-cover" />
 						) : (
-							<div className="flex h-full w-full items-center justify-center rounded-full bg-slate-100 text-slate-400">
+							<div className="flex h-full w-full items-center justify-center rounded-full text-white bg-gray-medium/20">
 								<Upload className="h-5 w-5" />
 							</div>
 						)}
 					</div>
 					<div className="flex-1 space-y-2">
 						<div>
-							<p className="text-sm font-medium text-slate-900">Shared Widget Icon</p>
-							<p className="text-xs text-slate-500">
+							<p className="text-sm font-medium text-white">Shared Widget Icon</p>
+							<p className="text-xs text-white/60">
 								Upload one image. It will be used for the launcher, header, intro card, and bot avatar.
 							</p>
 						</div>
@@ -307,7 +307,7 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 								variant="outline"
 								onClick={openFilePicker}
 								disabled={disabled || isUploading}
-								className="border-slate-300 text-slate-900 hover:bg-slate-100"
+								className="border-slate-300 text-white/60 hover:text-black hover:bg-slate-100"
 							>
 								<Upload className="mr-2 h-4 w-4" />
 								{value ? "Replace Image" : "Upload Image"}
