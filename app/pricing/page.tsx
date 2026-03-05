@@ -13,13 +13,18 @@ import {
 } from "@/providers/subscription";
 import { BillingCycle, BillingPlan, CurrentSubscriptionData } from "@/types/subscription";
 
-const formatCurrency = (amountInPaise: number): string => `INR ${(amountInPaise / 100).toLocaleString("en-IN")}`;
+const formatCurrency = (amount: number): string => `INR ${amount.toLocaleString("en-IN")}`;
 
 const toFeatureList = (features: unknown): string[] => {
 	if (Array.isArray(features)) {
 		return features.map((item) => String(item)).filter(Boolean);
 	}
 	return [];
+};
+
+const hasProviderPlanForCycle = (plan: BillingPlan, billingCycle: BillingCycle): boolean => {
+	const providerPlanId = billingCycle === "monthly" ? plan.razorpayMonthlyPlanId : plan.razorpayYearlyPlanId;
+	return typeof providerPlanId === "string" && providerPlanId.trim().length > 0;
 };
 
 type PaymentUiState = {
@@ -119,6 +124,10 @@ export default function PricingPage() {
 			toast.info("Free plan does not require checkout.");
 			return;
 		}
+		if (!hasProviderPlanForCycle(plan, billingCycle)) {
+			toast.error(`The ${plan.name} plan is not available for ${billingCycle} billing yet.`);
+			return;
+		}
 		if (!user) {
 			toast.error("Please log in to subscribe.");
 			return;
@@ -213,6 +222,7 @@ export default function PricingPage() {
 					{sortedPlans.map((plan) => {
 						const price = billingCycle === "monthly" ? plan.monthlyPrice : plan.yearlyPrice;
 						const isCurrent = currentPlanName === plan.name;
+						const checkoutAvailable = hasProviderPlanForCycle(plan, billingCycle);
 
 						return (
 							<div
@@ -245,10 +255,16 @@ export default function PricingPage() {
 								<button
 									type="button"
 									onClick={() => void onSelectPlan(plan)}
-									disabled={actionPlanId === plan.id || isCurrent}
+									disabled={actionPlanId === plan.id || isCurrent || !checkoutAvailable}
 									className="mt-6 w-full rounded-lg bg-black px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-gray-400"
 								>
-									{isCurrent ? "Current Plan" : actionPlanId === plan.id ? "Processing..." : "Choose Plan"}
+									{isCurrent
+										? "Current Plan"
+										: !checkoutAvailable
+											? "Unavailable"
+											: actionPlanId === plan.id
+												? "Processing..."
+												: "Choose Plan"}
 								</button>
 							</div>
 						);

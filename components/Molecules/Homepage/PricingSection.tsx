@@ -16,7 +16,7 @@ const PLAN_DISPLAY_ORDER: Record<string, number> = {
 
 const capitalize = (value: string): string => value.charAt(0).toUpperCase() + value.slice(1);
 
-const formatPrice = (amountInPaise: number): string => `INR ${(amountInPaise / 100).toLocaleString("en-IN")}`;
+const formatPrice = (amount: number): string => `INR ${amount.toLocaleString("en-IN")}`;
 
 const toFeatureList = (features: unknown): string[] => {
 	if (!Array.isArray(features)) {
