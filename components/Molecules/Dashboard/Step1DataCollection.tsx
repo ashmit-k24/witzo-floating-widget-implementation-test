@@ -1,6 +1,11 @@
 "use client";
 
 import UploadDropzone from "@/components/Atoms/UploadDropzone/UploadDropzone";
+import {
+	getScrapePhaseLabel,
+	type ScrapePhase,
+	type ScrapeStatusSnapshot,
+} from "@/components/Molecules/Dashboard/scrapePhase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -19,11 +24,14 @@ import { toast } from "sonner";
 interface Step1DataCollectionProps {
 	onNext?: () => void;
 	mode?: "wizard" | "standalone";
+	onScrapeStatusChange?: (status: ScrapeStatusSnapshot) => void;
 }
 
-type ScrapePhase = "idle" | "starting" | "crawling" | "indexing" | "finalizing";
-
-export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1DataCollectionProps) {
+export default function Step1DataCollection({
+	onNext,
+	mode = "wizard",
+	onScrapeStatusChange,
+}: Step1DataCollectionProps) {
 	const [url, setUrl] = useState("");
 	const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 	const [expandedWebsites, setExpandedWebsites] = useState<Set<string>>(new Set());
@@ -102,6 +110,15 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 	}, []);
 
 	useEffect(() => {
+		onScrapeStatusChange?.({
+			phase: scrapePhase,
+			progress: scrapeProgress,
+			isScraping: isScrapingWeb,
+			isTrainingDone,
+		});
+	}, [isScrapingWeb, isTrainingDone, onScrapeStatusChange, scrapePhase, scrapeProgress]);
+
+	useEffect(() => {
 		if (mode !== "wizard") {
 			return;
 		}
@@ -123,14 +140,6 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 			setScrapeProgress(0);
 			setScrapePhase("idle");
 		}, 900);
-	};
-
-	const getScrapePhaseLabel = () => {
-		if (scrapePhase === "starting") return "Starting scraper...";
-		if (scrapePhase === "crawling") return "Crawling website pages...";
-		if (scrapePhase === "indexing") return "Training and indexing content...";
-		if (scrapePhase === "finalizing") return "Finalizing...";
-		return "Idle";
 	};
 
 	const waitForSourcesConsistency = async (matches: (data: typeof sourcesData) => boolean) => {
@@ -315,9 +324,6 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 			<form onSubmit={handleScrape} className="flex items-end w-full gap-2 justify-between">
 				<div className="w-full">
 					<div className="space-y-2">
-						<label htmlFor="scrape-url" className="text-[16px] font-medium leading-6 mb-2 inline-block text-white">
-							Your website
-						</label>
 						<Input
 							id="scrape-url"
 							type="url"
@@ -326,14 +332,15 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 							value={mode === "wizard" && isUrlLocked ? lockedUrl! : url}
 							onChange={(e) => setUrl(e.target.value)}
 							disabled={isPending || isUrlLocked}
-							className="h-12 border border-gray-medium placeholder:text-gray-medium/40 text-white"
+							className="h-11 border border-gray-medium placeholder:text-gray-medium/40 text-white"
 						/>
 					</div>
 				</div>
 				<Button
 					type="submit"
+					variant="step_button"
 					disabled={isPending || isUrlLocked}
-					className={`h-12 border border-gray-medium hover:bg-black rounded-[4px] ${isUrlLocked ? "bg-green-600 hover:bg-green-600" : ""}`}
+					className={`${isUrlLocked ? "bg-green-600 hover:bg-green-600" : ""}`}
 				>
 					{isScrapingWeb ? (
 						<>
@@ -349,14 +356,14 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 			</form>
 
 			{(isScrapingWeb || scrapeProgress > 0) && (
-				<div className="rounded-xl border border-blue-100 bg-blue-50 p-3">
-					<div className="mb-2 flex items-center justify-between text-xs font-medium text-blue-900">
-						<span>{getScrapePhaseLabel()}</span>
+				<div className="rounded-xl  p-3">
+					<div className="mb-2 flex items-center justify-between text-xs font-medium text-gray-medium">
+						<span>{getScrapePhaseLabel(scrapePhase)}</span>
 						<span>{Math.round(scrapeProgress)}%</span>
 					</div>
-					<div className="h-2 w-full overflow-hidden rounded-full bg-blue-100">
+					<div className="h-2 w-full overflow-hidden rounded-full bg-black">
 						<div
-							className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-500 ease-out"
+							className="h-full rounded-full bg-gradient-to-r from-[#6B0CDE] to-[#F74945] transition-all duration-500 ease-out"
 							style={{ width: `${scrapeProgress}%` }}
 						/>
 					</div>
@@ -469,10 +476,7 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 			)}
 
 			{/* Document Upload Section */}
-			<div>
-				<label htmlFor="upload-documents" className="text-[16px] font-medium leading-6 mb-2 inline-block">
-					Upload Documents
-				</label>
+			<div className="mt-5">
 				<UploadDropzone
 					label="Upload Documents"
 					helperText="Drag and drop your files here or upload files."
@@ -491,10 +495,15 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 				/>
 
 				<div className="flex items-center justify-between py-5">
-					<p className="text-sm text-gray-600">
+					<p className="text-sm text-gray-medium">
 						{selectedFiles.length > 0 ? `${selectedFiles.length} file(s) selected` : "No files selected"}
 					</p>
-					<Button onClick={handleUploadDocuments} disabled={isPending || selectedFiles.length === 0} className="h-12">
+					<Button
+						onClick={handleUploadDocuments}
+						disabled={isPending || selectedFiles.length === 0}
+						variant={"step_button"}
+						className="cursor-pointer !px-4"
+					>
 						{isUploading ? (
 							<>
 								<Loader2 className="mr-2 h-5 w-5 animate-spin" />
@@ -510,25 +519,25 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 				</div>
 
 				{selectedFiles.length > 0 && (
-					<div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-						<p className="text-sm font-medium text-gray-700 mb-3">Selected Files ({selectedFiles.length}):</p>
+					<div className="bg-black rounded-lg p-4 border border-border-gray">
+						<p className="text-sm font-medium text-white mb-3">Selected Files ({selectedFiles.length}):</p>
 						<div className="space-y-2 max-h-60 overflow-y-auto">
 							{selectedFiles.map((file, index) => (
 								<div
 									key={index}
-									className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-200"
+									className="flex items-center justify-between bg-black/5 p-3 rounded-lg border border-gray-medium/70"
 								>
 									<div className="flex items-center gap-3 flex-1 min-w-0">
-										<FileText className="h-4 w-4 text-gray-500 flex-shrink-0" />
-										<span className="text-sm text-gray-700 truncate">{file.name}</span>
-										<span className="text-xs text-gray-500 flex-shrink-0">({(file.size / 1024).toFixed(1)} KB)</span>
+										<FileText className="h-4 w-4 text-white flex-shrink-0" />
+										<span className="text-sm text-white truncate">{file.name}</span>
+										<span className="text-xs text-white flex-shrink-0">({(file.size / 1024).toFixed(1)} KB)</span>
 									</div>
 									<button
 										onClick={() => handleRemoveFile(index)}
 										className="ml-2 p-1 hover:bg-gray-100 rounded transition-colors flex-shrink-0"
 										disabled={isPending}
 									>
-										<X className="h-4 w-4 text-gray-500" />
+										<X className="h-4 w-4 text-white hover:text-black cursor-pointer" />
 									</button>
 								</div>
 							))}
@@ -565,14 +574,18 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 				</div>
 			)}
 
-			{/* Next Button — wizard only */}
-			{mode === "wizard" && onNext && (
-				<div className="flex justify-end mt-auto">
-					<Button onClick={onNext} disabled={!canProceed}>
-						{canProceed ? <>Next: Customize Widget</> : "Complete training to continue"}
-					</Button>
-				</div>
-			)}
+			<div className="absolute bottom-0 right-0 w-full border border-border-gray">
+				{/* Next Button — wizard only */}
+				{mode === "wizard" && onNext && (
+					<div className="flex justify-end mt-auto">
+						<Button onClick={onNext} disabled={!canProceed} className="w-[50%] float-end" variant={"next_step_button"}>
+							<span className="z-30 relative">
+								{canProceed ? <>Next: Customize Widget</> : "Complete training to continue"}
+							</span>
+						</Button>
+					</div>
+				)}
+			</div>
 		</div>
 	);
 }

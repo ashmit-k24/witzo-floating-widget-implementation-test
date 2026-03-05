@@ -1,6 +1,7 @@
 "use client";
 
 import ScrapedWebsitesSection from "@/components/Molecules/Dashboard/DataSource/ScrapedWebsitesSection";
+import { getScrapePhaseLabel, type ScrapePhase } from "@/components/Molecules/Dashboard/scrapePhase";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -28,8 +29,6 @@ interface Step1DataCollectionProps {
 	onNext?: () => void;
 	mode?: "wizard" | "standalone";
 }
-
-type ScrapePhase = "idle" | "starting" | "crawling" | "indexing" | "finalizing";
 
 export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataCollectionProps) {
 	const [url, setUrl] = useState("");
@@ -124,14 +123,6 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 			setScrapeProgress(0);
 			setScrapePhase("idle");
 		}, 900);
-	};
-
-	const getScrapePhaseLabel = () => {
-		if (scrapePhase === "starting") return "Starting scraper...";
-		if (scrapePhase === "crawling") return "Crawling website pages...";
-		if (scrapePhase === "indexing") return "Training and indexing content...";
-		if (scrapePhase === "finalizing") return "Finalizing...";
-		return "Idle";
 	};
 
 	const waitForSourcesConsistency = async (matches: (data: typeof sourcesData) => boolean) => {
@@ -443,7 +434,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 				{(isScraping || scrapeProgress > 0) && (
 					<div className="mt-4 rounded-xl border border-blue-100 bg-blue-50 p-3">
 						<div className="mb-2 flex items-center justify-between text-xs font-medium text-blue-900">
-							<span>{getScrapePhaseLabel()}</span>
+							<span>{getScrapePhaseLabel(scrapePhase)}</span>
 							<span>{Math.round(scrapeProgress)}%</span>
 						</div>
 						<div className="h-2 w-full overflow-hidden rounded-full bg-blue-100">
