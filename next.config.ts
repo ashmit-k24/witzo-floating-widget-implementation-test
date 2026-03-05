@@ -12,6 +12,7 @@ const scriptSrcParts = [
 	"https://www.clarity.ms",
 	"https://scripts.clarity.ms",
 	"https://checkout.razorpay.com",
+	"https://vercel.live",
 	isDevelopment ? widgetPreviewOrigin : "",
 ].filter(Boolean);
 
@@ -24,6 +25,7 @@ const connectSrcParts = [
 	"https://*.clarity.ms",
 	"https://checkout.razorpay.com",
 	"https://api.razorpay.com",
+	"https://vercel.live",
 	isDevelopment ? widgetPreviewOrigin : "",
 ].filter(Boolean);
 
