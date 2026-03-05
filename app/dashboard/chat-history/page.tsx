@@ -4,7 +4,7 @@ import ChatHistoryTab from "@/components/Molecules/Dashboard/ChatHistory/ChatHis
 
 export default function ChatHistoryPage() {
 	return (
-		<div className="space-y-6 min-h-[calc(100vh-100px)] ">
+		<div className="space-y-6 min-h-[calc(100vh-108px)]">
 			<div className="">
 				<ChatHistoryTab />
 			</div>

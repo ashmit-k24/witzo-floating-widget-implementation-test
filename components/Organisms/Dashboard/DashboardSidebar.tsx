@@ -4,6 +4,8 @@ import { frontendAxios } from "@/config/axios";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
+import { useDashboard } from "@/providers/DashboardContext";
+import { useDashboardTheme } from "@/providers/DashboardThemeProvider";
 import { useUsage } from "@/providers/usage";
 import { getUsernameFromEmail } from "@/utils/getUsernameFromEmail";
 import { ProfileFormValues, profileValidationSchema } from "@/validations/profile.validation";
@@ -15,13 +17,16 @@ import {
 	CreditCard,
 	Database,
 	House,
-	Lightbulb,
 	LogOut as LogOutIcon,
 	MessageSquareText,
+	Moon,
 	SlidersHorizontal,
+	SunMedium,
 	SquareCode,
 	Users,
 	Webhook,
+	ThumbsUp,
+	Lightbulb,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -34,6 +39,7 @@ const navItems = [
 	{ label: "Data Sources", href: "/dashboard/data-sources", icon: <Database size={20} strokeWidth={1} /> },
 	{ label: "Chat History", href: "/dashboard/chat-history", icon: <MessageSquareText size={20} strokeWidth={1} /> },
 	{ label: "Leads", href: "/dashboard/leads", icon: <Users size={20} strokeWidth={1} /> },
+	{ label: "Feedback", href: "/dashboard/feedback", icon: <ThumbsUp size={20} strokeWidth={1} /> },
 	{ label: "Subscription", href: "/dashboard/subscription", icon: <CreditCard size={20} strokeWidth={1} /> },
 	{ label: "Feedback", href: "/dashboard/feedback", icon: <Lightbulb size={20} strokeWidth={1} /> },
 	{ label: "Lead Webhook", href: "/dashboard/lead-webhook", icon: <Webhook size={20} strokeWidth={1} /> },
@@ -50,8 +56,9 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 	const pathname = usePathname();
 	const { user, logout, updateUser } = useAuth();
 	const { data: usage } = useUsage();
+	const { isDarkMode, toggleTheme } = useDashboardTheme();
 
-	const [isCollapsed, setIsCollapsed] = useState(false);
+	const { isCollapsed } = useDashboard();
 	const [isProfileOpen, setIsProfileOpen] = useState(false);
 	const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
 	const planLabel = usage?.planType === "enterprise" ? "Enterprise" : usage?.planType === "basic" ? "Basic" : "Free";
@@ -147,20 +154,64 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 			{isOpen && <div className="fixed inset-0 bg-black/50 z-40 md:hidden" onClick={onClose} />}
 
 			{/* Desktop Full-width Header */}
-			<header className="hidden md:flex items-center fixed top-0 left-0 h-16 bg-white border-b w-full border-gray-200 z-[40] justify-between px-6 transition-all duration-300">
-				<div className="flex items-center gap-8">
-					<Image src={IMAGE_URLS.WITZO_BLACK_EYES} alt="Witzo" width={42} height={42} />
+			<header className="fixed left-3 right-3 top-3 z-[40] rounded-[5px] hidden items-center justify-between px-4 py-2  transition-all duration-300 bg-white dark:bg-DashboardBlack md:flex">
+				<div className="flex items-center gap-4">
+					<div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full">
+						<Image
+							src={IMAGE_URLS.DASHBOARD_LOGO}
+							alt="Witzo"
+							width={56}
+							height={56}
+							className="h-full w-full object-cover"
+						/>
+					</div>
 					{user && (
-						<p className="text-[16px] font-semibold text-gray-900 translate-y-2">{`/ ${getUsernameFromEmail(user.email)}'s Workspace`}</p>
+						<div className="flex items-center gap-4">
+							<span className="text-[34px] font-light leading-none text-black/70 dark:text-white">/</span>
+							<p className="text-[16px] !mb-0 font-medium text-[#171717] dark:text-white">
+								{`${getUsernameFromEmail(user.email)}`}
+							</p>
+							<span className="rounded-[4px] border border-[#df4f73] bg-white px-3 py-0.5 text-[14px] font-normal text-[#171717] shadow-sm dark:border-[#9b2540] dark:bg-[#131313] dark:text-white">
+								{planLabel}
+							</span>
+						</div>
 					)}
 				</div>
 
 				{/* Header Actions */}
-				<div className="flex items-center gap-4 relative">
+				<div className="relative flex items-center gap-4">
+					<button
+						type="button"
+						aria-label={`Switch to ${isDarkMode ? "light" : "dark"} mode`}
+						aria-pressed={isDarkMode}
+						onClick={toggleTheme}
+						className={cn(
+							"relative flex h-9 w-[74px] items-center rounded-full border px-1.5 transition-all duration-300",
+							isDarkMode
+								? "border-white/[0.12] bg-white/10 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.02)]"
+								: "border-black/10 bg-[#f1f1f4] shadow-[inset_0_1px_3px_rgba(15,23,42,0.08)]",
+						)}
+					>
+						<span
+							className={cn(
+								"absolute top-1/2 h-6 w-6 -translate-y-1/2 rounded-full transition-all duration-300",
+								isDarkMode
+									? "left-[6px] bg-[#4a4a4f] shadow-[0_4px_14px_rgba(0,0,0,0.3)]"
+									: "left-[42px] bg-white shadow-[0_4px_14px_rgba(148,163,184,0.35)]",
+							)}
+						/>
+						<span className="relative z-10 flex w-full items-center justify-between px-1 text-current">
+							<Moon className={cn("h-4 w-4 transition-colors", isDarkMode ? "text-white" : "text-[#7c7c86]")} />
+							<SunMedium
+								className={cn("h-4 w-4 transition-colors", isDarkMode ? "text-[#f5a524]" : "text-[#f59e0b]")}
+							/>
+						</span>
+					</button>
+
 					<div className="relative">
 						<button
 							onClick={() => setIsProfileOpen(!isProfileOpen)}
-							className="w-10 mr-2 cursor-pointer h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 hover:bg-purple-200 transition-colors border-2 border-purple-500 font-bold"
+							className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#8b3dff] bg-[#efe7ff] text-[16px] font-bold text-[#7c3aed] transition-colors hover:bg-[#e7dbff] dark:bg-[#f3e8ff] dark:text-[#7c3aed]"
 						>
 							{user?.email?.[0].toUpperCase()}
 						</button>
@@ -168,16 +219,16 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 						{isProfileOpen && (
 							<>
 								<div className="fixed inset-0 z-10" onClick={() => setIsProfileOpen(false)} />
-								<div className="absolute right-0 mt-2 w-64 bg-white border border-gray-200 rounded-2xl shadow-xl z-20 overflow-hidden font-nunito animate-in fade-in zoom-in duration-200 origin-top-right">
+								<div className="absolute right-0 z-20 mt-2 w-64 origin-top-right animate-in overflow-hidden rounded-2xl border border-black/[0.08] bg-white font-nunito shadow-xl fade-in zoom-in duration-200 dark:border-white/10 dark:bg-[#101010]">
 									{/* User Info */}
-									<div className="pt-4 px-4 border-b border-gray-100 flex items-center justify-between">
+									<div className="flex items-center justify-between border-b border-gray-100 px-4 pt-4 dark:border-white/10">
 										<div className="space-y-0">
-											<p className="text-sm text-gray-500 leading-[1]">Hello !</p>
-											<p className="font-bold text-gray-900 truncate max-w-[140px] leading-[1]">
+											<p className="text-sm leading-[1] text-gray-500 dark:text-gray-400">Hello !</p>
+											<p className="max-w-[140px] truncate font-bold leading-[1] text-gray-900 dark:text-white">
 												{getUsernameFromEmail(user?.email)}
 											</p>
 										</div>
-										<span className="px-3 py-1 bg-light-purple text-purple-900 text-xs font-bold rounded-full border border-dark-purple">
+										<span className="rounded-full border border-dark-purple bg-light-purple px-3 py-1 text-xs font-bold text-purple-900 dark:border-white/10 dark:bg-white/[0.08] dark:text-white">
 											{planLabel}
 										</span>
 									</div>
@@ -186,7 +237,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 									<div className="p-2">
 										<button
 											onClick={onOpenProfileEditor}
-											className="w-full cursor-pointer flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-xl transition-colors text-left group"
+											className="group flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 dark:text-gray-100 dark:hover:bg-white/[0.08]"
 										>
 											Update Profile
 										</button>
@@ -195,9 +246,9 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 												logout();
 												setIsProfileOpen(false);
 											}}
-											className="w-full cursor-pointer flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-xl transition-colors text-left group"
+											className="group flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 dark:text-gray-100 dark:hover:bg-white/[0.08]"
 										>
-											<LogOutIcon className="h-5 w-5 text-gray-400 group-hover:text-gray-900" />
+											<LogOutIcon className="h-5 w-5 text-gray-400 group-hover:text-gray-900 dark:text-gray-500 dark:group-hover:text-white" />
 											Logout
 										</button>
 									</div>
@@ -211,38 +262,17 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 			{/* Sidebar */}
 			<aside
 				className={cn(
-					"fixed md:relative z-[30] h-full bg-white border-r border-gray-200 flex flex-col transition-all duration-300",
+					"fixed top-20 z-[30] flex h-full flex-col bg-transparent transition-all duration-300 dark:border-white/[0.08] dark:bg-transparent",
 					// Mobile: slide in/out
-					"md:translate-x-0 md:mt-6.5 md:h-[calc(100%-64px)]",
+					"md:relative md:h-[calc(100%-64px)] md:translate-x-0",
 					isOpen ? "translate-x-0" : "-translate-x-full",
 					// Desktop: collapsed or expanded
 					isCollapsed ? "md:w-[68px]" : "md:w-[260px]",
 					"w-[260px]",
 				)}
 			>
-				{/* Logo + Collapse toggle */}
-				{/* Logo + Collapse toggle */}
-				<div className="flex items-center px-4 pt-2 justify-end absolute top-1/2 left-[50%] -translate-x-1/2 -translate-y-1/2 md:relative md:top-[76%] md:-left-0 md:translate-x-0 md:translate-y-0">
-					<button
-						onClick={() => {
-							if (window.innerWidth < 768) {
-								onClose();
-							} else {
-								setIsCollapsed(!isCollapsed);
-							}
-						}}
-						className="p-1 cursor-pointer rounded-full border border-blue-800 bg-white text-blue-800 transition-colors"
-					>
-						{isCollapsed ? (
-							<ChevronRight className="h-5 w-5" strokeWidth={2.5} />
-						) : (
-							<ChevronLeft className="h-5 w-5" strokeWidth={2.5} />
-						)}
-					</button>
-				</div>
-
 				{/* Navigation */}
-				<nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
+				<nav className="flex-1 space-y-1 overflow-y-auto px-3">
 					{navItems.map((item) => {
 						const active = isActive(item.href);
 
@@ -254,10 +284,10 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 									if (window.innerWidth < 768) onClose();
 								}}
 								className={cn(
-									"relative flex items-center gap-4 px-3 py-3 rounded-lg text-[14px]  font-regular transition-colors before:absolute before:left-[-12px] before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-12 before:rounded-r-md before:transition-colors",
+									"relative flex items-center gap-4 border-1 border-transparent hover:border-[#222222] rounded-[5px] px-3 py-3 text-[14px] font-regular transition-colors before:absolute before:left-[-12px] before:top-1/2 before:h-12 before:w-1 before:-translate-y-1/2 before:rounded-r-md before:transition-colors",
 									active
-										? "bg-[#3168e3] text-white before:bg-[#3168E4]"
-										: "text-black hover:bg-[#3168e3] hover:text-white before:bg-transparent",
+										? "border bg-white dark:bg-transparent border-gray-300 dark:border-[#222222] dark:text-white"
+										: "text-black dark:border hover:border-[#222222] hover:text-[#222222] dark:text-gray-200",
 								)}
 							>
 								{typeof item.icon === "string" ? (
@@ -277,22 +307,22 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 					})}
 				</nav>
 
-				<div className="border-t border-gray-200 p-3">
+				<div className="border-t border-gray-200 p-3 dark:border-white/10">
 					<div
 						className={cn(
-							"rounded-xl border border-[#E1BCF9] bg-[#F9F0FF] px-3 py-2",
+							"rounded-xl border border-[#E1BCF9] bg-[#F9F0FF] px-3 py-2 dark:border-white/10 dark:bg-white/[0.06]",
 							isCollapsed && "px-2 py-2 text-center",
 						)}
 					>
 						{isCollapsed ? (
-							<p className="text-[11px] font-semibold text-purple-800">{remainingLabel}</p>
+							<p className="text-[11px] font-semibold text-purple-800 dark:text-purple-200">{remainingLabel}</p>
 						) : (
 							<>
-								<p className="text-[14px] text-purple-700">Conversations left</p>
-								<p className="text-md font-semibold text-purple-900">
+								<p className="text-[14px] text-purple-700 dark:text-purple-200">Conversations left</p>
+								<p className="text-md font-semibold text-purple-900 dark:text-white">
 									{remainingLabel} / {limitLabel}
 								</p>
-								<p className="mt-1 text-[12px] text-purple-700">Reset: {resetTimeLabel}</p>
+								<p className="mt-1 text-[12px] text-purple-700 dark:text-purple-200">Reset: {resetTimeLabel}</p>
 							</>
 						)}
 					</div>
