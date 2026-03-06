@@ -59,22 +59,22 @@ const HowItWorks: React.FC = () => {
 	const steps = [
 		{
 			number: 1,
-			title: "Let's train your Agent",
-			description: "Add your website link so Our agent will learn from your public pages",
+			title: "Let’s Train Your Agent",
+			description: "Add your website link so our agent learns from your public pages.",
 			image: IMAGE_URLS.LET_TRAIN_YOUR_AGENT,
 			bgImage: IMAGE_URLS.SHAPE_1,
 		},
 		{
 			number: 2,
 			title: "Customize the widgets",
-			description: "Make Witzo blend perfectly with your website by adjusting size, placement colors & avatar.",
+			description: "Adjust size, placement, colors, and assistant branding.",
 			image: IMAGE_URLS.CUSTOMIZE_THE_WIDGETS,
 			bgImage: IMAGE_URLS.SHAPE_2,
 		},
 		{
 			number: 3,
 			title: "Get your Embed Code",
-			description: "Paste the Code into your website, and Witzo will appear as Chatbot on your site",
+			description: "Paste the script into your website and your AI chatbot goes live instantly.",
 			image: IMAGE_URLS.GET_YOUR_EMBED_CODE,
 			bgImage: IMAGE_URLS.SHAPE_3,
 		},
@@ -98,8 +98,7 @@ const HowItWorks: React.FC = () => {
 								</FadeInUp>
 								<FadeInUp delay={0.5}>
 									<p className="text-VariantGray text-[18px] max-w-[593px] mt-4">
-										AI Agent instantly learns from your website and uses that knowledge to answer visitor questions —
-										automatically.
+										A simple process to launch your AI chatbot.
 									</p>
 								</FadeInUp>
 							</div>

@@ -174,8 +174,9 @@ p {
 	margin-bottom: 12px;
 }
 
-h1 {
-	font-size: 64px;
+h1,
+.section-title-h1 {
+	font-size: 54px;
 	font-family: var(--font-DMSans);
 	font-weight: 600;
 	line-height: 1.2;

@@ -11,11 +11,11 @@ import { useMediaQuery } from "react-responsive";
 export default function HeroSection() {
 	const isMobile = useMediaQuery({ query: "(max-width: 768px)" });
 
-	const shiny_text = `More Than Chat.\n An AI Agent That Delivers`;
-	const shiny_text_mobile = `More Than Chat.An AI Agent That Delivers`;
+	const shiny_text = `AI Chatbot for Websites \n That Learns From Your Content`;
+	const shiny_text_mobile = `AI Chatbot for Websites That Learns From Your Content`;
 	return (
 		<section className="HeroSection sec-padding w-full relative overflow-hidden bg-VariantBlack">
-			<div className="wrapper pt-15 md:pt-10">
+			<div className="wrapper pt-15 md:pt-0">
 				<div className="container relative z-10">
 					<div className="w-full">
 						<FadeInUp delay={0.2}>
@@ -30,7 +30,7 @@ export default function HeroSection() {
 							</span>
 						</FadeInUp>
 						<FadeInUp delay={0.3}>
-							<h1 className="section-title-h1 text-center font-[700] w-full md:w-[80%] mx-auto lg:w-full">
+							<h1 className="section-title-h1 mt-2 text-center font-[700] w-full md:w-[80%] mx-auto lg:w-full">
 								<ShinyText
 									text={isMobile ? shiny_text_mobile : shiny_text}
 									direction="right"
@@ -44,16 +44,27 @@ export default function HeroSection() {
 								/>
 							</h1>
 						</FadeInUp>
+						{/* <FadeInUp delay={0.3}>
+							<h6 className="text-center text-white text-[20px] md:text-[24px] font-[400] w-[100%] lg:w-[68%] xl:w-[55%] mx-auto">
+								More Than Chat.
+							</h6>
+							<h6 className="text-center text-white text-[20px] md:text-[24px] font-[400] w-[100%] lg:w-[68%] xl:w-[55%] mx-auto">
+								An AI Agent Trained on Your Website.
+							</h6>
+						</FadeInUp> */}
 						<FadeInUp delay={0.5}>
-							<p className="pt-6 text-center text-white text-base md:text-[18px] font-[400] w-[100%] lg:w-[68%] xl:w-[45%] mx-auto">
-								AI Agent instantly learns from your website and uses that knowledge to answer visitor questions —
-								automatically.
+							<p className="pt-6 text-center text-white text-base md:text-[16px] font-[400] w-[100%] lg:w-[68%] xl:w-[45%] mx-auto">
+								Train an AI agent on your website in minutes. Witzo learns from your website pages and documents to
+								answer visitor questions automatically.
+							</p>
+							<p className="text-center text-white text-base md:text-[16px] font-[400] w-[100%] lg:w-[68%] xl:w-[55%] mx-auto">
+								Deploy intelligent automation without complex setup.
 							</p>
 						</FadeInUp>
 						<FadeInUp delay={0.7}>
 							<div className="buttons-section flex flex-wrap items-center justify-center gap-6 md:gap-7 mt-10 md:mt-10">
 								<Button variant="premium" size="premium" className="font-medium text-base py-2 px-8">
-									Train your Agent
+									Start Free
 								</Button>
 								<Button variant="link" className="text-white/60 font-normal">
 									<span className="pr-2">

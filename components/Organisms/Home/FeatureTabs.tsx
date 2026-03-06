@@ -32,51 +32,31 @@ interface TabData {
 
 const TABS: TabData[] = [
 	{
-		id: "product-recomendations",
-		title: "Product Recomendations",
-		descriptionTitle: "Product Recomendations",
-		descriptionContent:
-			"Match customers with the right products at the right time. Personalized suggestions lift conversions and build trust.",
-		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
-	},
-	{
-		id: "lead-generations",
-		title: "Lead Generations",
-		descriptionTitle: "Lead Generations",
-		descriptionContent:
-			"Capture high-quality leads effortlessly. Our AI handles the initial outreach and qualification so your team can focus on closing.",
-		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
-	},
-	{
-		id: "cross-sell-upsell",
-		title: "Cross- Sell & Upsell",
-		descriptionTitle: "Cross- Sell & Upsell",
-		descriptionContent:
-			"Boost average order value with intelligent cross-selling and upselling. Suggest complementary products that customers actually want.",
-		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
-	},
-	{
-		id: "personalized-discounts",
-		title: "Personalized Discounts",
-		descriptionTitle: "Personalized Discounts",
-		descriptionContent:
-			"Offer the right discount at the critical moment. Use AI to detect intent and prevent cart abandonment with perfectly timed offers.",
-		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
-	},
-	{
-		id: "faq-automation",
+		id: "FAQ-Automation",
 		title: "FAQ Automation",
 		descriptionTitle: "FAQ Automation",
-		descriptionContent:
-			"Reduce support load with instant answers. Our AI learns from your knowledge base to provide accurate, 24/7 support.",
+		descriptionContent: "Answer common questions instantly using your trained website content.",
 		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
 	},
 	{
-		id: "smart-handoff",
-		title: "Smart HandOff to Human",
-		descriptionTitle: "Smart HandOff to Human",
-		descriptionContent:
-			"Seamlessly transition complex queries to human agents. AI ensures the agent has all the context to provide a perfect resolution.",
+		id: "Lead-capture",
+		title: "Lead Capture",
+		descriptionTitle: "Lead Capture",
+		descriptionContent: "Collect visitor information directly from conversations.",
+		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
+	},
+	{
+		id: "Context-aware-responses",
+		title: "Context-aware responses",
+		descriptionTitle: "Context-aware responses",
+		descriptionContent: "Provide accurate answers based on your website pages and uploaded documents.",
+		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
+	},
+	{
+		id: "Smart-human-handoff",
+		title: "Smart Human Handoff",
+		descriptionTitle: "Smart Human Handoff",
+		descriptionContent: "Transfer complex queries to your team with full conversation context.",
 		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
 	},
 ];
@@ -104,14 +84,13 @@ const FeatureTabs = () => {
 						<div className="flex flex-col md:flex-row justify-between items-center lg:items-end p-6">
 							<div className="w-full md:w-6/12 xl:w-5/12">
 								<FadeInUp delay={0.3}>
-									<h2 className="section-title-h2 text-white">Customer service AI agents that sell, not just solve</h2>
+									<h2 className="section-title-h2 text-white">Customer Service AI Agents That Go Beyond Basic Chat</h2>
 								</FadeInUp>
 							</div>
 							<div className="w-full md:w-6/12 xl:w-6/12">
 								<FadeInUp delay={0.6}>
 									<p className="text-VariantGray">
-										Text AI agents partner with your team to lift the metrics that matter, going well beyond queue
-										relief.
+										Witzo AI agents help your team handle customer interactions efficiently and accurately.
 									</p>
 								</FadeInUp>
 							</div>

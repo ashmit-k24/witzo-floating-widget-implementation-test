@@ -90,15 +90,13 @@ const PricingSection = () => {
 						<div className="max-w-xl">
 							<FadeInUp delay={0.3}>
 								<h2 className="section-title-h2 text-white leading-tight">
-									The best work solution, for the best price
+									The Best Work Solution, For the Best Price
 								</h2>
 							</FadeInUp>
 						</div>
 						<div className="max-w-md">
 							<FadeInUp delay={0.5}>
-								<p className="text-VariantGray">
-									Transparent pricing for every investor. Scale as you grow with no hidden fees or surprise charges.
-								</p>
+								<p className="text-VariantGray">Transparent pricing for businesses of every size.</p>
 							</FadeInUp>
 						</div>
 					</div>
@@ -152,11 +150,14 @@ const PricingSection = () => {
 			<section className="border-t border-[#202026]">
 				<div className="container">
 					<div className="p-8 px-6 lg:px-10 border-l border-b border-r border-[#202026] bg-gradient-to-r from-transparent via-gray-900/50 to-transparent flex flex-col lg:flex-row justify-between items-center gap-8">
-						<div className="flex flex-col lg:flex-row items-center gap-4 relative">
+						<div className="flex flex-col lg:flex-row items-center justify-self-auto gap-4 relative">
 							<FadeInUp delay={0.3}>
 								<h3 className="section-title-h2 text-white !font-normal">
-									You don&apos;t just get <br /> a platform. You get a crew.
+									You Don&apos;t Just Get <br /> a Platform. You Get a Crew.
 								</h3>
+								<p className="text-VariantGray mt-2 w-[60%]">
+									Get guidance, onboarding support, and ongoing improvements as you scale your AI chatbot deployment.
+								</p>
 							</FadeInUp>
 
 							<FadeInUp delay={0.5}>
