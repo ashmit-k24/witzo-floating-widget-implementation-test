@@ -46,7 +46,7 @@ const DashboardImage3 = () => {
 					className="float-rotate object-cover z-10 opacity-80"
 				/>
 				<div className=" flex flex-col items-center justify-center py-8 top-[20%] xl:top-[50%] xl:-translate-y-[55%] relative">
-					<h6 className="text-[24px] font-bold text-white">Set Up Witzo on Your Platform</h6>
+					<h6 className="text-[24px] font-medium text-white">Set Up Witzo on Your Platform</h6>
 					<StepLogoMarquee />
 				</div>
 			</section>
