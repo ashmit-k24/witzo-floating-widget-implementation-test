@@ -120,7 +120,7 @@ export default function DashboardImage1({ scrapeStatus }: DashboardImage1Props) 
 												/>
 											</svg>
 										) : isActive ? (
-											<LoaderCircle className="di1-pulse h-6 w-6 animate-spin text-[#F6E27A]" />
+											<LoaderCircle className="h-6 w-6 animate-spin text-[#F6E27A]" />
 										) : (
 											<Circle className="h-6 w-6 text-white/40" />
 										)}
