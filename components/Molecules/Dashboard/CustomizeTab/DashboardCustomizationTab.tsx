@@ -4,11 +4,9 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { IMAGE_URLS } from "@/constants/images.constants";
 import { SUPPORTED_CHAT_LANGUAGES } from "@/constants/languages.constants";
 import { useCreateWidget, useUpdateWidget, useWidget, type WidgetConfig } from "@/providers/widget";
-import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
-import Image from "next/image";
+import { ArrowLeft, Loader2, Settings, Palette, Eye, Layout, Sliders, Save, Languages } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import WidgetIconUploader from "./WidgetIconUploader";
@@ -593,108 +591,122 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	}
 
 	return (
-		<div className="w-full space-y-6 ">
-			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+		<div className="w-full">
+			<div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
 				{/* Configuration Panel */}
 				<div className="space-y-6">
 					<Accordion type="multiple" defaultValue={["basic", "appearance"]} className="space-y-4">
 						{/* ---------------- Basic Settings ---------------- */}
-						<AccordionItem value="basic" className="border border-gray-medium rounded-xl text-white">
-							<AccordionTrigger className="hover:no-underline !shadow-none">
+						<AccordionItem
+							value="basic"
+							className="border border-gray-200 dark:border-[#2A2A2A] bg-[#F3F4F8] dark:bg-[#121212] rounded-xl overflow-hidden !shadow-[0px] !p-0"
+						>
+							<AccordionTrigger className="hover:no-underline px-5 pb-4 pt-2 !shadow-none dark:[&_svg_path]:!stroke-white">
 								<div className="flex items-center gap-3">
-									<Image src={IMAGE_URLS.BASIC_SETTINGS} alt="Basic Settings" width={20} height={20} />
-									<span className="text-lg font-normal text-white">Basic Settings</span>
+									<div className="p-2 rounded-lg bg-[#8280FF]/10">
+										<Settings className="w-5 h-5 text-[#8280FF]" strokeWidth={1.5} />
+									</div>
+									<span className="text-lg font-medium dark:text-white text-[#202224]">Basic Settings</span>
 								</div>
 							</AccordionTrigger>
 
-							<AccordionContent className="px-6 pb-6">
-								<div className="space-y-4">
-									<div>
-										<Label htmlFor="widgetName" variant="auth" className="text-black/70">
-											Widget Name
-										</Label>
-										<Input
-											id="widgetName"
-											value={widgetName}
-											onChange={(e) => setWidgetName(e.target.value)}
-											className="mt-1 border border-black/30 h-10"
-										/>
+							<AccordionContent className="px-5 pb-6">
+								<div className="space-y-5 pt-2">
+									<div className="grid grid-cols-1 gap-4">
+										<div className="space-y-2">
+											<Label htmlFor="widgetName" className="dark:text-white/70 text-[#202224]/70 font-medium">
+												Widget Name
+											</Label>
+											<Input
+												id="widgetName"
+												value={widgetName}
+												onChange={(e) => setWidgetName(e.target.value)}
+												className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+												placeholder="Enter widget name"
+											/>
+										</div>
+
+										<div className="space-y-2">
+											<Label htmlFor="headerTitle" className="dark:text-white/70 text-[#202224]/70 font-medium">
+												Header Title
+											</Label>
+											<Input
+												id="headerTitle"
+												value={config.headerTitle}
+												onChange={(e) => handleConfigChange("headerTitle", e.target.value)}
+												className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+											/>
+										</div>
+
+										<div className="space-y-2">
+											<Label htmlFor="welcomeMessage" className="dark:text-white/70 text-[#202224]/70 font-medium">
+												First Chat Message
+											</Label>
+											<Input
+												id="welcomeMessage"
+												value={config.welcomeMessage}
+												onChange={(e) => handleConfigChange("welcomeMessage", e.target.value)}
+												className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+											/>
+										</div>
+
+										<div className="space-y-2">
+											<Label htmlFor="placeholderText" className="dark:text-white/70 text-[#202224]/70 font-medium">
+												Placeholder Text
+											</Label>
+											<Input
+												id="placeholderText"
+												value={config.placeholderText}
+												onChange={(e) => handleConfigChange("placeholderText", e.target.value)}
+												className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+											/>
+										</div>
 									</div>
 
-									<div>
-										<Label htmlFor="headerTitle" variant="auth" className="text-black/70">
-											Header Title
-										</Label>
-										<Input
-											id="headerTitle"
-											value={config.headerTitle}
-											onChange={(e) => handleConfigChange("headerTitle", e.target.value)}
-											className="mt-1"
-										/>
+									<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+										<div className="space-y-2">
+											<Label htmlFor="defaultLanguage" className="dark:text-white/70 text-[#202224]/70 font-medium">
+												Default Language
+											</Label>
+											<div className="relative">
+												<Languages className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+												<select
+													id="defaultLanguage"
+													value={config.defaultLanguage || "en"}
+													onChange={(e) => handleConfigChange("defaultLanguage", e.target.value)}
+													className="pl-9 h-11 border border-gray-200 dark:border-[#2A2A2A] w-full rounded-md bg-white dark:bg-[#0A0A0A] text-sm focus:outline-none dark:text-white appearance-none"
+												>
+													{SUPPORTED_CHAT_LANGUAGES.map((language) => (
+														<option key={language.code} value={language.code}>
+															{language.label}
+														</option>
+													))}
+												</select>
+											</div>
+										</div>
+
+										<div className="space-y-2">
+											<Label htmlFor="floatingType" className="dark:text-white/70 text-[#202224]/70 font-medium">
+												Button Style
+											</Label>
+											<div className="relative">
+												<Layout className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+												<select
+													id="floatingType"
+													value={normalizeFloatingType(config.floatingType)}
+													onChange={(e) => handleConfigChange("floatingType", e.target.value)}
+													className="pl-9 h-11 border border-gray-200 dark:border-[#2A2A2A] w-full rounded-md bg-white dark:bg-[#0A0A0A] text-sm focus:outline-none dark:text-white appearance-none"
+												>
+													<option value="small">Small (Icon only)</option>
+													<option value="compact">Compact (Icon + Label)</option>
+												</select>
+											</div>
+										</div>
 									</div>
 
-									<div>
-										<Label htmlFor="welcomeMessage" variant="auth" className="text-black/70">
-											First Chat Message
-										</Label>
-										<Input
-											id="welcomeMessage"
-											value={config.welcomeMessage}
-											onChange={(e) => handleConfigChange("welcomeMessage", e.target.value)}
-											className="mt-1"
-										/>
-									</div>
-
-									<div>
-										<Label htmlFor="placeholderText" variant="auth" className="text-black/70">
-											Placeholder Text
-										</Label>
-										<Input
-											id="placeholderText"
-											value={config.placeholderText}
-											onChange={(e) => handleConfigChange("placeholderText", e.target.value)}
-											className="mt-1"
-										/>
-									</div>
-
-									<div>
-										<Label htmlFor="defaultLanguage" variant="auth" className="text-black/70">
-											Default Language
-										</Label>
-										<select
-											id="defaultLanguage"
-											value={config.defaultLanguage || "en"}
-											onChange={(e) => handleConfigChange("defaultLanguage", e.target.value)}
-											className="mt-1 border border-black/30 h-10 w-full rounded-md px-3 bg-white text-sm focus:outline-none"
-										>
-											{SUPPORTED_CHAT_LANGUAGES.map((language) => (
-												<option key={language.code} value={language.code}>
-													{language.label}
-												</option>
-											))}
-										</select>
-									</div>
-
-									<div>
-										<Label htmlFor="floatingType" variant="auth" className="text-black/70">
-											Floating Button Style
-										</Label>
-										<select
-											id="floatingType"
-											value={normalizeFloatingType(config.floatingType)}
-											onChange={(e) => handleConfigChange("floatingType", e.target.value)}
-											className="mt-1 border border-black/30 h-10 w-full rounded-md px-3 bg-white text-sm focus:outline-none"
-										>
-											<option value="small">Small (icon only)</option>
-											<option value="compact">Compact (icon + label)</option>
-										</select>
-									</div>
-
-									<div>
-										<Label variant="auth" className="text-black/70">
-											Widget Icon
-										</Label>
-										<div className="mt-1">
+									<div className="space-y-2 pt-2">
+										<Label className="dark:text-white/70 text-[#202224]/70 font-medium">Widget Icon</Label>
+										<div className="bg-white dark:bg-[#0A0A0A] border border-gray-200 dark:border-[#2A2A2A] rounded-lg p-4">
 											<WidgetIconUploader
 												value={config.logoIcon || config.bubbleIcon || ""}
 												onChange={handleSharedIconChange}
@@ -703,239 +715,288 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 										</div>
 									</div>
 
-									<div>
-										<Label htmlFor="introTitle" variant="auth" className="text-black/70">
-											Intro Title
-										</Label>
-										<Input
-											id="introTitle"
-											value={config.introTitle || ""}
-											onChange={(e) => handleConfigChange("introTitle", e.target.value)}
-											className="mt-1 border border-black/30 h-10"
-											placeholder="Witzo AI"
-										/>
-									</div>
+									<div className="border-t border-gray-200 dark:border-[#2A2A2A] pt-4 mt-6">
+										<h4 className="text-sm font-semibold dark:text-white/90 mb-4 flex items-center gap-2">
+											<Sliders className="w-4 h-4 text-[#8280FF]" /> Intro Screen Settings
+										</h4>
 
-									<div>
-										<Label htmlFor="introMessage" variant="auth" className="text-black/70">
-											Intro Message
-										</Label>
-										<Input
-											id="introMessage"
-											value={config.introMessage || ""}
-											onChange={(e) => handleConfigChange("introMessage", e.target.value)}
-											className="mt-1 border border-black/30 h-10"
-											placeholder="We're ready to help. Ask anything..."
-										/>
-									</div>
+										<div className="grid grid-cols-1 gap-4">
+											<div className="space-y-2">
+												<Label htmlFor="introTitle" className="dark:text-white/70 text-[#202224]/70 font-medium">
+													Intro Title
+												</Label>
+												<Input
+													id="introTitle"
+													value={config.introTitle || ""}
+													onChange={(e) => handleConfigChange("introTitle", e.target.value)}
+													className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+													placeholder="Witzo AI"
+												/>
+											</div>
 
-									<div>
-										<Label htmlFor="introHelpOptionOneText" variant="auth" className="text-black/70">
-											Quick Option 1 Text
-										</Label>
-										<Input
-											id="introHelpOptionOneText"
-											value={config.introHelpOptionOneText || ""}
-											onChange={(e) => handleConfigChange("introHelpOptionOneText", e.target.value)}
-											className="mt-1 border border-black/30 h-10"
-											placeholder="How Witzo works"
-										/>
-									</div>
+											<div className="space-y-2">
+												<Label htmlFor="introMessage" className="dark:text-white/70 text-[#202224]/70 font-medium">
+													Intro Message
+												</Label>
+												<Input
+													id="introMessage"
+													value={config.introMessage || ""}
+													onChange={(e) => handleConfigChange("introMessage", e.target.value)}
+													className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+													placeholder="We're ready to help..."
+												/>
+											</div>
+										</div>
 
-									<div>
-										<Label htmlFor="introHelpOptionOneUrl" variant="auth" className="text-black/70">
-											Quick Option 1 Link
-										</Label>
-										<Input
-											id="introHelpOptionOneUrl"
-											type="url"
-											value={config.introHelpOptionOneUrl || ""}
-											onChange={(e) => handleUrlConfigChange("introHelpOptionOneUrl", e.target.value)}
-											className="mt-1 border border-black/30 h-10"
-											placeholder="https://example.com/how-it-works"
-										/>
-									</div>
+										<div className="grid grid-cols-2 gap-4 mt-4">
+											<div className="space-y-2">
+												<Label
+													htmlFor="introPrimaryButtonText"
+													className="dark:text-white/70 text-[#202224]/70 font-medium"
+												>
+													Start Button
+												</Label>
+												<Input
+													id="introPrimaryButtonText"
+													value={config.introPrimaryButtonText || ""}
+													onChange={(e) => handleConfigChange("introPrimaryButtonText", e.target.value)}
+													className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+													placeholder="Let's Chat!"
+												/>
+											</div>
+											<div className="space-y-2">
+												<Label
+													htmlFor="introSecondaryButtonText"
+													className="dark:text-white/70 text-[#202224]/70 font-medium"
+												>
+													Browse Button
+												</Label>
+												<Input
+													id="introSecondaryButtonText"
+													value={config.introSecondaryButtonText || ""}
+													onChange={(e) => handleConfigChange("introSecondaryButtonText", e.target.value)}
+													className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+													placeholder="Just browsing"
+												/>
+											</div>
+										</div>
 
-									<div>
-										<Label htmlFor="introHelpOptionTwoText" variant="auth" className="text-black/70">
-											Quick Option 2 Text
-										</Label>
-										<Input
-											id="introHelpOptionTwoText"
-											value={config.introHelpOptionTwoText || ""}
-											onChange={(e) => handleConfigChange("introHelpOptionTwoText", e.target.value)}
-											className="mt-1 border border-black/30 h-10"
-											placeholder="Explore AI features"
-										/>
-									</div>
+										<div className="grid grid-cols-1 gap-4 mt-6 border-t border-gray-200 dark:border-[#2A2A2A] pt-4">
+											<h5 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-white/30">
+												Quick Options (Help Links)
+											</h5>
 
-									<div>
-										<Label htmlFor="introHelpOptionTwoUrl" variant="auth" className="text-black/70">
-											Quick Option 2 Link
-										</Label>
-										<Input
-											id="introHelpOptionTwoUrl"
-											type="url"
-											value={config.introHelpOptionTwoUrl || ""}
-											onChange={(e) => handleUrlConfigChange("introHelpOptionTwoUrl", e.target.value)}
-											className="mt-1 border border-black/30 h-10"
-											placeholder="https://example.com/features"
-										/>
-									</div>
+											<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+												<div className="space-y-2">
+													<Label
+														htmlFor="introHelpOptionOneText"
+														className="dark:text-white/70 text-[#202224]/70 font-medium"
+													>
+														Option 1 Text
+													</Label>
+													<Input
+														id="introHelpOptionOneText"
+														value={config.introHelpOptionOneText || ""}
+														onChange={(e) => handleConfigChange("introHelpOptionOneText", e.target.value)}
+														className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+														placeholder="How Witzo works"
+													/>
+												</div>
+												<div className="space-y-2">
+													<Label
+														htmlFor="introHelpOptionOneUrl"
+														className="dark:text-white/70 text-[#202224]/70 font-medium"
+													>
+														Option 1 Link
+													</Label>
+													<Input
+														id="introHelpOptionOneUrl"
+														type="url"
+														value={config.introHelpOptionOneUrl || ""}
+														onChange={(e) => handleUrlConfigChange("introHelpOptionOneUrl", e.target.value)}
+														className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+														placeholder="https://..."
+													/>
+												</div>
+											</div>
 
-									<div>
-										<Label htmlFor="introPrimaryButtonText" variant="auth" className="text-black/70">
-											Let&apos;s Chat Button Text
-										</Label>
-										<Input
-											id="introPrimaryButtonText"
-											value={config.introPrimaryButtonText || ""}
-											onChange={(e) => handleConfigChange("introPrimaryButtonText", e.target.value)}
-											className="mt-1 border border-black/30 h-10"
-											placeholder="Let's Chat!"
-										/>
-									</div>
+											<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+												<div className="space-y-2">
+													<Label
+														htmlFor="introHelpOptionTwoText"
+														className="dark:text-white/70 text-[#202224]/70 font-medium"
+													>
+														Option 2 Text
+													</Label>
+													<Input
+														id="introHelpOptionTwoText"
+														value={config.introHelpOptionTwoText || ""}
+														onChange={(e) => handleConfigChange("introHelpOptionTwoText", e.target.value)}
+														className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+														placeholder="Explore AI features"
+													/>
+												</div>
+												<div className="space-y-2">
+													<Label
+														htmlFor="introHelpOptionTwoUrl"
+														className="dark:text-white/70 text-[#202224]/70 font-medium"
+													>
+														Option 2 Link
+													</Label>
+													<Input
+														id="introHelpOptionTwoUrl"
+														type="url"
+														value={config.introHelpOptionTwoUrl || ""}
+														onChange={(e) => handleUrlConfigChange("introHelpOptionTwoUrl", e.target.value)}
+														className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+														placeholder="https://..."
+													/>
+												</div>
+											</div>
+										</div>
 
-									<div>
-										<Label htmlFor="introSecondaryButtonText" variant="auth" className="text-black/70">
-											Just Browsing Button Text
-										</Label>
-										<Input
-											id="introSecondaryButtonText"
-											value={config.introSecondaryButtonText || ""}
-											onChange={(e) => handleConfigChange("introSecondaryButtonText", e.target.value)}
-											className="mt-1 border border-black/30 h-10"
-											placeholder="Just browsing"
-										/>
-									</div>
-
-									<div className="flex items-center justify-between pt-1">
-										<Label htmlFor="autoOpen" variant="auth" className="text-black/70">
-											Auto-open widget on load
-										</Label>
-										<button
-											id="autoOpen"
-											role="switch"
-											aria-checked={config.autoOpen ? "true" : "false"}
-											onClick={() => handleConfigChange("autoOpen", !config.autoOpen)}
-											className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${config.autoOpen ? "bg-blue-600" : "bg-gray-300"}`}
-										>
-											<span
-												className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${config.autoOpen ? "translate-x-6" : "translate-x-1"}`}
-											/>
-										</button>
+										<div className="flex items-center justify-between bg-white dark:bg-[#0A0A0A] border border-gray-200 dark:border-[#2A2A2A] rounded-lg p-4 mt-6">
+											<div className="space-y-0.5">
+												<Label htmlFor="autoOpen" className="dark:text-white text-[#202224] font-medium">
+													Auto-open Widget
+												</Label>
+												<p className="text-xs text-gray-500 dark:text-white/40">
+													Toggle if the widget should open automatically
+												</p>
+											</div>
+											<button
+												id="autoOpen"
+												role="switch"
+												aria-checked={config.autoOpen ? "true" : "false"}
+												onClick={() => handleConfigChange("autoOpen", !config.autoOpen)}
+												className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all focus:outline-none ${config.autoOpen ? "bg-[#8280FF]" : "bg-gray-300 dark:bg-[#2A2A2A]"}`}
+											>
+												<span
+													className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-md transition-transform duration-200 ${config.autoOpen ? "translate-x-6" : "translate-x-1"}`}
+												/>
+											</button>
+										</div>
 									</div>
 								</div>
 							</AccordionContent>
 						</AccordionItem>
 
 						{/* ---------------- Appearance ---------------- */}
-						<AccordionItem value="appearance" className="border border-gray-medium rounded-xl text-white">
-							<AccordionTrigger className="hover:no-underline">
+						<AccordionItem
+							value="appearance"
+							className="border border-gray-200 dark:border-[#2A2A2A] bg-[#F3F4F8] dark:bg-[#121212] rounded-xl overflow-hidden !shadow-[0px] !p-0"
+						>
+							<AccordionTrigger className="hover:no-underline  px-5 pb-4 pt-2 !shadow-none dark:[&_svg_path]:!stroke-white">
 								<div className="flex items-center gap-3">
-									<Image src={IMAGE_URLS.APPEARANCE} alt="Appearance" width={20} height={20} />
-									<span className="text-lg font-normal text-white">Appearance</span>
+									<div className="p-2 rounded-lg bg-[#3F90FF]/10">
+										<Palette className="w-5 h-5 text-[#3F90FF]" strokeWidth={1.5} />
+									</div>
+									<span className="text-lg font-medium dark:text-white text-[#202224]">Appearance</span>
 								</div>
 							</AccordionTrigger>
 
-							<AccordionContent className="px-6 pb-6">
-								<div className="space-y-4">
-									{/* Primary Color */}
-									<div>
-										<Label variant="auth" className="text-black/70">
-											Primary Color
-										</Label>
-										<div className="flex gap-2 mt-1">
-											<Input
-												type="color"
-												value={config.primaryColor}
-												onChange={(e) => handleConfigChange("primaryColor", e.target.value)}
-												className="w-16 h-10 p-1"
-											/>
-											<Input
-												value={config.primaryColor}
-												onChange={(e) => handleConfigChange("primaryColor", e.target.value)}
-											/>
+							<AccordionContent className="px-5 pb-6">
+								<div className="space-y-6 pt-2">
+									<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+										{/* Primary Color */}
+										<div className="space-y-2">
+											<Label className="dark:text-white/70 text-[#202224]/70 font-medium">Primary Color</Label>
+											<div className="flex gap-2">
+												<div
+													className="w-11 h-11 rounded-md border border-gray-200 dark:border-[#2A2A2A] shrink-0 overflow-hidden relative"
+													style={{ backgroundColor: config.primaryColor }}
+												>
+													<input
+														type="color"
+														value={config.primaryColor}
+														onChange={(e) => handleConfigChange("primaryColor", e.target.value)}
+														className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+													/>
+												</div>
+												<Input
+													value={config.primaryColor}
+													onChange={(e) => handleConfigChange("primaryColor", e.target.value)}
+													className="bg-white dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11 font-mono uppercase text-xs"
+												/>
+											</div>
+										</div>
+
+										{/* Header Text Color */}
+										<div className="space-y-2">
+											<Label className="dark:text-white/70 text-[#202224]/70 font-medium">Header Text</Label>
+											<div className="flex gap-2">
+												<div
+													className="w-11 h-11 rounded-md border border-gray-200 dark:border-[#2A2A2A] shrink-0 overflow-hidden relative"
+													style={{ backgroundColor: config.bannerTextColor || "#ffffff" }}
+												>
+													<input
+														type="color"
+														value={config.bannerTextColor || "#ffffff"}
+														onChange={(e) => handleConfigChange("bannerTextColor", e.target.value)}
+														className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+													/>
+												</div>
+												<Input
+													value={config.bannerTextColor || "#ffffff"}
+													onChange={(e) => handleConfigChange("bannerTextColor", e.target.value)}
+													className="bg-white dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11 font-mono uppercase text-xs"
+												/>
+											</div>
 										</div>
 									</div>
 
-									{/* Header Text Color */}
-									<div>
-										<Label variant="auth" className="text-black/70">
-											Header Text Color
-										</Label>
-										<div className="flex gap-2 mt-1">
-											<Input
-												type="color"
-												value={config.bannerTextColor || "#ffffff"}
-												onChange={(e) => handleConfigChange("bannerTextColor", e.target.value)}
-												className="w-16 h-10 p-1"
-											/>
-											<Input
-												value={config.bannerTextColor || "#ffffff"}
-												onChange={(e) => handleConfigChange("bannerTextColor", e.target.value)}
-											/>
+									<div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 border-t border-gray-200 dark:border-[#2A2A2A]">
+										{/* Intro Let's Chat Button Color */}
+										<div className="space-y-2">
+											<Label className="dark:text-white/70 text-[#202224]/70 font-medium">Start Button BG</Label>
+											<div className="flex gap-2">
+												<div
+													className="w-11 h-11 rounded-md border border-gray-200 dark:border-[#2A2A2A] shrink-0 overflow-hidden relative"
+													style={{
+														backgroundColor:
+															config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor || "#121212",
+													}}
+												>
+													<input
+														type="color"
+														value={
+															config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor || "#121212"
+														}
+														onChange={(e) => handleConfigChange("introPrimaryButtonBackgroundColor", e.target.value)}
+														className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+													/>
+												</div>
+												<Input
+													value={
+														config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor || "#121212"
+													}
+													onChange={(e) => handleConfigChange("introPrimaryButtonBackgroundColor", e.target.value)}
+													className="bg-white dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11 font-mono uppercase text-xs"
+												/>
+											</div>
 										</div>
-									</div>
 
-									{/* Intro Let's Chat Button Color */}
-									<div>
-										<Label variant="auth" className="text-black/70">
-											Let&apos;s Chat Button Background Color
-										</Label>
-										<div className="flex gap-2 mt-1">
-											<Input
-												type="color"
-												value={config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor || "#121212"}
-												onChange={(e) => handleConfigChange("introPrimaryButtonBackgroundColor", e.target.value)}
-												className="w-16 h-10 p-1"
-											/>
-											<Input
-												value={config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor || "#121212"}
-												onChange={(e) => handleConfigChange("introPrimaryButtonBackgroundColor", e.target.value)}
-											/>
-										</div>
-									</div>
-
-									{/* Intro Just Browsing Button Color */}
-									<div>
-										<Label variant="auth" className="text-black/70">
-											Just Browsing Button Background Color
-										</Label>
-										<div className="flex gap-2 mt-1">
-											<Input
-												type="color"
-												value={
-													config.introSecondaryButtonBackgroundColor || config.introSecondaryButtonColor || "#f3f4f6"
-												}
-												onChange={(e) => handleConfigChange("introSecondaryButtonBackgroundColor", e.target.value)}
-												className="w-16 h-10 p-1"
-											/>
-											<Input
-												value={
-													config.introSecondaryButtonBackgroundColor || config.introSecondaryButtonColor || "#f3f4f6"
-												}
-												onChange={(e) => handleConfigChange("introSecondaryButtonBackgroundColor", e.target.value)}
-											/>
-										</div>
-									</div>
-
-									{/* Bot Bubble Color */}
-									<div>
-										<Label variant="auth" className="text-black/70">
-											Bot Message Bubble Color
-										</Label>
-										<div className="flex gap-2 mt-1">
-											<Input
-												type="color"
-												value={config.botColor || "#f1f5f9"}
-												onChange={(e) => handleConfigChange("botColor", e.target.value)}
-												className="w-16 h-10 p-1"
-											/>
-											<Input
-												value={config.botColor || "#f1f5f9"}
-												onChange={(e) => handleConfigChange("botColor", e.target.value)}
-											/>
+										{/* Bot Bubble Color */}
+										<div className="space-y-2">
+											<Label className="dark:text-white/70 text-[#202224]/70 font-medium">Bot Bubble Color</Label>
+											<div className="flex gap-2">
+												<div
+													className="w-11 h-11 rounded-md border border-gray-200 dark:border-[#2A2A2A] shrink-0 overflow-hidden relative"
+													style={{ backgroundColor: config.botColor || "#f1f5f9" }}
+												>
+													<input
+														type="color"
+														value={config.botColor || "#f1f5f9"}
+														onChange={(e) => handleConfigChange("botColor", e.target.value)}
+														className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+													/>
+												</div>
+												<Input
+													value={config.botColor || "#f1f5f9"}
+													onChange={(e) => handleConfigChange("botColor", e.target.value)}
+													className="bg-white dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11 font-mono uppercase text-xs"
+												/>
+											</div>
 										</div>
 									</div>
 								</div>
@@ -944,65 +1005,85 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 					</Accordion>
 
 					{/* Navigation Buttons */}
-					{mode === "wizard" ? (
-						<div className="flex justify-between sticky bottom-0 py-4 mt-4 border-t ">
+					<div className="pt-6 border-t border-gray-200 dark:border-[#2A2A2A] flex items-center justify-between">
+						{mode === "wizard" ? (
+							<>
+								<Button
+									onClick={onBack}
+									variant="outline"
+									size="lg"
+									className="px-8 border-gray-300 dark:border-[#2A2A2A] dark:text-white"
+								>
+									<ArrowLeft className="mr-2 h-4 w-4" />
+									Back
+								</Button>
+								<Button
+									onClick={handleSaveAndNext}
+									disabled={isPending}
+									size="lg"
+									className="bg-[#8280FF] hover:bg-[#706fee] text-white px-10 rounded-md font-bold transition-all active:scale-[0.98]"
+								>
+									{isPending ? (
+										<>
+											<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+											Saving...
+										</>
+									) : (
+										<>
+											{hasWidget ? "Save & Continue" : "Create & Continue"}
+											<ArrowLeft className="ml-2 h-4 w-4 rotate-180" />
+										</>
+									)}
+								</Button>
+							</>
+						) : (
 							<Button
-								onClick={onBack}
-								size="lg"
-								className="px-8 bg-white border border-gray-300 text-gray-800 hover:bg-gray-100"
-							>
-								<ArrowLeft className="mr-2 h-5 w-5" />
-								Back
-							</Button>
-							<Button
-								onClick={handleSaveAndNext}
+								onClick={handleSave}
 								disabled={isPending}
-								size="lg"
-								className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8"
+								className="w-full bg-[#8280FF] hover:bg-[#706fee] text-white h-12 font-bold rounded-md transition-all active:scale-[0.98]"
 							>
 								{isPending ? (
 									<>
-										<Loader2 className="mr-2 h-5 w-5 animate-spin" />
-										Saving...
+										<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+										Saving Changes...
 									</>
 								) : (
 									<>
-										{hasWidget ? "Save & Continue" : "Create & Continue"}
-										<CheckCircle2 className="ml-2 h-5 w-5" />
+										<Save className="mr-2 h-4 w-4" />
+										{hasWidget ? "Update Configuration" : "Create Widget"}
 									</>
 								)}
 							</Button>
-						</div>
-					) : (
-						<div className="flex justify-end pt-4 border-t">
-							<Button onClick={handleSave} disabled={isPending} className="min-w-[200px] ">
-								{isPending ? (
-									<>
-										<Loader2 className="mr-2 h-5 w-5 animate-spin" />
-										Saving...
-									</>
-								) : (
-									<>{hasWidget ? "Update Configuration" : "Create Widget"}</>
-								)}
-							</Button>
-						</div>
-					)}
+						)}
+					</div>
 				</div>
 
-				{/* Live Preview — embedded widget (no iframe feel) */}
-				<div
-					className="absolute top-0 w-[47%] right-0 self-start border border-[#E5E7EB] overflow-hidden bg-[#F6F7FB]"
-					style={{ height: "640px" }}
-				>
-					<div ref={previewHostRef} className="w-full h-full relative" />
-					{isPreviewBooting && (
-						<div className="absolute inset-0 flex items-center justify-center bg-white/70 backdrop-blur-sm">
-							<div className="flex items-center gap-2 text-gray-700">
-								<Loader2 className="h-5 w-5 animate-spin text-blue-600" />
-								<span>Loading live preview...</span>
-							</div>
+				{/* Live Preview Panel */}
+				<div className="lg:sticky lg:top-1 h-[750px] border border-gray-200 dark:border-[#2A2A2A] rounded-2xl overflow-hidden bg-[#F6F7FB] dark:bg-[#050505] shadow-xl transition-all duration-300 group">
+					<div className="p-4 w-full bg-white dark:bg-[#121212] border-b border-gray-100 dark:border-[#2A2A2A] flex items-center justify-between">
+						<div className="flex w-1/2 justify-start gap-1.5">
+							<div className="w-2.5 h-2.5 rounded-full bg-[#FF5F57]" />
+							<div className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]" />
+							<div className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
 						</div>
-					)}
+						<div className="flex w-1/2 justify-end gap-2">
+							<Eye className="w-4 h-4 text-[#8280FF]" />
+							<span className="text-sm font-semibold dark:text-white">Live Preview</span>
+						</div>
+					</div>
+
+					<div className="w-full h-[calc(100%-57px)] relative p-2">
+						<div ref={previewHostRef} className="w-full h-full relative rounded-xl overflow-hidden" />
+
+						{isPreviewBooting && (
+							<div className="absolute inset-0 flex items-center justify-center bg-white/70 dark:bg-black/70 backdrop-blur-sm z-10">
+								<div className="flex flex-col items-center gap-3 text-gray-700 dark:text-white/70">
+									<Loader2 className="h-8 w-8 animate-spin text-[#8280FF]" />
+									<span className="text-sm font-medium">Initializing Preview...</span>
+								</div>
+							</div>
+						)}
+					</div>
 				</div>
 			</div>
 		</div>

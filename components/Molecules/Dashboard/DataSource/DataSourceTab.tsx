@@ -453,7 +453,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 											value={mode === "wizard" && wizardLockedUrl ? wizardLockedUrl : url}
 											onChange={(e) => setUrl(e.target.value)}
 											disabled={isPending || isUrlLocked}
-											className="h-12 bg-white dark:bg-[#121212] shadow-[0px] !pl-6 rounded-[10px] !ml-0 border dark:border-[#484848] dark:text-white focus:shadow-[0px]"
+											className="h-12 bg-white dark:bg-[#121212] shadow-[0px] !pl-6 rounded-[10px] !ml-0 border dark:border-[#484848] text-[#222222] dark:text-white focus:shadow-[0px]"
 										/>
 									</div>
 								</div>
@@ -463,7 +463,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 								<Button
 									type="submit"
 									disabled={isPending || isUrlLocked}
-									className={`h-12 ${isUrlLocked ? "bg-green-600 hover:bg-green-600" : ""}`}
+									className={`h-12 ${isUrlLocked ? "bg-green-600 hover:bg-green-600" : "border border-[#222222] dark:bg-black text-white hover:bg-[#222222] hover:text-white"}`}
 								>
 									{isScraping ? (
 										<>
@@ -494,7 +494,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 						)}
 
 						{/* Document Upload Section */}
-						<div className="mt-3">
+						<div className="mt-5">
 							<label htmlFor="upload-documents" className="text-[16px] font-medium leading-6 mb-2 inline-block">
 								Upload Documents
 							</label>
@@ -518,7 +518,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 							/>
 
 							<div className="flex items-center justify-between pt-5">
-								<p className="text-sm text-gray-600">
+								<p className="text-sm dark:text-white">
 									{selectedFiles.length > 0 ? `${selectedFiles.length} file(s) selected` : "No files selected"}
 								</p>
 								<Button
@@ -553,85 +553,6 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 									</div>
 								</div>
 							)}
-
-							{/* Document Upload Section */}
-							<div className="mt-3">
-								<label htmlFor="upload-documents" className="text-[16px] font-medium leading-6 mb-2 inline-block">
-									Upload Documents
-								</label>
-								<UploadDropzone2
-									label="Upload Documents"
-									helperText="Drag and drop your files here or upload files."
-									disabled={isPending}
-									multiple
-									accept={DOCUMENT_UPLOAD_ACCEPT}
-									onFilesSelected={handleFilesSelected}
-								/>
-
-								<input
-									ref={fileInputRef}
-									type="file"
-									multiple
-									accept={DOCUMENT_UPLOAD_ACCEPT}
-									onChange={handleFileSelect}
-									className="hidden"
-									disabled={isPending}
-								/>
-
-								<div className="flex items-center justify-between pt-5">
-									<p className="text-sm text-gray-600">
-										{selectedFiles.length > 0 ? `${selectedFiles.length} file(s) selected` : "No files selected"}
-									</p>
-									<Button
-										onClick={handleUploadDocuments}
-										disabled={isPending || selectedFiles.length === 0}
-										className="h-12"
-									>
-										{isUploading ? (
-											<>
-												<Loader2 className="mr-2 h-5 w-5 animate-spin" />
-												Training...
-											</>
-										) : (
-											<>
-												<Upload className="mr-2 h-5 w-5" />
-												Train Documents
-											</>
-										)}
-									</Button>
-								</div>
-
-								{selectedFiles.length > 0 && (
-									<div className="bg-[#F3F4F8] dark:bg-[#121212] rounded-lg p-4 mt-4">
-										<p className="text-sm font-medium text-[#202224] dark:text-white mb-3">
-											Selected Files ({selectedFiles.length}):
-										</p>
-										<div className="space-y-2 max-h-60 overflow-y-auto">
-											{selectedFiles.map((file, index) => (
-												<div
-													key={index}
-													className="flex items-center justify-between bg-[#F3F4F8] dark:bg-[#121212] p-3 rounded-lg border border-[#202224]"
-												>
-													<div className="flex items-center gap-3 flex-1 min-w-0">
-														<FileText className="h-4 w-4 text-pink-400 flex-shrink-0" />
-														<span className="text-sm text-pink-400 truncate">{file.name}</span>
-														<span className="text-xs text-pink-400 flex-shrink-0">
-															({(file.size / 1024).toFixed(1)} KB)
-														</span>
-													</div>
-													<button
-														onClick={() => handleRemoveFile(index)}
-														className="ml-2 p-1 hover:bg-gray-100 rounded transition-colors flex-shrink-0"
-														disabled={isPending}
-													>
-														<X className="h-4 w-4 text-gray-500" />
-													</button>
-												</div>
-											))}
-										</div>
-									</div>
-								)}
-							</div>
 						</div>
 
 						<ScrapedWebsitesSection
@@ -664,6 +585,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 										Delete All
 									</Button>
 								</div>
+
 								<div className="space-y-2">
 									{sortedDocuments.map((doc) => (
 										<div

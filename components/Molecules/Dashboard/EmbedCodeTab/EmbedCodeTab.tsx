@@ -13,7 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { useWidget } from "@/providers/widget";
-import { ArrowLeft, CheckCircle2, Shield } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Copy, Shield } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -204,7 +204,7 @@ ${singleScriptCode}
 	];
 
 	return (
-		<div className="w-full space-y-6">
+		<div className="w-full">
 			{/* Header */}
 			{mode === "wizard" && (
 				<div className="text-center mb-8">
@@ -218,49 +218,48 @@ ${singleScriptCode}
 				</div>
 			)}
 
-			<div className="space-y-6">
+			<div className="space-y-2">
 				{/* Single Script (Recommended) */}
-				<div className="space-y-3 mb-15 mt-10">
+				<div className="space-y-3 mb-10 mt-5 bg-[#F3F4F8] dark:bg-[#121212] p-5 rounded-[5px]">
 					<div className="flex items-center justify-between mb-6">
 						<div>
-							<h3 className="text-lg font-semibold text-gray-900 flex items-center">
+							<h3 className="text-lg text-[#121212] dark:text-white flex items-center">
 								<Shield className="mr-2 h-5 w-5 text-purple-900" />
 								Single Script
 							</h3>
 						</div>
-						<span className="px-4 py-1 border border-green-700 text-green-700 text-xs font-extrabold rounded-full">
+						<span className="px-4 py-1 border bg-[#3DB54A21] border-green-700 text-green-700 text-xs font-extrabold rounded-full">
 							EASIEST
 						</span>
 					</div>
 
-					<div className="flex gap-2">
+					<div className="flex gap-2 justify-start">
 						<div className="flex-1">
 							<Input
 								readOnly
 								value={singleScriptCode}
 								variant="auth"
-								className="font-mono bg-white text-sm h-12 border border-gray-200 shadow-none"
+								className="text-sm dark:text-green-600/80 p-3 rounded-[5px] border border-[#484848] overflow-x-auto whitespace-pre-wrap break-all"
 							/>
 						</div>
-						<Button
+						<div
 							onClick={() => handleCopy(singleScriptCode, "single-script")}
-							className="h-12 px-6 bg-[#111111] hover:bg-[#222222] text-white"
+							className="text-sm flex items-center bg-black text-white px-6 !py-4 border border-[#222222] rounded-[5px] gap-2 cursor-pointer"
 						>
+							<Copy strokeWidth={1} size={20} />
 							{copiedTab === "single-script" ? <>Copied!</> : <>Copy Code</>}
-						</Button>
+						</div>
 					</div>
 				</div>
 
-				<div className="space-y-4">
-					<h2 className="text-2xl font-semibold mb-6">
-						<ShinyText text="Set Up Witzo on Your Platform" shineColor="#111111" color="#111111" />
-					</h2>
+				<div className="space-y-3">
+					<h2 className="text-2xl font-normal mb-6 dark:text-white">Set Up Witzo on Your Platform</h2>
 
-					<div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4  gap-4">
+					<div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-8 gap-3">
 						{platforms.map((platform) => (
 							<Dialog key={platform.id}>
 								<DialogTrigger asChild>
-									<button className="flex flex-col cursor-pointer items-center justify-center gap-4 px-6 py-8 bg-white border border-gray-200 shadow-xs hover:shadow-lg rounded-2xl transition-all group active:scale-95 ">
+									<button className="flex flex-col cursor-pointer items-center justify-center gap-4 px-3 py-4 bg-white dark:bg-[#121212] border dark:border-[#222222] rounded-2xl transition-all group active:scale-95 ">
 										<div className="transform group-hover:scale-110 transition-transform duration-300">
 											<Image
 												src={platform.icon}
@@ -270,10 +269,10 @@ ${singleScriptCode}
 												className="w-[50px] h-[50px] object-contain"
 											/>
 										</div>
-										<span className="font-semibold text-gray-900">{platform.name}</span>
+										<span className="dark:text-white">{platform.name}</span>
 									</button>
 								</DialogTrigger>
-								<DialogContent className="sm:max-w-[600px]">
+								<DialogContent className="sm:max-w-[700px]">
 									<DialogHeader>
 										<div className="flex items-center gap-3 mb-2">
 											<div className="p-2 bg-gray-100 rounded-lg">
@@ -290,13 +289,15 @@ ${singleScriptCode}
 										<DialogDescription>{platform.description}</DialogDescription>
 									</DialogHeader>
 
-									<div className="relative mt-4">
-										<div className="bg-[#111111] rounded-xl p-5 font-mono text-xs overflow-x-auto max-h-[400px] text-gray-300">
-											<pre className="whitespace-pre-wrap break-all leading-relaxed">{platform.code}</pre>
+									<div className="relative">
+										<div className="border bg-[#3DB54A21] border-green-700 rounded-[5px] p-5 font-mono text-sm overflow-x-auto max-h-[400px]">
+											<pre className="whitespace-pre-wrap text-green-500 break-all leading-relaxed">
+												{platform.code}
+											</pre>
 										</div>
 										<Button
 											onClick={() => handleCopy(platform.code, platform.id)}
-											className={`mt-4 w-full ${copiedTab === platform.id ? "bg-green-900 hover:bg-green-700" : "bg-[#111111] hover:bg-[#222222]"} text-white h-11`}
+											className={`mt-4 w-full ${copiedTab === platform.id ? "bg-green-900 hover:bg-green-700" : "bg-[#111111] hover:bg-[#222222] border dark:border-[#222222]"} text-white h-11`}
 										>
 											{copiedTab === platform.id ? "Copied!" : "Copy Installation Code"}
 										</Button>

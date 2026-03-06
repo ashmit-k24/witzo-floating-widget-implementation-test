@@ -41,7 +41,6 @@ const navItems = [
 	{ label: "Leads", href: "/dashboard/leads", icon: <Users size={20} strokeWidth={1} /> },
 	{ label: "Feedback", href: "/dashboard/feedback", icon: <ThumbsUp size={20} strokeWidth={1} /> },
 	{ label: "Subscription", href: "/dashboard/subscription", icon: <CreditCard size={20} strokeWidth={1} /> },
-	{ label: "Feedback", href: "/dashboard/feedback", icon: <Lightbulb size={20} strokeWidth={1} /> },
 	{ label: "Lead Webhook", href: "/dashboard/lead-webhook", icon: <Webhook size={20} strokeWidth={1} /> },
 	{ label: "Customize Widget", href: "/dashboard/customize", icon: <SlidersHorizontal size={20} strokeWidth={1} /> },
 	{ label: "Embed Code", href: "/dashboard/embed", icon: <SquareCode size={20} strokeWidth={1} /> },
@@ -284,7 +283,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 									if (window.innerWidth < 768) onClose();
 								}}
 								className={cn(
-									"relative flex items-center gap-4 border-1 border-transparent hover:border-[#222222] rounded-[5px] px-3 py-3 text-[14px] font-regular transition-colors before:absolute before:left-[-12px] before:top-1/2 before:h-12 before:w-1 before:-translate-y-1/2 before:rounded-r-md before:transition-colors",
+									"relative flex items-center gap-4 border-1 border-transparent hover:border-[#222222] rounded-[5px] px-3 py-[11px] text-[14px] font-regular transition-colors before:absolute before:left-[-12px] before:top-1/2 before:h-12 before:w-1 before:-translate-y-1/2 before:rounded-r-md before:transition-colors",
 									active
 										? "border bg-white dark:bg-transparent border-gray-300 dark:border-[#222222] dark:text-white"
 										: "text-black dark:border hover:border-[#222222] hover:text-[#222222] dark:text-gray-200",
@@ -322,7 +321,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 								<p className="text-md font-semibold text-purple-900 dark:text-white">
 									{remainingLabel} / {limitLabel}
 								</p>
-								<p className="mt-1 text-[12px] text-purple-700 dark:text-purple-200">Reset: {resetTimeLabel}</p>
+								<p className="!mb-0 text-[12px] text-purple-700 dark:text-purple-200">Reset: {resetTimeLabel}</p>
 							</>
 						)}
 					</div>
