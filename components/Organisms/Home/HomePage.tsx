@@ -23,7 +23,7 @@ export default function HomePage() {
 			/>
 			<HowItWorks />
 			<LogoCustomer />
-			{/* <FeatureTabs /> */}
+			<FeatureTabs />
 			<PricingSection />
 			<Faq />
 			<CTASection />

@@ -7,50 +7,57 @@ import FadeInUp from "@/components/Animations/FadeInUp";
 const faqData = [
 	{
 		value: "item-1",
-		question: "What is Witzo",
+		question: "What is Witzo?",
 		answer:
-			"Witzo is an advanced AI-powered platform designed to streamline business operations and enhance customer interactions through intelligent automation.",
+			"Witzo is an AI-powered chatbot platform that learns from your website content and uploaded documents to answer visitor questions automatically. It helps businesses automate customer interactions and capture leads.",
 	},
 	{
 		value: "item-2",
-		question: "Will the AI chatbot agent be customized for buisness",
+		question: "How does Witzo work?",
 		answer:
-			"Yes, our AI agents are fully customizable to align with your specific business needs, tone, and knowledge base.",
+			"You add your website URL, and Witzo crawls your public pages to build a knowledge base. You can customize the widget, copy the embed code, and deploy the AI chatbot on your website.",
 	},
 	{
 		value: "item-3",
-		question: "Is Witzo is secure?",
-		answer:
-			"Absolutely. Security is our top priority. We use enterprise-grade encryption and follow industry best practices to protect your data.",
+		question: "Can I control which pages the AI learns from?",
+		answer: "Yes. After crawling, you can choose which pages to include in training and remove any unwanted URLs.",
 	},
 	{
 		value: "item-4",
-		question: "Does the AI chat agent offer live agent handover ?",
-		answer:
-			"Yes, Witzo supports seamless handover to human agents when complex queries arise, ensuring a smooth customer experience.",
+		question: "Can I upload documents for additional training?",
+		answer: "Yes. You can upload PDF, DOC, DOCX, CSV, XLS, XLSX, and TXT files to expand the AI knowledge base.",
 	},
 	{
 		value: "item-5",
-		question: "Which platforms can Witzo's AI Chat agent work on ?",
+		question: "Is Witzo secure?",
 		answer:
-			"Witzo can be integrated with websites, mobile apps, WhatsApp, Slack, and various other messaging platforms.",
+			"Witzo uses security headers, request validation, and domain controls to protect your data and conversations.",
 	},
 	{
 		value: "item-6",
-		question: "Can i access witzo agent in Mobile",
-		answer: "Yes, Witzo is fully responsive and can be accessed on any mobile device via web or integrated apps.",
+		question: "Which platforms does Witzo support?",
+		answer: "Witzo works on WordPress, Shopify, WooCommerce, Wix, Squarespace, Next.js, and custom HTML websites.",
 	},
 	{
 		value: "item-7",
-		question: "How secure is the AI chat agent ?",
-		answer:
-			"The AI chat agent employs multi-layered security protocols, including secure API endpoints and data anonymization.",
+		question: "Does Witzo support human handoff?",
+		answer: "Yes. The AI chatbot can transfer conversations to your team when human assistance is required.",
 	},
 	{
 		value: "item-8",
-		question: "How can I contact support?",
+		question: "Can I customize the AI chatbot?",
 		answer:
-			"You can reach our support team 24/7 through the dashboard, email, or our live chat feature on our website.",
+			"Yes. You can customize widget colors, assistant name, welcome message, and placement to match your website branding.",
+	},
+	{
+		value: "item-9",
+		question: "Can I retrain the AI later?",
+		answer: "Yes. You can retrain the AI whenever your website content or documents are updated.",
+	},
+	{
+		value: "item-10",
+		question: "Do I need technical knowledge to install Witzo?",
+		answer: "No. Installation requires copying and pasting a script into your website.",
 	},
 ];
 

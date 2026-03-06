@@ -13,16 +13,13 @@ const LogoCustomer: React.FC = () => {
 							<div className="md:w-1/2  border-r border-[#202026]">
 								<div className="p-3 md:p-6">
 									<FadeInUp delay={0.3}>
-										<h2 className="section-title-h2 text-white">Inject our AI Agent into any software</h2>
+										<h2 className="section-title-h2 text-white">Inject Our AI Agent into Any Software</h2>
 									</FadeInUp>
 									<FadeInUp delay={0.5}>
-										<p className="text-VariantGray mt-4">
-											Connect with your customers faster and more effectively by deploying an AI-powered chatbot on your
-											website.
-										</p>
+										<p className="text-VariantGray mt-4">Deploy an AI-powered chatbot on your website in minutes.</p>
 									</FadeInUp>
 								</div>
-								<div className="lg:h-[80px] w-full"></div>
+								<div className="lg:h-[90px] w-full"></div>
 								<div className="p-6 border-t border-[#202026] w-full md:p-6">
 									<FadeInUp delay={0.7}>
 										<a

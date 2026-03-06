@@ -9,13 +9,13 @@ const CTASection = () => {
 			<div className="container">
 				<div className="relative border-x border-[#202026] sec-padding z-10 flex flex-col items-center text-center">
 					<FadeInUp delay={0.3}>
-						<h2 className="section-title-h2 text-white">
-							Best AI software <br /> Development company
+						<h2 className="section-title-h2 text-white w-full lg:w-[60%] mx-auto">
+							Best AI Chatbot Platform for Modern Businesses
 						</h2>
 					</FadeInUp>
 					<FadeInUp delay={0.5}>
-						<p className="text-VariantGray text-base mt-5 px-3">
-							See how Our AI agents automate tasks, and increase your Buisness efficiency.
+						<p className="text-VariantGray text-base mt-5 px-3 w-full lg:w-[60%] mx-auto">
+							Deploy AI automation trained on your own content. Engage visitors. Capture leads. Automate support.
 						</p>
 					</FadeInUp>
 					<FadeInUp delay={0.7}>
