@@ -513,7 +513,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 											role="switch"
 											aria-checked={config.autoOpen ? "true" : "false"}
 											onClick={() => handleConfigChange("autoOpen", !config.autoOpen)}
-											className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${config.autoOpen ? "bg-gradient-to-r from-[#490899] to-[#d32522]" : "bg-gray-medium/50"}`}
+											className={`relative cursor-pointer inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${config.autoOpen ? "bg-gradient-to-r from-[#490899] to-[#d32522]" : "bg-gray-medium/50"}`}
 										>
 											<span
 												className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${config.autoOpen ? "translate-x-6" : "translate-x-1"}`}

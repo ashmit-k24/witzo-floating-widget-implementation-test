@@ -45,7 +45,7 @@ export default function Step3WidgetCode({ onBack, onComplete, mode = "wizard" }:
 			<div className="py-6 space-y-6 flex gap-2">
 				<div className=" border border-gray-medium rounded-[4px] p-4 copy-code font-mono text-sm overflow-hidden">
 					<pre
-						className="text-green-800 px-1 overflow-x-auto"
+						className="text-[#7DFF8B] px-1 overflow-x-auto"
 						style={{
 							scrollbarWidth: "none",
 							msOverflowStyle: "none",
