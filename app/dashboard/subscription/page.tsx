@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
 import PaymentStatusModal from "@/components/Molecules/Payments/PaymentStatusModal";
+import SidebarToggle from "@/components/Organisms/Dashboard/SidebarToggle";
 import { useAuth } from "@/providers/AuthProvider";
 import {
 	cancelUserSubscription,
@@ -13,19 +12,19 @@ import {
 	SubscriptionCheckoutStatusPayload,
 } from "@/providers/subscription";
 import { BillingCycle, BillingPlan, CurrentSubscriptionData } from "@/types/subscription";
-import SidebarToggle from "@/components/Organisms/Dashboard/SidebarToggle";
 import {
-	CreditCard,
-	Calendar,
-	Zap,
-	CheckCircle2,
-	XCircle,
-	Clock,
-	ShieldCheck,
-	RefreshCw,
-	Loader2,
 	ArrowRight,
+	Calendar,
+	CheckCircle2,
+	Clock,
+	CreditCard,
+	Loader2,
+	ShieldCheck,
+	XCircle,
+	Zap,
 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 const formatCurrency = (amount: number): string => `INR ${amount.toLocaleString("en-IN")}`;
 
@@ -54,6 +53,14 @@ type LatestPaymentStatus = {
 	status: SubscriptionCheckoutStatus;
 	message: string;
 	updatedAt: string;
+};
+
+const getPlanFeatures = (features: unknown): string[] => {
+	if (!Array.isArray(features)) {
+		return [];
+	}
+
+	return features.map((feature) => String(feature));
 };
 
 const STATUS_TITLES: Record<SubscriptionCheckoutStatus, string> = {
@@ -447,7 +454,7 @@ export default function SubscriptionDashboardPage() {
 							{orderedPlans.map((plan) => {
 								const price = billingCycle === "monthly" ? plan.monthlyPrice : plan.yearlyPrice;
 								const isCurrent = plan.name === currentPlanName;
-								const features = Array.isArray(plan.features) ? plan.features : [];
+								const features = getPlanFeatures(plan.features);
 
 								return (
 									<div
@@ -477,12 +484,12 @@ export default function SubscriptionDashboardPage() {
 										</div>
 
 										<div className="space-y-4 mb-8">
-											{features.slice(0, 5).map((feature: any, idx: number) => (
+											{features.slice(0, 5).map((feature, idx: number) => (
 												<div key={idx} className="flex items-start gap-3">
 													<div className="mt-1 flex-shrink-0 h-4 w-4 rounded-full bg-emerald-500/10 flex items-center justify-center">
 														<CheckCircle2 className="h-3 w-3 text-emerald-500" />
 													</div>
-													<span className="text-sm dark:text-white/70">{String(feature)}</span>
+													<span className="text-sm dark:text-white/70">{feature}</span>
 												</div>
 											))}
 											{features.length > 5 && (
