@@ -56,6 +56,14 @@ type LatestPaymentStatus = {
 	updatedAt: string;
 };
 
+const getPlanFeatures = (features: unknown): string[] => {
+	if (!Array.isArray(features)) {
+		return [];
+	}
+
+	return features.map((feature) => String(feature));
+};
+
 const STATUS_TITLES: Record<SubscriptionCheckoutStatus, string> = {
 	creating_subscription: "Preparing Checkout",
 	checkout_opening: "Opening Checkout",
@@ -447,7 +455,7 @@ export default function SubscriptionDashboardPage() {
 							{orderedPlans.map((plan) => {
 								const price = billingCycle === "monthly" ? plan.monthlyPrice : plan.yearlyPrice;
 								const isCurrent = plan.name === currentPlanName;
-								const features = Array.isArray(plan.features) ? plan.features : [];
+								const features = getPlanFeatures(plan.features);
 
 								return (
 									<div
@@ -477,12 +485,12 @@ export default function SubscriptionDashboardPage() {
 										</div>
 
 										<div className="space-y-4 mb-8">
-											{features.slice(0, 5).map((feature: any, idx: number) => (
+											{features.slice(0, 5).map((feature, idx: number) => (
 												<div key={idx} className="flex items-start gap-3">
 													<div className="mt-1 flex-shrink-0 h-4 w-4 rounded-full bg-emerald-500/10 flex items-center justify-center">
 														<CheckCircle2 className="h-3 w-3 text-emerald-500" />
 													</div>
-													<span className="text-sm dark:text-white/70">{String(feature)}</span>
+													<span className="text-sm dark:text-white/70">{feature}</span>
 												</div>
 											))}
 											{features.length > 5 && (
