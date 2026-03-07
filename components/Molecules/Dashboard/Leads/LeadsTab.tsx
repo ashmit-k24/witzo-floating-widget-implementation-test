@@ -43,21 +43,25 @@ interface ExpandedRowProps {
 function ExpandedRow({ lead, onStatusChange, onDelete, isUpdating, isDeleting }: ExpandedRowProps) {
 	return (
 		<TableRow>
-			<TableCell colSpan={12} className="px-6 py-4">
+			<TableCell colSpan={12} className="py-4">
 				<div className="overflow-x-auto">
-					<table className="w-full border border-gray-200 rounded-lg text-sm">
-						<tbody className="divide-y divide-gray-200">
+					<table className="w-full border border-[#2A2A2A] rounded-lg text-sm">
+						<tbody className="divide-y">
 							{/* Chat Summary */}
 							<tr>
-								<td className="w-1/4 px-4 py-3 font-semibold text-gray-500 uppercase bg-gray-50">Chat Summary</td>
-								<td className="px-4 py-3 text-gray-700 break-words whitespace-pre-wrap max-w-0">
+								<td className="w-1/4 px-4 py-3 text-[#2A2A2A] dark:text-white uppercase dark:bg-transparent">
+									Chat Summary
+								</td>
+								<td className="px-4 py-3 text-[#2A2A2A] dark:text-white break-words whitespace-pre-wrap max-w-0">
 									{lead.chat_summary || "No summary available yet."}
 								</td>
 							</tr>
 
 							{/* Status */}
 							<tr>
-								<td className="px-4 py-3 font-semibold text-gray-500 uppercase bg-gray-50">Update Status</td>
+								<td className="px-4 py-3 text-[#2A2A2A] dark:text-white uppercase dark:bg-transparent">
+									Update Status
+								</td>
 								<td className="px-4 py-3">
 									<Select value={lead.status} onValueChange={(value) => onStatusChange(value)} disabled={isUpdating}>
 										<SelectTrigger className="w-[180px] text-sm">
@@ -77,13 +81,15 @@ function ExpandedRow({ lead, onStatusChange, onDelete, isUpdating, isDeleting }:
 
 							{/* Message Count */}
 							<tr>
-								<td className="px-4 py-3 font-semibold text-gray-500 uppercase bg-gray-50">Messages in Session</td>
-								<td className="px-4 py-3 text-gray-700">{lead.message_count}</td>
+								<td className="px-4 py-3 text-[#2A2A2A] dark:text-white uppercase dark:bg-transparent">
+									Messages in Session
+								</td>
+								<td className="px-4 py-3 text-[#2A2A2A] dark:text-white">{lead.message_count}</td>
 							</tr>
 
 							{/* Delete */}
 							<tr>
-								<td className="px-4 py-3 font-semibold text-gray-500 uppercase bg-gray-50">Actions</td>
+								<td className="px-4 py-3 text-[#2A2A2A] dark:text-white uppercase dark:bg-transparent">Actions</td>
 								<td className="px-4 py-3">
 									<button
 										onClick={onDelete}
@@ -169,9 +175,9 @@ export default function LeadsTab() {
 					</div>
 				</div>
 
-				<div className="TableComponent bg-white dark:bg-[#0A0A0A] border dark:border-[#2A2A2A]  rounded-[5px] mt-10">
+				<div className="TableComponent bg-white dark:bg-[#0A0A0A] border dark:border-[#2A2A2A]  rounded-[5px] mt-6">
 					<div className="Table_header flex justify-between items-center border-b-0 border-[#F0F0F0] py-3 px-7 bg-[#FAFAFA] dark:bg-[#121212] rounded-tr-[5px] rounded-tl-[5px]">
-						<InputGroup className="!shadow-[0px] bg-white w-96 h-10 border border-[#202224]/20">
+						<InputGroup className="!shadow-[0px] dark:bg-transparent w-96 h-10 border border-[#202224]/20">
 							<InputGroupInput
 								placeholder="Search by name, email, company..."
 								value={search}
@@ -228,7 +234,7 @@ export default function LeadsTab() {
 						<>
 							<div className="TableSection relative px-7 mt-4">
 								<Table>
-									<TableHeader className="bg-white">
+									<TableHeader className="bg-white dark:bg-[#121212]">
 										<TableRow className="hover:bg-transparent">
 											<TableHead className="font-bold">Name</TableHead>
 											<TableHead className="font-bold">Email</TableHead>
@@ -247,7 +253,7 @@ export default function LeadsTab() {
 												<Fragment key={lead.id}>
 													<TableRow
 														onClick={() => toggleExpand(lead.id)}
-														className="text-[#3E3E3E] cursor-pointer transition-colors"
+														className="dark:text-white/70 text-[#3E3E3E] cursor-pointer transition-colors"
 													>
 														<TableCell className="py-4.5">{lead.name || <span>—</span>}</TableCell>
 														<TableCell className="py-4.5">{lead.email || <span>—</span>}</TableCell>
@@ -287,8 +293,8 @@ export default function LeadsTab() {
 
 							{/* Plan limit note */}
 							{meta && (
-								<div className="px-6 py-10 border-t border-gray-100 text-center">
-									<p className="text-xs text-gray-400">
+								<div className="px-6 py-4 border-t border-[#F0F0F0] dark:border-[#2A2A2A] text-center mt-4">
+									<p className="text-xs text-[#2A2A2A] dark:text-white/60 !mb-0">
 										{showUpgradeHint
 											? `Showing ${leads.length} most recent lead${leads.length !== 1 ? "s" : ""} · Upgrade your plan to see more`
 											: `Showing ${leads.length} lead${leads.length !== 1 ? "s" : ""}`}

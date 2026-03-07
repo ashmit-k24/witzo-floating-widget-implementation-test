@@ -111,11 +111,11 @@ export default function UploadDropzone2({
 				onDragLeave={onDragLeave}
 				onDrop={onDrop}
 				className={cn(
-					"w-full rounded-lg border-2 border-dashed border-input bg-background px-6 py-5 transition-colors",
+					"w-full rounded-lg border-2 border-dashed border-[#FB9C878F] bg-background px-6 py-5 transition-colors",
 					"flex flex-col items-center justify-center text-center",
 					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 					disabled && "opacity-50 cursor-not-allowed",
-					isDragging && "border-primary bg-primary/5",
+					isDragging && "border-[#FB9C87] bg-[#FB9C87]/5",
 					!disabled && !isDragging && "cursor-pointer",
 				)}
 			>

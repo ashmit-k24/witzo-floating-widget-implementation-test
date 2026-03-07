@@ -296,8 +296,8 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 					</div>
 					<div className="flex-1 space-y-2">
 						<div>
-							<p className="text-sm font-medium text-white">Shared Widget Icon</p>
-							<p className="text-xs text-white/60">
+							<h6 className="text-base font-semibold dark:text-[#202224]">Shared Widget Icon</h6>
+							<p className="text-sm dark:text-[#202224] pt-1 !mb-0">
 								Upload one image. It will be used for the launcher, header, intro card, and bot avatar.
 							</p>
 						</div>
@@ -409,7 +409,7 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 							</div>
 
 							<div className="space-y-2">
-								<Label htmlFor="widgetIconZoom" variant="auth" className="text-black/70">
+								<Label htmlFor="widgetIconZoom" variant="auth" className="dark:text-white">
 									Zoom
 								</Label>
 								<Input
@@ -422,11 +422,11 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 									onChange={(event) => handleZoomChange(Number(event.target.value))}
 									className="px-0"
 								/>
-								<p className="text-xs text-slate-500">{zoom.toFixed(2)}x</p>
+								<p className="text-xs dark:text-white">{zoom.toFixed(2)}x</p>
 							</div>
 
 							<div className="space-y-2">
-								<Label variant="auth" className="text-black/70">
+								<Label variant="auth" className="dark:text-white">
 									Rotate
 								</Label>
 								<div className="flex gap-2">
@@ -435,7 +435,7 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 										variant="outline"
 										onClick={() => handleRotate(-90)}
 										disabled={isUploading}
-										className="border-slate-300 text-slate-900 hover:bg-slate-100"
+										className="border-slate-300 text-VariantBlack dark:text-white"
 									>
 										<RotateCcw className="mr-2 h-4 w-4" />
 										Left
@@ -445,7 +445,7 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 										variant="outline"
 										onClick={() => handleRotate(90)}
 										disabled={isUploading}
-										className="border-slate-300 text-slate-900 hover:bg-slate-100"
+										className="border-slate-300 text-VariantBlack dark:text-white"
 									>
 										<RotateCw className="mr-2 h-4 w-4" />
 										Right
@@ -453,7 +453,7 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 								</div>
 							</div>
 
-							<div className="rounded-2xl bg-slate-100 p-4 text-xs text-slate-600">
+							<div className="rounded-2xl bg-slate-100 p-4 text-xs text-VariantBlack">
 								Best results:
 								<br />
 								Use a square logo or avatar style image. PNG with transparent background works well.
@@ -467,7 +467,7 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 							variant="outline"
 							onClick={() => setIsDialogOpen(false)}
 							disabled={isUploading}
-							className="border-slate-300 text-slate-900 hover:bg-slate-100"
+							className="border-slate-300 text-VariantBlack dark:text-white"
 						>
 							Cancel
 						</Button>
