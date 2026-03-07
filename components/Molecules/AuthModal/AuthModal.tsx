@@ -317,10 +317,10 @@ export default function AuthModal({
 							</p>
 
 							<div className="flex justify-center items-center gap-6 mt-6">
-								<Link href="#" className="text-center text-white text-[10px]">
+								<Link href="/terms-and-conditions" className="text-center text-white text-[10px]">
 									Terms
 								</Link>
-								<Link href="#" className="text-center text-white text-[10px]">
+								<Link href="/privacy-policy" className="text-center text-white text-[10px]">
 									Privacy Policy
 								</Link>
 							</div>

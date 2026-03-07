@@ -1,13 +1,10 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { IMAGE_URLS } from "@/constants/images.constants";
 import { useWidget } from "@/providers/widget";
 import { ArrowLeft, CheckCircle2, Copy } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import Image from "next/image";
-import StepLogoMarquee from "./StepLogoMarquee";
 
 interface Step3WidgetCodeProps {
 	onBack?: () => void;
@@ -103,7 +100,7 @@ export default function Step3WidgetCode({ onBack, onComplete, mode = "wizard" }:
 							>
 								<span className="z-20 relative flex">
 									<CheckCircle2 className="mr-2 h-5 w-5" />
-									All Done!
+									Move To Dashboard
 								</span>
 							</Button>
 						</div>
