@@ -7,6 +7,8 @@ import Image from "next/image";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { fetchBillingPlans } from "@/providers/subscription";
 import { BillingPlan } from "@/types/subscription";
+import { MARKETING_PRICING_PLANS } from "@/data/content/pricing";
+import Link from "next/link";
 
 const PLAN_DISPLAY_ORDER: Record<string, number> = {
 	free: 1,
@@ -14,16 +16,7 @@ const PLAN_DISPLAY_ORDER: Record<string, number> = {
 	enterprise: 3,
 };
 
-const capitalize = (value: string): string => value.charAt(0).toUpperCase() + value.slice(1);
-
 const formatPrice = (amount: number): string => `INR ${amount.toLocaleString("en-IN")}`;
-
-const toFeatureList = (features: unknown): string[] => {
-	if (!Array.isArray(features)) {
-		return [];
-	}
-	return features.map((feature) => String(feature)).filter(Boolean);
-};
 
 const PricingSection = () => {
 	const [isYearly, setIsYearly] = useState(false);
@@ -62,23 +55,37 @@ const PricingSection = () => {
 	}, []);
 
 	const pricingPlans = useMemo(() => {
-		return [...plans]
-			.sort((a, b) => (PLAN_DISPLAY_ORDER[a.name] ?? 99) - (PLAN_DISPLAY_ORDER[b.name] ?? 99))
-			.map((plan) => {
-				const amount = isYearly ? plan.yearlyPrice : plan.monthlyPrice;
-				const features = toFeatureList(plan.features);
+		const plansByName = new Map(
+			[...plans]
+				.sort((a, b) => (PLAN_DISPLAY_ORDER[a.name] ?? 99) - (PLAN_DISPLAY_ORDER[b.name] ?? 99))
+				.map((plan) => [plan.name, plan] as const),
+		);
 
-				return {
-					id: plan.name,
-					title: capitalize(plan.name),
-					price: formatPrice(amount),
-					duration: `/${isYearly ? "year" : "month"}`,
-					description: plan.description ?? undefined,
-					cta: plan.name === "enterprise" ? "Contact Sales" : "Get Started",
-					isPopular: plan.name === "basic",
-					features,
-				};
-			});
+		return MARKETING_PRICING_PLANS.map((marketingPlan) => {
+			const livePlan = plansByName.get(marketingPlan.id);
+			const amount = livePlan ? (isYearly ? livePlan.yearlyPrice : livePlan.monthlyPrice) : null;
+			const isFree = marketingPlan.id === "free";
+			const isEnterprise = marketingPlan.id === "enterprise";
+
+			return {
+				id: marketingPlan.id,
+				title: marketingPlan.title,
+				price: isFree
+					? "Free"
+					: isEnterprise
+						? "Custom"
+						: amount !== null
+							? formatPrice(amount)
+							: "Pricing unavailable",
+				duration: !isFree && !isEnterprise && amount !== null ? `/${isYearly ? "year" : "month"}` : "",
+				description: marketingPlan.homeSummary,
+				cta: isEnterprise ? "Contact Sales" : "Get Started",
+				isPopular: marketingPlan.isPopular,
+				features: marketingPlan.homeHighlights,
+				includedLabel: marketingPlan.includedLabel,
+				href: marketingPlan.homeCtaHref,
+			};
+		});
 	}, [isYearly, plans]);
 
 	return (
@@ -167,8 +174,10 @@ const PricingSection = () => {
 							</FadeInUp>
 						</div>
 						<FadeInUp delay={0.7}>
-							<Button variant="premium" size="premium" className="font-normal text-base">
-								Chat with our Experts <MoveRight size={18} />
+							<Button variant="premium" size="premium" className="font-normal text-base" asChild>
+								<Link href="/contact-us">
+									Chat with our Experts <MoveRight size={18} />
+								</Link>
 							</Button>
 						</FadeInUp>
 					</div>

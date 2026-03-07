@@ -73,7 +73,7 @@ export default function AuthModal({
 		} else {
 			params.set("auth", "login");
 		}
-		router.replace(`${pathname}?${params.toString()}`);
+		router.replace(`${pathname}?${params.toString()}`, { scroll: false });
 	}, [isLogin, pathname, router, searchParams]);
 
 	useEffect(() => {
@@ -186,11 +186,16 @@ export default function AuthModal({
 		setStep("EMAIL");
 		onClose();
 
-		// Cleanup search params
+		// Cleanup auth query params without resetting page scroll.
+		if (!searchParams.has("auth")) {
+			return;
+		}
+
 		const params = new URLSearchParams(searchParams.toString());
 		params.delete("auth");
+		params.delete("email");
 		const nextQuery = params.toString();
-		router.replace(nextQuery ? `${pathname}?${nextQuery}` : pathname);
+		router.replace(nextQuery ? `${pathname}?${nextQuery}` : pathname, { scroll: false });
 	};
 
 	const handleOpenChange = (open: boolean) => {

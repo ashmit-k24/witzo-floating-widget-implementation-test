@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { CheckIcon, MoveUpRight } from "lucide-react";
 import { PricingCardProps } from "./Pricing_plan";
 import FadeInUp from "@/components/Animations/FadeInUp";
+import Link from "next/link";
 
 export const PricingCard = ({ plan }: PricingCardProps) => {
 	const isEnterprise = plan.id === "enterprise";
@@ -36,19 +37,19 @@ export const PricingCard = ({ plan }: PricingCardProps) => {
 
 			<div className="">
 				<FadeInUp delay={0.7}>
-					{plan.isPopular ? (
-						<div className="mb-7 lg:mb-12">
+					<div className="mb-7 lg:mb-12">
+						{plan.href ? (
+							<Button variant="premium" size="premium" className="text-base font-normal px-8 lg:px-10" asChild>
+								<Link href={plan.href}>
+									{plan.cta} <MoveUpRight size={18} />
+								</Link>
+							</Button>
+						) : (
 							<Button variant="premium" size="premium" className="text-base font-normal px-8 lg:px-10">
 								{plan.cta} <MoveUpRight size={18} />
 							</Button>
-						</div>
-					) : (
-						<div className="mb-7 lg:mb-12">
-							<Button variant="premium" size="premium" className="text-base font-normal px-8 lg:px-10">
-								{plan.cta} <MoveUpRight size={18} />
-							</Button>
-						</div>
-					)}
+						)}
+					</div>
 				</FadeInUp>
 
 				<div className="relative flex items-center justify-center mb-8">
@@ -56,11 +57,12 @@ export const PricingCard = ({ plan }: PricingCardProps) => {
 						<div className="w-full border-t border-[#202026]"></div>
 					</div>
 					<span className="relative px-4 bg-[#0C0B14] text-[14px] text-[#D5D5D5]">
-						{plan.id === "free"
-							? "Included"
-							: plan.id === "basic"
-								? "Everything in Free +"
-								: "Everything in Business +"}
+						{plan.includedLabel ??
+							(plan.id === "free"
+								? "Included"
+								: plan.id === "basic"
+									? "Everything in Free +"
+									: "Everything in Basic +")}
 					</span>
 				</div>
 
