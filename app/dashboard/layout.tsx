@@ -3,6 +3,7 @@
 import DashboardSidebar from "@/components/Organisms/Dashboard/DashboardSidebar";
 import { frontendAxios } from "@/config/axios";
 import { DashboardProvider, useDashboard } from "@/providers/DashboardContext";
+import { DashboardThemeProvider } from "@/providers/DashboardThemeProvider";
 import { useAuth } from "@/providers/AuthProvider";
 import { ProfileFormValues, profileValidationSchema } from "@/validations/profile.validation";
 import axios from "axios";
@@ -18,9 +19,8 @@ import { toast } from "sonner";
 
 function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 	const { user, isLoading, updateUser } = useAuth();
-	const { showSidebar, setShowSidebar } = useDashboard();
+	const { showSidebar, setShowSidebar, isMobileOpen, setIsMobileOpen } = useDashboard();
 	const pathname = usePathname();
-	const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 	const shouldRequireProfileCompletion = Boolean(user?.requiresProfileCompletion) && !user?.profileCompleted;
 
 	const initialProfileValues = useMemo<ProfileFormValues>(
@@ -215,7 +215,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 	// Wizard mode: no sidebar, full-width content
 	if (!showSidebar) {
 		return (
-			<div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 relative">
+			<div className="dashboard-shell relative min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 dark:from-[#050505] dark:via-[#09090b] dark:to-[#111113]">
 				{children}
 				{profileCompletionModal}
 			</div>
@@ -224,19 +224,22 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 
 	// Dashboard mode: sidebar + content
 	return (
-		<div className="flex h-screen overflow-hidden relative">
-			<DashboardSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
-			<div className="flex-1 flex flex-col overflow-hidden md:pt-16">
+		<div className="dashboard-shell relative flex h-screen overflow-hidden bg-[#f3f4f8] p-[13px] transition-colors duration-300 dark:bg-[#020202]">
+			<DashboardSidebar isOpen={isMobileOpen} onClose={() => setIsMobileOpen(false)} />
+			<div className="flex flex-1 flex-col overflow-hidden md:pt-20">
 				{/* Mobile header */}
-				<div className="md:hidden flex items-center gap-3 px-4 py-3 border-b border-gray-200 bg-white">
-					<button onClick={() => setIsSidebarOpen(true)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-600">
+				<div className="flex items-center gap-3 rounded-[22px] border border-black/[0.08] bg-white/90 px-4 py-3 shadow-[0_14px_40px_rgba(17,24,39,0.08)] backdrop-blur-xl md:hidden dark:border-white/10 dark:bg-[#050505]/92">
+					<button
+						onClick={() => setIsMobileOpen(true)}
+						className="rounded-lg p-1.5 text-gray-600 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/[0.08]"
+					>
 						<Menu className="h-6 w-6" />
 					</button>
 					<Link href="/">
 						<Image src={NavLogo} alt="Witzo" width={90} height={32} />
 					</Link>
 				</div>
-				<main className="flex-1 overflow-y-auto p-4">{children}</main>
+				<main className="flex-1 overflow-y-auto">{children}</main>
 			</div>
 
 			{profileCompletionModal}
@@ -246,8 +249,10 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
 	return (
-		<DashboardProvider>
-			<DashboardLayoutInner>{children}</DashboardLayoutInner>
-		</DashboardProvider>
+		<DashboardThemeProvider>
+			<DashboardProvider>
+				<DashboardLayoutInner>{children}</DashboardLayoutInner>
+			</DashboardProvider>
+		</DashboardThemeProvider>
 	);
 }

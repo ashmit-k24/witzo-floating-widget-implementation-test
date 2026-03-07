@@ -111,40 +111,44 @@ export default function UploadDropzone({
 				onDragLeave={onDragLeave}
 				onDrop={onDrop}
 				className={cn(
-					"w-full rounded-lg border-2 border-dashed border-input bg-background px-6 py-3 shadow-[-0.82px_6.53px_15.51px_0px_#0000000D,-3.26px_27.75px_27.75px_0px_#0000000A,-8.16px_62.03px_37.55px_0px_#00000008,-14.69px_110.19px_44.89px_0px_#00000003,-22.85px_172.22px_48.97px_0px_#00000000] transition-colors",
+					"w-full rounded-lg border-2 border-dashed border-orange-variant bg-black px-6 py-5 shadow-[-0.82px_6.53px_15.51px_0px_#0000000D,-3.26px_27.75px_27.75px_0px_#0000000A,-8.16px_62.03px_37.55px_0px_#00000008,-14.69px_110.19px_44.89px_0px_#00000003,-22.85px_172.22px_48.97px_0px_#00000000] transition-colors",
 					"flex flex-col items-center justify-center text-center",
-					"hover:border-black/60 hover:bg-white",
+					"hover:border-orange-dark-variant hover:bg-orange-variant/10",
 					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 					disabled && "opacity-50 cursor-not-allowed",
 					isDragging && "border-primary bg-primary/5",
 					!disabled && !isDragging && "cursor-pointer",
 				)}
 			>
-				<div className="mb-2 flex items-center justify-center">
-					<div className="rounded-md">
-						<Upload className="h-7 w-7 text-[#A078FF]" />
+				<div className="flex justify-between gap-10 max-w-[400px]">
+					<div className="mb-2 flex items-center justify-center">
+						<div className="rounded-md">
+							<Upload className="h-11 w-11 text-orange-variant" strokeWidth={1.1} />
+						</div>
 					</div>
-				</div>
 
-				<div className="text-lg font-semibold leading-6">
-					<span className="text-foreground">{label}</span>
-				</div>
+					<div className="right-col text-left">
+						<div className="text-lg font-semibold leading-6">
+							<span className=" text-white text-[18px] font-medium">{label}</span>
+						</div>
 
-				<div className="mt-1 text-sm text-muted-foreground">
-					{browseTextParts.before}
-					<Button
-						variant="link"
-						size="sm"
-						onClick={(e) => {
-							e.stopPropagation();
-							openPicker();
-						}}
-						disabled={disabled}
-						className="h-auto p-0 text-[#A078FF] hover:text-[#A078FF]/80 font-medium"
-					>
-						{browseTextParts.link}
-					</Button>
-					{browseTextParts.after}
+						<div className="mt-1 text-[14px] text-muted-foreground">
+							{browseTextParts.before}
+							<Button
+								variant="link"
+								size="sm"
+								onClick={(e) => {
+									e.stopPropagation();
+									openPicker();
+								}}
+								disabled={disabled}
+								className="h-auto p-0 text-[14px] text-orange-variant hover:text-orange-dark-variant font-medium"
+							>
+								{browseTextParts.link}
+							</Button>
+							{browseTextParts.after}
+						</div>
+					</div>
 				</div>
 			</div>
 		</div>

@@ -1,4 +1,5 @@
 import { frontendAxios, scraperAxios } from "@/config/axios";
+import { splitSupportedDocumentFiles, UNSUPPORTED_DOCUMENT_TYPE_MESSAGE } from "@/lib/documentUpload";
 import { isValidHttpUrl, normalizeHttpUrl } from "@/lib/inputSecurity";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -59,8 +60,15 @@ export interface SourcesData {
 	scraperUsage?: {
 		planType: string;
 		pagesUsed: number;
-		pagesLimit: number;
-		pagesRemaining: number;
+		pagesLimit: number | null;
+		pagesRemaining: number | null;
+		isAtLimit: boolean;
+	};
+	documentUsage?: {
+		planType: string;
+		documentsUsed: number;
+		documentsLimit: number | null;
+		documentsRemaining: number | null;
 		isAtLimit: boolean;
 	};
 }
@@ -91,8 +99,8 @@ interface UploadDocumentsResponse {
 		documentUsage?: {
 			planType: string;
 			documentsUsed: number;
-			documentsLimit: number;
-			documentsRemaining: number;
+			documentsLimit: number | null;
+			documentsRemaining: number | null;
 			isAtLimit: boolean;
 		};
 	};
@@ -129,42 +137,42 @@ async function scrapeWebsite(url: string): Promise<ScrapeWebsiteResponse> {
  * Fetches all scraped sources grouped by website
  */
 async function fetchSources(): Promise<SourcesData> {
-	try {
-		const response = await frontendAxios.get<any>("/scraper/sources", {
-			params: { _t: Date.now() },
-		});
+	const response = await frontendAxios.get<any>("/scraper/sources", {
+		params: { _t: Date.now() },
+	});
 
-		if (response.status !== 200) {
-			throw new Error(response.data?.error || response.data?.message || "Failed to fetch sources");
-		}
-
-		const websites: Website[] = response.data?.data?.websites || [];
-		const documents: DocumentSource[] = (response.data?.data?.documents || []).map((doc: any) => ({
-			url: doc.url || "",
-			title: doc.title || doc.filename || doc.url?.replace("document://", "") || "Document",
-			chunks: doc.chunks || 0,
-			scrapedAt: doc.scrapedAt || doc.uploadedAt || "",
-			filename: doc.filename,
-		}));
-
-		return {
-			websites,
-			documents,
-			summary: response.data?.data?.summary,
-			scraperUsage: response.data?.data?.scraperUsage,
+	if (response.status !== 200) {
+		const error = new Error(response.data?.error || response.data?.message || "Failed to fetch sources") as Error & {
+			status?: number;
 		};
-	} catch (error) {
-		console.error("[fetchSources] Error:", error);
-		return { websites: [], documents: [] };
+		error.status = response.status;
+		throw error;
 	}
+
+	const websites: Website[] = response.data?.data?.websites || [];
+	const documents: DocumentSource[] = (response.data?.data?.documents || []).map((doc: any) => ({
+		url: doc.url || "",
+		title: doc.title || doc.filename || doc.url?.replace("document://", "") || "Document",
+		chunks: doc.chunks || 0,
+		scrapedAt: doc.scrapedAt || doc.uploadedAt || "",
+		filename: doc.filename,
+	}));
+
+	return {
+		websites,
+		documents,
+		summary: response.data?.data?.summary,
+		scraperUsage: response.data?.data?.scraperUsage,
+		documentUsage: response.data?.data?.documentUsage,
+	};
 }
 
 /**
  * Deletes all pages for a specific website (domain-wide delete)
  */
 async function deleteSource(url: string): Promise<DeleteResponse> {
-	const normalizedUrl = normalizeHttpUrl(url);
-	if (!isValidHttpUrl(normalizedUrl)) {
+	const normalizedUrl = url.startsWith("document://") ? url : normalizeHttpUrl(url);
+	if (!url.startsWith("document://") && !isValidHttpUrl(normalizedUrl)) {
 		throw new Error("Invalid URL for delete source");
 	}
 	const response = await frontendAxios.delete<DeleteResponse>("/scraper/delete", {
@@ -240,6 +248,11 @@ async function retrainWebsite(url: string): Promise<ScrapeWebsiteResponse> {
  * Uploads multiple documents
  */
 async function uploadDocuments(files: File[]): Promise<UploadDocumentsResponse> {
+	const { invalidFiles } = splitSupportedDocumentFiles(files);
+	if (invalidFiles.length > 0) {
+		throw new Error(UNSUPPORTED_DOCUMENT_TYPE_MESSAGE);
+	}
+
 	const formData = new FormData();
 	files.forEach((file) => {
 		formData.append("documents", file);
@@ -276,6 +289,9 @@ export function useFetchSources() {
 	return useQuery({
 		queryKey: ["sources"],
 		queryFn: fetchSources,
+		retry: false,
+		refetchOnWindowFocus: false,
+		refetchOnReconnect: false,
 	});
 }
 

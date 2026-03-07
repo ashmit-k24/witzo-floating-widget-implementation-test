@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function HelpIndexPage() {
-	redirect("/help/welcome");
+	redirect("/help/overview");
 }

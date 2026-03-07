@@ -40,8 +40,6 @@ const SideBarForm = () => {
 					message: values.message.trim(),
 				};
 
-				console.log("Submitting sidebar form:", payload); // Debug
-
 				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				mutate(payload as any, {
 					onSuccess: () => {

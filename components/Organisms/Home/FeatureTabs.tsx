@@ -1,5 +1,6 @@
 "use client";
 
+import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -32,51 +33,31 @@ interface TabData {
 
 const TABS: TabData[] = [
 	{
-		id: "product-recomendations",
-		title: "Product Recomendations",
-		descriptionTitle: "Product Recomendations",
-		descriptionContent:
-			"Match customers with the right products at the right time. Personalized suggestions lift conversions and build trust.",
-		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
-	},
-	{
-		id: "lead-generations",
-		title: "Lead Generations",
-		descriptionTitle: "Lead Generations",
-		descriptionContent:
-			"Capture high-quality leads effortlessly. Our AI handles the initial outreach and qualification so your team can focus on closing.",
-		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
-	},
-	{
-		id: "cross-sell-upsell",
-		title: "Cross- Sell & Upsell",
-		descriptionTitle: "Cross- Sell & Upsell",
-		descriptionContent:
-			"Boost average order value with intelligent cross-selling and upselling. Suggest complementary products that customers actually want.",
-		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
-	},
-	{
-		id: "personalized-discounts",
-		title: "Personalized Discounts",
-		descriptionTitle: "Personalized Discounts",
-		descriptionContent:
-			"Offer the right discount at the critical moment. Use AI to detect intent and prevent cart abandonment with perfectly timed offers.",
-		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
-	},
-	{
-		id: "faq-automation",
+		id: "FAQ-Automation",
 		title: "FAQ Automation",
 		descriptionTitle: "FAQ Automation",
-		descriptionContent:
-			"Reduce support load with instant answers. Our AI learns from your knowledge base to provide accurate, 24/7 support.",
+		descriptionContent: "Answer common questions instantly using your trained website content.",
 		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
 	},
 	{
-		id: "smart-handoff",
-		title: "Smart HandOff to Human",
-		descriptionTitle: "Smart HandOff to Human",
-		descriptionContent:
-			"Seamlessly transition complex queries to human agents. AI ensures the agent has all the context to provide a perfect resolution.",
+		id: "Lead-capture",
+		title: "Lead Capture",
+		descriptionTitle: "Lead Capture",
+		descriptionContent: "Collect visitor information directly from conversations.",
+		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
+	},
+	{
+		id: "Context-aware-responses",
+		title: "Context-aware responses",
+		descriptionTitle: "Context-aware responses",
+		descriptionContent: "Provide accurate answers based on your website pages and uploaded documents.",
+		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
+	},
+	{
+		id: "Smart-human-handoff",
+		title: "Smart Human Handoff",
+		descriptionTitle: "Smart Human Handoff",
+		descriptionContent: "Transfer complex queries to your team with full conversation context.",
 		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
 	},
 ];
@@ -84,6 +65,7 @@ const TABS: TabData[] = [
 const FeatureTabs = () => {
 	const TAB_DURATION = 5000;
 	const [activeTab, setActiveTab] = useState(TABS[0]);
+	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
 	useEffect(() => {
 		const timer = setTimeout(() => {
@@ -101,17 +83,16 @@ const FeatureTabs = () => {
 				<div className="container">
 					<div className="border-x border-[#202026]">
 						{/* Header */}
-						<div className="flex flex-col lg:flex-row justify-between items-center lg:items-end p-6">
-							<div className="w-5/12">
+						<div className="flex flex-col md:flex-row justify-between items-center lg:items-end p-6">
+							<div className="w-full md:w-6/12 xl:w-5/12">
 								<FadeInUp delay={0.3}>
-									<h2 className="section-title-h2 text-white">Customer service AI agents that sell, not just solve</h2>
+									<h2 className="section-title-h2 text-white">Customer Service AI Agents That Go Beyond Basic Chat</h2>
 								</FadeInUp>
 							</div>
-							<div className="w-6/12">
+							<div className="w-full md:w-6/12 xl:w-6/12">
 								<FadeInUp delay={0.6}>
 									<p className="text-VariantGray">
-										Text AI agents partner with your team to lift the metrics that matter, going well <br /> beyond
-										queue relief.
+										Witzo AI agents help your team handle customer interactions efficiently and accurately.
 									</p>
 								</FadeInUp>
 							</div>
@@ -122,39 +103,91 @@ const FeatureTabs = () => {
 				<FadeInUp delay={0.9}>
 					<div className="border-t border-[#202026]">
 						<div className="container">
-							<div className="grid grid-cols-1 lg:grid-cols-12  overflow-hidden border-x border-[#202026]">
-								{/* Sidebar */}
-								<div className="lg:col-span-4 border-r border-[#202026]">
+							<div className="grid grid-cols-1 lg:grid-cols-12 overflow-hidden border-x border-[#202026]">
+								{/* Sidebar / Accordion */}
+								<div className="lg:col-span-4 lg:border-r border-[#202026]">
 									<div className="flex flex-col">
 										{TABS.map((tab) => (
-											<button
-												key={tab.id}
-												onClick={() => setActiveTab(tab)}
-												className={cn(
-													"px-[24px] py-[24px] text-left transition-all duration-300 relative group",
-													activeTab.id === tab.id
-														? "bg-[#FFA6641C] text-[#FFA664] border-b border-[#202026]"
-														: "text-VariantGray border-b border-[#202026] hover:text-VariantGray hover:bg-white/5",
-												)}
-											>
-												{activeTab.id === tab.id && (
-													<motion.div
-														key={tab.id}
-														initial={{ width: "0%" }}
-														animate={{ width: "100%" }}
-														transition={{ duration: TAB_DURATION / 1000, ease: "linear" }}
-														className="absolute left-0 bottom-0 h-[1px] w-full bg-[#FFA664]"
-													/>
-												)}
-												<span className="text-[18px] transition-colors">{tab.title}</span>
-											</button>
+											<div key={tab.id} className="border-b border-[#202026] last:border-b-0 lg:last:border-b">
+												<button
+													onClick={() => setActiveTab(tab)}
+													className={cn(
+														"px-[24px] py-[24px] w-full text-left transition-all duration-300 relative group",
+														activeTab.id === tab.id
+															? "bg-[#FFA6641C] text-[#FFA664]"
+															: "text-VariantGray hover:text-VariantGray hover:bg-white/5",
+													)}
+												>
+													{activeTab.id === tab.id && (
+														<motion.div
+															key={tab.id}
+															initial={{ width: "0%" }}
+															animate={{ width: "100%" }}
+															transition={{ duration: TAB_DURATION / 1000, ease: "linear" }}
+															className="absolute left-0 bottom-0 h-[1px] w-full bg-[#FFA664]"
+														/>
+													)}
+													<span className="text-[18px] transition-colors font-medium">{tab.title}</span>
+												</button>
+
+												{/* Accordion Content for Mobile */}
+												<AnimatePresence>
+													{activeTab.id === tab.id && (
+														<motion.div
+															initial={{ height: 0, opacity: 0 }}
+															animate={{ height: "auto", opacity: 1 }}
+															exit={{ height: 0, opacity: 0 }}
+															transition={{ duration: 0.3, ease: "easeInOut" }}
+															className="lg:hidden overflow-hidden bg-[#08080a]"
+														>
+															<div className="p-6 space-y-6">
+																<div
+																	className="relative w-full aspect-video flex items-center justify-center p-4 rounded-xl border border-[#202026]"
+																	style={{
+																		backgroundImage: `url(${IMAGE_URLS.TESTIMONIAL_CARDS_BG})`,
+																		backgroundSize: "cover",
+																		backgroundPosition: "center",
+																	}}
+																>
+																	<div className="relative w-full h-full flex items-center justify-center">
+																		<Image
+																			src={tab.Image || IMAGE_URLS.TESTIMONIAL_CARDS}
+																			alt={tab.title || "Feature Image"}
+																			height={400}
+																			width={400}
+																			className="object-contain max-h-full max-w-full"
+																		/>
+																	</div>
+																</div>
+																<div className="space-y-4">
+																	<h3 className="text-[20px] font-medium text-white leading-tight">
+																		{tab.descriptionTitle}
+																	</h3>
+																	<p className="text-VariantGray text-[15px] leading-relaxed">
+																		{tab.descriptionContent}
+																	</p>
+																	<Button
+																		variant="premium"
+																		size="premium"
+																		className="w-full justify-between mt-4"
+																		onClick={() => setIsAuthModalOpen(true)}
+																	>
+																		<span>Try For Free</span>
+																		<MoveUpRight className="w-5 h-5 ml-2" />
+																	</Button>
+																</div>
+															</div>
+														</motion.div>
+													)}
+												</AnimatePresence>
+											</div>
 										))}
 									</div>
 								</div>
 
-								{/* Middle - Chat Interface */}
+								{/* Middle - Chat Interface (Desktop Only) */}
 								<div
-									className="lg:col-span-4 p-6 border-r border-[#202026] relative"
+									className="hidden lg:flex lg:col-span-4 p-6 border-r border-[#202026] relative"
 									style={{
 										backgroundImage: `url(${IMAGE_URLS.TESTIMONIAL_CARDS_BG})`,
 										backgroundSize: "cover",
@@ -185,8 +218,8 @@ const FeatureTabs = () => {
 									</div>
 								</div>
 
-								{/* Right - Description */}
-								<div className="lg:col-span-4 p-6 flex flex-col justify-between bg-[#08080a]">
+								{/* Right - Description (Desktop Only) */}
+								<div className="hidden lg:flex lg:col-span-4 p-6 flex-col justify-between bg-[#08080a]">
 									<div className="space-y-3">
 										<AnimatePresence mode="wait">
 											<motion.div
@@ -213,7 +246,12 @@ const FeatureTabs = () => {
 												exit={{ opacity: 0, x: -20 }}
 												transition={{ duration: 0.4 }}
 											>
-												<Button variant="premium" size="premium" className="w-full justify-between">
+												<Button
+													variant="premium"
+													size="premium"
+													className="w-full justify-between"
+													onClick={() => setIsAuthModalOpen(true)}
+												>
 													<span>Try For Free</span>
 													<MoveUpRight className="w-5 h-5 ml-2" />
 												</Button>
@@ -229,9 +267,11 @@ const FeatureTabs = () => {
 
 			<section className="bg-VariantBlack">
 				<div className="container">
-					<div className="border-x h-[160px] border-[#202026]"></div>
+					<div className="border-x h-[100px] lg:h-[160px] border-[#202026]"></div>
 				</div>
 			</section>
+
+			<AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} mode="signup" />
 		</>
 	);
 };

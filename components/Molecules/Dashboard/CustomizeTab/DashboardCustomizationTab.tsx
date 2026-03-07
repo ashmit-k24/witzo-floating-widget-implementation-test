@@ -4,19 +4,130 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { IMAGE_URLS } from "@/constants/images.constants";
 import { SUPPORTED_CHAT_LANGUAGES } from "@/constants/languages.constants";
 import { useCreateWidget, useUpdateWidget, useWidget, type WidgetConfig } from "@/providers/widget";
-import { ArrowLeft, CheckCircle2, Loader2, X } from "lucide-react";
-import Image from "next/image";
-import { useEffect, useState } from "react";
+import { ArrowLeft, Loader2, Settings, Palette, Eye, Layout, Sliders, Save, Languages } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import WidgetIconUploader from "./WidgetIconUploader";
+import { Select } from "@/components/ui/select";
 
 interface Step2WidgetCustomizationProps {
 	onBack?: () => void;
 	onNext?: () => void;
 	mode?: "wizard" | "standalone";
 }
+
+const normalizeFloatingType = (value?: string): "small" | "compact" => {
+	return value === "compact" ? "compact" : "small";
+};
+
+interface WitzoChatElement extends HTMLElement {
+	config?: {
+		logoIcon?: string | null;
+		bubbleIcon?: string | null;
+		floatingType?: string;
+	};
+	isOpen?: boolean;
+	toggleChat?: () => void;
+	updateFloatingType?: (type: string) => void;
+}
+
+const getDefaultPreviewIconUrl = () => "/api/widget/preview-icon";
+
+const getNormalizedConfig = (source: WidgetConfig): WidgetConfig => {
+	const primaryColor =
+		source.primaryColor ||
+		source.bannerColor ||
+		source.userChatColor ||
+		source.sendColor ||
+		source.floatingBtn ||
+		source.floatingBtnColor ||
+		"#121212";
+	const normalizedConfig: WidgetConfig = {
+		...source,
+		primaryColor,
+		bannerColor: primaryColor,
+		userChatColor: primaryColor,
+		sendColor: primaryColor,
+		floatingBtn: primaryColor,
+		floatingType: normalizeFloatingType(source.floatingType),
+		showBranding: true,
+		enableSoundNotifications: false,
+	};
+	delete normalizedConfig.accentColor;
+	delete normalizedConfig.floatingBtnColor;
+	delete normalizedConfig.closeButtonColor;
+	delete normalizedConfig.bannerTextParagraph;
+	delete normalizedConfig.bannerTextParagraphColor;
+	return normalizedConfig;
+};
+
+const hydrateDashboardConfig = (source: WidgetConfig, fallback: WidgetConfig): WidgetConfig => {
+	const normalizedFloatingType = normalizeFloatingType(source.floatingType);
+	const sharedIconUrl = source.logoIcon || source.bubbleIcon || fallback.logoIcon || fallback.bubbleIcon || "";
+
+	return {
+		...fallback,
+		...source,
+		primaryColor:
+			source.primaryColor ||
+			source.bannerColor ||
+			source.userChatColor ||
+			source.sendColor ||
+			source.floatingBtn ||
+			source.floatingBtnColor ||
+			fallback.primaryColor,
+		welcomeMessage: source.welcomeMessage || source.primaryText || fallback.welcomeMessage,
+		headerTitle: source.headerTitle || source.bannerText || fallback.headerTitle,
+		logoIcon: sharedIconUrl,
+		bubbleIcon: sharedIconUrl,
+		floatingType: normalizedFloatingType,
+		introPrimaryButtonBackgroundColor:
+			source.introPrimaryButtonBackgroundColor ||
+			source.introPrimaryButtonColor ||
+			fallback.introPrimaryButtonBackgroundColor,
+		introSecondaryButtonBackgroundColor:
+			source.introSecondaryButtonBackgroundColor ||
+			source.introSecondaryButtonColor ||
+			fallback.introSecondaryButtonBackgroundColor,
+	};
+};
+
+const DEFAULT_DASHBOARD_WIDGET_CONFIG: WidgetConfig = {
+	primaryColor: "#121212",
+	textColor: "#1f2937",
+	backgroundColor: "#ffffff",
+	fontFamily: "system-ui, -apple-system, sans-serif",
+	fontSize: "14px",
+	borderRadius: "12px",
+	welcomeMessage: "**Hello! To assist you better**, may i have your full name ?",
+	placeholderText: "Type your message...",
+	headerTitle: "Text Support",
+	showBranding: true,
+	enableSoundNotifications: true,
+	theme: "light",
+	defaultLanguage: "en",
+	floatingType: "small",
+	logoIcon: "",
+	bubbleIcon: "",
+	bannerTextColor: "#ffffff",
+	botColor: "#ff6699",
+	autoOpen: true,
+	introTitle: "Witzo AI",
+	introMessage: "We're ready to help. Ask anything, from quick questions to complex topics.",
+	introHelpOptionOneText: "How Witzo works",
+	introHelpOptionOneUrl: "",
+	introHelpOptionTwoText: "Explore AI features",
+	introHelpOptionTwoUrl: "",
+	introPrimaryButtonText: "Let's Chat!",
+	introSecondaryButtonText: "Just browsing",
+	introPrimaryButtonColor: "#121212",
+	introSecondaryButtonColor: "#f3f4f6",
+	introPrimaryButtonBackgroundColor: "#121212",
+	introSecondaryButtonBackgroundColor: "#f3f4f6",
+};
+const PREVIEW_EVENT = "witzo:dashboard-preview-config";
 
 export default function DashboardCustomizationTab({ onBack, onNext, mode = "wizard" }: Step2WidgetCustomizationProps) {
 	const { data: widget, isLoading: isLoadingWidget } = useWidget();
@@ -25,49 +136,354 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 
 	const [widgetName, setWidgetName] = useState("My Chatbot");
 
-	const [config, setConfig] = useState<WidgetConfig>({
-		primaryColor: "#120B14",
-		accentColor: "#FC0E3F",
-		textColor: "#1f2937",
-		backgroundColor: "#ffffff",
-		fontFamily: "system-ui, -apple-system, sans-serif",
-		fontSize: "14px",
-		borderRadius: "12px",
-		bubbleIcon: "?",
-		welcomeMessage: "Hi! How can I help you today?",
-		placeholderText: "Type your message...",
-		headerTitle: "Text Chat",
-		showBranding: true,
-		enableSoundNotifications: true,
-		theme: "light",
-		defaultLanguage: "en",
-	});
+	const [config, setConfig] = useState<WidgetConfig>(DEFAULT_DASHBOARD_WIDGET_CONFIG);
+
+	const autoCreateAttemptedRef = useRef(false);
+	const [isPreparingWidget, setIsPreparingWidget] = useState(false);
+	const [autoCreateFailed, setAutoCreateFailed] = useState(false);
+	const previewHostRef = useRef<HTMLDivElement>(null);
+	const previewWidgetRef = useRef<WitzoChatElement | null>(null);
+	const previewConfigRef = useRef<Record<string, unknown>>({});
+	const [isPreviewBooting, setIsPreviewBooting] = useState(true);
 
 	// Load existing widget config
 	useEffect(() => {
 		if (widget) {
 			setWidgetName(widget.widgetName || "My Chatbot");
-			setConfig((prev) => ({
-				...prev,
-				...widget.widgetConfig,
-			}));
+			setConfig((prev) => hydrateDashboardConfig(widget.widgetConfig || {}, prev));
 		}
 	}, [widget]);
+
+	// Ensure widget exists before showing customization + preview
+	useEffect(() => {
+		if (isLoadingWidget || widget || autoCreateAttemptedRef.current || autoCreateFailed) return;
+		autoCreateAttemptedRef.current = true;
+		setIsPreparingWidget(true);
+
+		const widgetData = {
+			widgetName,
+			widgetConfig: getNormalizedConfig(config),
+		};
+
+		createWidget(widgetData, {
+			onSuccess: () => {
+				setIsPreparingWidget(false);
+				setAutoCreateFailed(false);
+				toast.success("Widget created. You can now customize and preview it.");
+			},
+			onError: (error) => {
+				setIsPreparingWidget(false);
+				setAutoCreateFailed(true);
+				toast.error(error.message || "Failed to prepare widget customization");
+			},
+		});
+	}, [isLoadingWidget, widget, createWidget, autoCreateFailed, config, widgetName]);
 
 	const handleConfigChange = (key: keyof WidgetConfig, value: unknown) => {
 		setConfig((prev) => ({ ...prev, [key]: value }));
 	};
 
-	const handleSave = () => {
-		const normalizedConfig = {
-			...config,
-			showBranding: true,
-			enableSoundNotifications: false,
+	const handleSharedIconChange = (url: string) => {
+		setConfig((prev) => ({
+			...prev,
+			logoIcon: url,
+			bubbleIcon: url,
+		}));
+	};
+
+	const handleUrlConfigChange = (key: keyof WidgetConfig, value: string) => {
+		if (/^(data:|blob:|javascript:)/i.test(value.trim())) {
+			toast.warning("Only http:// or https:// links are allowed.");
+			return;
+		}
+		handleConfigChange(key, value);
+	};
+
+	useEffect(() => {
+		window.dispatchEvent(new CustomEvent<WidgetConfig>(PREVIEW_EVENT, { detail: config }));
+	}, [config]);
+
+	const getPreviewConfig = useCallback(() => {
+		const sharedIconUrl = config.logoIcon || config.bubbleIcon || "/api/widget/preview-icon";
+		const primaryColor =
+			config.primaryColor ||
+			config.bannerColor ||
+			config.userChatColor ||
+			config.sendColor ||
+			config.floatingBtn ||
+			"#121212";
+		const headerTitle = config.headerTitle || config.bannerText || "Text Support";
+		const welcomeMessage =
+			config.welcomeMessage || config.primaryText || "**Hello! To assist you better**, may i have your full name ?";
+		return {
+			apiUrl: widget?.apiBaseUrl || "",
+			apiBaseUrl: widget?.apiBaseUrl || "",
+			widgetKey: widget?.widgetKey || "",
+			headerTitle,
+			welcomeMessage,
+			placeholderText: config.placeholderText || "Type your message...",
+			bannerTextColor: config.bannerTextColor || "#ffffff",
+			bannerColor: primaryColor,
+			sendColor: primaryColor,
+			userChatColor: primaryColor,
+			closeButtonColor: "#ffffff",
+			botColor: config.botColor || "#ff6699",
+			floatingBtn: primaryColor,
+			floatingType: normalizeFloatingType(config.floatingType),
+			bubbleIcon: sharedIconUrl,
+			logoIcon: sharedIconUrl,
+			defaultLanguage: config.defaultLanguage || "en",
+			originToken: widget?.previewOriginToken || "",
+			autoOpen: Boolean(config.autoOpen),
+			introTitle: config.introTitle || "Witzo AI",
+			introMessage: config.introMessage || "We're ready to help. Ask anything, from quick questions to complex topics.",
+			introHelpOptionOneText: config.introHelpOptionOneText || "How Witzo works",
+			introHelpOptionOneUrl: config.introHelpOptionOneUrl || "",
+			introHelpOptionTwoText: config.introHelpOptionTwoText || "Explore AI features",
+			introHelpOptionTwoUrl: config.introHelpOptionTwoUrl || "",
+			introPrimaryButtonText: config.introPrimaryButtonText || "Let's Chat!",
+			introSecondaryButtonText: config.introSecondaryButtonText || "Just browsing",
+			introPrimaryButtonBackgroundColor:
+				config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor || "#121212",
+			introSecondaryButtonBackgroundColor:
+				config.introSecondaryButtonBackgroundColor || config.introSecondaryButtonColor || "#f3f4f6",
 		};
+	}, [config, widget]);
+
+	const applyPreviewPatch = useCallback(
+		(widgetEl: WitzoChatElement, patch: Record<string, unknown>, retryCount = 0) => {
+			if (!widgetEl) return;
+
+			const attrMap: Record<string, string> = {
+				apiUrl: "api-url",
+				apiBaseUrl: "api-base-url",
+				widgetKey: "widget-key",
+				headerTitle: "header-title",
+				welcomeMessage: "welcome-message",
+				placeholderText: "input-placeholder",
+				bannerTextColor: "header-title-color",
+				bannerColor: "header-background-color",
+				sendColor: "send-button-color",
+				userChatColor: "user-message-color",
+				botColor: "bot-color",
+				floatingBtn: "launcher-color",
+				floatingType: "launcher-type",
+				bubbleIcon: "launcher-icon-url",
+				logoIcon: "header-logo-url",
+				defaultLanguage: "default-language",
+				originToken: "origin-token",
+				autoOpen: "auto-open",
+				introTitle: "intro-title",
+				introMessage: "intro-message",
+				introHelpOptionOneText: "intro-help-option-one-text",
+				introHelpOptionOneUrl: "intro-help-option-one-url",
+				introHelpOptionTwoText: "intro-help-option-two-text",
+				introHelpOptionTwoUrl: "intro-help-option-two-url",
+				introPrimaryButtonText: "intro-primary-button-text",
+				introSecondaryButtonText: "intro-secondary-button-text",
+				introPrimaryButtonBackgroundColor: "intro-primary-button-background-color",
+				introSecondaryButtonBackgroundColor: "intro-secondary-button-background-color",
+			};
+
+			Object.entries(patch).forEach(([key, value]) => {
+				const attr = attrMap[key];
+				if (!attr) return;
+				if (value === undefined || value === null) {
+					widgetEl.removeAttribute(attr);
+					return;
+				}
+				widgetEl.setAttribute(attr, String(value));
+			});
+
+			const colorMap: Record<string, string> = {
+				sendColor: "--color-primary",
+				bannerColor: "--color-banner-bg",
+				userChatColor: "--color-user-bubble",
+				floatingBtn: "--color-floating-btn",
+				botColor: "--color-bot-icon",
+				introPrimaryButtonBackgroundColor: "--color-intro-primary-btn",
+				introSecondaryButtonBackgroundColor: "--color-intro-secondary-btn",
+			};
+			Object.entries(patch).forEach(([key, value]) => {
+				const cssVar = colorMap[key];
+				if (!cssVar || value == null) return;
+				widgetEl.style.setProperty(cssVar, String(value));
+			});
+
+			const shadow = widgetEl.shadowRoot as ShadowRoot | null;
+			if (!shadow) {
+				if (retryCount < 10) {
+					window.setTimeout(() => applyPreviewPatch(widgetEl, patch, retryCount + 1), 50);
+				}
+				return;
+			}
+
+			if (patch.headerTitle != null) {
+				const title = shadow.getElementById("banner-text");
+				if (title) title.textContent = String(patch.headerTitle);
+			}
+			if (patch.bannerTextColor != null) {
+				const title = shadow.getElementById("banner-text") as HTMLElement | null;
+				if (title) title.style.color = String(patch.bannerTextColor);
+			}
+			if (patch.placeholderText != null) {
+				const input = shadow.getElementById("textMessageInput") as HTMLInputElement | null;
+				if (input) input.placeholder = String(patch.placeholderText);
+			}
+			if (patch.introTitle != null) {
+				const introTitle = shadow.getElementById("introTitle");
+				if (introTitle) introTitle.textContent = String(patch.introTitle);
+			}
+			if (patch.introMessage != null) {
+				const introMessage = shadow.getElementById("introMessage");
+				if (introMessage) introMessage.textContent = String(patch.introMessage);
+			}
+			if (patch.introHelpOptionOneText != null) {
+				const option = shadow.getElementById("introHelpOptionOneText");
+				if (option) option.textContent = String(patch.introHelpOptionOneText);
+			}
+			if (patch.introHelpOptionOneUrl != null) {
+				const item = shadow.getElementById("introHelpOptionOne") as HTMLElement | null;
+				if (item) item.dataset.url = String(patch.introHelpOptionOneUrl || "");
+			}
+			if (patch.introHelpOptionTwoText != null) {
+				const option = shadow.getElementById("introHelpOptionTwoText");
+				if (option) option.textContent = String(patch.introHelpOptionTwoText);
+			}
+			if (patch.introHelpOptionTwoUrl != null) {
+				const item = shadow.getElementById("introHelpOptionTwo") as HTMLElement | null;
+				if (item) item.dataset.url = String(patch.introHelpOptionTwoUrl || "");
+			}
+			if (patch.introPrimaryButtonText != null) {
+				const btn = shadow.getElementById("introStartBtn");
+				if (btn) btn.textContent = String(patch.introPrimaryButtonText);
+			}
+			if (patch.introSecondaryButtonText != null) {
+				const btn = shadow.getElementById("introBrowseBtn");
+				if (btn) btn.textContent = String(patch.introSecondaryButtonText);
+			}
+			if (patch.autoOpen != null && typeof widgetEl.toggleChat === "function") {
+				const shouldOpen = Boolean(patch.autoOpen);
+				if (shouldOpen && !widgetEl.isOpen) widgetEl.toggleChat();
+				if (!shouldOpen && widgetEl.isOpen) widgetEl.toggleChat();
+			}
+			if (patch.logoIcon != null) {
+				const logoUrl = String(patch.logoIcon || "").trim();
+				const displayIconUrl = logoUrl || getDefaultPreviewIconUrl();
+				const headerIconWrap = shadow.querySelector(".chat-icon") as HTMLElement | null;
+				const currentHeaderLogo = shadow.getElementById("logoIcon") as HTMLImageElement | null;
+				if (headerIconWrap && displayIconUrl) {
+					const nextLogo = currentHeaderLogo || document.createElement("img");
+					nextLogo.id = "logoIcon";
+					nextLogo.alt = "Logo";
+					nextLogo.src = displayIconUrl;
+					if (!currentHeaderLogo) headerIconWrap.replaceChildren(nextLogo);
+				}
+
+				const botIconWrappers = shadow.querySelectorAll(".bot-msg-chat-icon");
+				botIconWrappers.forEach((wrap) => {
+					const container = wrap as HTMLElement;
+					const existingImg = container.querySelector("img") as HTMLImageElement | null;
+					if (!displayIconUrl) return;
+					const nextLogo = existingImg || document.createElement("img");
+					nextLogo.alt = "Logo";
+					nextLogo.src = displayIconUrl;
+					if (!existingImg) container.replaceChildren(nextLogo);
+				});
+
+				const introImage = shadow.querySelector(".intro-image") as HTMLImageElement | null;
+				if (introImage) introImage.src = displayIconUrl;
+
+				if (widgetEl.config) widgetEl.config.logoIcon = logoUrl || null;
+			}
+			if (patch.floatingType != null || patch.bubbleIcon != null) {
+				if (patch.bubbleIcon != null && widgetEl.config) {
+					widgetEl.config.bubbleIcon = (patch.bubbleIcon as string) || null;
+				}
+				if (typeof widgetEl.updateFloatingType === "function") {
+					widgetEl.updateFloatingType((patch.floatingType as string) || widgetEl.config?.floatingType || "small");
+				}
+			}
+		},
+		[],
+	);
+
+	const mountPreviewWidget = useCallback(() => {
+		if (!widget || !previewHostRef.current) return;
+		const host = previewHostRef.current;
+		host.innerHTML = "";
+		const el = document.createElement("witzo-chat") as WitzoChatElement;
+		el.setAttribute("preview-mode", "embedded");
+		const initialPreviewConfig = getPreviewConfig();
+		// Set welcome-message attribute BEFORE appending so connectedCallback reads it correctly
+		if (initialPreviewConfig.welcomeMessage) {
+			el.setAttribute("welcome-message", String(initialPreviewConfig.welcomeMessage));
+		}
+		host.appendChild(el);
+		previewWidgetRef.current = el;
+		previewConfigRef.current = {};
+		applyPreviewPatch(el, initialPreviewConfig);
+		previewConfigRef.current = initialPreviewConfig;
+		setIsPreviewBooting(false);
+	}, [widget, getPreviewConfig, applyPreviewPatch]);
+
+	useEffect(() => {
+		if (!widget?.widgetKey) return;
+		setIsPreviewBooting(true);
+
+		const initPreview = () => mountPreviewWidget();
+
+		if (customElements.get("witzo-chat")) {
+			initPreview();
+			return;
+		}
+
+		const scriptSrc = "/api/widget/preview-script";
+		let script = document.querySelector(`script[data-witzo-preview-src="${scriptSrc}"]`) as HTMLScriptElement | null;
+		const onLoad = () => initPreview();
+		const onError = () => {
+			setIsPreviewBooting(false);
+			toast.error("Failed to load widget preview script");
+		};
+
+		if (!script) {
+			script = document.createElement("script");
+			script.src = scriptSrc;
+			script.async = true;
+			script.dataset.witzoPreviewSrc = scriptSrc;
+			document.head.appendChild(script);
+		}
+
+		script.addEventListener("load", onLoad);
+		script.addEventListener("error", onError);
+
+		return () => {
+			script?.removeEventListener("load", onLoad);
+			script?.removeEventListener("error", onError);
+		};
+	}, [widget?.widgetKey, mountPreviewWidget]);
+
+	useEffect(() => {
+		const el = previewWidgetRef.current;
+		if (!el || !widget) return;
+		const nextConfig = getPreviewConfig();
+		const previousConfig = previewConfigRef.current || {};
+		const patch: Record<string, unknown> = {};
+		Object.keys(nextConfig).forEach((key) => {
+			if (nextConfig[key as keyof typeof nextConfig] !== previousConfig[key]) {
+				patch[key] = nextConfig[key as keyof typeof nextConfig];
+			}
+		});
+		if (Object.keys(patch).length === 0) return;
+		applyPreviewPatch(el, patch);
+		previewConfigRef.current = { ...previousConfig, ...patch };
+	}, [config, widget, getPreviewConfig, applyPreviewPatch]);
+
+	const handleSave = () => {
+		const normalizedConfig = getNormalizedConfig(config);
 		const widgetData = {
 			widgetName,
 			widgetConfig: normalizedConfig,
-			allowedDomains: [], // Can be empty for now
 		};
 
 		if (widget) {
@@ -94,15 +510,10 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	};
 
 	const handleSaveAndNext = () => {
-		const normalizedConfig = {
-			...config,
-			showBranding: true,
-			enableSoundNotifications: false,
-		};
+		const normalizedConfig = getNormalizedConfig(config);
 		const widgetData = {
 			widgetName,
 			widgetConfig: normalizedConfig,
-			allowedDomains: [],
 		};
 
 		if (widget) {
@@ -140,182 +551,439 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		);
 	}
 
+	if (!widget && (isPreparingWidget || isCreating)) {
+		return (
+			<div className="flex items-center justify-center min-h-[400px]">
+				<Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+				<span className="ml-3 text-gray-600">Preparing widget customization...</span>
+			</div>
+		);
+	}
+
+	if (!widget && autoCreateFailed) {
+		return (
+			<div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+				<p className="text-gray-700">Unable to auto-create widget for customization.</p>
+				<Button
+					onClick={() => {
+						autoCreateAttemptedRef.current = false;
+						setAutoCreateFailed(false);
+					}}
+					className="min-w-[180px]"
+				>
+					Retry Create Widget
+				</Button>
+			</div>
+		);
+	}
+
 	return (
-		<div className="w-full space-y-6 ">
-			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+		<div className="w-full">
+			<div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
 				{/* Configuration Panel */}
-				<div className="space-y-6">
+				<div className="space-y-6 mb-20">
 					<Accordion type="multiple" defaultValue={["basic", "appearance"]} className="space-y-4">
 						{/* ---------------- Basic Settings ---------------- */}
-						<AccordionItem value="basic" className="border border-[#E5E7EB] rounded-xl bg-white">
-							<AccordionTrigger className="hover:no-underline !shadow-none">
+						<AccordionItem
+							value="basic"
+							className="border border-gray-200 dark:border-[#2A2A2A] bg-[#F3F4F8] dark:bg-[#121212] rounded-xl overflow-hidden !shadow-[0px] !p-0"
+						>
+							<AccordionTrigger className="hover:no-underline px-5 pb-4 pt-2 !shadow-none dark:[&_svg_path]:!stroke-white">
 								<div className="flex items-center gap-3">
-									<Image src={IMAGE_URLS.BASIC_SETTINGS} alt="Basic Settings" width={20} height={20} />
-									<span className="text-lg font-semibold text-gray-900">Basic Settings</span>
+									<div className="p-2 rounded-lg bg-[#8280FF]/10">
+										<Settings className="w-5 h-5 text-[#8280FF]" strokeWidth={1.5} />
+									</div>
+									<span className="text-lg font-medium dark:text-white text-[#202224]">Basic Settings</span>
 								</div>
 							</AccordionTrigger>
 
-							<AccordionContent className="px-6 pb-6">
-								<div className="space-y-4">
-									<div>
-										<Label htmlFor="widgetName" variant="auth" className="text-black/70">
-											Widget Name
-										</Label>
-										<Input
-											id="widgetName"
-											value={widgetName}
-											onChange={(e) => setWidgetName(e.target.value)}
-											className="mt-1 border border-black/30 h-10"
-										/>
+							<AccordionContent className="px-5 pb-6">
+								<div className="space-y-5 pt-2">
+									<div className="grid grid-cols-1 gap-4">
+										<div className="space-y-2">
+											<Label htmlFor="widgetName" className="dark:text-white/70 text-[#202224]/70 font-medium">
+												Widget Name
+											</Label>
+											<Input
+												id="widgetName"
+												value={widgetName}
+												onChange={(e) => setWidgetName(e.target.value)}
+												className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+												placeholder="Enter widget name"
+											/>
+										</div>
+
+										<div className="space-y-2">
+											<Label htmlFor="headerTitle" className="dark:text-white/70 text-[#202224]/70 font-medium">
+												Header Title
+											</Label>
+											<Input
+												id="headerTitle"
+												value={config.headerTitle}
+												onChange={(e) => handleConfigChange("headerTitle", e.target.value)}
+												className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+											/>
+										</div>
+
+										<div className="space-y-2">
+											<Label htmlFor="welcomeMessage" className="dark:text-white/70 text-[#202224]/70 font-medium">
+												First Chat Message
+											</Label>
+											<Input
+												id="welcomeMessage"
+												value={config.welcomeMessage}
+												onChange={(e) => handleConfigChange("welcomeMessage", e.target.value)}
+												className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+											/>
+										</div>
+
+										<div className="space-y-2">
+											<Label htmlFor="placeholderText" className="dark:text-white/70 text-[#202224]/70 font-medium">
+												Placeholder Text
+											</Label>
+											<Input
+												id="placeholderText"
+												value={config.placeholderText}
+												onChange={(e) => handleConfigChange("placeholderText", e.target.value)}
+												className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+											/>
+										</div>
 									</div>
 
-									<div>
-										<Label htmlFor="headerTitle" variant="auth" className="text-black/70">
-											Header Title
-										</Label>
-										<Input
-											id="headerTitle"
-											value={config.headerTitle}
-											onChange={(e) => handleConfigChange("headerTitle", e.target.value)}
-											className="mt-1"
-										/>
+									<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+										<div className="space-y-2">
+											<Label htmlFor="defaultLanguage" className="dark:text-white/70 text-[#202224]/70 font-medium">
+												Default Language
+											</Label>
+											<div className="relative">
+												<Languages className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+												<select
+													id="defaultLanguage"
+													value={config.defaultLanguage || "en"}
+													onChange={(e) => handleConfigChange("defaultLanguage", e.target.value)}
+													className="pl-9 h-11 border border-gray-200 dark:border-[#2A2A2A] w-full rounded-md bg-white dark:bg-[#0A0A0A] text-sm focus:outline-none dark:text-white appearance-none"
+												>
+													{SUPPORTED_CHAT_LANGUAGES.map((language) => (
+														<option key={language.code} value={language.code}>
+															{language.label}
+														</option>
+													))}
+												</select>
+											</div>
+										</div>
+
+										<div className="space-y-2">
+											<Label htmlFor="floatingType" className="dark:text-white/70 text-[#202224]/70 font-medium">
+												Button Style
+											</Label>
+											<div className="relative">
+												<Layout className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+												<select
+													id="floatingType"
+													value={normalizeFloatingType(config.floatingType)}
+													onChange={(e) => handleConfigChange("floatingType", e.target.value)}
+													className="pl-9 h-11 border border-gray-200 dark:border-[#2A2A2A] w-full rounded-md bg-white dark:bg-[#0A0A0A] text-sm focus:outline-none dark:text-white appearance-none"
+												>
+													<option value="small">Small (Icon only)</option>
+													<option value="compact">Compact (Icon + Label)</option>
+												</select>
+											</div>
+										</div>
 									</div>
 
-									<div>
-										<Label htmlFor="welcomeMessage" variant="auth" className="text-black/70">
-											Welcome Message
-										</Label>
-										<Input
-											id="welcomeMessage"
-											value={config.welcomeMessage}
-											onChange={(e) => handleConfigChange("welcomeMessage", e.target.value)}
-											className="mt-1"
-										/>
+									<div className="space-y-2 pt-2">
+										<Label className="dark:text-white/70 text-[#202224]/70 font-medium">Widget Icon</Label>
+										<div className="bg-white dark:bg-[#0A0A0A] border border-gray-200 dark:border-[#2A2A2A] rounded-lg p-4">
+											<WidgetIconUploader
+												value={config.logoIcon || config.bubbleIcon || ""}
+												onChange={handleSharedIconChange}
+												disabled={isPending}
+											/>
+										</div>
 									</div>
 
-									<div>
-										<Label htmlFor="placeholderText" variant="auth" className="text-black/70">
-											Placeholder Text
-										</Label>
-										<Input
-											id="placeholderText"
-											value={config.placeholderText}
-											onChange={(e) => handleConfigChange("placeholderText", e.target.value)}
-											className="mt-1"
-										/>
-									</div>
+									<div className="border-t border-gray-200 dark:border-[#2A2A2A] pt-4 mt-6">
+										<h4 className="text-sm font-semibold dark:text-white/90 mb-4 flex items-center gap-2">
+											<Sliders className="w-4 h-4 text-[#8280FF]" /> Intro Screen Settings
+										</h4>
 
-									<div>
-										<Label htmlFor="defaultLanguage" variant="auth" className="text-black/70">
-											Default Language
-										</Label>
-										<select
-											id="defaultLanguage"
-											value={config.defaultLanguage || "en"}
-											onChange={(e) => handleConfigChange("defaultLanguage", e.target.value)}
-											className="mt-1 border border-black/30 h-10 w-full rounded-md px-3 bg-white text-sm focus:outline-none"
-										>
-											{SUPPORTED_CHAT_LANGUAGES.map((language) => (
-												<option key={language.code} value={language.code}>
-													{language.label}
-												</option>
-											))}
-										</select>
-									</div>
+										<div className="grid grid-cols-1 gap-4">
+											<div className="space-y-2">
+												<Label htmlFor="introTitle" className="dark:text-white/70 text-[#202224]/70 font-medium">
+													Intro Title
+												</Label>
+												<Input
+													id="introTitle"
+													value={config.introTitle || ""}
+													onChange={(e) => handleConfigChange("introTitle", e.target.value)}
+													className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+													placeholder="Witzo AI"
+												/>
+											</div>
 
-									<div>
-										<Label htmlFor="bubbleIcon" variant="auth" className="text-black/70">
-											Bubble Icon
-										</Label>
-										<Input
-											id="bubbleIcon"
-											value={config.bubbleIcon}
-											onChange={(e) => {
-												const value = e.target.value;
-												if (/^(data:|blob:|javascript:)/i.test(value.trim())) {
-													toast.warning(
-														"Only direct image links are allowed. Use a URL starting with http:// or https://",
-													);
-													return;
-												}
-												handleConfigChange("bubbleIcon", value);
-											}}
-											className="mt-1 border border-black/30 h-10"
-											placeholder="https://example.com/icon.png or ?"
-										/>
-									</div>
+											<div className="space-y-2">
+												<Label htmlFor="introMessage" className="dark:text-white/70 text-[#202224]/70 font-medium">
+													Intro Message
+												</Label>
+												<Input
+													id="introMessage"
+													value={config.introMessage || ""}
+													onChange={(e) => handleConfigChange("introMessage", e.target.value)}
+													className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+													placeholder="We're ready to help..."
+												/>
+											</div>
+										</div>
 
-									<div>
-										<Label htmlFor="logoIcon" variant="auth" className="text-black/70">
-											Header Icon URL
-										</Label>
-										<Input
-											id="logoIcon"
-											value={config.logoIcon || ""}
-											onChange={(e) => {
-												const value = e.target.value;
-												if (/^(data:|blob:|javascript:)/i.test(value.trim())) {
-													toast.warning(
-														"Only direct image links are allowed. Use a URL starting with http:// or https://",
-													);
-													return;
-												}
-												handleConfigChange("logoIcon", value);
-											}}
-											className="mt-1 border border-black/30 h-10"
-											placeholder="https://example.com/header-icon.png"
-										/>
+										<div className="grid grid-cols-2 gap-4 mt-4">
+											<div className="space-y-2">
+												<Label
+													htmlFor="introPrimaryButtonText"
+													className="dark:text-white/70 text-[#202224]/70 font-medium"
+												>
+													Start Button
+												</Label>
+												<Input
+													id="introPrimaryButtonText"
+													value={config.introPrimaryButtonText || ""}
+													onChange={(e) => handleConfigChange("introPrimaryButtonText", e.target.value)}
+													className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+													placeholder="Let's Chat!"
+												/>
+											</div>
+											<div className="space-y-2">
+												<Label
+													htmlFor="introSecondaryButtonText"
+													className="dark:text-white/70 text-[#202224]/70 font-medium"
+												>
+													Browse Button
+												</Label>
+												<Input
+													id="introSecondaryButtonText"
+													value={config.introSecondaryButtonText || ""}
+													onChange={(e) => handleConfigChange("introSecondaryButtonText", e.target.value)}
+													className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+													placeholder="Just browsing"
+												/>
+											</div>
+										</div>
+
+										<div className="grid grid-cols-1 gap-4 mt-6 border-t border-gray-200 dark:border-[#2A2A2A] pt-4">
+											<h5 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-white/30">
+												Quick Options (Help Links)
+											</h5>
+
+											<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+												<div className="space-y-2">
+													<Label
+														htmlFor="introHelpOptionOneText"
+														className="dark:text-white/70 text-[#202224]/70 font-medium"
+													>
+														Option 1 Text
+													</Label>
+													<Input
+														id="introHelpOptionOneText"
+														value={config.introHelpOptionOneText || ""}
+														onChange={(e) => handleConfigChange("introHelpOptionOneText", e.target.value)}
+														className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+														placeholder="How Witzo works"
+													/>
+												</div>
+												<div className="space-y-2">
+													<Label
+														htmlFor="introHelpOptionOneUrl"
+														className="dark:text-white/70 text-[#202224]/70 font-medium"
+													>
+														Option 1 Link
+													</Label>
+													<Input
+														id="introHelpOptionOneUrl"
+														type="url"
+														value={config.introHelpOptionOneUrl || ""}
+														onChange={(e) => handleUrlConfigChange("introHelpOptionOneUrl", e.target.value)}
+														className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+														placeholder="https://..."
+													/>
+												</div>
+											</div>
+
+											<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+												<div className="space-y-2">
+													<Label
+														htmlFor="introHelpOptionTwoText"
+														className="dark:text-white/70 text-[#202224]/70 font-medium"
+													>
+														Option 2 Text
+													</Label>
+													<Input
+														id="introHelpOptionTwoText"
+														value={config.introHelpOptionTwoText || ""}
+														onChange={(e) => handleConfigChange("introHelpOptionTwoText", e.target.value)}
+														className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+														placeholder="Explore AI features"
+													/>
+												</div>
+												<div className="space-y-2">
+													<Label
+														htmlFor="introHelpOptionTwoUrl"
+														className="dark:text-white/70 text-[#202224]/70 font-medium"
+													>
+														Option 2 Link
+													</Label>
+													<Input
+														id="introHelpOptionTwoUrl"
+														type="url"
+														value={config.introHelpOptionTwoUrl || ""}
+														onChange={(e) => handleUrlConfigChange("introHelpOptionTwoUrl", e.target.value)}
+														className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+														placeholder="https://..."
+													/>
+												</div>
+											</div>
+										</div>
+
+										<div className="flex items-center justify-between bg-white dark:bg-[#0A0A0A] border border-gray-200 dark:border-[#2A2A2A] rounded-lg p-4 mt-6">
+											<div className="space-y-0.5">
+												<Label htmlFor="autoOpen" className="dark:text-white text-[#202224] font-medium">
+													Auto-open Widget
+												</Label>
+												<p className="text-xs text-gray-500 dark:text-white/40">
+													Toggle if the widget should open automatically
+												</p>
+											</div>
+											<button
+												id="autoOpen"
+												role="switch"
+												aria-checked={config.autoOpen ? "true" : "false"}
+												onClick={() => handleConfigChange("autoOpen", !config.autoOpen)}
+												className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all focus:outline-none ${config.autoOpen ? "bg-[#8280FF]" : "bg-gray-300 dark:bg-[#2A2A2A]"}`}
+											>
+												<span
+													className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-md transition-transform duration-200 ${config.autoOpen ? "translate-x-6" : "translate-x-1"}`}
+												/>
+											</button>
+										</div>
 									</div>
 								</div>
 							</AccordionContent>
 						</AccordionItem>
 
 						{/* ---------------- Appearance ---------------- */}
-						<AccordionItem value="appearance" className="border border-[#E5E7EB] rounded-xl bg-white">
-							<AccordionTrigger className="hover:no-underline">
+						<AccordionItem
+							value="appearance"
+							className="border border-gray-200 dark:border-[#2A2A2A] bg-[#F3F4F8] dark:bg-[#121212] rounded-xl overflow-hidden !shadow-[0px] !p-0"
+						>
+							<AccordionTrigger className="hover:no-underline  px-5 pb-4 pt-2 !shadow-none dark:[&_svg_path]:!stroke-white">
 								<div className="flex items-center gap-3">
-									<Image src={IMAGE_URLS.APPEARANCE} alt="Appearance" width={20} height={20} />
-									<span className="text-lg font-semibold text-gray-900">Appearance</span>
+									<div className="p-2 rounded-lg bg-[#3F90FF]/10">
+										<Palette className="w-5 h-5 text-[#3F90FF]" strokeWidth={1.5} />
+									</div>
+									<span className="text-lg font-medium dark:text-white text-[#202224]">Appearance</span>
 								</div>
 							</AccordionTrigger>
 
-							<AccordionContent className="px-6 pb-6">
-								<div className="space-y-4">
-									{/* Primary Color */}
-									<div>
-										<Label variant="auth" className="text-black/70">
-											Primary Color
-										</Label>
-										<div className="flex gap-2 mt-1">
-											<Input
-												type="color"
-												value={config.primaryColor}
-												onChange={(e) => handleConfigChange("primaryColor", e.target.value)}
-												className="w-16 h-10 p-1"
-											/>
-											<Input
-												value={config.primaryColor}
-												onChange={(e) => handleConfigChange("primaryColor", e.target.value)}
-											/>
+							<AccordionContent className="px-5 pb-6">
+								<div className="space-y-6 pt-2">
+									<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+										{/* Primary Color */}
+										<div className="space-y-2">
+											<Label className="dark:text-white/70 text-[#202224]/70 font-medium">Primary Color</Label>
+											<div className="flex gap-2">
+												<div
+													className="w-11 h-11 rounded-md border border-gray-200 dark:border-[#2A2A2A] shrink-0 overflow-hidden relative"
+													style={{ backgroundColor: config.primaryColor }}
+												>
+													<input
+														type="color"
+														value={config.primaryColor}
+														onChange={(e) => handleConfigChange("primaryColor", e.target.value)}
+														className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+													/>
+												</div>
+												<Input
+													value={config.primaryColor}
+													onChange={(e) => handleConfigChange("primaryColor", e.target.value)}
+													className="bg-white dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11 font-mono uppercase text-xs"
+												/>
+											</div>
+										</div>
+
+										{/* Header Text Color */}
+										<div className="space-y-2">
+											<Label className="dark:text-white/70 text-[#202224]/70 font-medium">Header Text</Label>
+											<div className="flex gap-2">
+												<div
+													className="w-11 h-11 rounded-md border border-gray-200 dark:border-[#2A2A2A] shrink-0 overflow-hidden relative"
+													style={{ backgroundColor: config.bannerTextColor || "#ffffff" }}
+												>
+													<input
+														type="color"
+														value={config.bannerTextColor || "#ffffff"}
+														onChange={(e) => handleConfigChange("bannerTextColor", e.target.value)}
+														className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+													/>
+												</div>
+												<Input
+													value={config.bannerTextColor || "#ffffff"}
+													onChange={(e) => handleConfigChange("bannerTextColor", e.target.value)}
+													className="bg-white dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11 font-mono uppercase text-xs"
+												/>
+											</div>
 										</div>
 									</div>
 
-									{/* Accent Color */}
-									<div>
-										<Label variant="auth" className="text-black/70">
-											Accent Color
-										</Label>
-										<div className="flex gap-2 mt-1">
-											<Input
-												type="color"
-												value={config.accentColor}
-												onChange={(e) => handleConfigChange("accentColor", e.target.value)}
-												className="w-16 h-10 p-1"
-											/>
-											<Input
-												value={config.accentColor}
-												onChange={(e) => handleConfigChange("accentColor", e.target.value)}
-											/>
+									<div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 border-t border-gray-200 dark:border-[#2A2A2A]">
+										{/* Intro Let's Chat Button Color */}
+										<div className="space-y-2">
+											<Label className="dark:text-white/70 text-[#202224]/70 font-medium">Start Button BG</Label>
+											<div className="flex gap-2">
+												<div
+													className="w-11 h-11 rounded-md border border-gray-200 dark:border-[#2A2A2A] shrink-0 overflow-hidden relative"
+													style={{
+														backgroundColor:
+															config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor || "#121212",
+													}}
+												>
+													<input
+														type="color"
+														value={
+															config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor || "#121212"
+														}
+														onChange={(e) => handleConfigChange("introPrimaryButtonBackgroundColor", e.target.value)}
+														className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+													/>
+												</div>
+												<Input
+													value={
+														config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor || "#121212"
+													}
+													onChange={(e) => handleConfigChange("introPrimaryButtonBackgroundColor", e.target.value)}
+													className="bg-white dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11 font-mono uppercase text-xs"
+												/>
+											</div>
+										</div>
+
+										{/* Bot Bubble Color */}
+										<div className="space-y-2">
+											<Label className="dark:text-white/70 text-[#202224]/70 font-medium">Bot Bubble Color</Label>
+											<div className="flex gap-2">
+												<div
+													className="w-11 h-11 rounded-md border border-gray-200 dark:border-[#2A2A2A] shrink-0 overflow-hidden relative"
+													style={{ backgroundColor: config.botColor || "#f1f5f9" }}
+												>
+													<input
+														type="color"
+														value={config.botColor || "#f1f5f9"}
+														onChange={(e) => handleConfigChange("botColor", e.target.value)}
+														className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+													/>
+												</div>
+												<Input
+													value={config.botColor || "#f1f5f9"}
+													onChange={(e) => handleConfigChange("botColor", e.target.value)}
+													className="bg-white dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11 font-mono uppercase text-xs"
+												/>
+											</div>
 										</div>
 									</div>
 								</div>
@@ -324,266 +992,84 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 					</Accordion>
 
 					{/* Navigation Buttons */}
-					{mode === "wizard" ? (
-						<div className="flex justify-between sticky bottom-0 py-4 mt-4 border-t ">
-							<Button
-								onClick={onBack}
-								size="lg"
-								className="px-8 bg-white border border-gray-300 text-gray-800 hover:bg-gray-100"
-							>
-								<ArrowLeft className="mr-2 h-5 w-5" />
-								Back
-							</Button>
-							{hasWidget && (
+					<div className="pt-6 border-t border-gray-200 dark:border-[#2A2A2A] flex items-center justify-between">
+						{mode === "wizard" ? (
+							<>
+								<Button
+									onClick={onBack}
+									variant="outline"
+									size="lg"
+									className="px-8 border-gray-300 dark:border-[#2A2A2A] dark:text-white"
+								>
+									<ArrowLeft className="mr-2 h-4 w-4" />
+									Back
+								</Button>
 								<Button
 									onClick={handleSaveAndNext}
 									disabled={isPending}
 									size="lg"
-									className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8"
+									className="bg-[#8280FF] hover:bg-[#706fee] text-white px-10 rounded-md font-bold transition-all active:scale-[0.98]"
 								>
 									{isPending ? (
 										<>
-											<Loader2 className="mr-2 h-5 w-5 animate-spin" />
+											<Loader2 className="mr-2 h-4 w-4 animate-spin" />
 											Saving...
 										</>
 									) : (
 										<>
-											Next: Get Widget Code
-											<CheckCircle2 className="ml-2 h-5 w-5" />
+											{hasWidget ? "Save & Continue" : "Create & Continue"}
+											<ArrowLeft className="ml-2 h-4 w-4 rotate-180" />
 										</>
 									)}
 								</Button>
-							)}
-						</div>
-					) : (
-						<div className="flex justify-end pt-4 border-t">
-							<Button onClick={handleSave} disabled={isPending} className="min-w-[200px] ">
+							</>
+						) : (
+							<Button
+								onClick={handleSave}
+								disabled={isPending}
+								className="w-full bg-[#8280FF] hover:bg-[#706fee] text-white h-12 font-bold rounded-md transition-all active:scale-[0.98]"
+							>
 								{isPending ? (
 									<>
-										<Loader2 className="mr-2 h-5 w-5 animate-spin" />
-										Saving...
+										<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+										Saving Changes...
 									</>
 								) : (
-									<>{hasWidget ? "Update Configuration" : "Create Widget"}</>
+									<>
+										<Save className="mr-2 h-4 w-4" />
+										{hasWidget ? "Update Configuration" : "Create Widget"}
+									</>
 								)}
 							</Button>
-						</div>
-					)}
+						)}
+					</div>
 				</div>
 
-				{/* Live Preview */}
-				<div className="sticky top-6 self-start border border-[#E5E7EB] rounded-2xl mt-4 bg-white shadow min-h-[600px] overflow-hidden flex items-center justify-center p-8">
-					<div className="relative w-full h-full flex items-center justify-center">
-						<div className="relative">
-							{/* Widget Preview */}
-							<div className="relative">
-								{/* Chat Bubble */}
-								<div
-									className="w-14 h-14 absolute -bottom-10 -right-10 rounded-full shadow-lg flex items-center justify-center cursor-pointer hover:scale-110 transition-transform z-10"
-									style={{
-										backgroundColor: config.primaryColor,
-									}}
-								>
-									{config.bubbleIcon &&
-									(config.bubbleIcon.startsWith("http://") ||
-										config.bubbleIcon.startsWith("https://") ||
-										config.bubbleIcon.startsWith("data:")) ? (
-										// eslint-disable-next-line @next/next/no-img-element
-										<img src={config.bubbleIcon} alt="Bubble Icon" width={32} height={32} className="object-contain" />
-									) : (
-										<span className="text-2xl">{config.bubbleIcon}</span>
-									)}
-								</div>
+				{/* Live Preview Panel */}
+				<div className="lg:sticky lg:top-1 h-[750px] border border-gray-200 dark:border-[#2A2A2A] rounded-2xl overflow-hidden bg-[#F6F7FB] dark:bg-[#050505] shadow-xl transition-all duration-300 group">
+					<div className="p-4 w-full bg-white dark:bg-[#121212] border-b border-gray-100 dark:border-[#2A2A2A] flex items-center justify-between">
+						<div className="flex w-1/2 justify-start gap-1.5">
+							<div className="w-2.5 h-2.5 rounded-full bg-[#FF5F57]" />
+							<div className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]" />
+							<div className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
+						</div>
+						<div className="flex w-1/2 justify-end gap-2">
+							<Eye className="w-4 h-4 text-[#8280FF]" />
+							<span className="text-sm font-semibold dark:text-white">Live Preview</span>
+						</div>
+					</div>
 
-								{/* Chat Window */}
-								<div
-									className="relative w-80 xl:w-[450px] shadow-2xl overflow-hidden"
-									style={{
-										backgroundColor: config.backgroundColor,
-										borderRadius: config.borderRadius,
-									}}
-								>
-									{/* Header */}
-									<div
-										className="p-4 flex items-center gap-3"
-										style={{
-											background: config.primaryColor,
-										}}
-									>
-										{config.logoIcon &&
-										(config.logoIcon.startsWith("http://") || config.logoIcon.startsWith("https://")) ? (
-											// eslint-disable-next-line @next/next/no-img-element
-											<img src={config.logoIcon} alt="Header Icon" width={40} height={40} className="object-contain" />
-										) : (
-											<Image
-												src={IMAGE_URLS.WITZO_EQUALIZER_ICON}
-												alt="Witzo Logo"
-												width={40}
-												height={40}
-												className="object-contain"
-											/>
-										)}
-										<div className="flex justify-between items-center w-full gap-3">
-											<div className="flex items-center gap-2">
-												<div>
-													<h3 className="font-bold text-white text-sm lg:text-base">{config.headerTitle}</h3>
-												</div>
-												<div className="text-[10px] bg-[#281B2CDE] px-2 py-1 rounded-[23.28px] border border-[#FFFFFF]/60 text-white/80 whitespace-nowrap">
-													<span className="mr-1 text-[#50FF63]">●</span>Online
-												</div>
-											</div>
+					<div className="w-full h-[calc(100%-57px)] relative p-2">
+						<div ref={previewHostRef} className="w-full h-full relative rounded-xl overflow-hidden" />
 
-											{/* Action buttons */}
-											<div className="flex items-center gap-2 lg:gap-4">
-												<X className="w-6 h-6 lg:w-8 lg:h-8 border-[2px] border-white rounded-full p-1 lg:p-1.5 text-white cursor-pointer hover:text-white transition-colors" />
-											</div>
-										</div>
-									</div>
-
-									{/* Messages */}
-									<div className="p-4 space-y-3 h-64 lg:h-80 overflow-y-auto">
-										{/* Bot message */}
-										<div className="flex gap-2">
-											<div
-												className="w-10 h-10 rounded-full flex justify-center items-center"
-												style={{
-													backgroundColor: `${config.accentColor}`,
-													color: config.textColor,
-												}}
-											>
-												<svg
-													xmlns="http://www.w3.org/2000/svg"
-													width="24"
-													height="24"
-													viewBox="0 0 31 30"
-													fill="currentColor"
-												>
-													<path
-														fillRule="evenodd"
-														clipRule="evenodd"
-														d="M15.4326 28.3869C15.4328 28.9464 16.0904 29.2471 16.5137 28.881L23.8389 22.5431L26.7051 20.0636L26.7354 20.0382C26.9024 19.9023 27.0644 19.7605 27.2236 19.6154L27.2607 19.5831C28.0839 18.8183 28.7916 17.9334 29.3574 16.9533C30.323 15.2848 30.876 13.3442 30.876 11.2716C30.8759 10.6139 30.82 9.96701 30.7129 9.34096C30.4828 7.99245 30.0162 6.72656 29.3564 5.58803C27.4223 2.24588 23.8337 0.00014669 19.7266 0.000137513L11.1592 0.000138262C7.05066 0.000138621 3.4615 2.24581 1.52734 5.58803C0.561693 7.25645 0.00789773 9.199 0.00781095 11.2716C0.00782123 13.3442 0.560869 15.2849 1.52637 16.9533C3.46047 20.297 7.05051 22.5431 11.1592 22.5431L14.7783 22.5431C15.1389 22.5431 15.4321 22.8359 15.4326 23.1964L15.4326 28.3869ZM16.1758 21.8019C15.8799 22.0472 15.4329 21.8366 15.4326 21.4523L15.4326 17.6076C15.4324 17.2469 15.1391 16.9533 14.7783 16.9533L10.9785 16.9533C10.8348 16.9519 10.6793 16.9469 10.5146 16.9337C10.3532 16.9206 10.2019 16.9014 10.0625 16.879L10.0615 16.8771L10.0596 16.8751C7.39193 16.4331 5.35647 14.0942 5.35644 11.2716C5.35668 8.44864 7.39284 6.10482 10.0625 5.66225C10.3604 5.61206 10.6663 5.58803 10.9785 5.58803L19.7607 5.58803L19.7617 5.58705L19.7627 5.58705C22.8672 5.58753 25.3835 8.13219 25.3838 11.2706C25.3837 12.1198 25.1345 12.9487 25.126 12.9767C24.7719 14.1034 24.1436 14.8521 23.7764 15.2287L23.292 15.6466L23.2812 15.6554L21.9482 16.8087L16.1758 21.8019Z"
-														fill="white"
-													/>
-													<rect x="17.125" y="9.35791" width="0.817293" height="4.49511" rx="0.408647" fill="white" />
-													<rect x="10.9922" y="9.76709" width="0.817293" height="3.67782" rx="0.408647" fill="white" />
-													<rect x="15.0781" y="8.94922" width="0.817293" height="5.31241" rx="0.408647" fill="white" />
-													<rect x="21.2109" y="10.583" width="0.817293" height="2.45188" rx="0.408647" fill="white" />
-													<rect x="8.94922" y="10.583" width="0.817293" height="2.45188" rx="0.408647" fill="white" />
-													<rect x="19.1602" y="9.76709" width="0.817293" height="3.67782" rx="0.408647" fill="white" />
-													<rect x="13.0312" y="9.35791" width="0.817293" height="4.49511" rx="0.408647" fill="white" />
-												</svg>
-											</div>
-											<div
-												className="px-4 py-2 max-w-[80%] !rounded-tl-[0]"
-												style={{
-													backgroundColor: `${config.accentColor}20`,
-													color: config.textColor,
-													borderRadius: config.borderRadius,
-												}}
-											>
-												<p className="text-xs lg:text-sm">{config.welcomeMessage}</p>
-											</div>
-										</div>
-
-										{/* User message */}
-										<div className="flex gap-2 justify-end">
-											<div
-												className="px-4 py-2 text-white max-w-[80%] !rounded-tr-[0]"
-												style={{
-													backgroundColor: config.primaryColor,
-													borderRadius: config.borderRadius,
-												}}
-											>
-												<p className="text-xs lg:text-sm">Hello! I have a question.</p>
-											</div>
-										</div>
-
-										{/* Bot response */}
-										<div className="flex gap-2">
-											<div
-												className="w-10 h-10 rounded-full flex justify-center items-center"
-												style={{
-													backgroundColor: `${config.accentColor}`,
-													color: config.textColor,
-												}}
-											>
-												<svg
-													xmlns="http://www.w3.org/2000/svg"
-													width="24"
-													height="24"
-													viewBox="0 0 31 30"
-													fill="currentColor"
-												>
-													<path
-														fillRule="evenodd"
-														clipRule="evenodd"
-														d="M15.4326 28.3869C15.4328 28.9464 16.0904 29.2471 16.5137 28.881L23.8389 22.5431L26.7051 20.0636L26.7354 20.0382C26.9024 19.9023 27.0644 19.7605 27.2236 19.6154L27.2607 19.5831C28.0839 18.8183 28.7916 17.9334 29.3574 16.9533C30.323 15.2848 30.876 13.3442 30.876 11.2716C30.8759 10.6139 30.82 9.96701 30.7129 9.34096C30.4828 7.99245 30.0162 6.72656 29.3564 5.58803C27.4223 2.24588 23.8337 0.00014669 19.7266 0.000137513L11.1592 0.000138262C7.05066 0.000138621 3.4615 2.24581 1.52734 5.58803C0.561693 7.25645 0.00789773 9.199 0.00781095 11.2716C0.00782123 13.3442 0.560869 15.2849 1.52637 16.9533C3.46047 20.297 7.05051 22.5431 11.1592 22.5431L14.7783 22.5431C15.1389 22.5431 15.4321 22.8359 15.4326 23.1964L15.4326 28.3869ZM16.1758 21.8019C15.8799 22.0472 15.4329 21.8366 15.4326 21.4523L15.4326 17.6076C15.4324 17.2469 15.1391 16.9533 14.7783 16.9533L10.9785 16.9533C10.8348 16.9519 10.6793 16.9469 10.5146 16.9337C10.3532 16.9206 10.2019 16.9014 10.0625 16.879L10.0615 16.8771L10.0596 16.8751C7.39193 16.4331 5.35647 14.0942 5.35644 11.2716C5.35668 8.44864 7.39284 6.10482 10.0625 5.66225C10.3604 5.61206 10.6663 5.58803 10.9785 5.58803L19.7607 5.58803L19.7617 5.58705L19.7627 5.58705C22.8672 5.58753 25.3835 8.13219 25.3838 11.2706C25.3837 12.1198 25.1345 12.9487 25.126 12.9767C24.7719 14.1034 24.1436 14.8521 23.7764 15.2287L23.292 15.6466L23.2812 15.6554L21.9482 16.8087L16.1758 21.8019Z"
-														fill="white"
-													/>
-													<rect x="17.125" y="9.35791" width="0.817293" height="4.49511" rx="0.408647" fill="white" />
-													<rect x="10.9922" y="9.76709" width="0.817293" height="3.67782" rx="0.408647" fill="white" />
-													<rect x="15.0781" y="8.94922" width="0.817293" height="5.31241" rx="0.408647" fill="white" />
-													<rect x="21.2109" y="10.583" width="0.817293" height="2.45188" rx="0.408647" fill="white" />
-													<rect x="8.94922" y="10.583" width="0.817293" height="2.45188" rx="0.408647" fill="white" />
-													<rect x="19.1602" y="9.76709" width="0.817293" height="3.67782" rx="0.408647" fill="white" />
-													<rect x="13.0312" y="9.35791" width="0.817293" height="4.49511" rx="0.408647" fill="white" />
-												</svg>
-											</div>
-											<div
-												className="px-4 py-2 max-w-[80%] !rounded-tl-[0]"
-												style={{
-													backgroundColor: `${config.accentColor}20`,
-													color: config.textColor,
-													borderRadius: config.borderRadius,
-												}}
-											>
-												<p className="text-xs lg:text-sm">
-													Of course! I&apos;d be happy to help. What would you like to know?
-												</p>
-											</div>
-										</div>
-									</div>
-
-									{/* Input */}
-									<div className="p-4 border-t border-gray-200">
-										<div
-											className="flex items-center gap-2 px-3 py-2 border shadow-[0px_16.83px_76.93px_-4.81px_#18274B1F,0px_9.62px_26.44px_-7.21px_#18274B1F]"
-											style={{
-												borderRadius: config.borderRadius,
-												borderColor: `${config.primaryColor}40`,
-											}}
-										>
-											<input
-												type="text"
-												placeholder={config.placeholderText}
-												className="flex-1 outline-none bg-transparent text-xs lg:text-sm"
-												style={{ color: config.textColor }}
-												disabled
-											/>
-											<button
-												className="p-1 rounded-full"
-												style={{
-													backgroundColor: config.accentColor,
-												}}
-											>
-												<svg
-													className="w-5 h-5 lg:w-6 lg:h-6 rotate-90 p-1 text-white"
-													fill="currentColor"
-													viewBox="0 0 20 20"
-												>
-													<path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
-												</svg>
-											</button>
-										</div>
-									</div>
-
-									{/* Branding */}
-									<div className="px-4 pb-2 text-center">
-										<p className="text-[10px] text-gray-400">Powered by Witzo</p>
-									</div>
+						{isPreviewBooting && (
+							<div className="absolute inset-0 flex items-center justify-center bg-white/70 dark:bg-black/70 backdrop-blur-sm z-10">
+								<div className="flex flex-col items-center gap-3 text-gray-700 dark:text-white/70">
+									<Loader2 className="h-8 w-8 animate-spin text-[#8280FF]" />
+									<span className="text-sm font-medium">Initializing Preview...</span>
 								</div>
 							</div>
-						</div>
+						)}
 					</div>
 				</div>
 			</div>

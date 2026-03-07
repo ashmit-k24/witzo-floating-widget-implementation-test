@@ -7,6 +7,16 @@ export interface CSRFTokenResponse {
 	csrfToken: string;
 }
 
+export class CSRFTokenFetchError extends Error {
+	status?: number;
+
+	constructor(message: string, status?: number) {
+		super(message);
+		this.name = "CSRFTokenFetchError";
+		this.status = status;
+	}
+}
+
 /**
  * Retrieves the CSRF token from cookies
  * @returns The CSRF token string or null if not found
@@ -18,7 +28,8 @@ export function getCSRFTokenFromCookie(): string | null {
 	const csrfCookie = cookies.find((cookie) => cookie.trim().startsWith("csrf_token="));
 
 	if (csrfCookie) {
-		return csrfCookie.split("=")[1];
+		const eqIndex = csrfCookie.indexOf("=");
+		return eqIndex !== -1 ? csrfCookie.slice(eqIndex + 1) : null;
 	}
 
 	return null;
@@ -30,10 +41,22 @@ export function getCSRFTokenFromCookie(): string | null {
  * @returns Promise that resolves to the CSRF token response
  */
 export async function fetchCSRFToken(): Promise<CSRFTokenResponse> {
+	const tokenFromCookie = getCSRFTokenFromCookie();
+	if (tokenFromCookie) {
+		return { csrfToken: tokenFromCookie };
+	}
+
 	const response = await frontendAxios.get<CSRFTokenResponse>("/auth/csrf-token");
 
+	if (response.status !== 200) {
+		throw new CSRFTokenFetchError(
+			(response.data as { error?: string } | undefined)?.error || "Failed to fetch CSRF token",
+			response.status,
+		);
+	}
+
 	if (!response.data || !response.data.csrfToken) {
-		throw new Error("Invalid CSRF token response");
+		throw new CSRFTokenFetchError("Invalid CSRF token response", response.status);
 	}
 
 	return response.data;

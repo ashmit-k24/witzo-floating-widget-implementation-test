@@ -19,7 +19,12 @@ export function CSRFProvider({ children }: { children: React.ReactNode }) {
 		queryFn: fetchCSRFToken,
 		staleTime: 1000 * 60 * 60, // 1 hour - CSRF tokens are usually long-lived
 		gcTime: 1000 * 60 * 60 * 2, // 2 hours
-		retry: 3,
+		retry: (failureCount, err) => {
+			const status = typeof err === "object" && err !== null && "status" in err ? Number(err.status) : undefined;
+			// Do not spam backend on definitive auth/rate-limit responses.
+			if (status === 401 || status === 403 || status === 429) return false;
+			return failureCount < 2;
+		},
 		retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
 		refetchOnWindowFocus: false, // Don't refetch on window focus
 		refetchOnReconnect: true, // Refetch when reconnecting

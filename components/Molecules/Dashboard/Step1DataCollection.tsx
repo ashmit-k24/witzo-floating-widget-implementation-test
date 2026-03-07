@@ -1,8 +1,29 @@
 "use client";
 
 import UploadDropzone from "@/components/Atoms/UploadDropzone/UploadDropzone";
+import {
+	getScrapePhaseLabel,
+	type ScrapePhase,
+	type ScrapeStatusSnapshot,
+} from "@/components/Molecules/Dashboard/scrapePhase";
+import { frontendAxios } from "@/config/axios";
 import { Button } from "@/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { getDocumentLimitCopy, getDocumentPlanLimit, normalizeDocumentPlanType } from "@/lib/documentPlanLimits";
+import {
+	DOCUMENT_UPLOAD_ACCEPT,
+	splitSupportedDocumentFiles,
+	UNSUPPORTED_DOCUMENT_TYPE_MESSAGE,
+} from "@/lib/documentUpload";
+import { useAuth } from "@/providers/AuthProvider";
 import {
 	useDeleteAllSources,
 	useDeletePage,
@@ -13,28 +34,44 @@ import {
 	useUploadDocuments,
 } from "@/providers/webScraper";
 import { ChevronDown, ChevronRight, FileText, Globe, Loader2, RefreshCw, Trash2, Upload, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 interface Step1DataCollectionProps {
 	onNext?: () => void;
 	mode?: "wizard" | "standalone";
+	onScrapeStatusChange?: (status: ScrapeStatusSnapshot) => void;
 }
 
-type ScrapePhase = "idle" | "starting" | "crawling" | "indexing" | "finalizing";
+const WEBSITE_PAGE_LIMITS = {
+	free: 15,
+	basic: 30,
+	enterprise: null,
+} as const;
 
-export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1DataCollectionProps) {
+export default function Step1DataCollection({
+	onNext,
+	mode = "wizard",
+	onScrapeStatusChange,
+}: Step1DataCollectionProps) {
 	const [url, setUrl] = useState("");
 	const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 	const [expandedWebsites, setExpandedWebsites] = useState<Set<string>>(new Set());
 	const [retrainingUrl, setRetrainingUrl] = useState<string | null>(null);
+	const [pendingWebsiteUrl, setPendingWebsiteUrl] = useState<string | null>(null);
+	const [hasPendingDocumentTraining, setHasPendingDocumentTraining] = useState(false);
 	const [deletingWebsiteUrl, setDeletingWebsiteUrl] = useState<string | null>(null);
 	const [deletingPageUrl, setDeletingPageUrl] = useState<string | null>(null);
 	const [scrapeProgress, setScrapeProgress] = useState(0);
+	const [scrapeProgressTarget, setScrapeProgressTarget] = useState(0);
 	const [scrapePhase, setScrapePhase] = useState<ScrapePhase>("idle");
+	const [isScrapeConfirmOpen, setIsScrapeConfirmOpen] = useState(false);
+	const [pendingScrapeUrl, setPendingScrapeUrl] = useState<string | null>(null);
+	const [activeScrapeUrl, setActiveScrapeUrl] = useState<string | null>(null);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const progressResetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+	const { user } = useAuth();
 	const { mutate: scrapeWebsite, isPending: isScrapingWeb } = useScrapeWebsite();
 	const { data: sourcesData, isLoading: isLoadingSources, refetch } = useFetchSources();
 	const { mutate: deleteSource, isPending: isDeletingSource } = useDeleteSource();
@@ -43,14 +80,34 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 	const { mutate: retrainWebsiteMutation, isPending: isRetreining } = useRetrainWebsite();
 	const { mutate: uploadDocuments, isPending: isUploading } = useUploadDocuments();
 
-	const websites = sourcesData?.websites || [];
-	const documents = sourcesData?.documents || [];
+	const websites = useMemo(() => sourcesData?.websites || [], [sourcesData]);
+	const documents = useMemo(() => sourcesData?.documents || [], [sourcesData]);
+	const sortedDocuments = useMemo(
+		() => documents.slice().sort((a, b) => (b.scrapedAt || "").localeCompare(a.scrapedAt || "")),
+		[documents],
+	);
+	const planType = normalizeDocumentPlanType(sourcesData?.documentUsage?.planType ?? user?.plan_type);
+	const websitePageLimit = sourcesData?.scraperUsage?.pagesLimit ?? WEBSITE_PAGE_LIMITS[planType];
+	const websitePagesUsed =
+		sourcesData?.scraperUsage?.pagesUsed ?? websites.reduce((sum, website) => sum + website.pages.length, 0);
+	const websitePagesRemaining = websitePageLimit === null ? null : Math.max(0, websitePageLimit - websitePagesUsed);
+	const uploadedDocumentsCount = sourcesData?.documentUsage?.documentsUsed ?? documents.length;
+	const documentLimit = sourcesData?.documentUsage?.documentsLimit ?? getDocumentPlanLimit(planType);
+	const documentsRemaining = documentLimit === null ? null : Math.max(0, documentLimit - uploadedDocumentsCount);
+	const isDocumentLimitReached = documentLimit !== null && documentsRemaining === 0;
+	const planLabel = planType.charAt(0).toUpperCase() + planType.slice(1);
+	const websiteTrainingSummary =
+		websitePageLimit === null
+			? `We'll start training your website on the ${planLabel} plan. You can review and manage all trained pages from the dashboard after training.`
+			: `We'll train up to ${websitePageLimit} website page${websitePageLimit === 1 ? "" : "s"} on your ${planLabel} plan. You can review and manage all trained pages from the dashboard after training.`;
 
 	// Wizard mode: derive locked URL from first scraped website
-	const lockedUrl = mode === "wizard" && websites.length > 0 ? websites[0].rootUrl : null;
+	const lockedUrl = mode === "wizard" ? (pendingWebsiteUrl ?? websites[0]?.rootUrl ?? null) : null;
+	const hasWebsiteTraining = mode === "wizard" && (websites.length > 0 || !!pendingWebsiteUrl);
 	const isUrlLocked = mode === "wizard" && !!lockedUrl;
-	const isTrainingDone = mode === "wizard" && (websites.length > 0 || documents.length > 0);
-	const canProceed = isTrainingDone && !isScrapingWeb && !isDeletingSource && !isDeletingAll && !isUploading;
+	const isTrainingDone = mode === "wizard" && hasWebsiteTraining;
+	const canProceed =
+		isTrainingDone && !isScrapingWeb && !isDeletingSource && !isDeletingAll && !isUploading && !isDeletingPage;
 
 	const validateUrl = (urlString: string): boolean => {
 		try {
@@ -67,26 +124,108 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 		}
 
 		setScrapePhase("starting");
-		setScrapeProgress((prev) => (prev > 0 ? prev : 8));
+		setScrapeProgress((prev) => (prev > 0 ? prev : 1));
+		setScrapeProgressTarget((prev) => Math.max(prev, 6));
+	}, [isScrapingWeb]);
+
+	useEffect(() => {
+		if (scrapeProgress === scrapeProgressTarget) {
+			return;
+		}
 
 		const intervalId = setInterval(() => {
 			setScrapeProgress((prev) => {
-				if (prev >= 92) {
+				if (prev === scrapeProgressTarget) {
 					return prev;
 				}
 
-				const next = Math.min(prev + Math.floor(Math.random() * 7) + 2, 92);
-				if (next >= 70) {
-					setScrapePhase("indexing");
-				} else if (next >= 30) {
-					setScrapePhase("crawling");
+				if (prev < scrapeProgressTarget) {
+					return Math.min(prev + 1, scrapeProgressTarget);
 				}
-				return next;
+
+				return Math.max(prev - 1, scrapeProgressTarget);
 			});
-		}, 550);
+		}, 22);
 
 		return () => clearInterval(intervalId);
-	}, [isScrapingWeb]);
+	}, [scrapeProgress, scrapeProgressTarget]);
+
+	useEffect(() => {
+		if (!isScrapingWeb) {
+			return;
+		}
+
+		let isCancelled = false;
+
+		const syncLatestScrapeStatus = async () => {
+			try {
+				const response = await frontendAxios.get("/scraper/latest-status", {
+					params: { _t: Date.now() },
+				});
+
+				if (isCancelled || response.status !== 200 || !response.data?.success) {
+					return;
+				}
+
+				const job = response.data.data as {
+					url?: string;
+					status?: "pending" | "in_progress" | "completed" | "failed";
+					progress?: {
+						totalPages?: number;
+						scrapedPages?: number;
+						storedPages?: number;
+					};
+				} | null;
+
+				if (!job) {
+					return;
+				}
+
+				if (activeScrapeUrl && job.url && job.url !== activeScrapeUrl) {
+					return;
+				}
+
+				const totalPages = Math.max(job.progress?.totalPages ?? 0, 1);
+				const scrapedPages = job.progress?.scrapedPages ?? 0;
+				const storedPages = job.progress?.storedPages ?? 0;
+				const completedPages = Math.max(scrapedPages, storedPages);
+				const rawProgress = Math.round((completedPages / totalPages) * 100);
+				const boundedProgress =
+					job.status === "completed" ? 100 : Math.max(6, Math.min(96, Number.isFinite(rawProgress) ? rawProgress : 6));
+
+				setScrapeProgressTarget((prev) => Math.max(prev, boundedProgress));
+
+				if (job.status === "completed") {
+					setScrapePhase("finalizing");
+					return;
+				}
+
+				if (storedPages > 0) {
+					setScrapePhase("indexing");
+					return;
+				}
+
+				if (scrapedPages > 0) {
+					setScrapePhase("crawling");
+					return;
+				}
+
+				setScrapePhase("starting");
+			} catch {
+				// Ignore transient polling errors while the scrape request is still in flight.
+			}
+		};
+
+		void syncLatestScrapeStatus();
+		const intervalId = setInterval(() => {
+			void syncLatestScrapeStatus();
+		}, 700);
+
+		return () => {
+			isCancelled = true;
+			clearInterval(intervalId);
+		};
+	}, [activeScrapeUrl, isScrapingWeb]);
 
 	useEffect(() => {
 		return () => {
@@ -96,54 +235,120 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 		};
 	}, []);
 
+	useEffect(() => {
+		onScrapeStatusChange?.({
+			phase: scrapePhase,
+			progress: scrapeProgress,
+			isScraping: isScrapingWeb,
+			isTrainingDone,
+		});
+	}, [isScrapingWeb, isTrainingDone, onScrapeStatusChange, scrapePhase, scrapeProgress]);
+
+	useEffect(() => {
+		if (mode !== "wizard") {
+			return;
+		}
+
+		if (pendingWebsiteUrl && websites.some((website) => website.rootUrl === pendingWebsiteUrl)) {
+			setPendingWebsiteUrl(null);
+		}
+
+		if (hasPendingDocumentTraining && documents.length > 0) {
+			setHasPendingDocumentTraining(false);
+		}
+	}, [documents.length, hasPendingDocumentTraining, mode, pendingWebsiteUrl, websites]);
+
 	const resetScrapeProgress = () => {
 		if (progressResetTimeoutRef.current) {
 			clearTimeout(progressResetTimeoutRef.current);
 		}
 		progressResetTimeoutRef.current = setTimeout(() => {
 			setScrapeProgress(0);
+			setScrapeProgressTarget(0);
 			setScrapePhase("idle");
-		}, 900);
+		}, 1600);
 	};
 
-	const getScrapePhaseLabel = () => {
-		if (scrapePhase === "starting") return "Starting scraper...";
-		if (scrapePhase === "crawling") return "Crawling website pages...";
-		if (scrapePhase === "indexing") return "Training and indexing content...";
-		if (scrapePhase === "finalizing") return "Finalizing...";
-		return "Idle";
+	const getErrorStatus = (error: unknown): number | undefined => {
+		if (typeof error !== "object" || error === null || !("status" in error)) {
+			return undefined;
+		}
+		const status = (error as { status?: unknown }).status;
+		return typeof status === "number" ? status : undefined;
+	};
+
+	const waitForSourcesConsistency = async (matches: (data: typeof sourcesData) => boolean) => {
+		for (let attempt = 0; attempt < 6; attempt += 1) {
+			const result = await refetch();
+			if (result.error) {
+				const status = getErrorStatus(result.error);
+				if (status === 429) {
+					return false;
+				}
+				return false;
+			}
+			if (matches(result.data)) {
+				return true;
+			}
+			await new Promise((resolve) => setTimeout(resolve, 500));
+		}
+		return false;
+	};
+
+	const startScrape = (trainingUrl: string) => {
+		setIsScrapeConfirmOpen(false);
+		setPendingScrapeUrl(null);
+		setActiveScrapeUrl(trainingUrl);
+		setScrapeProgress(1);
+		setScrapeProgressTarget(6);
+		setScrapePhase("starting");
+
+		scrapeWebsite(
+			{ url: trainingUrl },
+			{
+				onSuccess: () => {
+					const normalizedUrl = trainingUrl;
+					setScrapePhase("finalizing");
+					setScrapeProgressTarget(100);
+					setActiveScrapeUrl(null);
+					toast.success("Website scraped successfully!");
+					if (mode === "wizard") {
+						setPendingWebsiteUrl(normalizedUrl);
+						setUrl(normalizedUrl);
+						void waitForSourcesConsistency((data) =>
+							(data?.websites || []).some((website) => website.rootUrl === normalizedUrl),
+						);
+					} else {
+						setUrl("");
+					}
+					resetScrapeProgress();
+				},
+				onError: (error) => {
+					toast.error(error.message || "Something went wrong while scraping");
+					setActiveScrapeUrl(null);
+					setScrapeProgress(0);
+					setScrapeProgressTarget(0);
+					setScrapePhase("idle");
+				},
+			},
+		);
 	};
 
 	const handleScrape = async (e: React.FormEvent) => {
 		e.preventDefault();
 
-		if (!url.trim()) {
+		const normalizedUrl = url.trim();
+		if (!normalizedUrl) {
 			toast.error("Please enter a URL");
 			return;
 		}
-		if (!validateUrl(url)) {
+		if (!validateUrl(normalizedUrl)) {
 			toast.error("Please enter a valid URL (e.g., https://example.com)");
 			return;
 		}
 
-		scrapeWebsite(
-			{ url: url.trim() },
-			{
-				onSuccess: () => {
-					setScrapePhase("finalizing");
-					setScrapeProgress(100);
-					toast.success("Website scraped successfully!");
-					if (mode === "standalone") setUrl("");
-					refetch();
-					resetScrapeProgress();
-				},
-				onError: (error) => {
-					toast.error(error.message || "Something went wrong while scraping");
-					setScrapeProgress(0);
-					setScrapePhase("idle");
-				},
-			},
-		);
+		setPendingScrapeUrl(normalizedUrl);
+		setIsScrapeConfirmOpen(true);
 	};
 
 	const handleDeleteWebsite = (rootUrl: string) => {
@@ -152,7 +357,6 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 			onSuccess: () => {
 				toast.success("Website deleted successfully");
 				setDeletingWebsiteUrl(null);
-				refetch();
 			},
 			onError: (error) => {
 				toast.error(error.message || "Failed to delete website");
@@ -167,7 +371,6 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 			onSuccess: () => {
 				toast.success("Page deleted successfully");
 				setDeletingPageUrl(null);
-				refetch();
 			},
 			onError: (error) => {
 				toast.error(error.message || "Failed to delete page");
@@ -182,7 +385,6 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 			onSuccess: () => {
 				toast.success("Website retrained successfully!");
 				setRetrainingUrl(null);
-				refetch();
 			},
 			onError: (error) => {
 				toast.error(error.message || "Failed to retrain website");
@@ -195,7 +397,6 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 		deleteSource(docUrl, {
 			onSuccess: () => {
 				toast.success("Document deleted successfully");
-				refetch();
 			},
 			onError: (error) => {
 				toast.error(error.message || "Failed to delete document");
@@ -215,13 +416,44 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 		});
 	};
 
+	const addFilesWithinLimit = (files: File[]) => {
+		const { validFiles, invalidFiles } = splitSupportedDocumentFiles(files);
+		if (invalidFiles.length > 0) {
+			toast.error(UNSUPPORTED_DOCUMENT_TYPE_MESSAGE);
+		}
+
+		if (validFiles.length === 0) {
+			return;
+		}
+
+		setSelectedFiles((prev) => {
+			if (documentLimit === null) {
+				return [...prev, ...validFiles];
+			}
+
+			const availableSlots = Math.max(0, documentLimit - uploadedDocumentsCount - prev.length);
+			if (availableSlots === 0) {
+				toast.error(
+					`Your ${planType} plan allows ${documentLimit} documents. Delete an uploaded document or upgrade to add more.`,
+				);
+				return prev;
+			}
+
+			if (validFiles.length > availableSlots) {
+				toast.error(`Only ${availableSlots} more document(s) can be added on your ${planType} plan.`);
+			}
+
+			return [...prev, ...validFiles.slice(0, availableSlots)];
+		});
+	};
+
 	const handleFilesSelected = (files: File[]) => {
-		setSelectedFiles((prev) => [...prev, ...files]);
+		addFilesWithinLimit(files);
 	};
 
 	const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const files = Array.from(e.target.files || []);
-		setSelectedFiles((prev) => [...prev, ...files]);
+		addFilesWithinLimit(files);
 	};
 
 	const handleRemoveFile = (index: number) => {
@@ -234,12 +466,33 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 			return;
 		}
 
+		const { invalidFiles } = splitSupportedDocumentFiles(selectedFiles);
+		if (invalidFiles.length > 0) {
+			toast.error(UNSUPPORTED_DOCUMENT_TYPE_MESSAGE);
+			return;
+		}
+
 		uploadDocuments(selectedFiles, {
-			onSuccess: () => {
-				toast.success(`${selectedFiles.length} document(s) uploaded successfully!`);
+			onSuccess: (response) => {
+				const successCount = response?.data?.successCount ?? selectedFiles.length;
+				const limitExceededCount = response?.data?.results?.filter((result) => result.limitExceeded).length ?? 0;
+				if (limitExceededCount > 0) {
+					toast.error(
+						response?.data?.upgradeMessage || response?.message || "Document limit reached. Upgrade to continue.",
+					);
+				} else if (successCount > 0) {
+					toast.success(response?.message || `${successCount} document(s) uploaded successfully!`);
+				} else {
+					toast.error(response?.message || "No documents were uploaded");
+				}
+
+				if (successCount > 0 && mode === "wizard") {
+					setHasPendingDocumentTraining(true);
+					void waitForSourcesConsistency((data) => (data?.documents || []).length > 0);
+				}
+
 				setSelectedFiles([]);
 				if (fileInputRef.current) fileInputRef.current.value = "";
-				refetch();
 			},
 			onError: (error) => {
 				toast.error(error.message || "Failed to upload documents");
@@ -258,14 +511,46 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 	}
 
 	return (
-		<div className="w-full flex-1 min-h-full flex flex-col gap-6">
+		<div className="w-full flex-1 min-h-full flex flex-col gap-6 pb-6">
+			<Dialog
+				open={isScrapeConfirmOpen}
+				onOpenChange={(open) => {
+					setIsScrapeConfirmOpen(open);
+					if (!open) {
+						setPendingScrapeUrl(null);
+					}
+				}}
+			>
+				<DialogContent showCloseButton={false} className="border border-border-gray bg-black text-white sm:max-w-xl">
+					<DialogHeader className="space-y-3 text-left">
+						<DialogTitle className="text-xl font-semibold text-white">Start website training?</DialogTitle>
+						<DialogDescription className="text-sm leading-6 text-gray-medium">
+							{websiteTrainingSummary}
+						</DialogDescription>
+					</DialogHeader>
+
+					<div className="rounded-xl border border-border-gray bg-white/5 p-4">
+						<p className="text-xs uppercase tracking-[0.18em] text-[#FB9C87]">Website URL</p>
+						<p className="mt-2 break-all text-sm text-white">{pendingScrapeUrl}</p>
+					</div>
+
+					<DialogFooter className="gap-3 sm:justify-end">
+						<Button
+							type="button"
+							variant="step_button"
+							onClick={() => pendingScrapeUrl && startScrape(pendingScrapeUrl)}
+							className="h-11 px-5"
+						>
+							OK, start training
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
+
 			{/* Web Scraper Input */}
-			<form onSubmit={handleScrape} className="flex items-end w-full gap-2 justify-between">
-				<div className="w-full">
-					<div className="space-y-2">
-						<label htmlFor="scrape-url" className="text-[16px] font-medium leading-6 mb-2 inline-block">
-							Your website
-						</label>
+			<form onSubmit={handleScrape} className="w-full">
+				<div className="flex md:flex-row flex-col items-start w-full gap-2 justify-between">
+					<div className="w-full">
 						<Input
 							id="scrape-url"
 							type="url"
@@ -274,37 +559,43 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 							value={mode === "wizard" && isUrlLocked ? lockedUrl! : url}
 							onChange={(e) => setUrl(e.target.value)}
 							disabled={isPending || isUrlLocked}
-							className="h-12 bg-white"
+							className="h-11 border border-gray-medium placeholder:text-gray-medium/40 text-white"
 						/>
 					</div>
+					<Button
+						type="submit"
+						variant="step_button"
+						disabled={isPending || isUrlLocked}
+						className={`h-11 md:min-w-[194px] ${isUrlLocked ? "bg-green-600 hover:bg-green-600" : ""}`}
+					>
+						{isScrapingWeb ? (
+							<>
+								<Loader2 className="mr-2 h-5 w-5 animate-spin" />
+								Scraping...
+							</>
+						) : isUrlLocked ? (
+							<span className="text-white">Training Done</span>
+						) : (
+							<>Train your Agent</>
+						)}
+					</Button>
 				</div>
-				<Button
-					type="submit"
-					disabled={isPending || isUrlLocked}
-					className={`h-12 ${isUrlLocked ? "bg-green-600 hover:bg-green-600" : ""}`}
-				>
-					{isScrapingWeb ? (
-						<>
-							<Loader2 className="mr-2 h-5 w-5 animate-spin" />
-							Scraping...
-						</>
-					) : isUrlLocked ? (
-						<span className="text-white">Training Done</span>
-					) : (
-						<>Train your Agent</>
-					)}
-				</Button>
+				<p className="mt-2 text-xs text-gray-medium">
+					{websitePagesRemaining === null
+						? `${planLabel} plan: unlimited website pages`
+						: `${websitePagesUsed}/${websitePageLimit} pages trained, ${websitePagesRemaining} remaining on ${planType} plan`}
+				</p>
 			</form>
 
 			{(isScrapingWeb || scrapeProgress > 0) && (
-				<div className="rounded-xl border border-blue-100 bg-blue-50 p-3">
-					<div className="mb-2 flex items-center justify-between text-xs font-medium text-blue-900">
-						<span>{getScrapePhaseLabel()}</span>
+				<div className="rounded-xl  p-3">
+					<div className="mb-2 flex items-center justify-between text-xs font-medium text-gray-medium">
+						<span>{getScrapePhaseLabel(scrapePhase)}</span>
 						<span>{Math.round(scrapeProgress)}%</span>
 					</div>
-					<div className="h-2 w-full overflow-hidden rounded-full bg-blue-100">
+					<div className="h-2 w-full overflow-hidden rounded-full bg-black">
 						<div
-							className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-500 ease-out"
+							className="h-full rounded-full bg-gradient-to-r from-[#6B0CDE] to-[#F74945] transition-all duration-500 ease-out"
 							style={{ width: `${scrapeProgress}%` }}
 						/>
 					</div>
@@ -417,32 +708,48 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 			)}
 
 			{/* Document Upload Section */}
-			<div>
-				<label htmlFor="upload-documents" className="text-[16px] font-medium leading-6 mb-2 inline-block">
-					Upload Documents
-				</label>
+			<div className="mt-5">
 				<UploadDropzone
 					label="Upload Documents"
 					helperText="Drag and drop your files here or upload files."
-					disabled={isPending}
+					disabled={isPending || isDocumentLimitReached}
 					multiple
+					accept={DOCUMENT_UPLOAD_ACCEPT}
 					onFilesSelected={handleFilesSelected}
 				/>
 
 				<input
 					ref={fileInputRef}
 					type="file"
+					accept={DOCUMENT_UPLOAD_ACCEPT}
 					multiple
 					onChange={handleFileSelect}
 					className="hidden"
-					disabled={isPending}
+					disabled={isPending || isDocumentLimitReached}
 				/>
 
-				<div className="flex items-center justify-between py-5">
-					<p className="text-sm text-gray-600">
-						{selectedFiles.length > 0 ? `${selectedFiles.length} file(s) selected` : "No files selected"}
-					</p>
-					<Button onClick={handleUploadDocuments} disabled={isPending || selectedFiles.length === 0} className="h-12">
+				<div className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
+					<div className="space-y-1">
+						<p className="text-sm text-gray-medium">
+							{selectedFiles.length > 0 ? `${selectedFiles.length} file(s) selected` : "No files selected"}
+						</p>
+						<p className="text-xs text-gray-medium">
+							{documentsRemaining === null
+								? `${planType.charAt(0).toUpperCase() + planType.slice(1)} plan: ${getDocumentLimitCopy(documentLimit)}`
+								: `${uploadedDocumentsCount}/${documentLimit} uploaded, ${documentsRemaining} remaining on ${planType} plan`}
+						</p>
+						{isDocumentLimitReached && (
+							<p className="text-xs text-[#FB9C87]">
+								Document limit reached. Delete an uploaded document or upgrade to add more.
+							</p>
+						)}
+					</div>
+					<Button
+						onClick={handleUploadDocuments}
+						disabled={isPending || selectedFiles.length === 0}
+						variant={"step_button"}
+						className="cursor-pointer !px-4"
+					>
 						{isUploading ? (
 							<>
 								<Loader2 className="mr-2 h-5 w-5 animate-spin" />
@@ -458,25 +765,25 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 				</div>
 
 				{selectedFiles.length > 0 && (
-					<div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-						<p className="text-sm font-medium text-gray-700 mb-3">Selected Files ({selectedFiles.length}):</p>
+					<div className="bg-black rounded-lg p-4 border border-border-gray">
+						<p className="text-sm font-medium text-white mb-3">Selected Files ({selectedFiles.length}):</p>
 						<div className="space-y-2 max-h-60 overflow-y-auto">
 							{selectedFiles.map((file, index) => (
 								<div
-									key={index}
-									className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-200"
+									key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
+									className="flex items-center justify-between bg-black/5 p-3 rounded-lg border border-gray-medium/70"
 								>
 									<div className="flex items-center gap-3 flex-1 min-w-0">
-										<FileText className="h-4 w-4 text-gray-500 flex-shrink-0" />
-										<span className="text-sm text-gray-700 truncate">{file.name}</span>
-										<span className="text-xs text-gray-500 flex-shrink-0">({(file.size / 1024).toFixed(1)} KB)</span>
+										<FileText className="h-4 w-4 text-white flex-shrink-0" />
+										<span className="text-sm text-white truncate">{file.name}</span>
+										<span className="text-xs text-white flex-shrink-0">({(file.size / 1024).toFixed(1)} KB)</span>
 									</div>
 									<button
 										onClick={() => handleRemoveFile(index)}
 										className="ml-2 p-1 hover:bg-gray-100 rounded transition-colors flex-shrink-0"
 										disabled={isPending}
 									>
-										<X className="h-4 w-4 text-gray-500" />
+										<X className="h-4 w-4 text-white hover:text-black cursor-pointer" />
 									</button>
 								</div>
 							))}
@@ -486,11 +793,11 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 			</div>
 
 			{/* Trained Documents List */}
-			{documents.length > 0 && (
+			{sortedDocuments.length > 0 && (
 				<div className="space-y-3">
-					<h2 className="text-[16px] font-medium">Uploaded Documents ({documents.length})</h2>
-					<div className="space-y-2">
-						{documents.map((doc) => (
+					<h2 className="text-[16px] font-medium">Uploaded Documents ({sortedDocuments.length})</h2>
+					<div className="space-y-2 max-h-[360px] overflow-y-auto pr-1">
+						{sortedDocuments.map((doc) => (
 							<div
 								key={doc.url}
 								className="flex items-center justify-between bg-white p-3 rounded-xl border border-gray-200 shadow-sm"
@@ -512,15 +819,18 @@ export default function Step1DataCollection({ onNext, mode = "wizard" }: Step1Da
 					</div>
 				</div>
 			)}
-
-			{/* Next Button — wizard only */}
-			{mode === "wizard" && onNext && (
-				<div className="flex justify-end mt-auto">
-					<Button onClick={onNext} disabled={!canProceed}>
-						{canProceed ? <>Next: Customize Widget</> : "Complete training to continue"}
-					</Button>
-				</div>
-			)}
+			<div className="mt-2 flex justify-end border-t border-border-gray pt-4">
+				{/* Next Button — wizard only */}
+				{mode === "wizard" && onNext && (
+					<div className="flex w-full justify-end">
+						<Button onClick={onNext} disabled={!canProceed} className="w-full md:w-[50%]" variant={"next_step_button"}>
+							<span className="z-30 relative">
+								{canProceed ? <>Next: Customize Widget</> : "Complete training to continue"}
+							</span>
+						</Button>
+					</div>
+				)}
+			</div>
 		</div>
 	);
 }

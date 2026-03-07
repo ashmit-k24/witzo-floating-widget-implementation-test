@@ -12,11 +12,6 @@ export const refreshToken = async (): Promise<RefreshTokenResponse> => {
 		const csrfToken = getCSRFTokenFromCookie();
 		const logEnabled = process.env.NODE_ENV !== "production";
 
-		if (logEnabled) {
-			console.log("[RefreshToken] Starting token refresh...");
-			console.log("[RefreshToken] CSRF Token:", csrfToken ? "Present" : "Missing");
-		}
-
 		const response = await axios.post(
 			"/api/auth/refresh",
 			{},
@@ -29,17 +24,8 @@ export const refreshToken = async (): Promise<RefreshTokenResponse> => {
 			},
 		);
 
-		if (logEnabled) {
-			console.log("[RefreshToken] Response status:", response.status);
-			console.log("[RefreshToken] Response data:", response.data);
-		}
-
 		// Check if refresh was successful
 		if (response.status === 200 && response.data.success) {
-			if (logEnabled) {
-				console.log("[RefreshToken] Token refresh successful");
-				console.log("[RefreshToken] Expires in:", response.data.expiresIn, "seconds");
-			}
 			return {
 				success: response.data.success,
 				message: response.data.message,

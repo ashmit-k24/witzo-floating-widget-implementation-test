@@ -2,6 +2,13 @@
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { getDocumentLimitCopy, getDocumentPlanLimit, normalizeDocumentPlanType } from "@/lib/documentPlanLimits";
+import {
+	DOCUMENT_UPLOAD_ACCEPT,
+	splitSupportedDocumentFiles,
+	UNSUPPORTED_DOCUMENT_TYPE_MESSAGE,
+} from "@/lib/documentUpload";
+import { useAuth } from "@/providers/AuthProvider";
 import {
 	useDeleteAllSources,
 	useDeleteSource,
@@ -19,13 +26,19 @@ export default function WebScraperComplete() {
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	// Hooks
+	const { user } = useAuth();
 	const { mutate: scrapeWebsite, isPending: isScrapingWeb } = useScrapeWebsite();
-	const { data: sourcesData, isLoading: isLoadingSources, error: sourcesError, refetch } = useFetchSources();
+	const { data: sourcesData, isLoading: isLoadingSources } = useFetchSources();
 	const { mutate: deleteSource, isPending: isDeletingSource } = useDeleteSource();
 	const { mutate: deleteAllSources, isPending: isDeletingAll } = useDeleteAllSources();
 	const { mutate: uploadDocuments, isPending: isUploading } = useUploadDocuments();
 	const websites = sourcesData?.websites || [];
 	const documents = sourcesData?.documents || [];
+	const planType = normalizeDocumentPlanType(sourcesData?.documentUsage?.planType ?? user?.plan_type);
+	const uploadedDocumentsCount = sourcesData?.documentUsage?.documentsUsed ?? documents.length;
+	const documentLimit = sourcesData?.documentUsage?.documentsLimit ?? getDocumentPlanLimit(planType);
+	const documentsRemaining = documentLimit === null ? null : Math.max(0, documentLimit - uploadedDocumentsCount);
+	const isDocumentLimitReached = documentLimit !== null && documentsRemaining === 0;
 	const totalSources = websites.length + documents.length;
 	const flattenedSources = [
 		...websites.map((website) => ({
@@ -39,11 +52,6 @@ export default function WebScraperComplete() {
 			type: "document" as const,
 		})),
 	];
-
-	// Debug logging
-	console.log("[WebScraper] sourcesData:", sourcesData);
-	console.log("[WebScraper] isLoadingSources:", isLoadingSources);
-	console.log("[WebScraper] sourcesError:", sourcesError);
 
 	const validateUrl = (urlString: string): boolean => {
 		try {
@@ -79,7 +87,6 @@ export default function WebScraperComplete() {
 				onSuccess: () => {
 					toast.success("Website scraped successfully!");
 					setUrl("");
-					refetch();
 				},
 				onError: (error) => {
 					toast.error(error.message || "Something went wrong while scraping");
@@ -90,7 +97,33 @@ export default function WebScraperComplete() {
 
 	const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const files = Array.from(e.target.files || []);
-		setSelectedFiles((prev) => [...prev, ...files]);
+		const { validFiles, invalidFiles } = splitSupportedDocumentFiles(files);
+		if (invalidFiles.length > 0) {
+			toast.error(UNSUPPORTED_DOCUMENT_TYPE_MESSAGE);
+		}
+		if (validFiles.length === 0) {
+			return;
+		}
+
+		setSelectedFiles((prev) => {
+			if (documentLimit === null) {
+				return [...prev, ...validFiles];
+			}
+
+			const availableSlots = Math.max(0, documentLimit - uploadedDocumentsCount - prev.length);
+			if (availableSlots === 0) {
+				toast.error(
+					`Your ${planType} plan allows ${documentLimit} documents. Delete an uploaded document or upgrade to add more.`,
+				);
+				return prev;
+			}
+
+			if (validFiles.length > availableSlots) {
+				toast.error(`Only ${availableSlots} more document(s) can be added on your ${planType} plan.`);
+			}
+
+			return [...prev, ...validFiles.slice(0, availableSlots)];
+		});
 	};
 
 	const handleRemoveFile = (index: number) => {
@@ -103,14 +136,27 @@ export default function WebScraperComplete() {
 			return;
 		}
 
+		const { invalidFiles } = splitSupportedDocumentFiles(selectedFiles);
+		if (invalidFiles.length > 0) {
+			toast.error(UNSUPPORTED_DOCUMENT_TYPE_MESSAGE);
+			return;
+		}
+
 		uploadDocuments(selectedFiles, {
-			onSuccess: () => {
-				toast.success(`${selectedFiles.length} document(s) uploaded successfully!`);
+			onSuccess: (response) => {
+				const successCount = response?.data?.successCount ?? selectedFiles.length;
+				const limitExceededCount = response?.data?.results?.filter((result) => result.limitExceeded).length ?? 0;
+				if (limitExceededCount > 0) {
+					toast.error(
+						response?.data?.upgradeMessage || response?.message || "Document limit reached. Upgrade to continue.",
+					);
+				} else {
+					toast.success(response?.message || `${successCount} document(s) uploaded successfully!`);
+				}
 				setSelectedFiles([]);
 				if (fileInputRef.current) {
 					fileInputRef.current.value = "";
 				}
-				refetch();
 			},
 			onError: (error) => {
 				toast.error(error.message || "Failed to upload documents");
@@ -122,7 +168,6 @@ export default function WebScraperComplete() {
 		deleteSource(sourceUrl, {
 			onSuccess: () => {
 				toast.success("Source deleted successfully!");
-				refetch();
 			},
 			onError: (error) => {
 				toast.error(error.message || "Failed to delete source");
@@ -140,7 +185,6 @@ export default function WebScraperComplete() {
 			deleteAllSources(undefined, {
 				onSuccess: () => {
 					toast.success("All sources deleted successfully!");
-					refetch();
 				},
 				onError: (error) => {
 					toast.error(error.message || "Failed to delete all sources");
@@ -216,11 +260,12 @@ export default function WebScraperComplete() {
 						<input
 							ref={fileInputRef}
 							type="file"
+							accept={DOCUMENT_UPLOAD_ACCEPT}
 							multiple
 							onChange={handleFileSelect}
 							className="hidden"
 							id="file-upload"
-							disabled={isPending}
+							disabled={isPending || isDocumentLimitReached}
 						/>
 						<label
 							htmlFor="file-upload"
@@ -229,6 +274,18 @@ export default function WebScraperComplete() {
 							<FileText className="h-5 w-5 text-gray-600" />
 							<span className="text-sm font-medium text-gray-700">Select Files</span>
 						</label>
+
+						<div className="text-sm text-gray-500">
+							{documentsRemaining === null
+								? `${planType.charAt(0).toUpperCase() + planType.slice(1)} plan: ${getDocumentLimitCopy(documentLimit)}`
+								: `${uploadedDocumentsCount}/${documentLimit} uploaded, ${documentsRemaining} remaining on ${planType} plan`}
+						</div>
+
+						{isDocumentLimitReached && (
+							<p className="text-sm text-red-500">
+								Document limit reached. Delete an uploaded document or upgrade to add more.
+							</p>
+						)}
 
 						{selectedFiles.length > 0 && (
 							<Button

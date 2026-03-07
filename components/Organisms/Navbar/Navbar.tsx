@@ -8,7 +8,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const navLinks = [
@@ -17,13 +17,14 @@ const navLinks = [
 		href: "#",
 		dropdown: true,
 		submenu: [
-			{ icon: IMAGE_URLS.VOICE, label: "Solutions 1", href: "#" },
-			{ icon: IMAGE_URLS.CHATAGENT, label: "Solutions 2", href: "#" },
-			{ icon: IMAGE_URLS.E_COM, label: "Solutions 3", href: "#" },
+			{ icon: IMAGE_URLS.VOICE, label: "Voice Agents", href: "/ai-voice-agent" },
+			{ icon: IMAGE_URLS.CHATAGENT, label: "Chat Agents", href: "/ai-chat-agent" },
+			{ icon: IMAGE_URLS.E_COM, label: "E-commerce Ai Agent", href: "/ai-agent-ecommerce" },
 		],
 	},
-	{ label: "Resources", href: "/resources" },
-	{ label: "Pricing", href: "#" },
+	{ label: "Resources", href: "/blog" },
+	{ label: "Pricing", href: "/pricing" },
+	{ label: "Docs", href: "/help" },
 ];
 
 export default function Navbar() {
@@ -38,6 +39,8 @@ export default function Navbar() {
 	const [isGoogleOtpFlow, setIsGoogleOtpFlow] = useState(false);
 	const { isAuthenticated, logout, isLoading: isAuthLoading } = useAuth();
 	const router = useRouter();
+	const pathname = usePathname();
+	const searchParams = useSearchParams();
 
 	const toggleMenu = () => setIsMenuOpen((prev) => !prev);
 	const closeMenu = () => {
@@ -116,10 +119,10 @@ export default function Navbar() {
 	return (
 		<>
 			<div
-				className={`fixed top-4 left-1/2 -translate-x-1/2 z-[999999] transition-all duration-700 ease-in-out rounded-2xl
+				className={`fixed top-4 left-1/2 -translate-x-1/2 z-[999] transition-all duration-700 ease-in-out rounded-2xl
 					${
 						isWhiteBg
-							? "w-[100%] xl:w-[100%] container-header bg-black/5 backdrop-blur-2xl drop-shadow-xl border border-white/10"
+							? "w-[96%] xl:w-[100%] container-header bg-black/5 backdrop-blur-2xl drop-shadow-xl border border-white/10"
 							: "w-full container bg-transparent border-transparent"
 					}`}
 			>
@@ -151,18 +154,22 @@ export default function Navbar() {
 								key={link.label}
 								className={`relative group font-nunito text-base font-semibold ${navTheme === "dark" ? "text-white" : "text-[#D5D5D5]"}`}
 							>
-								<Link href={link.href} className="flex items-center gap-1 rounded transition-colors">
-									{link.label}
-									{link.dropdown && (
+								{link.dropdown ? (
+									<button type="button" className="flex items-center gap-1 rounded transition-colors cursor-default">
+										{link.label}
 										<ChevronDown size={20} strokeWidth={1.5} className="transition-transform group-hover:rotate-180" />
-									)}
-								</Link>
+									</button>
+								) : (
+									<Link href={link.href} className="flex items-center gap-1 rounded transition-colors">
+										{link.label}
+									</Link>
+								)}
 
 								{/* Desktop Dropdown on hover */}
 								{link.dropdown && link.submenu && (
-									<div className="">
+									<div className="absolute left-0 top-full z-[10000] pt-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition duration-200 ease-in-out">
 										<ul
-											className={`absolute top-[55px]  left-0 py-2 px-2 w-[250px] rounded-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition duration-200 ease-in-out
+											className={`py-2 px-2 w-[250px] rounded-2xl
 												${isWhiteBg ? "bg-white text-black" : "bg-white/10 backdrop-blur-2xl text-black"}
 											`}
 										>
@@ -191,41 +198,40 @@ export default function Navbar() {
 					</ul>
 					{/* Desktop Buttons */}
 
-					<div className="hidden lg:flex z-[9999] items-center gap-0">
-						{isAuthLoading ? (
-							<div className="h-9 w-40 bg-gray-200 animate-pulse rounded-full" />
-						) : !isAuthenticated ? (
-							<>
-								<Button
-									onClick={() => {
-										setAuthMode("login");
-										setIsAuthModalOpen(true);
-									}}
-									variant="link"
-									className={navTheme === "dark" ? "!text-white" : "!text-white"}
-								>
-									Login
-								</Button>
-								<Button
-									onClick={() => {
-										setAuthMode("signup");
-										setIsAuthModalOpen(true);
-									}}
-									variant="premium"
-								>
-									Sign Up for free
-								</Button>
-							</>
-						) : (
-							<>
-								<Button onClick={() => router.push("/dashboard")} variant="default">
-									Dashboard
-								</Button>
-								<Button onClick={logout} variant="outline" className={isWhiteBg ? "!bg-black !text-white" : ""}>
-									Logout
-								</Button>
-							</>
-						)}
+					<div className="hidden lg:flex z-[9999] items-center gap-3">
+						{!isAuthLoading &&
+							(!isAuthenticated ? (
+								<>
+									<Button
+										onClick={() => {
+											setAuthMode("login");
+											setIsAuthModalOpen(true);
+										}}
+										variant="link"
+										className={navTheme === "dark" ? "!text-white" : "!text-white"}
+									>
+										Login
+									</Button>
+									<Button
+										onClick={() => {
+											setAuthMode("signup");
+											setIsAuthModalOpen(true);
+										}}
+										variant="premium"
+									>
+										Sign Up for free
+									</Button>
+								</>
+							) : (
+								<>
+									<Button onClick={() => router.push("/dashboard")} variant="default">
+										Dashboard
+									</Button>
+									<Button onClick={logout} variant="outline" className={isWhiteBg ? "!bg-black !text-white" : ""}>
+										Logout
+									</Button>
+								</>
+							))}
 					</div>
 
 					{/* Mobile Hamburger */}
@@ -267,13 +273,21 @@ export default function Navbar() {
 							<ul className="flex flex-col gap-2 w-full">
 								{navLinks.map((link, idx) => (
 									<li key={link.label} className="w-full">
-										<Link
-											href={link.href}
-											className={`block py-2 text-lg font-light rounded ${isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-black"}`}
-											onClick={closeMenu}
-										>
-											{link.label}
-										</Link>
+										{link.dropdown ? (
+											<div
+												className={`block py-2 text-lg font-light rounded ${isWhiteBg ? "text-black" : "text-white"}`}
+											>
+												{link.label}
+											</div>
+										) : (
+											<Link
+												href={link.href}
+												className={`block py-2 text-lg font-light rounded ${isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-black"}`}
+												onClick={closeMenu}
+											>
+												{link.label}
+											</Link>
+										)}
 
 										{/* Show submenu if exists */}
 										{link.dropdown && link.submenu && (
@@ -301,53 +315,52 @@ export default function Navbar() {
 							</ul>
 
 							<div className="flex flex-col gap-4 w-full items-start lg:items-center">
-								{isAuthLoading ? (
-									<div className="h-9 w-40 bg-gray-200 animate-pulse rounded-full" />
-								) : !isAuthenticated ? (
-									<>
-										<AnimatedButton
-											onClick={() => {
-												setAuthMode("signup");
-												setIsAuthModalOpen(true);
-												closeMenu();
-											}}
-											variant="filled"
-										>
-											Sign Up for free
-										</AnimatedButton>
-										<AnimatedButton
-											onClick={() => {
-												setAuthMode("login");
-												setIsAuthModalOpen(true);
-												closeMenu();
-											}}
-											variant="outline"
-											className={
-												isWhiteBg ? "!bg-black !text-white w-[208px] justify-center" : "w-[208px] justify-center"
-											}
-										>
-											Login
-										</AnimatedButton>
-									</>
-								) : (
-									<>
-										<AnimatedButton onClick={() => router.push("/dashboard")} variant="filled">
-											Dashboard
-										</AnimatedButton>
-										<AnimatedButton
-											onClick={() => {
-												logout();
-												closeMenu();
-											}}
-											variant="outline"
-											className={
-												isWhiteBg ? "!bg-black !text-white w-[208px] justify-center" : "w-[208px] justify-center"
-											}
-										>
-											Logout
-										</AnimatedButton>
-									</>
-								)}
+								{!isAuthLoading &&
+									(!isAuthenticated ? (
+										<>
+											<AnimatedButton
+												onClick={() => {
+													setAuthMode("signup");
+													setIsAuthModalOpen(true);
+													closeMenu();
+												}}
+												variant="filled"
+											>
+												Sign Up for free
+											</AnimatedButton>
+											<AnimatedButton
+												onClick={() => {
+													setAuthMode("login");
+													setIsAuthModalOpen(true);
+													closeMenu();
+												}}
+												variant="outline"
+												className={
+													isWhiteBg ? "!bg-black !text-white w-[208px] justify-center" : "w-[208px] justify-center"
+												}
+											>
+												Login
+											</AnimatedButton>
+										</>
+									) : (
+										<>
+											<AnimatedButton onClick={() => router.push("/dashboard")} variant="filled">
+												Dashboard
+											</AnimatedButton>
+											<AnimatedButton
+												onClick={() => {
+													logout();
+													closeMenu();
+												}}
+												variant="outline"
+												className={
+													isWhiteBg ? "!bg-black !text-white w-[208px] justify-center" : "w-[208px] justify-center"
+												}
+											>
+												Logout
+											</AnimatedButton>
+										</>
+									))}
 							</div>
 						</div>
 					</>

@@ -6,46 +6,99 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 const TextRevealSection = () => {
 	const sectionRef = useRef<HTMLDivElement>(null);
-	const textRef = useRef<HTMLHeadingElement>(null);
+	const containerRef = useRef<HTMLDivElement>(null);
 
-	const text =
-		"Simplicity, performance, and security, empowering you to navigate the digital world with confidence and agility.";
+	const texts = [
+		"Launch an AI chatbot trained on your own content.",
+		"Control what it learns, customize the widget, and go live instantly.",
+		"Built for modern websites and growing businesses.",
+	];
 
 	useEffect(() => {
-		gsap.registerPlugin(ScrollTrigger);
+		const section = sectionRef.current;
+		const container = containerRef.current;
+		if (!section || !container) return;
 
-		if (!textRef.current || !sectionRef.current) return;
+		let ctx: gsap.Context;
 
-		const words = textRef.current.querySelectorAll(".word");
-		gsap.set(words, {
-			opacity: 0.7,
-			filter: "blur(3px)",
-			color: "rgba(255, 255, 255, 0.6)",
-		});
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries[0].isIntersecting) {
+					ctx = gsap.context(() => {
+						gsap.registerPlugin(ScrollTrigger);
 
-		const tl = gsap.timeline({
-			scrollTrigger: {
-				id: "text-reveal-trigger",
-				trigger: sectionRef.current,
-				start: "top top",
-				end: "+=100%",
-				scrub: 1,
-				pin: true,
-				pinSpacing: true,
+						const textBlocks = container.querySelectorAll(".text-block");
+
+						const tl = gsap.timeline({
+							scrollTrigger: {
+								trigger: section,
+								start: "top top",
+								end: "+=300%",
+								scrub: 2,
+								pin: true,
+								pinSpacing: true,
+								anticipatePin: 1,
+							},
+						});
+
+						textBlocks.forEach((block, blockIndex) => {
+							const words = block.querySelectorAll(".word");
+
+							// Initial state for words in this block
+							gsap.set(words, {
+								opacity: 0.2, // Lower initial opacity for better contrast
+								filter: "blur(4px)",
+								y: 10,
+							});
+
+							// Set the block itself to visible when its turn starts
+							tl.to(block, {
+								opacity: 1,
+								duration: 0.1,
+							});
+
+							// Reveal this block's words
+							tl.to(words, {
+								opacity: 1,
+								filter: "blur(0px)",
+								y: 0,
+								color: "rgba(255, 255, 255, 1)",
+								stagger: 0.1,
+								ease: "power2.out",
+							});
+
+							// If not the last block, fade it out to make room for the next
+							if (blockIndex < textBlocks.length - 1) {
+								tl.to(
+									block,
+									{
+										opacity: 0,
+										y: -20,
+										filter: "blur(5px)",
+										duration: 1,
+										ease: "power2.inOut",
+									},
+									"+=0.5",
+								); // Pause briefly before switching
+							}
+						});
+					}, sectionRef);
+
+					setTimeout(() => {
+						ScrollTrigger.refresh();
+					}, 100);
+
+					observer.disconnect();
+				}
 			},
-		});
+			{ threshold: 0.1 },
+		);
 
-		tl.to(words, {
-			opacity: 1,
-			filter: "blur(0px)",
-			color: "rgba(255, 255, 255, 1)",
-			stagger: 0.1,
-			ease: "none",
-		});
+		observer.observe(section);
 
 		return () => {
-			const trigger = ScrollTrigger.getById("text-reveal-trigger");
-			if (trigger) trigger.kill();
+			observer.disconnect();
+			if (ctx) ctx.revert();
 		};
 	}, []);
 
@@ -54,18 +107,29 @@ const TextRevealSection = () => {
 			ref={sectionRef}
 			className="bg-VariantBlack min-h-screen flex items-center justify-center relative overflow-hidden"
 		>
-			<div className="max-w-[60%] mx-auto px-6">
-				<h2 ref={textRef} className="section-title-h2 font-medium leading-[1.3] text-center">
-					{text.split(" ").map((word, index) => (
-						<span
-							key={index}
-							className="word inline-block mr-[0.3em] mb-2 text-white/20"
-							style={{ filter: "blur(8px)" }}
-						>
-							{word}
-						</span>
-					))}
-				</h2>
+			<div
+				ref={containerRef}
+				className="lg:max-w-[55%] mx-auto px-4 md:px-6 relative w-full h-screen flex items-center justify-center"
+			>
+				{texts.map((text, tIndex) => (
+					<h2
+						key={tIndex}
+						className="text-block section-title-h1 !font-normal !leading-[1.1] md:leading-[1.3] text-center absolute"
+						style={{
+							opacity: 0, // All hidden initially, GSAP will show them
+						}}
+					>
+						{text.split(" ").map((word, wIndex) => (
+							<span
+								key={wIndex}
+								className="word inline-block mr-[0.3em] mb-2 text-white/60"
+								style={{ filter: "blur(3px)" }}
+							>
+								{word}
+							</span>
+						))}
+					</h2>
+				))}
 			</div>
 		</section>
 	);

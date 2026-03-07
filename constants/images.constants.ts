@@ -139,7 +139,8 @@ export enum IMAGE_URLS {
 	WIDGETS_IMG = "/assets/discover-the-witzo/widgets.webp",
 	WITZO_LOGO = "/assets/logo/witzo-logo.svg",
 	WITZO_LOGO_TEXT = "/assets/witzo-logo.svg",
-	DASHBOARD_BG_ELEMENT = "/assets/dashboard/dashboard-bg-element.svg",
+	WITZO_WHITE_LOGO_V2 = "/assets/logo/witzo-logo-white-v2.png",
+	DASHBOARD_BG_ELEMENT = "/assets/dashboard/dashboard-bg-element.webp",
 	WITZO_WHITE_EYES = "/assets/logo/witzo-white-eyes.svg",
 	WITZO_EQUALIZER_ICON = "/assets/logo/witzo-equalizer-icon.svg",
 	BASIC_SETTINGS = "/assets/logo/basic-settings.svg",
@@ -147,17 +148,17 @@ export enum IMAGE_URLS {
 
 	// tech logo
 
-	BLOGGER = "/assets/tech-image/Blogger-logo.svg",
-	FRAMER = "/assets/tech-image/framer.svg",
-	GODADDY = "/assets/tech-image/go-daddy.svg",
-	GOOGLE_SITE = "/assets/tech-image/google-sites.svg",
-	HTML = "/assets/tech-image/html.svg",
-	NEXT_JS = "/assets/tech-image/Nextjs.svg",
-	SHOPIFY = "/assets/tech-image/Shopify_logo.svg",
-	WEEBLY = "/assets/tech-image/Weebly_logo.svg",
-	WIX = "/assets/tech-image/wix.svg",
-	WOOCOMMERCE = "/assets/tech-image/woocommerce_logo.svg",
-	WORDPRESS = "/assets/tech-image/wordpres_logo.svg",
+	BLOGGER = "/assets/tech-image/blogger-white.png",
+	FRAMER = "/assets/tech-image/framer-logo.png",
+	GODADDY = "/assets/tech-image/go-daddy-white.png",
+	GOOGLE_SITE = "/assets/tech-image/google-sites.png",
+	HTML = "/assets/tech-image/html-white.png",
+	NEXT_JS = "/assets/tech-image/next-js-white.png",
+	SHOPIFY = "/assets/tech-image/shopify-white.png",
+	WEEBLY = "/assets/tech-image/weebly-logo.png",
+	WIX = "/assets/tech-image/wix-white.png",
+	WOOCOMMERCE = "/assets/tech-image/woocommerce-white.png",
+	WORDPRESS = "/assets/tech-image/wordpress-white.png",
 	LIVE_PREVIEW = "/assets/logo/live-preview.svg",
 	WITZO_BLACK_EYES = "/assets/logo/witzo-black-eyes.svg",
 
@@ -208,4 +209,11 @@ export enum IMAGE_URLS {
 
 	TESTIMONIAL_CARDS = "/assets/new-home/TestimonialCards.webp",
 	TESTIMONIAL_CARDS_BG = "/assets/new-home/TestimonialCards-bg.webp",
+	GROUP_IMAGE = "/assets/new-home/group-image.webp",
+
+	DASHBOARD_LOGO = "/assets/new-home/dashboard-logo.svg",
+	DASHBOARD_STEP_BG_ELEMENT = "/assets/elements/grid-dots-elements.png",
+
+	WITZO_WHITE_LOGO = "/assets/logo/witzo-logo-white.svg",
+	WITZO_LOGO_GRADIENT_RING = "/assets/logo/gradient-circle.svg",
 }

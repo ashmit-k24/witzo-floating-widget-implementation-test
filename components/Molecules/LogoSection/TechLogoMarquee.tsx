@@ -5,7 +5,7 @@ import React from "react";
 import Marquee from "react-fast-marquee";
 
 const LogoPill = ({ src, alt }: { src: string; alt: string }) => (
-	<div className="flex items-center justify-center bg-[#131315] h-[54px] w-[178px] mx-1 border border-[#222226] rounded-full py-4 px-5 relative group overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.6)] transition-all duration-500 hover:border-[#3a3a40] hover:bg-[#1a1a1d]">
+	<div className="flex items-center justify-center bg-[#131315] h-[48px] lg:h-[54px] w-[140px] lg:w-[178px] mx-1 border border-[#222226] rounded-full py-4 px-5 relative group overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.6)] transition-all duration-500 hover:border-[#3a3a40] hover:bg-[#1a1a1d]">
 		{/* Premium highlight pulse effect on hover */}
 		<div className="absolute inset-0 bg-gradient-to-tr from-[#ffffff05] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
@@ -52,7 +52,7 @@ const TechLogoMarquee: React.FC = () => {
 	];
 
 	return (
-		<section className="tech-logo-marquee-section py-[44px] overflow-hidden flex flex-col items-center">
+		<section className="tech-logo-marquee-section pt-[30px] overflow-hidden flex flex-col items-center">
 			<div className="flex flex-col gap-3 md:gap-4 w-full">
 				<FadeInUp delay={0.4}>
 					<Marquee speed={50} direction="left" gradient={false} autoFill>
@@ -94,6 +94,10 @@ const TechLogoMarquee: React.FC = () => {
 					</Marquee>
 				</FadeInUp>
 			</div>
+
+			<p className="text-VariantGray mt-6 border-t border-[#202026] pt-4 w-full text-center">
+				Add one script and start engaging visitors immediately.
+			</p>
 		</section>
 	);
 };

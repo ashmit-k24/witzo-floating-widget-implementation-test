@@ -25,7 +25,34 @@ export interface WidgetConfig {
 	enableSoundNotifications?: boolean;
 	theme?: "light" | "dark" | "auto";
 	defaultLanguage?: string;
+	floatingType?: "small" | "compact";
+	floatingBtnColor?: string;
+	logoIcon?: string;
+	// Extended widget appearance
+	bannerTextColor?: string;
+	closeButtonColor?: string;
+	botColor?: string;
+	autoOpen?: boolean;
+	introTitle?: string;
+	introMessage?: string;
+	introHelpOptionOneText?: string;
+	introHelpOptionOneUrl?: string;
+	introHelpOptionTwoText?: string;
+	introHelpOptionTwoUrl?: string;
+	introPrimaryButtonText?: string;
+	introSecondaryButtonText?: string;
+	introPrimaryButtonColor?: string;
+	introSecondaryButtonColor?: string;
+	introPrimaryButtonBackgroundColor?: string;
+	introSecondaryButtonBackgroundColor?: string;
 	[key: string]: any;
+}
+
+interface WidgetIconUploadData {
+	url: string;
+	key: string;
+	contentType: string;
+	size: number;
 }
 
 export interface CreateWidgetRequest {
@@ -46,6 +73,7 @@ export interface WidgetData {
 	widgetName: string;
 	isActive: boolean;
 	allowedDomains: string[];
+	previewOriginToken?: string;
 	widgetConfig: WidgetConfig;
 	usageCount?: number;
 	lastUsedAt?: string;
@@ -76,6 +104,39 @@ interface AnalyticsResponse {
 	error?: string;
 }
 
+interface WidgetIconUploadResponse {
+	success: boolean;
+	message?: string;
+	data?: WidgetIconUploadData;
+	error?: string;
+}
+
+const normalizeOptionalHttpUrl = (value: unknown, errorMessage: string): string | undefined => {
+	if (typeof value !== "string") return undefined;
+	const trimmedValue = value.trim();
+	if (!trimmedValue) return "";
+	const normalizedUrl = normalizeHttpUrl(trimmedValue);
+	if (!isValidHttpUrl(normalizedUrl)) {
+		throw new Error(errorMessage);
+	}
+	return normalizedUrl;
+};
+
+const normalizeUnifiedIconConfig = (widgetConfig: WidgetConfig) => {
+	const normalizedLogo = normalizeOptionalHttpUrl(widgetConfig.logoIcon, "Invalid widget icon URL");
+	const normalizedBubble = normalizeOptionalHttpUrl(widgetConfig.bubbleIcon, "Invalid widget icon URL");
+	const normalizedIconCandidates = [normalizedLogo, normalizedBubble].filter(
+		(value): value is string => value !== undefined,
+	);
+
+	if (normalizedIconCandidates.length === 0) return;
+
+	const normalizedIconSource = normalizedIconCandidates.find(Boolean) ?? "";
+
+	widgetConfig.logoIcon = normalizedIconSource;
+	widgetConfig.bubbleIcon = normalizedIconSource;
+};
+
 // ============================================
 // API Functions
 // ============================================
@@ -98,10 +159,27 @@ async function createWidget(request: CreateWidgetRequest): Promise<WidgetData> {
 		}
 		(normalizedConfig as WidgetConfig).defaultLanguage = normalizedLanguage;
 	}
+	const floatingType = (normalizedConfig as WidgetConfig).floatingType;
+	if (typeof floatingType === "string" && floatingType) {
+		const normalizedFloatingType = floatingType.trim().toLowerCase();
+		(normalizedConfig as WidgetConfig).floatingType =
+			normalizedFloatingType === "compact" ? "compact" : normalizedFloatingType === "full" ? "compact" : "small";
+	}
+	normalizeUnifiedIconConfig(normalizedConfig as WidgetConfig);
+	const quickLinkFields: Array<[keyof WidgetConfig, string]> = [
+		["introHelpOptionOneUrl", "Invalid quick option 1 URL"],
+		["introHelpOptionTwoUrl", "Invalid quick option 2 URL"],
+	];
+	quickLinkFields.forEach(([key, message]) => {
+		const normalizedUrl = normalizeOptionalHttpUrl((normalizedConfig as WidgetConfig)[key], message);
+		if (normalizedUrl !== undefined) {
+			(normalizedConfig as WidgetConfig)[key] = normalizedUrl;
+		}
+	});
 	const payload: CreateWidgetRequest = {
 		widgetName,
-		allowedDomains,
 		widgetConfig: normalizedConfig,
+		...(allowedDomains.length > 0 ? { allowedDomains } : {}),
 	};
 	const response = await frontendAxios.post<WidgetResponse>("/widget/create", payload);
 
@@ -158,32 +236,33 @@ async function updateWidget(request: UpdateWidgetRequest): Promise<WidgetData> {
 			}
 			(normalizedConfig as WidgetConfig).defaultLanguage = normalizedLanguage;
 		}
-		const maybeLogo = (normalizedConfig as WidgetConfig).logoIcon;
-		const maybeBubble = (normalizedConfig as WidgetConfig).bubbleIcon;
-		if (typeof maybeLogo === "string" && maybeLogo) {
-			const normalizedLogoUrl = normalizeHttpUrl(maybeLogo);
-			if (!isValidHttpUrl(normalizedLogoUrl)) {
-				throw new Error("Invalid logo icon URL");
-			}
-			(normalizedConfig as WidgetConfig).logoIcon = normalizedLogoUrl;
+		const floatingType = (normalizedConfig as WidgetConfig).floatingType;
+		if (typeof floatingType === "string" && floatingType) {
+			const normalizedFloatingType = floatingType.trim().toLowerCase();
+			(normalizedConfig as WidgetConfig).floatingType =
+				normalizedFloatingType === "compact" ? "compact" : normalizedFloatingType === "full" ? "compact" : "small";
 		}
-		if (
-			typeof maybeBubble === "string" &&
-			maybeBubble &&
-			(maybeBubble.startsWith("http://") || maybeBubble.startsWith("https://") || maybeBubble.includes("."))
-		) {
-			const normalizedBubbleUrl = normalizeHttpUrl(maybeBubble);
-			if (!isValidHttpUrl(normalizedBubbleUrl)) {
-				throw new Error("Invalid bubble icon URL");
+		normalizeUnifiedIconConfig(normalizedConfig as WidgetConfig);
+		const quickLinkFields: Array<[keyof WidgetConfig, string]> = [
+			["introHelpOptionOneUrl", "Invalid quick option 1 URL"],
+			["introHelpOptionTwoUrl", "Invalid quick option 2 URL"],
+		];
+		quickLinkFields.forEach(([key, message]) => {
+			const normalizedUrl = normalizeOptionalHttpUrl((normalizedConfig as WidgetConfig)[key], message);
+			if (normalizedUrl !== undefined) {
+				(normalizedConfig as WidgetConfig)[key] = normalizedUrl;
 			}
-			(normalizedConfig as WidgetConfig).bubbleIcon = normalizedBubbleUrl;
-		}
+		});
 	}
 	const payload: UpdateWidgetRequest = {
 		widgetName: normalizedWidgetName,
 		isActive: request.isActive,
-		allowedDomains: normalizedAllowedDomains,
 		widgetConfig: normalizedConfig,
+		...(normalizedAllowedDomains && normalizedAllowedDomains.length > 0
+			? {
+					allowedDomains: normalizedAllowedDomains,
+				}
+			: {}),
 	};
 	const response = await frontendAxios.put<WidgetResponse>("/widget/update", payload);
 
@@ -244,6 +323,23 @@ async function getWidgetAnalytics(limit = 100): Promise<WidgetAnalytics> {
 			events: [],
 		}
 	);
+}
+
+async function uploadWidgetIcon(file: File): Promise<WidgetIconUploadData> {
+	const formData = new FormData();
+	formData.append("icon", file);
+
+	const response = await frontendAxios.post<WidgetIconUploadResponse>("/widget/icon/upload", formData, {
+		headers: {
+			"Content-Type": "multipart/form-data",
+		},
+	});
+
+	if (response.status !== 200 || !response.data?.data) {
+		throw new Error(response.data?.error || response.data?.message || "Failed to upload widget icon");
+	}
+
+	return response.data.data;
 }
 
 // ============================================
@@ -344,5 +440,14 @@ export function useWidgetAnalytics(limit = 100) {
 		staleTime: 2 * 60 * 1000, // 2 minutes
 		refetchOnWindowFocus: false,
 		enabled: true, // Only fetch when needed
+	});
+}
+
+export function useUploadWidgetIcon() {
+	return useMutation({
+		mutationFn: (file: File) => uploadWidgetIcon(file),
+		onError: (error: Error) => {
+			console.error("Upload widget icon error:", error);
+		},
 	});
 }

@@ -1,13 +1,92 @@
-import { PRICING_PLANS } from "./Pricing_plan";
 import { PricingCard } from "./PricingCard";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MoveRight } from "lucide-react";
 import FadeInUp from "@/components/Animations/FadeInUp";
 import Image from "next/image";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import { fetchBillingPlans } from "@/providers/subscription";
+import { BillingPlan } from "@/types/subscription";
+import { MARKETING_PRICING_PLANS } from "@/data/content/pricing";
+import Link from "next/link";
+
+const PLAN_DISPLAY_ORDER: Record<string, number> = {
+	free: 1,
+	basic: 2,
+	enterprise: 3,
+};
+
+const formatPrice = (amount: number): string => `INR ${amount.toLocaleString("en-IN")}`;
 
 const PricingSection = () => {
 	const [isYearly, setIsYearly] = useState(false);
+	const [plans, setPlans] = useState<BillingPlan[]>([]);
+	const [isLoadingPlans, setIsLoadingPlans] = useState(true);
+	const [plansError, setPlansError] = useState<string | null>(null);
+
+	useEffect(() => {
+		let mounted = true;
+
+		const loadPlans = async () => {
+			try {
+				const fetched = await fetchBillingPlans();
+				if (!mounted) {
+					return;
+				}
+				setPlansError(null);
+				setPlans(fetched.filter((plan) => plan.isActive));
+			} catch (error) {
+				console.error("Failed to load pricing plans", error);
+				if (mounted) {
+					setPlansError("Unable to load latest pricing right now.");
+				}
+			} finally {
+				if (mounted) {
+					setIsLoadingPlans(false);
+				}
+			}
+		};
+
+		void loadPlans();
+
+		return () => {
+			mounted = false;
+		};
+	}, []);
+
+	const pricingPlans = useMemo(() => {
+		const plansByName = new Map(
+			[...plans]
+				.sort((a, b) => (PLAN_DISPLAY_ORDER[a.name] ?? 99) - (PLAN_DISPLAY_ORDER[b.name] ?? 99))
+				.map((plan) => [plan.name, plan] as const),
+		);
+
+		return MARKETING_PRICING_PLANS.map((marketingPlan) => {
+			const livePlan = plansByName.get(marketingPlan.id);
+			const amount = livePlan ? (isYearly ? livePlan.yearlyPrice : livePlan.monthlyPrice) : null;
+			const isFree = marketingPlan.id === "free";
+			const isEnterprise = marketingPlan.id === "enterprise";
+
+			return {
+				id: marketingPlan.id,
+				title: marketingPlan.title,
+				price: isFree
+					? "Free"
+					: isEnterprise
+						? "Custom"
+						: amount !== null
+							? formatPrice(amount)
+							: "Pricing unavailable",
+				duration: !isFree && !isEnterprise && amount !== null ? `/${isYearly ? "year" : "month"}` : "",
+				description: marketingPlan.homeSummary,
+				cta: isEnterprise ? "Contact Sales" : "Get Started",
+				isPopular: marketingPlan.isPopular,
+				features: marketingPlan.homeHighlights,
+				includedLabel: marketingPlan.includedLabel,
+				href: marketingPlan.homeCtaHref,
+			};
+		});
+	}, [isYearly, plans]);
 
 	return (
 		<div className="bg-VariantBlack">
@@ -18,15 +97,13 @@ const PricingSection = () => {
 						<div className="max-w-xl">
 							<FadeInUp delay={0.3}>
 								<h2 className="section-title-h2 text-white leading-tight">
-									The best work solution, for the best price
+									The Best Work Solution, For the Best Price
 								</h2>
 							</FadeInUp>
 						</div>
 						<div className="max-w-md">
 							<FadeInUp delay={0.5}>
-								<p className="text-VariantGray">
-									Transparent pricing for every investor. Scale as you grow with no hidden fees or surprise charges.
-								</p>
+								<p className="text-VariantGray">Transparent pricing for businesses of every size.</p>
 							</FadeInUp>
 						</div>
 					</div>
@@ -57,41 +134,50 @@ const PricingSection = () => {
 					</FadeInUp>
 					{/* Pricing Cards Grid */}
 					<div className="grid grid-cols-1 md:grid-cols-3">
-						{PRICING_PLANS.map((plan) => (
+						{pricingPlans.map((plan) => (
 							<PricingCard key={plan.id} plan={plan} />
 						))}
 					</div>
+					{isLoadingPlans ? (
+						<p className="border-l border-r border-[#202026] px-6 pb-6 text-sm text-VariantGray">
+							Loading latest pricing...
+						</p>
+					) : null}
+					{!isLoadingPlans && plansError ? (
+						<p className="border-l border-r border-[#202026] px-6 pb-6 text-sm text-red-300">{plansError}</p>
+					) : null}
+					{!isLoadingPlans && !plansError && pricingPlans.length === 0 ? (
+						<p className="border-l border-r border-[#202026] px-6 pb-6 text-sm text-VariantGray">
+							No active plans available right now.
+						</p>
+					) : null}
 				</div>
 			</section>
 
 			<section className="border-t border-[#202026]">
 				<div className="container">
-					<div className="p-8 px-10 border-l border-b border-r border-[#202026] bg-gradient-to-r from-transparent via-gray-900/50 to-transparent flex flex-col md:flex-row justify-between items-center gap-8">
-						<div className="flex flex-col md:flex-row items-center gap-4">
+					<div className="p-8 px-6 lg:px-10 border-l border-b border-r border-[#202026] bg-gradient-to-r from-transparent via-gray-900/50 to-transparent flex flex-col lg:flex-row justify-between items-center gap-8">
+						<div className="flex flex-col lg:flex-row items-center justify-self-auto gap-4 relative">
 							<FadeInUp delay={0.3}>
 								<h3 className="section-title-h2 text-white !font-normal">
-									You don&apos;t just get <br /> a platform. You get a crew.
+									You Don&apos;t Just Get <br /> a Platform. You Get a Crew.
 								</h3>
+								<p className="text-VariantGray mt-2 w-[60%]">
+									Get guidance, onboarding support, and ongoing improvements as you scale your AI chatbot deployment.
+								</p>
 							</FadeInUp>
 
 							<FadeInUp delay={0.5}>
-								<div className="flex -space-x-4 overflow-hidden">
-									{[1, 2, 3, 4, 5].map((i) => (
-										<Image
-											key={i}
-											className="inline-block h-12 w-12 rounded-full ring-2 ring-gray-900"
-											src={`https://i.pravatar.cc/100?u=${i}`}
-											alt=""
-											height={48}
-											width={48}
-										/>
-									))}
+								<div className="">
+									<Image src={IMAGE_URLS.GROUP_IMAGE} alt="" height={55} width={200} className="h-auto w-auto" />
 								</div>
 							</FadeInUp>
 						</div>
 						<FadeInUp delay={0.7}>
-							<Button variant="premium" size="premium" className="font-normal text-base">
-								Chat with our Experts <MoveRight size={18} />
+							<Button variant="premium" size="premium" className="font-normal text-base" asChild>
+								<Link href="/contact-us">
+									Chat with our Experts <MoveRight size={18} />
+								</Link>
 							</Button>
 						</FadeInUp>
 					</div>
@@ -100,7 +186,7 @@ const PricingSection = () => {
 
 			<section className="">
 				<div className="container">
-					<div className="border-x h-[160px] border-[#202026]"></div>
+					<div className="border-x h-[100px] lg:h-[160px] border-[#202026]"></div>
 				</div>
 			</section>
 		</div>

@@ -28,10 +28,26 @@ export async function POST(req: NextRequest) {
 			body: formData,
 		});
 
-		const data = await response.json();
+		const responseText = await response.text();
+		let data: Record<string, unknown> = {};
+		try {
+			data = responseText ? (JSON.parse(responseText) as Record<string, unknown>) : {};
+		} catch {
+			data = {};
+		}
 
 		if (!response.ok) {
-			return NextResponse.json(data, { status: response.status });
+			return NextResponse.json(
+				{
+					success: false,
+					error:
+						(typeof data.error === "string" && data.error) ||
+						(typeof data.message === "string" && data.message) ||
+						responseText ||
+						"Failed to upload documents",
+				},
+				{ status: response.status },
+			);
 		}
 
 		return NextResponse.json(data, { status: 200 });

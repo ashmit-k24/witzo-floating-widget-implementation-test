@@ -1,5 +1,6 @@
 "use client";
 
+import ShinyText from "@/components/ShinyText";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -10,7 +11,6 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import ShinyText from "@/components/ShinyText";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { useAuth } from "@/providers/AuthProvider";
 import { useCSRF } from "@/providers/CSRFProvider";
@@ -19,10 +19,11 @@ import { useCreateRequestCode } from "@/providers/requestCode";
 import { useVerifyGoogleOtp } from "@/providers/verifyGoogleOtp";
 import { useVerifyOtp } from "@/providers/verifyOtp";
 import { VerifyOtpResponse } from "@/types/auth";
-import { Loader2, Lock, Mail } from "lucide-react";
+import { Loader2, Lock } from "lucide-react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 interface AuthModalProps {
@@ -36,6 +37,7 @@ interface AuthModalProps {
 }
 
 type AuthStep = "EMAIL" | "OTP";
+const DIALOG_CLOSE_DURATION_MS = 220;
 
 export default function AuthModal({
 	isOpen,
@@ -49,13 +51,30 @@ export default function AuthModal({
 	const [step, setStep] = useState<AuthStep>("EMAIL");
 	const [email, setEmail] = useState("");
 	const [otp, setOtp] = useState("");
+	const redirectTimeoutRef = useRef<number | null>(null);
 	const router = useRouter();
+	const pathname = usePathname();
+	const searchParams = useSearchParams();
+
 	// Hooks
 	const { csrfToken, isLoading: isCSRFLoading } = useCSRF();
 	const { login } = useAuth();
 	const { mutate: requestCode, isPending: isRequestingCode } = useCreateRequestCode();
 	const { mutate: verifyOtp, isPending: isVerifyingOtp } = useVerifyOtp();
 	const { mutate: verifyGoogleOtp, isPending: isVerifyingGoogleOtp } = useVerifyGoogleOtp();
+
+	const authParam = searchParams.get("auth");
+	const isLogin = authParam === "signup" ? false : authParam === "login" ? true : mode === "login";
+
+	const toggleMode = useCallback(() => {
+		const params = new URLSearchParams(searchParams.toString());
+		if (isLogin) {
+			params.set("auth", "signup");
+		} else {
+			params.set("auth", "login");
+		}
+		router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+	}, [isLogin, pathname, router, searchParams]);
 
 	useEffect(() => {
 		if (!isOpen) {
@@ -64,6 +83,14 @@ export default function AuthModal({
 		setStep(initialStep);
 		setEmail(initialEmail);
 	}, [initialEmail, initialStep, isOpen]);
+
+	useEffect(() => {
+		return () => {
+			if (redirectTimeoutRef.current !== null) {
+				window.clearTimeout(redirectTimeoutRef.current);
+			}
+		};
+	}, []);
 
 	const handleRequestCode = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -126,7 +153,11 @@ export default function AuthModal({
 				toast.success("Login successful!");
 				login(currentUser, data.expiresIn);
 				handleClose();
-				router.push("/dashboard");
+				// Let the close animation finish before the page unmounts, otherwise Radix can
+				// try to clean up a portal node that Next.js already removed during navigation.
+				redirectTimeoutRef.current = window.setTimeout(() => {
+					router.push("/dashboard");
+				}, DIALOG_CLOSE_DURATION_MS);
 			} catch {
 				toast.error("Unable to load user profile after login");
 			}
@@ -154,31 +185,47 @@ export default function AuthModal({
 		setOtp("");
 		setStep("EMAIL");
 		onClose();
+
+		// Cleanup auth query params without resetting page scroll.
+		if (!searchParams.has("auth")) {
+			return;
+		}
+
+		const params = new URLSearchParams(searchParams.toString());
+		params.delete("auth");
+		params.delete("email");
+		const nextQuery = params.toString();
+		router.replace(nextQuery ? `${pathname}?${nextQuery}` : pathname, { scroll: false });
+	};
+
+	const handleOpenChange = (open: boolean) => {
+		if (!open) {
+			handleClose();
+		}
 	};
 
 	const isPending = isRequestingCode || isVerifyingOtp || isVerifyingGoogleOtp;
-	const isLogin = mode === "login";
 
 	return (
-		<Dialog open={isOpen} onOpenChange={handleClose}>
-			<DialogContent className="sm:max-w-[500px] bg-gradient-to-br from-white to-gray-50 border-2 border-gray-200">
+		<Dialog open={isOpen} onOpenChange={handleOpenChange}>
+			<DialogContent className="sm:max-w-[600px] bg-[#161616] border-1 border-[#585858]">
 				<DialogHeader>
 					<Image
 						src={IMAGE_URLS.WITZO_LOGO}
-						width={90}
-						height={90}
+						width={70}
+						height={70}
 						alt="Witzo Logo"
-						className="w-[90px] h-[90px] mx-auto object-contain"
+						className="w-[70px] h-[70px] mx-auto object-contain mb-2"
 					/>
 					<DialogTitle className="md:text-[32px] text-[24px] text-center font-bold">
 						<ShinyText
 							text={step === "EMAIL" ? (isLogin ? "Login to Witzo" : "Sign up for Free") : "Verify Email"}
 							className="font-bold"
-							color="#111111"
+							color="#fff"
 							shineColor="#878787ff"
 						/>
 					</DialogTitle>
-					<DialogDescription className="text-black text-center w-[80%] mx-auto">
+					<DialogDescription className="text-white/80 text-center mx-auto">
 						{step === "EMAIL"
 							? "No training. No scripts. Just one line of code and real conversations begin."
 							: `Enter the verification code sent to ${email}`}
@@ -187,17 +234,16 @@ export default function AuthModal({
 
 				{step === "EMAIL" ? (
 					<form onSubmit={handleRequestCode}>
-						<div className="grid gap-3 py-1 mx-auto">
-							<div className="space-y-2">
+						<div className="grid gap-3 mx-auto">
+							<div className="space-y-2 w-[60%] mx-auto">
 								<div className="relative">
-									<Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
 									<Input
 										id="email"
 										type="email"
-										placeholder="Enter your Email Address"
+										placeholder="name@work-email.com"
 										value={email}
 										onChange={(e) => setEmail(e.target.value)}
-										className="pl-10 mt-1 mb-4 border border-black/30 h-12  focus:shadow-[0px]"
+										className="mt-1 mb-4 text-center border border-[#7D7D89] h-12 rounded-[4px] focus:shadow-[0px] text-white"
 										disabled={isPending || isCSRFLoading || lockEmail}
 									/>
 								</div>
@@ -207,7 +253,7 @@ export default function AuthModal({
 								<Button
 									type="submit"
 									// disabled={isPending || isCSRFLoading || !csrfToken}
-									className="w-full bg-[radial-gradient(109.32%_72.43%_at_50%_12.35%,#101010_0%,#242424_100%),radial-gradient(75.97%_70.09%_at_86.36%_93.51%,rgba(208,208,208,0.2)_0%,rgba(255,255,255,0)_100%)] shadow-xl"
+									className="w-[60%] mx-auto rounded-[4px] bg-[#FFFFFF] hover:bg-white text-base text-VariantBlack font-normal transition-all duration-200"
 								>
 									{isRequestingCode ? (
 										<>
@@ -220,18 +266,21 @@ export default function AuthModal({
 											Loading...
 										</>
 									) : (
-										<>Send Verification Code</>
+										<>Continue with Email</>
 									)}
 								</Button>
 							</DialogFooter>
+
+							<hr className="border-[#585858] my-5" />
+
 							{/* Google Login Button */}
 							<Button
 								type="button"
 								onClick={handleGoogleLogin}
 								variant="outline"
-								className="w-full bg-[#007AFF]/90 hover:bg-[#007AFF] text-white shadow-xl font-medium transition-all duration-200"
+								className="w-[60%] mx-auto py-3 !border-[1px] !border-[#7D7D89] bg-transparent rounded-[4px] text-white text-base font-normal transition-all duration-200"
 							>
-								<div className="google-icon bg-white rounded-full h-7 w-7 flex justify-center items-center ">
+								<div className="google-icon flex justify-center items-center ">
 									<svg className="mr-2 h-5 w-5 translate-x-1 scale-135" viewBox="0 0 24 24">
 										<path
 											fill="#4285F4"
@@ -251,26 +300,53 @@ export default function AuthModal({
 										/>
 									</svg>
 								</div>
-								Login with Google
+								Continue with Google
 							</Button>
+
+							<p className="text-center text-white/80 text-sm mt-7">
+								{isLogin ? (
+									<>
+										Don&rsquo;t have an account?{" "}
+										<span className="text-[#FB9C87] font-bold cursor-pointer" onClick={toggleMode}>
+											Sign Up
+										</span>
+									</>
+								) : (
+									<>
+										Already have an account?{" "}
+										<span className="text-[#FB9C87] font-bold cursor-pointer" onClick={toggleMode}>
+											Login
+										</span>
+									</>
+								)}
+							</p>
+
+							<div className="flex justify-center items-center gap-6 mt-6">
+								<Link href="/terms-and-conditions" className="text-center text-white text-[10px]">
+									Terms
+								</Link>
+								<Link href="/privacy-policy" className="text-center text-white text-[10px]">
+									Privacy Policy
+								</Link>
+							</div>
 						</div>
 					</form>
 				) : (
 					<form onSubmit={handleVerifyOtp}>
-						<div className="grid gap-6 pb-4">
-							<div className="space-y-2">
-								<label htmlFor="otp" className="text-sm font-medium text-gray-700">
+						<div className="grid gap-6 pb-2">
+							<div className="space-y-2 w-[60%] mx-auto">
+								<label htmlFor="otp" className="text-sm font-medium text-[#fff]/80">
 									Verification Code
 								</label>
 								<div className="relative">
-									<Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+									<Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#fff]" />
 									<Input
 										id="otp"
 										type="text"
 										placeholder="Enter 6-digit code"
 										value={otp}
 										onChange={(e) => setOtp(e.target.value)}
-										className="pl-10 mt-1 border border-black/30 h-12  focus:shadow-[0px]"
+										className="pl-10 mt-1 border border-[#7D7D89] h-12 rounded-[4px] focus:shadow-[0px] text-white"
 										disabled={isPending}
 										autoFocus
 										maxLength={6}
@@ -281,7 +357,7 @@ export default function AuthModal({
 										<Button
 											type="button"
 											variant="link"
-											className="px-0 text-sm underline font-normal text-gray-700"
+											className="px-0 text-sm underline font-normal text-white/80"
 											onClick={() => setStep("EMAIL")}
 											disabled={isPending}
 										>
@@ -296,7 +372,7 @@ export default function AuthModal({
 								type="submit"
 								disabled={isPending}
 								variant="default"
-								className="w-full text-white font-medium transition-all duration-200 transform hover:scale-[1.02]"
+								className="w-[60%] mx-auto rounded-[4px] bg-[#FFFFFF] hover:bg-white text-base text-VariantBlack font-normal transition-all duration-200"
 							>
 								{isVerifyingOtp || isVerifyingGoogleOtp ? (
 									<>

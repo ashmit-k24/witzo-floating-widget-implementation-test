@@ -10,7 +10,7 @@ import OurProcess from "@/components/Molecules/OurProcess/OurProcess";
 import WaveGoodBye from "@/components/Molecules/WaveGoodBye/WaveGoodBye";
 import { OurProcessContent } from "@/data/content/AgentEcommerce/OurProcess";
 
-export default function HomePage() {
+export default function HomePageOld() {
 	return (
 		<>
 			<HeroSection />

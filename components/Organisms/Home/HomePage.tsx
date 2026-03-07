@@ -12,7 +12,7 @@ import CTASection from "@/components/Organisms/Home/CTASection";
 
 export default function HomePage() {
 	return (
-		<>
+		<div className="bg-VariantBlack">
 			<HeroSection />
 			<TextRevealSection />
 			<WhyChoose
@@ -27,6 +27,6 @@ export default function HomePage() {
 			<PricingSection />
 			<Faq />
 			<CTASection />
-		</>
+		</div>
 	);
 }
