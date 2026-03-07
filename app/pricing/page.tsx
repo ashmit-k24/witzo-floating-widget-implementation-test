@@ -232,10 +232,10 @@ export default function PricingPage() {
 
 	return (
 		<div className="bg-VariantBlack text-white">
-			<section className="sec-padding border-b border-[#202026]">
+			<section className="border-b border-[#202026]">
 				<div className="container">
-					<div className="border-x border-[#202026] px-6 py-16 md:px-10 md:py-20">
-						<div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+					<div className="border-x border-[#202026] px-6 py-12 md:px-10 md:py-14">
+						<div className="flex flex-col gap-6">
 							<div className="max-w-3xl">
 								<p className="mb-4 text-sm uppercase tracking-[0.24em] text-[#FFA664]">Pricing</p>
 								<h1 className="section-title-h1 text-white">
@@ -246,6 +246,22 @@ export default function PricingPage() {
 									Live pricing stays connected to your active billing setup.
 								</p>
 							</div>
+						</div>
+						{latestPaymentStatus ? (
+							<p className={`mt-5 text-xs font-medium ${STATUS_TEXT_CLASSES[latestPaymentStatus.status]}`}>
+								Latest payment: {STATUS_TITLES[latestPaymentStatus.status]} (
+								{new Date(latestPaymentStatus.updatedAt).toLocaleTimeString()})
+							</p>
+						) : null}
+						{plansError ? <p className="mt-4 text-sm text-red-300">{plansError}</p> : null}
+					</div>
+				</div>
+			</section>
+
+			<section className="border-b border-[#202026]">
+				<div className="container">
+					<div className="border-x border-[#202026]">
+						<div className="flex justify-center border-b border-[#202026] px-6 py-5 md:px-10">
 							<div className="rounded-2xl border border-[#202026] bg-[#08070E] p-2">
 								<div className="inline-flex items-center gap-2">
 									<button
@@ -269,76 +285,68 @@ export default function PricingPage() {
 								</div>
 							</div>
 						</div>
-						{latestPaymentStatus ? (
-							<p className={`mt-5 text-xs font-medium ${STATUS_TEXT_CLASSES[latestPaymentStatus.status]}`}>
-								Latest payment: {STATUS_TITLES[latestPaymentStatus.status]} (
-								{new Date(latestPaymentStatus.updatedAt).toLocaleTimeString()})
-							</p>
-						) : null}
-						{plansError ? <p className="mt-4 text-sm text-red-300">{plansError}</p> : null}
-					</div>
-				</div>
-			</section>
+						<div className="grid grid-cols-1 md:grid-cols-3">
+							{displayPlans.map((plan) => {
+								const isBusy = plan.livePlan ? actionPlanId === plan.livePlan.id : false;
+								const isDisabled =
+									plan.isCurrent || (plan.id === "basic" && (!plan.checkoutAvailable || isBusy)) || loading;
 
-			<section className="border-b border-[#202026]">
-				<div className="container">
-					<div className="grid grid-cols-1 border-x border-[#202026] md:grid-cols-3">
-						{displayPlans.map((plan) => {
-							const isBusy = plan.livePlan ? actionPlanId === plan.livePlan.id : false;
-							const isDisabled =
-								plan.isCurrent || (plan.id === "basic" && (!plan.checkoutAvailable || isBusy)) || loading;
-
-							return (
-								<div
-									key={plan.id}
-									className="flex h-full flex-col border-b border-[#202026] p-6 md:border-b-0 md:border-r md:last:border-r-0 lg:p-8"
-								>
-									{plan.isPopular ? (
-										<div className="mb-5 inline-flex w-fit rounded-full border border-[#202026] bg-[#101014] px-3 py-1 text-xs text-[#FFA664]">
-											Most Popular
+								return (
+									<div
+										key={plan.id}
+										className="flex h-full flex-col border-b border-[#202026] p-6 md:border-b-0 md:border-r md:last:border-r-0 lg:p-8"
+									>
+										{plan.isPopular ? (
+											<div className="mb-5 inline-flex w-fit rounded-full border border-[#202026] bg-[#101014] px-3 py-1 text-xs text-[#FFA664]">
+												Most Popular
+											</div>
+										) : (
+											<div className="mb-5 h-[30px]" />
+										)}
+										<h2 className="text-2xl font-semibold text-white">{plan.title}</h2>
+										<p className="mt-3 text-sm text-[#FFA664]">{plan.detailSummary}</p>
+										<div className="mt-6 flex items-baseline gap-2">
+											<span
+												className={`section-title-h2 ${plan.id === "enterprise" ? "text-[#AA08FB]" : "text-white"}`}
+											>
+												{plan.priceLabel}
+											</span>
+											{plan.durationLabel ? (
+												<span className="text-lg text-VariantGray">{plan.durationLabel}</span>
+											) : null}
 										</div>
-									) : (
-										<div className="mb-5 h-[30px]" />
-									)}
-									<h2 className="text-2xl font-semibold text-white">{plan.title}</h2>
-									<p className="mt-3 text-sm text-[#FFA664]">{plan.detailSummary}</p>
-									<div className="mt-6 flex items-baseline gap-2">
-										<span className={`section-title-h2 ${plan.id === "enterprise" ? "text-[#AA08FB]" : "text-white"}`}>
-											{plan.priceLabel}
-										</span>
-										{plan.durationLabel ? <span className="text-lg text-VariantGray">{plan.durationLabel}</span> : null}
+										{plan.isCurrent ? <p className="mt-3 text-xs font-medium text-emerald-300">Current plan</p> : null}
+										<ul className="mt-8 space-y-3 text-sm text-VariantGray">
+											{plan.detailHighlights.map((feature) => (
+												<li key={feature} className="flex items-start gap-3">
+													<span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-white" />
+													<span>{feature}</span>
+												</li>
+											))}
+										</ul>
+										<div className="mt-8">
+											<Button
+												type="button"
+												variant="premium"
+												size="premium"
+												className="w-full justify-between px-6 text-base font-normal"
+												onClick={() => void handlePlanAction(plan.id)}
+												disabled={isDisabled}
+											>
+												{plan.isCurrent
+													? "Current Plan"
+													: isBusy
+														? "Processing..."
+														: plan.id === "basic" && !plan.checkoutAvailable
+															? "Unavailable"
+															: plan.actionLabel}
+												<MoveUpRight size={18} />
+											</Button>
+										</div>
 									</div>
-									{plan.isCurrent ? <p className="mt-3 text-xs font-medium text-emerald-300">Current plan</p> : null}
-									<ul className="mt-8 space-y-3 text-sm text-VariantGray">
-										{plan.detailHighlights.map((feature) => (
-											<li key={feature} className="flex items-start gap-3">
-												<span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-white" />
-												<span>{feature}</span>
-											</li>
-										))}
-									</ul>
-									<div className="mt-8">
-										<Button
-											type="button"
-											variant="premium"
-											size="premium"
-											className="w-full justify-between px-6 text-base font-normal"
-											onClick={() => void handlePlanAction(plan.id)}
-											disabled={isDisabled}
-										>
-											{plan.isCurrent
-												? "Current Plan"
-												: isBusy
-													? "Processing..."
-													: plan.id === "basic" && !plan.checkoutAvailable
-														? "Unavailable"
-														: plan.actionLabel}
-											<MoveUpRight size={18} />
-										</Button>
-									</div>
-								</div>
-							);
-						})}
+								);
+							})}
+						</div>
 					</div>
 				</div>
 			</section>
