@@ -215,6 +215,10 @@ export default function DashboardImage2() {
 			}
 			if (patch.welcomeMessage != null) {
 				const nextMessage = String(patch.welcomeMessage || "");
+				// Set primaryText BEFORE displayDefaultMessage() so it renders with the correct value
+				if (widgetEl.config) {
+					widgetEl.config.primaryText = nextMessage;
+				}
 				const messagesContainer = shadow.getElementById("textMessagesArea") as HTMLElement | null;
 				const firstBotMessage = messagesContainer?.querySelector(".chat-bubble-ai .md-content") as HTMLElement | null;
 				const firstBotWrapper = messagesContainer?.querySelector(".chat-message") as HTMLElement | null;
@@ -227,10 +231,6 @@ export default function DashboardImage2() {
 					firstBotMessage.innerHTML = renderedMessage;
 				} else if (messagesContainer && nextMessage && typeof widgetEl.displayDefaultMessage === "function") {
 					widgetEl.displayDefaultMessage();
-				}
-
-				if (widgetEl.config) {
-					widgetEl.config.primaryText = nextMessage;
 				}
 			}
 			if (patch.introTitle != null) {
