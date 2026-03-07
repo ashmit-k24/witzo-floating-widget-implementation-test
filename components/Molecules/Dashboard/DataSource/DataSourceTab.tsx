@@ -14,11 +14,13 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { getDocumentLimitCopy, getDocumentPlanLimit, normalizeDocumentPlanType } from "@/lib/documentPlanLimits";
 import {
 	DOCUMENT_UPLOAD_ACCEPT,
 	splitSupportedDocumentFiles,
 	UNSUPPORTED_DOCUMENT_TYPE_MESSAGE,
 } from "@/lib/documentUpload";
+import { useAuth } from "@/providers/AuthProvider";
 import {
 	useDeleteAllSources,
 	useDeletePage,
@@ -51,6 +53,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const progressResetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	// Hooks
+	const { user } = useAuth();
 	const { mutate: scrapeWebsite, isPending: isScrapingWeb } = useScrapeWebsite();
 	const { data: sourcesData, isLoading: isLoadingSources, refetch } = useFetchSources();
 	const websites = useMemo(() => sourcesData?.websites || [], [sourcesData]);
@@ -216,25 +219,43 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 		);
 	};
 
-	const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-		const files = Array.from(e.target.files || []);
+	const addFilesWithinLimit = (files: File[]) => {
 		const { validFiles, invalidFiles } = splitSupportedDocumentFiles(files);
 		if (invalidFiles.length > 0) {
 			toast.error(UNSUPPORTED_DOCUMENT_TYPE_MESSAGE);
 		}
-		if (validFiles.length > 0) {
-			setSelectedFiles((prev) => [...prev, ...validFiles]);
+
+		if (validFiles.length === 0) {
+			return;
 		}
+
+		setSelectedFiles((prev) => {
+			if (documentLimit === null) {
+				return [...prev, ...validFiles];
+			}
+
+			const availableSlots = Math.max(0, documentLimit - uploadedDocumentsCount - prev.length);
+			if (availableSlots === 0) {
+				toast.error(
+					`Your ${planType} plan allows ${documentLimit} documents. Delete an uploaded document or upgrade to add more.`,
+				);
+				return prev;
+			}
+
+			if (validFiles.length > availableSlots) {
+				toast.error(`Only ${availableSlots} more document(s) can be added on your ${planType} plan.`);
+			}
+
+			return [...prev, ...validFiles.slice(0, availableSlots)];
+		});
+	};
+
+	const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+		addFilesWithinLimit(Array.from(e.target.files || []));
 	};
 
 	const handleFilesSelected = (files: File[]) => {
-		const { validFiles, invalidFiles } = splitSupportedDocumentFiles(files);
-		if (invalidFiles.length > 0) {
-			toast.error(UNSUPPORTED_DOCUMENT_TYPE_MESSAGE);
-		}
-		if (validFiles.length > 0) {
-			setSelectedFiles((prev) => [...prev, ...validFiles]);
-		}
+		addFilesWithinLimit(files);
 	};
 
 	const handleRemoveFile = (index: number) => {
@@ -286,9 +307,8 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const visibleDocuments = useMemo(() => (isDeleteAllSyncing ? [] : documents), [isDeleteAllSyncing, documents]);
 	const isPending =
 		isScraping || isDeletingSource || isDeletingPage || isDeletingAll || isUploading || isDeleteAllSyncing;
-	const isTrainingDone =
-		mode === "wizard" &&
-		(visibleWebsites.length > 0 || visibleDocuments.length > 0 || !!pendingWebsiteUrl || hasPendingDocumentTraining);
+	const hasWebsiteTraining = mode === "wizard" && (visibleWebsites.length > 0 || !!pendingWebsiteUrl);
+	const isTrainingDone = mode === "wizard" && hasWebsiteTraining;
 	const canProceed = isTrainingDone && !isPending;
 	const sortedWebsites = useMemo(
 		() => visibleWebsites.slice().sort((a, b) => (b.scrapedAt || "").localeCompare(a.scrapedAt || "")),
@@ -298,6 +318,11 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 		() => visibleDocuments.slice().sort((a, b) => (b.scrapedAt || "").localeCompare(a.scrapedAt || "")),
 		[visibleDocuments],
 	);
+	const planType = normalizeDocumentPlanType(sourcesData?.documentUsage?.planType ?? user?.plan_type);
+	const uploadedDocumentsCount = sourcesData?.documentUsage?.documentsUsed ?? documents.length;
+	const documentLimit = sourcesData?.documentUsage?.documentsLimit ?? getDocumentPlanLimit(planType);
+	const documentsRemaining = documentLimit === null ? null : Math.max(0, documentLimit - uploadedDocumentsCount);
+	const isDocumentLimitReached = documentLimit !== null && documentsRemaining === 0;
 
 	const handleDeleteWebsite = (websiteUrl: string) => {
 		if (!window.confirm("Delete this entire website and all its pages?")) {
@@ -500,7 +525,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 							<UploadDropzone2
 								label="Upload Documents"
 								helperText="Drag and drop your files here or upload files."
-								disabled={isPending}
+								disabled={isPending || isDocumentLimitReached}
 								multiple
 								accept={DOCUMENT_UPLOAD_ACCEPT}
 								onFilesSelected={handleFilesSelected}
@@ -513,7 +538,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 								multiple
 								onChange={handleFileSelect}
 								className="hidden"
-								disabled={isPending}
+								disabled={isPending || isDocumentLimitReached}
 							/>
 
 							<div className="flex items-center justify-between pt-5">
@@ -540,15 +565,31 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 							</div>
 
 							{selectedFiles.length > 0 && (
-								<div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-									<p className="text-sm font-medium text-gray-700 mb-3">Selected Files ({selectedFiles.length}):</p>
+								<div className="bg-[#F3F4F8] dark:bg-[#121212] rounded-lg p-4 mt-4">
+									<p className="text-sm font-medium text-[#202224] dark:text-white mb-3">
+										Selected Files ({selectedFiles.length}):
+									</p>
 									<div className="space-y-2 max-h-60 overflow-y-auto">
-										{selectedFiles.map((file) => (
+										{selectedFiles.map((file, index) => (
 											<div
-												key={`${file.name}-${file.size}-${file.lastModified}`}
-												className="h-full rounded-full bg-gradient-to-r from-[#6B0CDE] to-[#F74945] transition-all duration-500 ease-out"
-												style={{ width: `${scrapeProgress}%` }}
-											/>
+												key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
+												className="flex items-center justify-between bg-[#F3F4F8] dark:bg-[#121212] p-3 rounded-lg border border-[#202224]"
+											>
+												<div className="flex items-center gap-3 flex-1 min-w-0">
+													<FileText className="h-4 w-4 text-pink-400 flex-shrink-0" />
+													<span className="text-sm text-pink-400 truncate">{file.name}</span>
+													<span className="text-xs text-pink-400 flex-shrink-0">
+														({(file.size / 1024).toFixed(1)} KB)
+													</span>
+												</div>
+												<button
+													onClick={() => handleRemoveFile(index)}
+													className="ml-2 p-1 hover:bg-gray-100 rounded transition-colors flex-shrink-0"
+													disabled={isPending}
+												>
+													<X className="h-4 w-4 text-gray-500" />
+												</button>
+											</div>
 										))}
 									</div>
 								</div>
@@ -622,8 +663,13 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 
 						{/* Next Button */}
 						{mode === "wizard" && onNext && (
-							<div className="flex justify-end mt-auto">
-								<Button onClick={onNext} disabled={!canProceed}>
+							<div className="mt-4 flex justify-end border-t border-[#202026] pt-4">
+								<Button
+									onClick={onNext}
+									disabled={!canProceed}
+									variant="next_step_button"
+									className="w-full rounded-[10px] border border-[#202026] md:w-[50%]"
+								>
 									{canProceed ? <>Next: Customize Widget</> : "Complete training to continue"}
 								</Button>
 							</div>

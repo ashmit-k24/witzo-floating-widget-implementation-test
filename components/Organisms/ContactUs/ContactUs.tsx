@@ -1,154 +1,204 @@
 "use client";
+
 import ContactForm from "@/components/Molecules/ContactForm/ContactForm";
-import ContactUsBanner from "@/components/Molecules/ContactUsBanner/ContactUsBanner";
-import { Briefcase, Mail, Phone, Star } from "lucide-react";
+import { ArrowUpRight, Clock3, Mail, Phone, Sparkles, WandSparkles } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+
+const contactChannels = [
+	{
+		title: "Email our team",
+		description: "Send product questions, pricing requests, or partnership ideas directly to us.",
+		value: "info@witzo.ai",
+		href: "mailto:info@witzo.ai",
+		icon: Mail,
+		accent: "from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB]",
+	},
+	{
+		title: "Call for a quick discussion",
+		description: "Speak with us if you want to evaluate fit, rollout planning, or enterprise scope.",
+		value: "+91 9353370081",
+		href: "tel:+919353370081",
+		icon: Phone,
+		accent: "from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB]",
+	},
+];
+
+const nextSteps = [
+	"Share your website, use case, or pricing questions.",
+	"We review the setup, goals, and rollout requirements.",
+	"You get a tailored reply or a demo discussion from the team.",
+];
+
+const reasonsToContact = [
+	"Pricing and plan guidance",
+	"Enterprise rollout and onboarding",
+	"Custom AI workflow discussions",
+	"Technical setup help before launch",
+];
 
 const ContactPage = () => {
-	const [isVisible, setIsVisible] = useState(false);
-
-	useEffect(() => {
-		setIsVisible(true);
-	}, []);
-
-	const contactSections = [
-		{
-			icon: Briefcase,
-			title: "Projects & collaborations",
-			description: "Let's build something amazing together",
-			phone: "+91 9353370081",
-			email: "info@witzo.ai",
-			gradient: "from-violet-500 to-purple-600",
-			bgGradient: "from-violet-50 to-purple-50",
-			hoverBg: "from-violet-100 to-purple-100",
-			iconColor: "text-violet-600",
-			delay: "delay-100",
-		},
-	];
-
 	return (
-		<div className="bg-gradient-to-br from-slate-50 via-white to-blue-50 relative overflow-hidden">
-			<ContactUsBanner />
-			{/* Main Content */}
-			<div className="sec-padding relative z-10" id="contact-us-form">
-				<div className=" flex flex-col lg:flex-row gap-10 container">
-					<div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-						<div className="mb-10 md:mb-16">
-							<h2 className="text-4xl md:text-5xl font-bold text-gray-800 mb-3">
-								Get in{" "}
-								<span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-									touch
-								</span>
-							</h2>
-							<p className="text-xl text-content-body-text max-w-3xl mx-auto">
-								Choose the best way to reach us based on your needs
-							</p>
-						</div>
+		<div className="relative overflow-hidden bg-VariantBlack text-white">
+			<div className="pointer-events-none absolute inset-0 opacity-70">
+				<div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,7,14,0.96)_0%,rgba(8,7,14,1)_100%)]" />
+				<div className="absolute left-[-12%] top-18 h-64 w-64 rounded-full bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)] opacity-25 blur-[110px]" />
+				<div className="absolute bottom-10 right-[-8%] h-72 w-72 rounded-full bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)] opacity-18 blur-[130px]" />
+			</div>
 
-						<div className="grid md:grid-cols-1 gap-8 max-w-4xl mx-auto">
-							{contactSections.map((section, index) => (
-								<div
-									key={index}
-									className={`group transform transition-all duration-700 hover:scale-105 ${
-										section.delay
-									} ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
-								>
-									<div
-										className={`relative overflow-hidden rounded-3xl bg-gradient-to-r ${section.bgGradient} hover:${section.hoverBg} transition-all duration-500 shadow-lg hover:shadow-2xl border border-white/50`}
-									>
-										{/* Shine effect */}
-										<div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
+			<section className="sec-padding relative z-10">
+				<div className="container">
+					<div className="border-x border-[#202026]">
+						<div className="border-b border-[#202026] px-6 py-16 md:px-10 md:py-20">
+							<div className="grid gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
+								<div className="max-w-3xl">
+									<div className="inline-flex items-center gap-2 rounded-full border border-[#202026] bg-black/30 px-4 py-2 text-sm text-[#FFA664] shadow-[0_10px_30px_rgba(0,0,0,0.18)]">
+										<Sparkles className="h-4 w-4" />
+										<span>Talk to Witzo</span>
+									</div>
 
-										<div className="relative p-8 flex flex-col space-x-6">
-											<div className=" mb-6 md:mb-0">
-												<div
-													className={`w-16 h-16 bg-gradient-to-r ${section.gradient} rounded-2xl flex items-center justify-center group-hover:scale-105 group-hover:rotate-12 transition-all duration-500 shadow-lg`}
-												>
-													<section.icon className="w-8 h-8 text-white" />
-												</div>
-											</div>
+									<h1 className="mt-8 text-[42px] font-semibold leading-[1.05] tracking-[-0.03em] text-white md:text-[64px]">
+										Bring your AI assistant idea into a real customer workflow
+									</h1>
+									<p className="mt-6 max-w-2xl text-lg leading-8 text-VariantGray">
+										If you want help choosing a plan, mapping your chatbot rollout, or discussing a custom setup, send
+										us the details here. We&apos;ll respond with the next practical step.
+									</p>
 
-											<div className="mt-5">
-												<h3 className="text-2xl font-bold text-gray-800 mb-1 group-hover:text-gray-900 transition-colors">
-													{section.title || ""}
-												</h3>
-												<p className="text-content-body-text mb-4 text-lg">{section.description || ""}</p>
-
-												<div className="space-y-3">
-													<div className="flex items-center space-x-3 group-hover:translate-x-2 transition-transform duration-300">
-														<div
-															className={`w-8 h-8 bg-gradient-to-r ${section.gradient} rounded-full flex items-center justify-center`}
-														>
-															<Phone className="w-4 h-4 text-white" />
-														</div>
-														<span className="text-content-body-text font-medium text-lg">
-															<Link href={`tel:${section.phone}`}>{section.phone}</Link>
-														</span>
-													</div>
-													<div className="flex items-center space-x-3 group-hover:translate-x-2 transition-transform duration-300 delay-100">
-														<div
-															className={`w-8 h-8 bg-gradient-to-r ${section.gradient} rounded-full flex items-center justify-center`}
-														>
-															<Mail className="w-4 h-4 text-white" />
-														</div>
-														<span className="text-content-body-text font-medium text-lg">
-															<Link href={`mailto:${section.email}`}>{section.email}</Link>
-														</span>
-													</div>
-												</div>
-											</div>
-
-											{/* <div className="flex-shrink-0">
-												<ArrowRight
-													className={`w-6 h-6 ${section.iconColor} opacity-0 group-hover:opacity-100 group-hover:translate-x-2 transition-all duration-300`}
-												/>
-											</div> */}
+									<div className="mt-10 grid gap-4 sm:grid-cols-3">
+										<div className="rounded-3xl border border-[#202026] bg-black/25 p-5 backdrop-blur-sm">
+											<p className="text-sm uppercase tracking-[0.2em] text-[#FFA664]">Response</p>
+											<p className="mt-3 text-3xl font-semibold text-white">24h</p>
+											<p className="mt-2 text-sm leading-6 text-VariantGray">Typical reply window for new inquiries.</p>
+										</div>
+										<div className="rounded-3xl border border-[#202026] bg-black/25 p-5 backdrop-blur-sm">
+											<p className="text-sm uppercase tracking-[0.2em] text-[#FFA664]">Support</p>
+											<p className="mt-3 text-3xl font-semibold text-white">Hands-on</p>
+											<p className="mt-2 text-sm leading-6 text-VariantGray">
+												Plan fit, onboarding, and deployment guidance.
+											</p>
+										</div>
+										<div className="rounded-3xl border border-[#202026] bg-black/25 p-5 backdrop-blur-sm">
+											<p className="text-sm uppercase tracking-[0.2em] text-[#FFA664]">Best for</p>
+											<p className="mt-3 text-3xl font-semibold text-white">Growth</p>
+											<p className="mt-2 text-sm leading-6 text-VariantGray">
+												Teams moving from trial to production rollout.
+											</p>
 										</div>
 									</div>
 								</div>
-							))}
-						</div>
 
-						{/* Call to Action */}
-						<div className="text-center mt-20">
-							<div className="inline-flex items-center justify-center p-1 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 shadow-lg">
-								<div className="flex items-center justify-center px-8 py-4 bg-white rounded-full">
-									<Star className="w-5 h-5 text-yellow-500 mr-2" />
-									<span className="text-lg font-semibold text-gray-800">Ready to start your project?</span>
-									<Star className="w-5 h-5 text-yellow-500 ml-2" />
+								<div className="rounded-[32px] border border-[#202026] bg-[linear-gradient(180deg,rgba(12,11,20,0.96)_0%,rgba(8,7,14,0.98)_100%)] p-6 shadow-[0_30px_90px_rgba(0,0,0,0.35)] backdrop-blur-sm md:p-8">
+									<div className="flex items-start justify-between gap-4">
+										<div>
+											<p className="text-sm uppercase tracking-[0.2em] text-[#FFA664]">Direct access</p>
+											<h2 className="mt-3 text-2xl font-semibold text-white">Talk to a human, not a queue</h2>
+										</div>
+										<div className="rounded-2xl border border-[#202026] bg-black/35 p-3 text-[#FFA664]">
+											<WandSparkles className="h-5 w-5" />
+										</div>
+									</div>
+
+									<div className="mt-8 space-y-4">
+										{contactChannels.map((channel) => {
+											const Icon = channel.icon;
+
+											return (
+												<Link
+													key={channel.title}
+													href={channel.href}
+													className="group block rounded-3xl border border-[#202026] bg-black/30 p-5 transition-transform duration-300 hover:-translate-y-1 hover:bg-white/[0.03]"
+												>
+													<div className="flex items-start gap-4">
+														<div
+															className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${channel.accent} text-white`}
+														>
+															<Icon className="h-5 w-5" />
+														</div>
+														<div className="min-w-0">
+															<p className="text-sm uppercase tracking-[0.16em] text-[#FFA664]">{channel.title}</p>
+															<p className="mt-2 text-lg font-medium text-white">{channel.value}</p>
+															<p className="mt-2 text-sm leading-6 text-VariantGray">{channel.description}</p>
+														</div>
+														<ArrowUpRight className="mt-1 h-5 w-5 shrink-0 text-[#FFA664] transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
+													</div>
+												</Link>
+											);
+										})}
+									</div>
+
+									<div className="mt-8 rounded-3xl border border-[#202026] bg-black/30 p-5">
+										<div className="flex items-center gap-3">
+											<div className="rounded-2xl bg-white/[0.04] p-2 text-[#FFA664]">
+												<Clock3 className="h-5 w-5" />
+											</div>
+											<div>
+												<p className="text-sm uppercase tracking-[0.16em] text-[#FFA664]">What happens next</p>
+												<p className="mt-1 text-base font-medium text-white">
+													A clear follow-up, not an automated loop
+												</p>
+											</div>
+										</div>
+										<ul className="mt-5 space-y-4">
+											{nextSteps.map((step, index) => (
+												<li key={step} className="flex gap-4">
+													<div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#202026] bg-white/[0.04] text-sm text-[#FFA664]">
+														{index + 1}
+													</div>
+													<p className="pt-1 text-sm leading-6 text-VariantGray">{step}</p>
+												</li>
+											))}
+										</ul>
+									</div>
 								</div>
 							</div>
-							<p className="text-gray-600 mt-4 text-lg">We typically respond within 24 hours</p>
 						</div>
-					</div>
 
-					<div className="w-full p-10 bg-midnightBlue h-[75vh] rounded-3xl">
-						<div className="flex items-center justify-center max-w-[893px] mx-auto mb-14">
-							<div className="flex-1 flex items-center">
-								<div className="w-full h-px bg-gradient-to-r from-transparent via-white to-white"></div>
-								<div className="w-2 h-2 bg-white rounded-full flex-shrink-0"></div>
-							</div>
+						<div className="grid gap-0 lg:grid-cols-[0.42fr_0.58fr]">
+							<div className="border-b border-r-0 border-[#202026] bg-black/20 px-6 py-12 md:px-10 lg:border-b-0 lg:border-r">
+								<p className="text-sm uppercase tracking-[0.2em] text-[#FFA664]">What teams ask us about</p>
+								<h2 className="mt-4 text-3xl font-semibold leading-tight text-white">
+									Pricing, onboarding, integrations, and rollout planning
+								</h2>
+								<p className="mt-5 text-base leading-7 text-VariantGray">
+									Use the form to tell us what you are building. If you already know your use case, add as much context
+									as possible and we&apos;ll make the response faster and more specific.
+								</p>
 
-							<div className="mx-[16px]">
-								<div className="p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
-									<button className="bg-black text-white px-[12px] md:px-[20px] py-[8px] rounded-full font-normal text-[12px] md:text-sm hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
-										Book a demo to see our AI agent in action
-									</button>
+								<div className="mt-10 space-y-3">
+									{reasonsToContact.map((reason) => (
+										<div
+											key={reason}
+											className="rounded-2xl border border-[#202026] bg-white/[0.02] px-4 py-4 text-sm text-VariantGray"
+										>
+											{reason}
+										</div>
+									))}
 								</div>
 							</div>
 
-							<div className="flex-1 flex items-center">
-								<div className="w-2 h-2 bg-white rounded-full flex-shrink-0"></div>
-								<div className="w-full h-px bg-gradient-to-l from-transparent via-white to-white"></div>
+							<div
+								id="contact-us-form"
+								className="bg-[linear-gradient(180deg,rgba(12,11,20,0.96)_0%,rgba(8,7,14,0.98)_100%)] px-6 py-12 md:px-10"
+							>
+								<div className="mx-auto max-w-2xl">
+									<p className="text-sm uppercase tracking-[0.2em] text-[#FFA664]">Send your message</p>
+									<h2 className="mt-4 text-3xl font-semibold text-white md:text-4xl">
+										Tell us what you need from Witzo
+									</h2>
+									<p className="mt-4 max-w-xl text-base leading-7 text-VariantGray">
+										Share your site, your plan, or the customer workflow you want to automate. We&apos;ll get back to
+										you with the right next step.
+									</p>
+
+									<div className="mt-10 rounded-[32px] border border-[#202026] bg-black/30 p-6 shadow-[0_24px_70px_rgba(0,0,0,0.32)] md:p-8">
+										<ContactForm />
+									</div>
+								</div>
 							</div>
-						</div>
-						<div className="contact-form-container">
-							<ContactForm />
 						</div>
 					</div>
 				</div>
-			</div>
+			</section>
 		</div>
 	);
 };

@@ -12,21 +12,19 @@ import { ProfileFormValues, profileValidationSchema } from "@/validations/profil
 import axios from "axios";
 import { useFormik } from "formik";
 import {
-	ChevronLeft,
-	ChevronRight,
 	CreditCard,
 	Database,
 	House,
+	Lightbulb,
 	LogOut as LogOutIcon,
 	MessageSquareText,
 	Moon,
 	SlidersHorizontal,
-	SunMedium,
 	SquareCode,
+	SunMedium,
+	ThumbsUp,
 	Users,
 	Webhook,
-	ThumbsUp,
-	Lightbulb,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -306,10 +304,10 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 					})}
 				</nav>
 
-				<div className="border-t border-gray-200 p-3 dark:border-white/10">
+				<div className="border-t border-gray-200 p-2 dark:border-white/10">
 					<div
 						className={cn(
-							"rounded-xl border border-[#E1BCF9] bg-[#F9F0FF] px-3 py-2 dark:border-white/10 dark:bg-white/[0.06]",
+							"rounded-xl border border-[#E1BCF9] bg-[#F9F0FF] px-2 py-2 dark:border-white/10 dark:bg-white/[0.06]",
 							isCollapsed && "px-2 py-2 text-center",
 						)}
 					>

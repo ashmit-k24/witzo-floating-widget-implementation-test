@@ -8,11 +8,13 @@ import {
 } from "@/components/Molecules/Dashboard/scrapePhase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { getDocumentLimitCopy, getDocumentPlanLimit, normalizeDocumentPlanType } from "@/lib/documentPlanLimits";
 import {
 	DOCUMENT_UPLOAD_ACCEPT,
 	splitSupportedDocumentFiles,
 	UNSUPPORTED_DOCUMENT_TYPE_MESSAGE,
 } from "@/lib/documentUpload";
+import { useAuth } from "@/providers/AuthProvider";
 import {
 	useDeleteAllSources,
 	useDeletePage,
@@ -50,6 +52,7 @@ export default function Step1DataCollection({
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const progressResetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+	const { user } = useAuth();
 	const { mutate: scrapeWebsite, isPending: isScrapingWeb } = useScrapeWebsite();
 	const { data: sourcesData, isLoading: isLoadingSources, refetch } = useFetchSources();
 	const { mutate: deleteSource, isPending: isDeletingSource } = useDeleteSource();
@@ -60,13 +63,21 @@ export default function Step1DataCollection({
 
 	const websites = useMemo(() => sourcesData?.websites || [], [sourcesData]);
 	const documents = useMemo(() => sourcesData?.documents || [], [sourcesData]);
+	const sortedDocuments = useMemo(
+		() => documents.slice().sort((a, b) => (b.scrapedAt || "").localeCompare(a.scrapedAt || "")),
+		[documents],
+	);
+	const planType = normalizeDocumentPlanType(sourcesData?.documentUsage?.planType ?? user?.plan_type);
+	const uploadedDocumentsCount = sourcesData?.documentUsage?.documentsUsed ?? documents.length;
+	const documentLimit = sourcesData?.documentUsage?.documentsLimit ?? getDocumentPlanLimit(planType);
+	const documentsRemaining = documentLimit === null ? null : Math.max(0, documentLimit - uploadedDocumentsCount);
+	const isDocumentLimitReached = documentLimit !== null && documentsRemaining === 0;
 
 	// Wizard mode: derive locked URL from first scraped website
 	const lockedUrl = mode === "wizard" ? (pendingWebsiteUrl ?? websites[0]?.rootUrl ?? null) : null;
 	const hasWebsiteTraining = mode === "wizard" && (websites.length > 0 || !!pendingWebsiteUrl);
-	const hasDocumentTraining = mode === "wizard" && (documents.length > 0 || hasPendingDocumentTraining);
 	const isUrlLocked = mode === "wizard" && !!lockedUrl;
-	const isTrainingDone = mode === "wizard" && (hasWebsiteTraining || hasDocumentTraining);
+	const isTrainingDone = mode === "wizard" && hasWebsiteTraining;
 	const canProceed =
 		isTrainingDone && !isScrapingWeb && !isDeletingSource && !isDeletingAll && !isUploading && !isDeletingPage;
 
@@ -278,25 +289,44 @@ export default function Step1DataCollection({
 		});
 	};
 
-	const handleFilesSelected = (files: File[]) => {
+	const addFilesWithinLimit = (files: File[]) => {
 		const { validFiles, invalidFiles } = splitSupportedDocumentFiles(files);
 		if (invalidFiles.length > 0) {
 			toast.error(UNSUPPORTED_DOCUMENT_TYPE_MESSAGE);
 		}
-		if (validFiles.length > 0) {
-			setSelectedFiles((prev) => [...prev, ...validFiles]);
+
+		if (validFiles.length === 0) {
+			return;
 		}
+
+		setSelectedFiles((prev) => {
+			if (documentLimit === null) {
+				return [...prev, ...validFiles];
+			}
+
+			const availableSlots = Math.max(0, documentLimit - uploadedDocumentsCount - prev.length);
+			if (availableSlots === 0) {
+				toast.error(
+					`Your ${planType} plan allows ${documentLimit} documents. Delete an uploaded document or upgrade to add more.`,
+				);
+				return prev;
+			}
+
+			if (validFiles.length > availableSlots) {
+				toast.error(`Only ${availableSlots} more document(s) can be added on your ${planType} plan.`);
+			}
+
+			return [...prev, ...validFiles.slice(0, availableSlots)];
+		});
+	};
+
+	const handleFilesSelected = (files: File[]) => {
+		addFilesWithinLimit(files);
 	};
 
 	const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const files = Array.from(e.target.files || []);
-		const { validFiles, invalidFiles } = splitSupportedDocumentFiles(files);
-		if (invalidFiles.length > 0) {
-			toast.error(UNSUPPORTED_DOCUMENT_TYPE_MESSAGE);
-		}
-		if (validFiles.length > 0) {
-			setSelectedFiles((prev) => [...prev, ...validFiles]);
-		}
+		addFilesWithinLimit(files);
 	};
 
 	const handleRemoveFile = (index: number) => {
@@ -318,14 +348,20 @@ export default function Step1DataCollection({
 		uploadDocuments(selectedFiles, {
 			onSuccess: (response) => {
 				const successCount = response?.data?.successCount ?? selectedFiles.length;
-				if (successCount > 0) {
-					toast.success(`${successCount} document(s) uploaded successfully!`);
-					if (mode === "wizard") {
-						setHasPendingDocumentTraining(true);
-						void waitForSourcesConsistency((data) => (data?.documents || []).length > 0);
-					}
+				const limitExceededCount = response?.data?.results?.filter((result) => result.limitExceeded).length ?? 0;
+				if (limitExceededCount > 0) {
+					toast.error(
+						response?.data?.upgradeMessage || response?.message || "Document limit reached. Upgrade to continue.",
+					);
+				} else if (successCount > 0) {
+					toast.success(response?.message || `${successCount} document(s) uploaded successfully!`);
 				} else {
 					toast.error(response?.message || "No documents were uploaded");
+				}
+
+				if (successCount > 0 && mode === "wizard") {
+					setHasPendingDocumentTraining(true);
+					void waitForSourcesConsistency((data) => (data?.documents || []).length > 0);
 				}
 
 				setSelectedFiles([]);
@@ -348,7 +384,7 @@ export default function Step1DataCollection({
 	}
 
 	return (
-		<div className="w-full flex-1 min-h-full flex flex-col gap-6 pb-20 md:pb-0">
+		<div className="w-full flex-1 min-h-full flex flex-col gap-6 pb-6">
 			{/* Web Scraper Input */}
 			<form onSubmit={handleScrape} className="flex md:flex-row flex-col items-end w-full gap-2 justify-between">
 				<div className="w-full">
@@ -509,7 +545,7 @@ export default function Step1DataCollection({
 				<UploadDropzone
 					label="Upload Documents"
 					helperText="Drag and drop your files here or upload files."
-					disabled={isPending}
+					disabled={isPending || isDocumentLimitReached}
 					multiple
 					accept={DOCUMENT_UPLOAD_ACCEPT}
 					onFilesSelected={handleFilesSelected}
@@ -522,13 +558,25 @@ export default function Step1DataCollection({
 					multiple
 					onChange={handleFileSelect}
 					className="hidden"
-					disabled={isPending}
+					disabled={isPending || isDocumentLimitReached}
 				/>
 
-				<div className="flex items-center justify-between py-5">
-					<p className="text-sm text-gray-medium">
-						{selectedFiles.length > 0 ? `${selectedFiles.length} file(s) selected` : "No files selected"}
-					</p>
+				<div className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
+					<div className="space-y-1">
+						<p className="text-sm text-gray-medium">
+							{selectedFiles.length > 0 ? `${selectedFiles.length} file(s) selected` : "No files selected"}
+						</p>
+						<p className="text-xs text-gray-medium">
+							{documentsRemaining === null
+								? `${planType.charAt(0).toUpperCase() + planType.slice(1)} plan: ${getDocumentLimitCopy(documentLimit)}`
+								: `${uploadedDocumentsCount}/${documentLimit} uploaded, ${documentsRemaining} remaining on ${planType} plan`}
+						</p>
+						{isDocumentLimitReached && (
+							<p className="text-xs text-[#FB9C87]">
+								Document limit reached. Delete an uploaded document or upgrade to add more.
+							</p>
+						)}
+					</div>
 					<Button
 						onClick={handleUploadDocuments}
 						disabled={isPending || selectedFiles.length === 0}
@@ -555,7 +603,7 @@ export default function Step1DataCollection({
 						<div className="space-y-2 max-h-60 overflow-y-auto">
 							{selectedFiles.map((file, index) => (
 								<div
-									key={index}
+									key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
 									className="flex items-center justify-between bg-black/5 p-3 rounded-lg border border-gray-medium/70"
 								>
 									<div className="flex items-center gap-3 flex-1 min-w-0">
@@ -578,11 +626,11 @@ export default function Step1DataCollection({
 			</div>
 
 			{/* Trained Documents List */}
-			{documents.length > 0 && (
+			{sortedDocuments.length > 0 && (
 				<div className="space-y-3">
-					<h2 className="text-[16px] font-medium">Uploaded Documents ({documents.length})</h2>
-					<div className="space-y-2">
-						{documents.map((doc) => (
+					<h2 className="text-[16px] font-medium">Uploaded Documents ({sortedDocuments.length})</h2>
+					<div className="space-y-2 max-h-[360px] overflow-y-auto pr-1">
+						{sortedDocuments.map((doc) => (
 							<div
 								key={doc.url}
 								className="flex items-center justify-between bg-white p-3 rounded-xl border border-gray-200 shadow-sm"
@@ -604,11 +652,11 @@ export default function Step1DataCollection({
 					</div>
 				</div>
 			)}
-			<div className="absolute bottom-0 right-0 w-full border border-border-gray">
+			<div className="mt-2 flex justify-end border-t border-border-gray pt-4">
 				{/* Next Button — wizard only */}
 				{mode === "wizard" && onNext && (
-					<div className="flex justify-end mt-auto">
-						<Button onClick={onNext} disabled={!canProceed} className="w-[50%] float-end" variant={"next_step_button"}>
+					<div className="flex w-full justify-end">
+						<Button onClick={onNext} disabled={!canProceed} className="w-full md:w-[50%]" variant={"next_step_button"}>
 							<span className="z-30 relative">
 								{canProceed ? <>Next: Customize Widget</> : "Complete training to continue"}
 							</span>

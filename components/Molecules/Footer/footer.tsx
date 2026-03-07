@@ -12,8 +12,9 @@ const QUICK_LINKS = [
 
 const RESOURCES = [
 	{ label: "About us", href: "/about-us" },
-	{ label: "Pricing", href: "/pricing" },
-	{ label: "Terms & condition", href: "/terms-and-conditions" },
+	{ label: "Terms & Conditions", href: "/terms-and-conditions" },
+	{ label: "Privacy Policy", href: "/privacy-policy" },
+	{ label: "Refund Policy", href: "/refund-policy" },
 ];
 
 const SOCIAL_LINKS = [
@@ -37,7 +38,7 @@ export default function Footer() {
 								marketing | lead gen | booking | content creation.
 							</p>
 							<div className="mt-[30px] lg:mt-[65px]">
-								<p className="text-VariantGray">Copyright {new Date().getFullYear()}@Witzo</p>
+								<p className="text-VariantGray">&copy; {new Date().getFullYear()} Witzo. All rights reserved.</p>
 							</div>
 						</div>
 

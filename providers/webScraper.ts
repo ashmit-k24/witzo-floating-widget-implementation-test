@@ -60,8 +60,15 @@ export interface SourcesData {
 	scraperUsage?: {
 		planType: string;
 		pagesUsed: number;
-		pagesLimit: number;
-		pagesRemaining: number;
+		pagesLimit: number | null;
+		pagesRemaining: number | null;
+		isAtLimit: boolean;
+	};
+	documentUsage?: {
+		planType: string;
+		documentsUsed: number;
+		documentsLimit: number | null;
+		documentsRemaining: number | null;
 		isAtLimit: boolean;
 	};
 }
@@ -92,8 +99,8 @@ interface UploadDocumentsResponse {
 		documentUsage?: {
 			planType: string;
 			documentsUsed: number;
-			documentsLimit: number;
-			documentsRemaining: number;
+			documentsLimit: number | null;
+			documentsRemaining: number | null;
 			isAtLimit: boolean;
 		};
 	};
@@ -156,6 +163,7 @@ async function fetchSources(): Promise<SourcesData> {
 		documents,
 		summary: response.data?.data?.summary,
 		scraperUsage: response.data?.data?.scraperUsage,
+		documentUsage: response.data?.data?.documentUsage,
 	};
 }
 
@@ -163,8 +171,8 @@ async function fetchSources(): Promise<SourcesData> {
  * Deletes all pages for a specific website (domain-wide delete)
  */
 async function deleteSource(url: string): Promise<DeleteResponse> {
-	const normalizedUrl = normalizeHttpUrl(url);
-	if (!isValidHttpUrl(normalizedUrl)) {
+	const normalizedUrl = url.startsWith("document://") ? url : normalizeHttpUrl(url);
+	if (!url.startsWith("document://") && !isValidHttpUrl(normalizedUrl)) {
 		throw new Error("Invalid URL for delete source");
 	}
 	const response = await frontendAxios.delete<DeleteResponse>("/scraper/delete", {

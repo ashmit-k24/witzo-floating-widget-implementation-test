@@ -17,9 +17,9 @@ const navLinks = [
 		href: "#",
 		dropdown: true,
 		submenu: [
-			{ icon: IMAGE_URLS.VOICE, label: "Voice Agents", href: "#" },
-			{ icon: IMAGE_URLS.CHATAGENT, label: "Chat Agents", href: "#" },
-			{ icon: IMAGE_URLS.E_COM, label: "E-commerce Ai Agent", href: "#" },
+			{ icon: IMAGE_URLS.VOICE, label: "Voice Agents", href: "/ai-voice-agent" },
+			{ icon: IMAGE_URLS.CHATAGENT, label: "Chat Agents", href: "/ai-chat-agent" },
+			{ icon: IMAGE_URLS.E_COM, label: "E-commerce Ai Agent", href: "/ai-agent-ecommerce" },
 		],
 	},
 	{ label: "Resources", href: "/blog" },
@@ -154,18 +154,22 @@ export default function Navbar() {
 								key={link.label}
 								className={`relative group font-nunito text-base font-semibold ${navTheme === "dark" ? "text-white" : "text-[#D5D5D5]"}`}
 							>
-								<Link href={link.href} className="flex items-center gap-1 rounded transition-colors">
-									{link.label}
-									{link.dropdown && (
+								{link.dropdown ? (
+									<button type="button" className="flex items-center gap-1 rounded transition-colors cursor-default">
+										{link.label}
 										<ChevronDown size={20} strokeWidth={1.5} className="transition-transform group-hover:rotate-180" />
-									)}
-								</Link>
+									</button>
+								) : (
+									<Link href={link.href} className="flex items-center gap-1 rounded transition-colors">
+										{link.label}
+									</Link>
+								)}
 
 								{/* Desktop Dropdown on hover */}
 								{link.dropdown && link.submenu && (
-									<div className="">
+									<div className="absolute left-0 top-full z-[10000] pt-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition duration-200 ease-in-out">
 										<ul
-											className={`absolute top-[55px]  left-0 py-2 px-2 w-[250px] rounded-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition duration-200 ease-in-out
+											className={`py-2 px-2 w-[250px] rounded-2xl
 												${isWhiteBg ? "bg-white text-black" : "bg-white/10 backdrop-blur-2xl text-black"}
 											`}
 										>
@@ -269,13 +273,21 @@ export default function Navbar() {
 							<ul className="flex flex-col gap-2 w-full">
 								{navLinks.map((link, idx) => (
 									<li key={link.label} className="w-full">
-										<Link
-											href={link.href}
-											className={`block py-2 text-lg font-light rounded ${isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-black"}`}
-											onClick={closeMenu}
-										>
-											{link.label}
-										</Link>
+										{link.dropdown ? (
+											<div
+												className={`block py-2 text-lg font-light rounded ${isWhiteBg ? "text-black" : "text-white"}`}
+											>
+												{link.label}
+											</div>
+										) : (
+											<Link
+												href={link.href}
+												className={`block py-2 text-lg font-light rounded ${isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-black"}`}
+												onClick={closeMenu}
+											>
+												{link.label}
+											</Link>
+										)}
 
 										{/* Show submenu if exists */}
 										{link.dropdown && link.submenu && (

@@ -1,5 +1,6 @@
 "use client";
 
+import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -64,6 +65,7 @@ const TABS: TabData[] = [
 const FeatureTabs = () => {
 	const TAB_DURATION = 5000;
 	const [activeTab, setActiveTab] = useState(TABS[0]);
+	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
 	useEffect(() => {
 		const timer = setTimeout(() => {
@@ -164,7 +166,12 @@ const FeatureTabs = () => {
 																	<p className="text-VariantGray text-[15px] leading-relaxed">
 																		{tab.descriptionContent}
 																	</p>
-																	<Button variant="premium" size="premium" className="w-full justify-between mt-4">
+																	<Button
+																		variant="premium"
+																		size="premium"
+																		className="w-full justify-between mt-4"
+																		onClick={() => setIsAuthModalOpen(true)}
+																	>
 																		<span>Try For Free</span>
 																		<MoveUpRight className="w-5 h-5 ml-2" />
 																	</Button>
@@ -239,7 +246,12 @@ const FeatureTabs = () => {
 												exit={{ opacity: 0, x: -20 }}
 												transition={{ duration: 0.4 }}
 											>
-												<Button variant="premium" size="premium" className="w-full justify-between">
+												<Button
+													variant="premium"
+													size="premium"
+													className="w-full justify-between"
+													onClick={() => setIsAuthModalOpen(true)}
+												>
 													<span>Try For Free</span>
 													<MoveUpRight className="w-5 h-5 ml-2" />
 												</Button>
@@ -258,6 +270,8 @@ const FeatureTabs = () => {
 					<div className="border-x h-[100px] lg:h-[160px] border-[#202026]"></div>
 				</div>
 			</section>
+
+			<AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} mode="signup" />
 		</>
 	);
 };

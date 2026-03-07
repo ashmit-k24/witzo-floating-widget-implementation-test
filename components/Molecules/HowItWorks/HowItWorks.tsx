@@ -1,9 +1,11 @@
 "use client";
+import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
 import React from "react";
 import Image from "next/image";
 import { ArrowUp } from "lucide-react";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import FadeInUp from "@/components/Animations/FadeInUp";
+import { useState } from "react";
 
 interface StepCardProps {
 	number: number;
@@ -56,6 +58,7 @@ const StepCard: React.FC<StepCardProps> = ({ number, title, description, image, 
 };
 
 const HowItWorks: React.FC = () => {
+	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 	const steps = [
 		{
 			number: 1,
@@ -106,13 +109,14 @@ const HowItWorks: React.FC = () => {
 								<div className="lg:h-[92px] border-b border-[#202026] w-full"></div>
 								<div className="p-6 md:p-6 text-end">
 									<FadeInUp delay={0.7}>
-										<a
-											href="#"
+										<button
+											type="button"
+											onClick={() => setIsAuthModalOpen(true)}
 											className="group flex justify-end items-center gap-3 text-[#FFA664] text-[18px] font-medium hover:text-[#FFA664] transition-colors"
 										>
 											Create account now
 											<ArrowUp className="w-5 h-5 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-										</a>
+										</button>
 									</FadeInUp>
 								</div>
 							</div>
@@ -139,6 +143,7 @@ const HowItWorks: React.FC = () => {
 					<div className="border-x h-[100px] lg:h-[160px] border-[#202026]"></div>
 				</div>
 			</section>
+			<AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} mode="signup" />
 		</>
 	);
 };

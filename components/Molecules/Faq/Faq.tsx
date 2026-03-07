@@ -1,4 +1,5 @@
-import React from "react";
+import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
+import React, { useState } from "react";
 import { Plus, ArrowUp } from "lucide-react";
 import { AccordionV2, AccordionItemV2, AccordionTriggerV2, AccordionContentV2 } from "@/components/ui/accordionv2";
 import { cn } from "@/lib/utils";
@@ -62,6 +63,7 @@ const faqData = [
 ];
 
 const Faq = () => {
+	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 	const leftFaqs = faqData.filter((_, idx) => idx % 2 === 0);
 	const rightFaqs = faqData.filter((_, idx) => idx % 2 !== 0);
 
@@ -86,13 +88,14 @@ const Faq = () => {
 								<div className="lg:h-[68px] border-b border-[#202026] w-full"></div>
 								<div className="p-6 md:p-6 text-end">
 									<FadeInUp delay={0.7}>
-										<a
-											href="#"
+										<button
+											type="button"
+											onClick={() => setIsAuthModalOpen(true)}
 											className="group flex justify-end items-center gap-3 text-[#FFA664] text-[18px] font-medium hover:text-[#FFA664] transition-colors"
 										>
 											Create account now
 											<ArrowUp className="w-5 h-5 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-										</a>
+										</button>
 									</FadeInUp>
 								</div>
 							</div>
@@ -162,6 +165,7 @@ const Faq = () => {
 					<div className="border-x h-[100px] lg:h-[160px] border-[#202026]"></div>
 				</div>
 			</section>
+			<AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} mode="signup" />
 		</div>
 	);
 };

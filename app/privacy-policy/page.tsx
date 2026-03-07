@@ -1,152 +1,198 @@
-"use client";
+import type { Metadata } from "next";
 
-import React from "react";
+import LegalDocument from "@/components/Molecules/LegalDocument/LegalDocument";
+
+export const metadata: Metadata = {
+	title: "Privacy Policy | Witzo",
+	description: "Read how Witzo collects, uses, stores, and protects your information.",
+};
 
 export default function PrivacyPolicyPage() {
 	return (
-		<div className="sec-padding bg-midnightBlue">
-			<div className="container text-white/80">
-				<div className="md:w-9/12 mx-auto pt-20 md:pt-0 px-3">
-					<h1 className="text-3xl font-bold mb-4">Privacy Policy</h1>
-					<p className="text-sm text-gray-500 mb-8">Last updated: August 14, 2025</p>
+		<LegalDocument title="Privacy Policy" lastUpdated="March 2026">
+			<p>
+				This Privacy Policy explains how Witzo collects, uses, stores, and protects your information when you use our
+				platform and services.
+			</p>
+			<p>By using Witzo, you agree to the collection and use of information in accordance with this Privacy Policy.</p>
 
-					<p className="mb-6">
-						This Privacy Policy describes Our policies and procedures on the collection, use and disclosure of Your
-						information when You use the Service and tells You about Your privacy rights and how the law protects You.
-					</p>
+			<section>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">1. Information We Collect</h2>
+				<p className="mb-4">Witzo may collect the following types of information.</p>
 
-					<p className="mb-6">
-						We use Your Personal data to provide and improve the Service. By using the Service, You agree to the
-						collection and use of information in accordance with this Privacy Policy. This Privacy Policy has been
-						created with the help of the{" "}
-						<a
-							href="https://www.termsfeed.com/privacy-policy-generator/"
-							target="_blank"
-							rel="noopener noreferrer"
-							className="text-blue-600 underline"
-						>
-							Privacy Policy Generator
-						</a>
-						.
-					</p>
+				<h3 className="mb-3 mt-6 text-xl font-semibold text-white">Account Information</h3>
+				<p className="mb-4">When you create an account, we may collect:</p>
+				<ul className="mb-8 list-disc space-y-3 pl-6">
+					<li>Name</li>
+					<li>Email address</li>
+					<li>Company name (if provided)</li>
+					<li>Login authentication data</li>
+				</ul>
 
-					{/* --- INTERPRETATION AND DEFINITIONS --- */}
-					<h2 className="text-2xl font-semibold mt-10 mb-4">Interpretation and Definitions</h2>
+				<h3 className="mb-3 mt-6 text-xl font-semibold text-white">Billing Information</h3>
+				<p className="mb-4">
+					When purchasing a paid plan, payment details are processed by our payment provider such as Stripe.
+				</p>
+				<p className="mb-8">
+					Witzo does not store full credit card information. Payment processing is handled securely by the payment
+					provider.
+				</p>
 
-					<h3 className="text-xl font-medium mt-6 mb-2">Interpretation</h3>
-					<p className="mb-6">
-						The words of which the initial letter is capitalized have meanings defined under the following conditions.
-						The following definitions shall have the same meaning regardless of whether they appear in singular or in
-						plural.
-					</p>
+				<h3 className="mb-3 mt-6 text-xl font-semibold text-white">Usage Data</h3>
+				<p className="mb-4">When you use the platform, we may collect:</p>
+				<ul className="mb-8 list-disc space-y-3 pl-6">
+					<li>Chat interactions and conversations</li>
+					<li>AI assistant queries and responses</li>
+					<li>Usage statistics and analytics</li>
+					<li>Feature usage information</li>
+				</ul>
 
-					<h3 className="text-xl font-medium mt-6 mb-2">Definitions</h3>
-					<p className="mb-4">For the purposes of this Privacy Policy:</p>
-					<ul className="list-disc pl-6 space-y-2 mb-8">
-						<li>
-							<strong>Account</strong> means a unique account created for You to access our Service or parts of our
-							Service.
-						</li>
-						<li>
-							<strong>Affiliate</strong> means an entity that controls, is controlled by or is under common control with
-							a party, where &quot;control&quot; means ownership of 50% or more of the shares, equity interest or other
-							securities entitled to vote for election of directors or other managing authority.
-						</li>
-						<li>
-							<strong>Company</strong> (referred to as either &quot;the Company&quot;, &quot;We&quot;, &quot;Us&quot; or
-							&quot;Our&quot; in this Agreement) refers to Witzo.
-						</li>
-						<li>
-							<strong>Cookies</strong> are small files that are placed on Your computer, mobile device or any other
-							device by a website, containing the details of Your browsing history on that website among its many uses.
-						</li>
-						<li>
-							<strong>Country</strong> refers to: Karnataka, India.
-						</li>
-						<li>
-							<strong>Device</strong> means any device that can access the Service such as a computer, a cellphone or a
-							digital tablet.
-						</li>
-						<li>
-							<strong>Personal Data</strong> is any information that relates to an identified or identifiable
-							individual.
-						</li>
-						<li>
-							<strong>Service</strong> refers to the Website.
-						</li>
-						<li>
-							<strong>Service Provider</strong> means any natural or legal person who processes the data on behalf of
-							the Company. It refers to third-party companies or individuals employed by the Company to facilitate the
-							Service, to provide the Service on behalf of the Company, to perform services related to the Service or to
-							assist the Company in analyzing how the Service is used.
-						</li>
-						<li>
-							<strong>Usage Data</strong> refers to data collected automatically, either generated by the use of the
-							Service or from the Service infrastructure itself (for example, the duration of a page visit).
-						</li>
-						<li>
-							<strong>Website</strong> refers to Witzo, accessible from{" "}
-							<a
-								href="https://www.witzo.ai/"
-								target="_blank"
-								rel="noopener noreferrer"
-								className="text-blue-600 underline"
-							>
-								https://www.witzo.ai/
-							</a>
-						</li>
-						<li>
-							<strong>You</strong> means the individual accessing or using the Service, or the company, or other legal
-							entity on behalf of which such individual is accessing or using the Service, as applicable.
-						</li>
-					</ul>
+				<h3 className="mb-3 mt-6 text-xl font-semibold text-white">Training Data</h3>
+				<p className="mb-4">When you train your AI assistant, we may collect and process:</p>
+				<ul className="mb-8 list-disc space-y-3 pl-6">
+					<li>Website content submitted for scraping</li>
+					<li>Uploaded documents such as PDF, DOC, TXT, CSV, XLS, XLSX</li>
+					<li>Knowledge base content used for AI responses</li>
+				</ul>
 
-					{/* ---- COLLECTING AND USING YOUR DATA ---- */}
-					<h2 className="text-2xl font-semibold mt-10 mb-4">Collecting and Using Your Personal Data</h2>
+				<h3 className="mb-3 mt-6 text-xl font-semibold text-white">Device and Technical Information</h3>
+				<p className="mb-4">We may collect technical information including:</p>
+				<ul className="mb-8 list-disc space-y-3 pl-6">
+					<li>IP address</li>
+					<li>Browser type</li>
+					<li>Device type</li>
+					<li>Operating system</li>
+					<li>Access time and usage logs</li>
+				</ul>
+			</section>
 
-					<h3 className="text-xl font-medium mt-6 mb-2">Types of Data Collected</h3>
+			<section>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">2. How We Use Your Information</h2>
+				<p className="mb-4">We use the information collected to:</p>
+				<ul className="mb-8 list-disc space-y-3 pl-6">
+					<li>Provide and operate the Witzo platform</li>
+					<li>Train and generate AI responses based on your data</li>
+					<li>Process payments and manage subscriptions</li>
+					<li>Improve product functionality and performance</li>
+					<li>Provide customer support</li>
+					<li>Monitor usage limits and service performance</li>
+					<li>Detect security issues and prevent abuse</li>
+				</ul>
+			</section>
 
-					{/* PERSONAL DATA */}
-					<h4 className="text-lg font-semibold mt-4 mb-2">Personal Data</h4>
-					<p className="mb-4">
-						While using Our Service, We may ask You to provide Us with certain personally identifiable information that
-						can be used to contact or identify You. Personally identifiable information may include, but is not limited
-						to:
-					</p>
-					<ul className="list-disc pl-6 space-y-2 mb-8">
-						<li>Email address</li>
-						<li>First name and last name</li>
-						<li>Phone number</li>
-						<li>Usage Data</li>
-					</ul>
+			<section>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">3. AI Processing of Data</h2>
+				<p className="mb-4">Witzo processes user-provided data to generate AI responses.</p>
+				<p className="mb-4">
+					This may involve sending content to third-party AI infrastructure providers to generate responses.
+				</p>
+				<p className="mb-4">
+					AI responses are generated based on the content provided by the user and may not always be accurate.
+				</p>
+				<p className="mb-8">Users are responsible for reviewing AI-generated responses before relying on them.</p>
+			</section>
 
-					{/* The rest of the sections go here — Usage Data, Tracking Technologies, Use of Data, Retention, Transfer, Deletion, Disclosure, Security, Children's Privacy, Links, Changes, Contact Us — all formatted in the same Tailwind style */}
+			<section>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">4. Data Storage</h2>
+				<p className="mb-4">Data processed by Witzo may include:</p>
+				<ul className="mb-4 list-disc space-y-3 pl-6">
+					<li>Knowledge sources</li>
+					<li>Chat conversations</li>
+					<li>Lead information captured through the chatbot</li>
+					<li>Usage analytics</li>
+				</ul>
+				<p className="mb-4">Data may be stored in cloud infrastructure and databases configured for the platform.</p>
+				<p className="mb-8">
+					The storage location depends on the infrastructure provider used by the Witzo deployment environment.
+				</p>
+			</section>
 
-					{/* --- CONTACT US --- */}
-					<h2 className="text-2xl font-semibold mt-10 mb-4">Contact Us</h2>
-					<p className="mb-4">If you have any questions about this Privacy Policy, You can contact us:</p>
-					<ul className="list-disc pl-6 space-y-2">
-						<li>
-							By email:{" "}
-							<a href="mailto:info@witzo.ai" className="text-blue-600 underline">
-								info@witzo.ai
-							</a>
-						</li>
-						<li>
-							By visiting this page on our website:{" "}
-							<a
-								href="https://www.witzo.ai/contact-us"
-								target="_blank"
-								rel="noopener noreferrer"
-								className="text-blue-600 underline"
-							>
-								https://www.witzo.ai/contact-us
-							</a>
-						</li>
-						<li>By phone number: +91 9353-370-081</li>
-					</ul>
-				</div>
-			</div>
-		</div>
+			<section>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">5. Data Security</h2>
+				<p className="mb-4">Witzo implements security measures designed to protect user data, including:</p>
+				<ul className="mb-4 list-disc space-y-3 pl-6">
+					<li>Secure HTTPS connections</li>
+					<li>Security headers</li>
+					<li>Access controls</li>
+					<li>Request validation</li>
+					<li>Input sanitization</li>
+				</ul>
+				<p className="mb-8">While reasonable measures are implemented, no system can guarantee absolute security.</p>
+			</section>
+
+			<section>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">6. Data Sharing</h2>
+				<p className="mb-4">Witzo does not sell user data.</p>
+				<p className="mb-4">
+					However, information may be shared with trusted third-party providers that help operate the service,
+					including:
+				</p>
+				<ul className="mb-4 list-disc space-y-3 pl-6">
+					<li>Payment processors</li>
+					<li>Cloud infrastructure providers</li>
+					<li>AI model providers</li>
+					<li>Analytics tools</li>
+				</ul>
+				<p className="mb-8">These providers process data only as necessary to operate the platform.</p>
+			</section>
+
+			<section>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">7. Cookies and Tracking Technologies</h2>
+				<p className="mb-4">Witzo may use cookies or similar technologies to:</p>
+				<ul className="mb-4 list-disc space-y-3 pl-6">
+					<li>Maintain user sessions</li>
+					<li>Analyze platform usage</li>
+					<li>Improve system performance</li>
+				</ul>
+				<p className="mb-8">Users can control cookie behavior through browser settings.</p>
+			</section>
+
+			<section>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">8. Data Retention</h2>
+				<p className="mb-4">Witzo retains data for as long as necessary to operate the service.</p>
+				<p className="mb-4">This may include:</p>
+				<ul className="mb-4 list-disc space-y-3 pl-6">
+					<li>Account information</li>
+					<li>Knowledge sources</li>
+					<li>Chat conversations</li>
+					<li>Lead records</li>
+				</ul>
+				<p className="mb-8">Users may delete certain data through the dashboard or by contacting support.</p>
+			</section>
+
+			<section>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">9. Your Rights</h2>
+				<p className="mb-4">Depending on your location, you may have the right to:</p>
+				<ul className="mb-4 list-disc space-y-3 pl-6">
+					<li>Access your personal data</li>
+					<li>Request correction of inaccurate data</li>
+					<li>Request deletion of your data</li>
+					<li>Request restriction of processing</li>
+				</ul>
+				<p className="mb-8">To exercise these rights, you may contact Witzo support.</p>
+			</section>
+
+			<section>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">10. Third-Party Links</h2>
+				<p className="mb-4">The Witzo platform or website may contain links to third-party websites.</p>
+				<p className="mb-4">Witzo is not responsible for the privacy practices of external websites.</p>
+				<p className="mb-8">Users should review the privacy policies of those websites separately.</p>
+			</section>
+
+			<section>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">11. Changes to This Privacy Policy</h2>
+				<p className="mb-4">Witzo may update this Privacy Policy from time to time.</p>
+				<p className="mb-4">Changes will become effective once the updated policy is published on this page.</p>
+				<p className="mb-8">Users are encouraged to review this policy periodically.</p>
+			</section>
+
+			<section>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">12. Contact Information</h2>
+				<p>
+					If you have questions about this Privacy Policy or how your data is handled, you may contact the Witzo support
+					team through the contact information available on the website.
+				</p>
+			</section>
+		</LegalDocument>
 	);
 }

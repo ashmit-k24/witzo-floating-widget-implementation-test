@@ -45,11 +45,13 @@ function ExpandedRow({ lead, onStatusChange, onDelete, isUpdating, isDeleting }:
 		<TableRow>
 			<TableCell colSpan={12} className="py-4">
 				<div className="overflow-x-auto">
-					<table className="w-full border border-gray-200 rounded-lg text-sm">
-						<tbody className="divide-y divide-gray-200">
+					<table className="w-full border border-[#2A2A2A] rounded-lg text-sm">
+						<tbody className="divide-y">
 							{/* Chat Summary */}
 							<tr>
-								<td className="w-1/4 px-4 py-3 text-[#2A2A2A] uppercase bg-gray-50">Chat Summary</td>
+								<td className="w-1/4 px-4 py-3 text-[#2A2A2A] dark:text-white uppercase dark:bg-transparent">
+									Chat Summary
+								</td>
 								<td className="px-4 py-3 text-[#2A2A2A] dark:text-white break-words whitespace-pre-wrap max-w-0">
 									{lead.chat_summary || "No summary available yet."}
 								</td>
@@ -57,7 +59,9 @@ function ExpandedRow({ lead, onStatusChange, onDelete, isUpdating, isDeleting }:
 
 							{/* Status */}
 							<tr>
-								<td className="px-4 py-3 text-[#2A2A2A] uppercase bg-gray-50">Update Status</td>
+								<td className="px-4 py-3 text-[#2A2A2A] dark:text-white uppercase dark:bg-transparent">
+									Update Status
+								</td>
 								<td className="px-4 py-3">
 									<Select value={lead.status} onValueChange={(value) => onStatusChange(value)} disabled={isUpdating}>
 										<SelectTrigger className="w-[180px] text-sm">
@@ -77,13 +81,15 @@ function ExpandedRow({ lead, onStatusChange, onDelete, isUpdating, isDeleting }:
 
 							{/* Message Count */}
 							<tr>
-								<td className="px-4 py-3 text-[#2A2A2A] uppercase bg-gray-50">Messages in Session</td>
+								<td className="px-4 py-3 text-[#2A2A2A] dark:text-white uppercase dark:bg-transparent">
+									Messages in Session
+								</td>
 								<td className="px-4 py-3 text-[#2A2A2A] dark:text-white">{lead.message_count}</td>
 							</tr>
 
 							{/* Delete */}
 							<tr>
-								<td className="px-4 py-3 text-[#2A2A2A] uppercase bg-gray-50">Actions</td>
+								<td className="px-4 py-3 text-[#2A2A2A] dark:text-white uppercase dark:bg-transparent">Actions</td>
 								<td className="px-4 py-3">
 									<button
 										onClick={onDelete}
