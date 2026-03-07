@@ -38,7 +38,7 @@ export default function Footer() {
 								marketing | lead gen | booking | content creation.
 							</p>
 							<div className="mt-[30px] lg:mt-[65px]">
-								<p className="text-VariantGray">Copyright {new Date().getFullYear()}@Witzo</p>
+								<p className="text-VariantGray">&copy; {new Date().getFullYear()} Witzo. All rights reserved.</p>
 							</div>
 						</div>
 
