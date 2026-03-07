@@ -7,15 +7,29 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+type PreviewScreen = "intro" | "chat";
+
+interface PreviewEventDetail {
+	config: WidgetConfig;
+	activeField?: string | null;
+	previewScreen?: PreviewScreen;
+}
+
 interface WitzoChatElement extends HTMLElement {
 	config?: {
 		logoIcon?: string | null;
 		bubbleIcon?: string | null;
 		floatingType?: string;
+		primaryText?: string | null;
 	};
 	isOpen?: boolean;
+	hasStartedChat?: boolean;
 	toggleChat?: () => void;
 	updateFloatingType?: (type: string) => void;
+	showIntroScreen?: (visible: boolean, animate?: boolean) => void;
+	startChatFromIntro?: () => void;
+	displayDefaultMessage?: () => void;
+	parseMarkdown?: (text: string) => string;
 }
 
 const normalizeFloatingType = (value?: string): "small" | "compact" => {
@@ -31,8 +45,11 @@ export default function DashboardImage2() {
 	const previewHostRef = useRef<HTMLDivElement>(null);
 	const previewWidgetRef = useRef<WitzoChatElement | null>(null);
 	const previewConfigRef = useRef<Record<string, unknown>>({});
+	const lastPreviewScreenRef = useRef<PreviewScreen>("chat");
 	const [isPreviewBooting, setIsPreviewBooting] = useState(true);
 	const [liveConfig, setLiveConfig] = useState<WidgetConfig>({});
+	const [activeField, setActiveField] = useState<string | null>(null);
+	const [previewScreen, setPreviewScreen] = useState<PreviewScreen>("chat");
 
 	useEffect(() => {
 		if (!widget?.widgetConfig) return;
@@ -41,10 +58,18 @@ export default function DashboardImage2() {
 
 	useEffect(() => {
 		const onPreviewConfig = (event: Event) => {
-			const customEvent = event as CustomEvent<WidgetConfig>;
-			const nextConfig = customEvent.detail;
-			if (!nextConfig) return;
-			setLiveConfig(nextConfig);
+			const customEvent = event as CustomEvent<WidgetConfig | PreviewEventDetail>;
+			const detail = customEvent.detail;
+			if (!detail) return;
+
+			if ("config" in detail) {
+				setLiveConfig(detail.config);
+				setActiveField(detail.activeField ?? null);
+				setPreviewScreen(detail.previewScreen ?? "chat");
+				return;
+			}
+
+			setLiveConfig(detail);
 		};
 		window.addEventListener(PREVIEW_EVENT, onPreviewConfig as EventListener);
 		return () => {
@@ -188,6 +213,26 @@ export default function DashboardImage2() {
 				const input = shadow.getElementById("textMessageInput") as HTMLInputElement | null;
 				if (input) input.placeholder = String(patch.placeholderText);
 			}
+			if (patch.welcomeMessage != null) {
+				const nextMessage = String(patch.welcomeMessage || "");
+				const messagesContainer = shadow.getElementById("textMessagesArea") as HTMLElement | null;
+				const firstBotMessage = messagesContainer?.querySelector(".chat-bubble-ai .md-content") as HTMLElement | null;
+				const firstBotWrapper = messagesContainer?.querySelector(".chat-message") as HTMLElement | null;
+				const renderedMessage =
+					typeof widgetEl.parseMarkdown === "function" ? widgetEl.parseMarkdown(nextMessage) : nextMessage;
+
+				if (!nextMessage && firstBotWrapper) {
+					firstBotWrapper.remove();
+				} else if (firstBotMessage) {
+					firstBotMessage.innerHTML = renderedMessage;
+				} else if (messagesContainer && nextMessage && typeof widgetEl.displayDefaultMessage === "function") {
+					widgetEl.displayDefaultMessage();
+				}
+
+				if (widgetEl.config) {
+					widgetEl.config.primaryText = nextMessage;
+				}
+			}
 			if (patch.introTitle != null) {
 				const introTitle = shadow.getElementById("introTitle");
 				if (introTitle) introTitle.textContent = String(patch.introTitle);
@@ -266,6 +311,85 @@ export default function DashboardImage2() {
 		[],
 	);
 
+	const syncPreviewScreen = useCallback((widgetEl: WitzoChatElement, screen: PreviewScreen) => {
+		if (!widgetEl) return;
+
+		if (!widgetEl.isOpen && typeof widgetEl.toggleChat === "function") {
+			widgetEl.toggleChat();
+		}
+
+		if (screen === "intro") {
+			widgetEl.hasStartedChat = false;
+			if (typeof widgetEl.showIntroScreen === "function") {
+				widgetEl.showIntroScreen(true);
+			}
+			return;
+		}
+
+		widgetEl.hasStartedChat = true;
+		if (typeof widgetEl.showIntroScreen === "function") {
+			widgetEl.showIntroScreen(false);
+			return;
+		}
+		if (typeof widgetEl.startChatFromIntro === "function") {
+			widgetEl.startChatFromIntro();
+		}
+	}, []);
+
+	const highlightPreviewField = useCallback(
+		(widgetEl: WitzoChatElement, field: string | null) => {
+			const shadow = widgetEl.shadowRoot as ShadowRoot | null;
+			if (!shadow) return;
+
+			shadow.querySelectorAll("[data-dashboard-highlight='true']").forEach((node) => {
+				const element = node as HTMLElement;
+				delete element.dataset.dashboardHighlight;
+				element.style.outline = "";
+				element.style.boxShadow = "";
+				element.style.borderRadius = "";
+			});
+
+			if (!field) return;
+
+			const selectorMap: Record<string, string[]> = {
+				headerTitle: ["#banner-text"],
+				welcomeMessage: ["#textMessagesArea .chat-bubble-ai"],
+				placeholderText: ["#textMessageInput"],
+				defaultLanguage: ["#langPillBtn"],
+				floatingType: ["#floating-btn"],
+				widgetIcon: [".chat-icon", ".intro-image", "#floating-btn"],
+				introTitle: ["#introTitle"],
+				introMessage: ["#introMessage"],
+				introPrimaryButtonText: ["#introStartBtn"],
+				introSecondaryButtonText: ["#introBrowseBtn"],
+				introHelpOptionOneText: ["#introHelpOptionOne"],
+				introHelpOptionOneUrl: ["#introHelpOptionOne"],
+				introHelpOptionTwoText: ["#introHelpOptionTwo"],
+				introHelpOptionTwoUrl: ["#introHelpOptionTwo"],
+				autoOpen: ["#introScreen"],
+				primaryColor: ["#banner-text", "#introStartBtn", "#textSendButton"],
+				bannerTextColor: ["#banner-text"],
+				introPrimaryButtonBackgroundColor: ["#introStartBtn"],
+				introSecondaryButtonBackgroundColor: ["#introBrowseBtn"],
+				botColor: ["#chatMainView"],
+			};
+
+			const fallbackSelector = previewScreen === "intro" ? "#introScreen" : "#chatMainView";
+			const selectors = selectorMap[field] ?? [fallbackSelector];
+
+			selectors.forEach((selector) => {
+				shadow.querySelectorAll(selector).forEach((node) => {
+					const element = node as HTMLElement;
+					element.dataset.dashboardHighlight = "true";
+					element.style.outline = "2px solid rgba(251, 156, 135, 0.95)";
+					element.style.boxShadow = "0 0 0 6px rgba(251, 156, 135, 0.18)";
+					element.style.borderRadius = element.style.borderRadius || "16px";
+				});
+			});
+		},
+		[previewScreen],
+	);
+
 	const mountPreviewWidget = useCallback(() => {
 		if (!widget || !previewHostRef.current) return;
 		const host = previewHostRef.current;
@@ -278,6 +402,7 @@ export default function DashboardImage2() {
 		const initialPreviewConfig = getPreviewConfigRef.current();
 		applyPreviewPatch(el, initialPreviewConfig);
 		previewConfigRef.current = initialPreviewConfig;
+		lastPreviewScreenRef.current = "chat";
 		setIsPreviewBooting(false);
 	}, [widget, applyPreviewPatch]);
 
@@ -332,6 +457,28 @@ export default function DashboardImage2() {
 		applyPreviewPatch(el, patch);
 		previewConfigRef.current = { ...previousConfig, ...patch };
 	}, [liveConfig, widget, getPreviewConfig, applyPreviewPatch]);
+
+	useEffect(() => {
+		const el = previewWidgetRef.current;
+		if (!el || !widget) return;
+
+		const timeoutId = window.setTimeout(() => {
+			const shouldSwitchScreen = lastPreviewScreenRef.current !== previewScreen;
+			if (shouldSwitchScreen) {
+				syncPreviewScreen(el, previewScreen);
+				lastPreviewScreenRef.current = previewScreen;
+			}
+
+			window.setTimeout(
+				() => {
+					highlightPreviewField(el, activeField);
+				},
+				shouldSwitchScreen ? 90 : 0,
+			);
+		}, 40);
+
+		return () => window.clearTimeout(timeoutId);
+	}, [activeField, highlightPreviewField, previewScreen, syncPreviewScreen, widget]);
 
 	return (
 		<>
