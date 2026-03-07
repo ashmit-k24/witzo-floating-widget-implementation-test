@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
 import { MoveUpRight } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
@@ -235,7 +235,7 @@ export default function PricingPage() {
 			<section className="border-b border-[#202026]">
 				<div className="container">
 					<div className="border-x border-[#202026] px-6 py-12 md:px-10 md:py-14">
-						<div className="flex flex-col gap-6">
+						<div className="flex flex-col gap-6 mt-[65px]">
 							<div className="max-w-3xl">
 								<p className="mb-4 text-sm uppercase tracking-[0.24em] text-[#FFA664]">Pricing</p>
 								<h1 className="section-title-h1 text-white">

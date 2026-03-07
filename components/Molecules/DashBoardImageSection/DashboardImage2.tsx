@@ -102,6 +102,12 @@ export default function DashboardImage2() {
 		};
 	}, [liveConfig, widget]);
 
+	const getPreviewConfigRef = useRef(getPreviewConfig);
+
+	useEffect(() => {
+		getPreviewConfigRef.current = getPreviewConfig;
+	}, [getPreviewConfig]);
+
 	const applyPreviewPatch = useCallback(
 		(widgetEl: WitzoChatElement, patch: Record<string, unknown>, retryCount = 0) => {
 			if (!widgetEl) return;
@@ -269,11 +275,11 @@ export default function DashboardImage2() {
 		host.appendChild(el);
 		previewWidgetRef.current = el;
 		previewConfigRef.current = {};
-		const initialPreviewConfig = getPreviewConfig();
+		const initialPreviewConfig = getPreviewConfigRef.current();
 		applyPreviewPatch(el, initialPreviewConfig);
 		previewConfigRef.current = initialPreviewConfig;
 		setIsPreviewBooting(false);
-	}, [widget, getPreviewConfig, applyPreviewPatch]);
+	}, [widget, applyPreviewPatch]);
 
 	useEffect(() => {
 		if (!widget?.widgetKey) return;

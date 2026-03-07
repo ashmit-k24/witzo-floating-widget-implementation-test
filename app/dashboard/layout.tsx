@@ -215,7 +215,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 	// Wizard mode: no sidebar, full-width content
 	if (!showSidebar) {
 		return (
-			<div className="relative min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 dark:from-[#050505] dark:via-[#09090b] dark:to-[#111113]">
+			<div className="dashboard-shell relative min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 dark:from-[#050505] dark:via-[#09090b] dark:to-[#111113]">
 				{children}
 				{profileCompletionModal}
 			</div>
@@ -224,7 +224,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 
 	// Dashboard mode: sidebar + content
 	return (
-		<div className="relative flex h-screen overflow-hidden bg-[#f3f4f8] p-[13px] transition-colors duration-300 dark:bg-[#020202]">
+		<div className="dashboard-shell relative flex h-screen overflow-hidden bg-[#f3f4f8] p-[13px] transition-colors duration-300 dark:bg-[#020202]">
 			<DashboardSidebar isOpen={isMobileOpen} onClose={() => setIsMobileOpen(false)} />
 			<div className="flex flex-1 flex-col overflow-hidden md:pt-20">
 				{/* Mobile header */}

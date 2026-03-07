@@ -978,3 +978,44 @@ h1,
 	background: #e5e5e5;
 	border-radius: 10px;
 }
+
+.dashboard-shell {
+	--dashboard-scroll-track: #101016;
+	--dashboard-scroll-track-border: rgba(255, 255, 255, 0.06);
+	--dashboard-scroll-thumb-fallback: #c46853;
+	--dashboard-scroll-thumb: linear-gradient(180deg, #fb9c87 0%, #fe4d3a 24%, #bd23a1 62%, #7908fb 100%);
+	--dashboard-scroll-thumb-hover: linear-gradient(180deg, #f9dac3 0%, #ff6a57 24%, #c93bb0 62%, #8b39ff 100%);
+}
+
+.dashboard-shell,
+.dashboard-shell * {
+	scrollbar-width: thin;
+	scrollbar-color: var(--dashboard-scroll-thumb-fallback) var(--dashboard-scroll-track);
+}
+
+.dashboard-shell ::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+
+.dashboard-shell ::-webkit-scrollbar-track {
+	background: var(--dashboard-scroll-track);
+	border-left: 1px solid var(--dashboard-scroll-track-border);
+	border-radius: 999px;
+}
+
+.dashboard-shell ::-webkit-scrollbar-thumb {
+	background: var(--dashboard-scroll-thumb);
+	border: 2px solid var(--dashboard-scroll-track);
+	border-radius: 999px;
+	box-shadow: 0 0 16px rgba(189, 35, 161, 0.18);
+}
+
+.dashboard-shell ::-webkit-scrollbar-thumb:hover {
+	background: var(--dashboard-scroll-thumb-hover);
+	box-shadow: 0 0 18px rgba(121, 8, 251, 0.26);
+}
+
+.dashboard-shell ::-webkit-scrollbar-corner {
+	background: var(--dashboard-scroll-track);
+}
