@@ -1,7 +1,9 @@
 "use client";
 
+import UploadDropzone2 from "@/components/Atoms/UploadDropzone/UploadDropzone2";
 import ScrapedWebsitesSection from "@/components/Molecules/Dashboard/DataSource/ScrapedWebsitesSection";
 import { getScrapePhaseLabel, type ScrapePhase } from "@/components/Molecules/Dashboard/scrapePhase";
+import SidebarToggle from "@/components/Organisms/Dashboard/SidebarToggle";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -28,9 +30,6 @@ import {
 import { CheckCircle2, FileText, Loader2, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import ShinyText from "@/components/ShinyText";
-import UploadDropzone2 from "@/components/Atoms/UploadDropzone/UploadDropzone2";
-import SidebarToggle from "@/components/Organisms/Dashboard/SidebarToggle";
 interface Step1DataCollectionProps {
 	onNext?: () => void;
 	mode?: "wizard" | "standalone";
@@ -544,8 +543,9 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 								<div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
 									<p className="text-sm font-medium text-gray-700 mb-3">Selected Files ({selectedFiles.length}):</p>
 									<div className="space-y-2 max-h-60 overflow-y-auto">
-										{selectedFiles.map((file, index) => (
+										{selectedFiles.map((file) => (
 											<div
+												key={`${file.name}-${file.size}-${file.lastModified}`}
 												className="h-full rounded-full bg-gradient-to-r from-[#6B0CDE] to-[#F74945] transition-all duration-500 ease-out"
 												style={{ width: `${scrapeProgress}%` }}
 											/>

@@ -10,6 +10,7 @@ import { ArrowLeft, Loader2, Settings, Palette, Eye, Layout, Sliders, Save, Lang
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import WidgetIconUploader from "./WidgetIconUploader";
+import { Select } from "@/components/ui/select";
 
 interface Step2WidgetCustomizationProps {
 	onBack?: () => void;
@@ -20,17 +21,6 @@ interface Step2WidgetCustomizationProps {
 const normalizeFloatingType = (value?: string): "small" | "compact" => {
 	return value === "compact" ? "compact" : "small";
 };
-
-interface WitzoChatElement extends HTMLElement {
-	config?: {
-		logoIcon?: string | null;
-		bubbleIcon?: string | null;
-		floatingType?: string;
-	};
-	isOpen?: boolean;
-	toggleChat?: () => void;
-	updateFloatingType?: (type: string) => void;
-}
 
 const getNormalizedConfig = (source: WidgetConfig): WidgetConfig => {
 	const primaryColor =
@@ -91,10 +81,6 @@ const hydrateDashboardConfig = (source: WidgetConfig, fallback: WidgetConfig): W
 	};
 };
 
-const getDefaultPreviewIconUrl = (widgetEl: HTMLElement | null) => {
-	return "/api/widget/preview-icon";
-};
-
 const DEFAULT_DASHBOARD_WIDGET_CONFIG: WidgetConfig = {
 	primaryColor: "#121212",
 	textColor: "#1f2937",
@@ -128,6 +114,7 @@ const DEFAULT_DASHBOARD_WIDGET_CONFIG: WidgetConfig = {
 	introPrimaryButtonBackgroundColor: "#121212",
 	introSecondaryButtonBackgroundColor: "#f3f4f6",
 };
+const PREVIEW_EVENT = "witzo:dashboard-preview-config";
 
 export default function DashboardCustomizationTab({ onBack, onNext, mode = "wizard" }: Step2WidgetCustomizationProps) {
 	const { data: widget, isLoading: isLoadingWidget } = useWidget();
@@ -138,13 +125,9 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 
 	const [config, setConfig] = useState<WidgetConfig>(DEFAULT_DASHBOARD_WIDGET_CONFIG);
 
-	const previewHostRef = useRef<HTMLDivElement>(null);
-	const previewWidgetRef = useRef<WitzoChatElement | null>(null);
-	const previewConfigRef = useRef<Record<string, unknown>>({});
 	const autoCreateAttemptedRef = useRef(false);
 	const [isPreparingWidget, setIsPreparingWidget] = useState(false);
 	const [autoCreateFailed, setAutoCreateFailed] = useState(false);
-	const [isPreviewBooting, setIsPreviewBooting] = useState(true);
 
 	// Load existing widget config
 	useEffect(() => {
@@ -179,299 +162,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		});
 	}, [isLoadingWidget, widget, createWidget, autoCreateFailed, config, widgetName]);
 
-	const getPreviewConfig = useCallback(() => {
-		const sharedIconUrl = config.logoIcon || config.bubbleIcon || "/api/widget/preview-icon";
-		const primaryColor =
-			config.primaryColor ||
-			config.bannerColor ||
-			config.userChatColor ||
-			config.sendColor ||
-			config.floatingBtn ||
-			"#121212";
-		const headerTitle = config.headerTitle || config.bannerText || "Text Support";
-		const welcomeMessage =
-			config.welcomeMessage || config.primaryText || "**Hello! To assist you better**, may i have your full name ?";
-		return {
-			apiUrl: widget?.apiBaseUrl || "",
-			apiBaseUrl: widget?.apiBaseUrl || "",
-			widgetKey: widget?.widgetKey || "",
-			headerTitle,
-			welcomeMessage,
-			placeholderText: config.placeholderText || "Type your message...",
-			bannerTextColor: config.bannerTextColor || "#ffffff",
-			bannerColor: primaryColor,
-			sendColor: primaryColor,
-			userChatColor: primaryColor,
-			closeButtonColor: "#ffffff",
-			botColor: config.botColor || "#ff6699",
-			floatingBtn: primaryColor,
-			floatingType: normalizeFloatingType(config.floatingType),
-			bubbleIcon: sharedIconUrl,
-			logoIcon: sharedIconUrl,
-			defaultLanguage: config.defaultLanguage || "en",
-			originToken: widget?.previewOriginToken || "",
-			autoOpen: Boolean(config.autoOpen),
-			introTitle: config.introTitle || "Witzo AI",
-			introMessage: config.introMessage || "We're ready to help. Ask anything, from quick questions to complex topics.",
-			introHelpOptionOneText: config.introHelpOptionOneText || "How Witzo works",
-			introHelpOptionOneUrl: config.introHelpOptionOneUrl || "",
-			introHelpOptionTwoText: config.introHelpOptionTwoText || "Explore AI features",
-			introHelpOptionTwoUrl: config.introHelpOptionTwoUrl || "",
-			introPrimaryButtonText: config.introPrimaryButtonText || "Let's Chat!",
-			introSecondaryButtonText: config.introSecondaryButtonText || "Just browsing",
-			introPrimaryButtonBackgroundColor:
-				config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor || "#121212",
-			introSecondaryButtonBackgroundColor:
-				config.introSecondaryButtonBackgroundColor || config.introSecondaryButtonColor || "#f3f4f6",
-		};
-	}, [config, widget]);
-
-	const applyPreviewPatch = useCallback(
-		(widgetEl: WitzoChatElement, patch: Record<string, unknown>, retryCount = 0) => {
-			if (!widgetEl) return;
-
-			const attrMap: Record<string, string> = {
-				apiUrl: "api-url",
-				apiBaseUrl: "api-base-url",
-				widgetKey: "widget-key",
-				headerTitle: "header-title",
-				welcomeMessage: "welcome-message",
-				placeholderText: "input-placeholder",
-				bannerTextColor: "header-title-color",
-				bannerColor: "header-background-color",
-				sendColor: "send-button-color",
-				userChatColor: "user-message-color",
-				botColor: "bot-color",
-				floatingBtn: "launcher-color",
-				floatingType: "launcher-type",
-				bubbleIcon: "launcher-icon-url",
-				logoIcon: "header-logo-url",
-				defaultLanguage: "default-language",
-				originToken: "origin-token",
-				autoOpen: "auto-open",
-				introTitle: "intro-title",
-				introMessage: "intro-message",
-				introHelpOptionOneText: "intro-help-option-one-text",
-				introHelpOptionOneUrl: "intro-help-option-one-url",
-				introHelpOptionTwoText: "intro-help-option-two-text",
-				introHelpOptionTwoUrl: "intro-help-option-two-url",
-				introPrimaryButtonText: "intro-primary-button-text",
-				introSecondaryButtonText: "intro-secondary-button-text",
-				introPrimaryButtonBackgroundColor: "intro-primary-button-background-color",
-				introSecondaryButtonBackgroundColor: "intro-secondary-button-background-color",
-			};
-
-			Object.entries(patch).forEach(([key, value]) => {
-				const attr = attrMap[key];
-				if (!attr) return;
-				if (value === undefined || value === null) {
-					widgetEl.removeAttribute(attr);
-					return;
-				}
-				widgetEl.setAttribute(attr, String(value));
-			});
-
-			const colorMap: Record<string, string> = {
-				sendColor: "--color-primary",
-				bannerColor: "--color-banner-bg",
-				userChatColor: "--color-user-bubble",
-				floatingBtn: "--color-floating-btn",
-				botColor: "--color-bot-icon",
-				introPrimaryButtonBackgroundColor: "--color-intro-primary-btn",
-				introSecondaryButtonBackgroundColor: "--color-intro-secondary-btn",
-			};
-			Object.entries(patch).forEach(([key, value]) => {
-				const cssVar = colorMap[key];
-				if (!cssVar || value == null) return;
-				widgetEl.style.setProperty(cssVar, String(value));
-			});
-
-			const shadow = widgetEl.shadowRoot as ShadowRoot | null;
-			if (!shadow) {
-				if (retryCount < 10) {
-					window.setTimeout(() => applyPreviewPatch(widgetEl, patch, retryCount + 1), 50);
-				}
-				return;
-			}
-			if (patch.headerTitle != null) {
-				const title = shadow.getElementById("banner-text");
-				if (title) title.textContent = String(patch.headerTitle);
-			}
-			if (patch.bannerTextColor != null) {
-				const title = shadow.getElementById("banner-text") as HTMLElement | null;
-				if (title) title.style.color = String(patch.bannerTextColor);
-			}
-			if (patch.placeholderText != null) {
-				const input = shadow.getElementById("textMessageInput") as HTMLInputElement | null;
-				if (input) input.placeholder = String(patch.placeholderText);
-			}
-			if (patch.introTitle != null) {
-				const introTitle = shadow.getElementById("introTitle");
-				if (introTitle) introTitle.textContent = String(patch.introTitle);
-			}
-			if (patch.introMessage != null) {
-				const introMessage = shadow.getElementById("introMessage");
-				if (introMessage) introMessage.textContent = String(patch.introMessage);
-			}
-			if (patch.introHelpOptionOneText != null) {
-				const option = shadow.getElementById("introHelpOptionOneText");
-				if (option) option.textContent = String(patch.introHelpOptionOneText);
-			}
-			if (patch.introHelpOptionOneUrl != null) {
-				const item = shadow.getElementById("introHelpOptionOne") as HTMLElement | null;
-				if (item) item.dataset.url = String(patch.introHelpOptionOneUrl || "");
-			}
-			if (patch.introHelpOptionTwoText != null) {
-				const option = shadow.getElementById("introHelpOptionTwoText");
-				if (option) option.textContent = String(patch.introHelpOptionTwoText);
-			}
-			if (patch.introHelpOptionTwoUrl != null) {
-				const item = shadow.getElementById("introHelpOptionTwo") as HTMLElement | null;
-				if (item) item.dataset.url = String(patch.introHelpOptionTwoUrl || "");
-			}
-			if (patch.introPrimaryButtonText != null) {
-				const btn = shadow.getElementById("introStartBtn");
-				if (btn) btn.textContent = String(patch.introPrimaryButtonText);
-			}
-			if (patch.introSecondaryButtonText != null) {
-				const btn = shadow.getElementById("introBrowseBtn");
-				if (btn) btn.textContent = String(patch.introSecondaryButtonText);
-			}
-			if (patch.autoOpen != null && typeof widgetEl.toggleChat === "function") {
-				const shouldOpen = Boolean(patch.autoOpen);
-				if (shouldOpen && !widgetEl.isOpen) {
-					widgetEl.toggleChat();
-				} else if (!shouldOpen && widgetEl.isOpen) {
-					widgetEl.toggleChat();
-				}
-			}
-			if (patch.logoIcon != null) {
-				const logoUrl = String(patch.logoIcon || "").trim();
-				const fallbackIconUrl = getDefaultPreviewIconUrl(widgetEl);
-				const displayIconUrl = logoUrl || fallbackIconUrl;
-				const headerIconWrap = shadow.querySelector(".chat-icon") as HTMLElement | null;
-				const currentHeaderLogo = shadow.getElementById("logoIcon") as HTMLImageElement | null;
-				if (headerIconWrap) {
-					if (displayIconUrl) {
-						const nextLogo = currentHeaderLogo || document.createElement("img");
-						nextLogo.id = "logoIcon";
-						nextLogo.alt = "Logo";
-						nextLogo.src = displayIconUrl;
-						if (!currentHeaderLogo) {
-							headerIconWrap.replaceChildren(nextLogo);
-						}
-					}
-				}
-
-				const botIconWrappers = shadow.querySelectorAll(".bot-msg-chat-icon");
-				botIconWrappers.forEach((wrap) => {
-					const container = wrap as HTMLElement;
-					const existingImg = container.querySelector("img") as HTMLImageElement | null;
-					if (displayIconUrl) {
-						const nextLogo = existingImg || document.createElement("img");
-						nextLogo.alt = "Logo";
-						nextLogo.src = displayIconUrl;
-						if (!existingImg) {
-							container.replaceChildren(nextLogo);
-						}
-					}
-				});
-
-				const introImage = shadow.querySelector(".intro-image") as HTMLImageElement | null;
-				if (introImage) {
-					introImage.src = displayIconUrl;
-				}
-
-				if (widgetEl.config) {
-					widgetEl.config.logoIcon = logoUrl || null;
-				}
-			}
-			if (patch.floatingType != null || patch.bubbleIcon != null) {
-				if (patch.bubbleIcon != null && widgetEl.config) {
-					widgetEl.config.bubbleIcon = (patch.bubbleIcon as string) || null;
-				}
-				if (typeof widgetEl.updateFloatingType === "function") {
-					widgetEl.updateFloatingType((patch.floatingType as string) || widgetEl.config?.floatingType || "small");
-				}
-			}
-		},
-		[],
-	);
-
-	const mountPreviewWidget = useCallback(() => {
-		if (!widget || !previewHostRef.current) return;
-		const host = previewHostRef.current;
-		host.innerHTML = "";
-		const el = document.createElement("witzo-chat") as WitzoChatElement;
-		el.setAttribute("preview-mode", "embedded");
-		host.appendChild(el);
-		previewWidgetRef.current = el;
-		previewConfigRef.current = {};
-		const initialPreviewConfig = getPreviewConfig();
-		applyPreviewPatch(el, initialPreviewConfig);
-		previewConfigRef.current = initialPreviewConfig;
-		setIsPreviewBooting(false);
-	}, [widget, applyPreviewPatch, getPreviewConfig]);
-
-	useEffect(() => {
-		if (!widget?.widgetKey) return;
-		setIsPreviewBooting(true);
-
-		const initPreview = () => {
-			mountPreviewWidget();
-		};
-
-		if (customElements.get("witzo-chat")) {
-			initPreview();
-			return;
-		}
-
-		// Load via same-origin proxy route so preview works under strict CSP (script-src 'self').
-		const scriptSrc = "/api/widget/preview-script";
-		let script = document.querySelector(`script[data-witzo-preview-src="${scriptSrc}"]`) as HTMLScriptElement | null;
-
-		const onLoad = () => initPreview();
-		const onError = () => {
-			setIsPreviewBooting(false);
-			toast.error("Failed to load widget preview script");
-		};
-
-		if (!script) {
-			script = document.createElement("script");
-			script.src = scriptSrc;
-			script.async = true;
-			script.dataset.witzoPreviewSrc = scriptSrc;
-			document.head.appendChild(script);
-		}
-
-		script.addEventListener("load", onLoad);
-		script.addEventListener("error", onError);
-
-		return () => {
-			script?.removeEventListener("load", onLoad);
-			script?.removeEventListener("error", onError);
-		};
-	}, [widget?.widgetKey, mountPreviewWidget]);
-
-	useEffect(() => {
-		const el = previewWidgetRef.current;
-		if (!el || !widget) return;
-		const nextConfig = getPreviewConfig();
-		const previousConfig = previewConfigRef.current || {};
-		const patch: Record<string, unknown> = {};
-		Object.keys(nextConfig).forEach((key) => {
-			if (nextConfig[key as keyof typeof nextConfig] !== previousConfig[key]) {
-				patch[key] = nextConfig[key as keyof typeof nextConfig];
-			}
-		});
-		if (Object.keys(patch).length === 0) return;
-		applyPreviewPatch(el, patch);
-		previewConfigRef.current = {
-			...previousConfig,
-			...patch,
-		};
-	}, [config, widget, getPreviewConfig, applyPreviewPatch]);
-
 	const handleConfigChange = (key: keyof WidgetConfig, value: unknown) => {
 		setConfig((prev) => ({ ...prev, [key]: value }));
 	};
@@ -491,6 +181,10 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		}
 		handleConfigChange(key, value);
 	};
+
+	useEffect(() => {
+		window.dispatchEvent(new CustomEvent<WidgetConfig>(PREVIEW_EVENT, { detail: config }));
+	}, [config]);
 
 	const handleSave = () => {
 		const normalizedConfig = getNormalizedConfig(config);
@@ -594,7 +288,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		<div className="w-full">
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
 				{/* Configuration Panel */}
-				<div className="space-y-6">
+				<div className="space-y-6 mb-20">
 					<Accordion type="multiple" defaultValue={["basic", "appearance"]} className="space-y-4">
 						{/* ---------------- Basic Settings ---------------- */}
 						<AccordionItem

@@ -6,8 +6,19 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-function Select({ ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
-	return <SelectPrimitive.Root data-slot="select" {...props} />;
+type SelectRootProps = React.ComponentProps<typeof SelectPrimitive.Root> & {
+	id?: string;
+	className?: string;
+	onChange?: (event: { target: { value: string } }) => void;
+};
+
+function Select({ id: _id, className: _className, onChange, onValueChange, ...props }: SelectRootProps) {
+	const handleValueChange = (value: string) => {
+		onValueChange?.(value);
+		onChange?.({ target: { value } });
+	};
+
+	return <SelectPrimitive.Root data-slot="select" onValueChange={handleValueChange} {...props} />;
 }
 
 function SelectGroup({ ...props }: React.ComponentProps<typeof SelectPrimitive.Group>) {

@@ -241,7 +241,7 @@ h1,
 .help-content-rendered h2 {
 	font-size: 32px;
 	font-weight: 600;
-	margin-bottom: 16px;
+	margin-bottom: 24px;
 	color: var(--color-midnightBlue);
 }
 
@@ -250,6 +250,10 @@ h1,
 	font-weight: 600;
 	margin-bottom: 12px;
 	color: var(--color-midnightBlue);
+}
+
+.help-content-rendered .section-space {
+	margin-top: 60px;
 }
 
 .help-content-rendered h4 {
@@ -287,22 +291,9 @@ h1,
 
 .help-content-rendered li {
 	position: relative;
-	padding-left: 28px;
 	margin-bottom: 12px;
 	font-size: 16px;
 	color: var(--color-midnightBlue);
-}
-
-.help-content-rendered li::before {
-	content: "";
-	position: absolute;
-	left: 0;
-	top: 10px;
-	width: 8px;
-	height: 8px;
-	background: linear-gradient(135deg, #7908fb 0%, #bd23a1 100%);
-	border-radius: 2px;
-	transform: translateY(-50%) rotate(45deg);
 }
 
 /* Proper visual hierarchy from H1 → H6 */
@@ -774,7 +765,7 @@ h1,
 }
 
 .rfm-child {
-	margin-right: 16px !important;
+	margin-right: 8px !important;
 }
 
 .swiper-horizontal > .swiper-pagination-bullets .swiper-pagination-bullet,

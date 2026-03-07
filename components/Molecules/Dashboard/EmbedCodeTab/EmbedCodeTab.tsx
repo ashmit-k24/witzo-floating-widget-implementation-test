@@ -310,28 +310,30 @@ ${singleScriptCode}
 			</div>
 
 			{/* Navigation */}
-			{mode === "wizard" && (
-				<div className="flex justify-between pt-4">
-					<Button onClick={onBack} variant="outline" size="lg" className="px-8">
-						<ArrowLeft className="mr-2 h-5 w-5" />
-						Back to Customization
-					</Button>
-					<Button
-						onClick={() => {
-							if (onComplete) {
-								onComplete();
-							} else {
-								toast.success("You're all set! Deploy your widget and start chatting with visitors.");
-							}
-						}}
-						size="lg"
-						className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white px-8"
-					>
-						<CheckCircle2 className="mr-2 h-5 w-5" />
-						All Done!
-					</Button>
-				</div>
-			)}
+			<div className="absolute bottom-0 right-0 w-full border border-border-gray">
+				{mode === "wizard" && (
+					<div className="flex justify-between pt-4">
+						<Button onClick={onBack} variant="outline" size="lg" className="px-8">
+							<ArrowLeft className="mr-2 h-5 w-5" />
+							Back to Customization
+						</Button>
+						<Button
+							onClick={() => {
+								if (onComplete) {
+									onComplete();
+								} else {
+									toast.success("You're all set! Deploy your widget and start chatting with visitors.");
+								}
+							}}
+							size="lg"
+							className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white px-8"
+						>
+							<CheckCircle2 className="mr-2 h-5 w-5" />
+							All Done!
+						</Button>
+					</div>
+				)}
+			</div>
 		</div>
 	);
 }

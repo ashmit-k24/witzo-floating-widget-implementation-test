@@ -27,7 +27,7 @@ import {
 	ArrowRight,
 } from "lucide-react";
 
-const formatCurrency = (amountInPaise: number): string => `INR ${(amountInPaise / 100).toLocaleString("en-IN")}`;
+const formatCurrency = (amount: number): string => `INR ${amount.toLocaleString("en-IN")}`;
 
 const formatDate = (value: string | null): string =>
 	value
@@ -37,6 +37,11 @@ const formatDate = (value: string | null): string =>
 				day: "numeric",
 			})
 		: "-";
+
+const hasProviderPlanForCycle = (plan: BillingPlan, billingCycle: BillingCycle): boolean => {
+	const providerPlanId = billingCycle === "monthly" ? plan.razorpayMonthlyPlanId : plan.razorpayYearlyPlanId;
+	return typeof providerPlanId === "string" && providerPlanId.trim().length > 0;
+};
 
 type PaymentUiState = {
 	open: boolean;
@@ -144,6 +149,10 @@ export default function SubscriptionDashboardPage() {
 		}
 		if (plan.name === "free") {
 			toast.info("Free plan does not require checkout.");
+			return;
+		}
+		if (!hasProviderPlanForCycle(plan, billingCycle)) {
+			toast.error(`The ${plan.name} plan is not available for ${billingCycle} billing yet.`);
 			return;
 		}
 		try {

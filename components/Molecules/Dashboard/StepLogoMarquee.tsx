@@ -55,7 +55,7 @@ type LogoItemProps = {
 };
 
 const LogoItem = ({ src, alt }: LogoItemProps) => (
-	<div className="mx-2 md:mx-3 h-[70px] md:h-[78px] w-[122px] md:w-[175px] flex items-center justify-center rounded-[10px] bg-gray-100 shrink-0">
+	<div className="mx-2 md:mx-3 h-[70px] md:h-[78px] w-[122px] md:w-[175px] flex items-center justify-center rounded-[30px] z-30 border shrink-0 bg-white/5 backdrop-blur-3xl">
 		<div className="relative w-[100px] md:w-[130px] h-[48px] md:h-[52px]">
 			<Image src={src} alt={alt} fill sizes="(max-width: 768px) 100px, 130px" className="object-contain" unoptimized />
 		</div>

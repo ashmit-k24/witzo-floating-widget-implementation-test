@@ -112,7 +112,15 @@ function extractData<T>(response: { status: number; data: ApiEnvelope<T> }): T {
 }
 
 export async function fetchBillingPlans(): Promise<BillingPlan[]> {
-	const response = await frontendAxios.get<ApiEnvelope<BillingPlan[]>>("/auth/plans");
+	const response = await frontendAxios.get<ApiEnvelope<BillingPlan[]>>("/auth/plans", {
+		params: {
+			_t: Date.now(),
+		},
+		headers: {
+			"Cache-Control": "no-cache",
+			Pragma: "no-cache",
+		},
+	});
 	return extractData(response);
 }
 

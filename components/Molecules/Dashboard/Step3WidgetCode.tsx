@@ -42,10 +42,10 @@ export default function Step3WidgetCode({ onBack, onComplete, mode = "wizard" }:
 		<div className="w-full space-y-6">
 			{/* Installation Tabs */}
 
-			<div className="py-6 space-y-6 flex gap-4">
-				<div className="bg-white border border-[#E1E1E1] rounded-lg p-4 copy-code font-mono text-sm overflow-hidden">
+			<div className="py-6 space-y-6 flex gap-2">
+				<div className=" border border-gray-medium rounded-[4px] p-4 copy-code font-mono text-sm overflow-hidden">
 					<pre
-						className="text-[#6D6D6D] px-1 overflow-x-auto"
+						className="text-[#7DFF8B] px-1 overflow-x-auto"
 						style={{
 							scrollbarWidth: "none",
 							msOverflowStyle: "none",
@@ -63,11 +63,7 @@ export default function Step3WidgetCode({ onBack, onComplete, mode = "wizard" }:
 					</pre>
 				</div>
 				<div className="flex gap-2">
-					<Button
-						variant="default"
-						onClick={() => handleCopy(singleScriptCode, "single-script")}
-						className=" text-white !py-6.5"
-					>
+					<Button variant="step_button" onClick={() => handleCopy(singleScriptCode, "single-script")} className="h-13">
 						{copiedTab === "single-script" ? (
 							<>
 								<CheckCircle2 className="mr-2 h-4 w-4" />
@@ -84,41 +80,35 @@ export default function Step3WidgetCode({ onBack, onComplete, mode = "wizard" }:
 			</div>
 
 			{/* Navigation */}
-			{mode === "wizard" && (
-				<div className="flex justify-between pt-4">
-					<Button onClick={onBack} variant="default" size="lg" className="px-8">
-						<ArrowLeft className="mr-2 h-5 w-5" />
-						Back to Customization
-					</Button>
-					<Button
-						onClick={() => {
-							if (onComplete) {
-								onComplete();
-							} else {
-								toast.success("You're all set! Deploy your widget and start chatting with visitors.");
-							}
-						}}
-						size="lg"
-						className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white px-8"
-					>
-						<CheckCircle2 className="mr-2 h-5 w-5" />
-						All Done!
-					</Button>
-				</div>
-			)}
-
-			<div className="fixed right-0 top-0 w-1/2 h-screen z-50 overflow-hidden">
-				<Image
-					src={IMAGE_URLS.DASHBOARD_BG_ELEMENT}
-					alt="Dashboard Background"
-					fill
-					priority
-					className="object-cover"
-				/>
-				<div className="absolute inset-0 flex flex-col items-center justify-center py-8">
-					<h6 className="text-[24px] font-bold text-white">Set Up Witzo on Your Platform</h6>
-					<StepLogoMarquee />
-				</div>
+			<div className="absolute bottom-0 right-0 w-full border border-border-gray">
+				{mode === "wizard" && (
+					<div className="flex justify-between">
+						<div className="w-6/12">
+							<Button onClick={onBack} className="w-full border-none" variant={"step_button"}>
+								<ArrowLeft className="mr-2 h-5 w-5" />
+								Back to Customization
+							</Button>
+						</div>
+						<div className="w-6/12">
+							<Button
+								onClick={() => {
+									if (onComplete) {
+										onComplete();
+									} else {
+										toast.success("You're all set! Deploy your widget and start chatting with visitors.");
+									}
+								}}
+								variant={"next_step_button"}
+								className="w-full"
+							>
+								<span className="z-20 relative flex">
+									<CheckCircle2 className="mr-2 h-5 w-5" />
+									All Done!
+								</span>
+							</Button>
+						</div>
+					</div>
+				)}
 			</div>
 		</div>
 	);

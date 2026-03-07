@@ -1,5 +1,6 @@
 "use client";
 
+import ShinyText from "@/components/ShinyText";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -10,7 +11,6 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import ShinyText from "@/components/ShinyText";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { useAuth } from "@/providers/AuthProvider";
 import { useCSRF } from "@/providers/CSRFProvider";
@@ -19,12 +19,12 @@ import { useCreateRequestCode } from "@/providers/requestCode";
 import { useVerifyGoogleOtp } from "@/providers/verifyGoogleOtp";
 import { useVerifyOtp } from "@/providers/verifyOtp";
 import { VerifyOtpResponse } from "@/types/auth";
-import { Loader2, Lock, Mail } from "lucide-react";
+import { Loader2, Lock } from "lucide-react";
 import Image from "next/image";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, useCallback } from "react";
-import { toast } from "sonner";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 interface AuthModalProps {
 	isOpen: boolean;
@@ -301,7 +301,7 @@ export default function AuthModal({
 							<p className="text-center text-white/80 text-sm mt-7">
 								{isLogin ? (
 									<>
-										Don't have an account?{" "}
+										Don&rsquo;t have an account?{" "}
 										<span className="text-[#FB9C87] font-bold cursor-pointer" onClick={toggleMode}>
 											Sign Up
 										</span>
