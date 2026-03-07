@@ -477,7 +477,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 											value={mode === "wizard" && wizardLockedUrl ? wizardLockedUrl : url}
 											onChange={(e) => setUrl(e.target.value)}
 											disabled={isPending || isUrlLocked}
-											className="h-12 bg-white dark:bg-[#121212] shadow-[0px] !pl-6 rounded-[10px] !ml-0 border dark:border-[#484848] dark:text-white focus:shadow-[0px]"
+											className="h-12 bg-white dark:bg-[#121212] shadow-[0px] !pl-6 rounded-[10px] !ml-0 border dark:border-[#484848] text-[#222222] dark:text-white focus:shadow-[0px]"
 										/>
 									</div>
 								</div>
@@ -487,7 +487,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 								<Button
 									type="submit"
 									disabled={isPending || isUrlLocked}
-									className={`h-12 ${isUrlLocked ? "bg-green-600 hover:bg-green-600" : ""}`}
+									className={`h-12 ${isUrlLocked ? "bg-green-600 hover:bg-green-600" : "border border-[#222222] dark:bg-black text-white hover:bg-[#222222] hover:text-white"}`}
 								>
 									{isScraping ? (
 										<>
@@ -518,7 +518,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 						)}
 
 						{/* Document Upload Section */}
-						<div className="mt-3">
+						<div className="mt-5">
 							<label htmlFor="upload-documents" className="text-[16px] font-medium leading-6 mb-2 inline-block">
 								Upload Documents
 							</label>
@@ -541,22 +541,10 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 								disabled={isPending || isDocumentLimitReached}
 							/>
 
-							<div className="flex flex-col gap-3 pt-5 sm:flex-row sm:items-center sm:justify-between">
-								<div className="space-y-1">
-									<p className="text-sm text-gray-600">
-										{selectedFiles.length > 0 ? `${selectedFiles.length} file(s) selected` : "No files selected"}
-									</p>
-									<p className="text-xs text-gray-500">
-										{documentsRemaining === null
-											? `${planType.charAt(0).toUpperCase() + planType.slice(1)} plan: ${getDocumentLimitCopy(documentLimit)}`
-											: `${uploadedDocumentsCount}/${documentLimit} uploaded, ${documentsRemaining} remaining on ${planType} plan`}
-									</p>
-									{isDocumentLimitReached && (
-										<p className="text-xs text-[#FB9C87]">
-											Document limit reached. Delete an uploaded document or upgrade to add more.
-										</p>
-									)}
-								</div>
+							<div className="flex items-center justify-between pt-5">
+								<p className="text-sm dark:text-white">
+									{selectedFiles.length > 0 ? `${selectedFiles.length} file(s) selected` : "No files selected"}
+								</p>
 								<Button
 									onClick={handleUploadDocuments}
 									disabled={isPending || selectedFiles.length === 0}
@@ -638,7 +626,8 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 										Delete All
 									</Button>
 								</div>
-								<div className="space-y-2 max-h-[360px] overflow-y-auto pr-1">
+
+								<div className="space-y-2">
 									{sortedDocuments.map((doc) => (
 										<div
 											key={doc.url}
