@@ -19,7 +19,7 @@ export default function HeroSection() {
 	return (
 		<>
 			<section className="HeroSection sec-padding w-full relative overflow-hidden bg-VariantBlack">
-				<div className="wrapper pt-15 md:pt-0">
+				<div className="wrapper pt-15 md:pt-8">
 					<div className="container relative z-10">
 						<div className="w-full">
 							<FadeInUp delay={0.2}>
@@ -29,7 +29,7 @@ export default function HeroSection() {
 										alt="Hero Emoji"
 										width={70}
 										height={70}
-										className="mx-auto mb-5 lg:mb-0 w-[70px] h-[70px] md:w-[90px] md:h-[90px]"
+										className="mx-auto mb-5 lg:mb-4 w-[70px] h-[70px] md:w-[70px] md:h-[70px]"
 									/>
 								</span>
 							</FadeInUp>
@@ -61,12 +61,9 @@ export default function HeroSection() {
 									Train an AI agent on your website in minutes. Witzo learns from your website pages and documents to
 									answer visitor questions automatically.
 								</p>
-								<p className="text-center text-white text-base md:text-[16px] font-[400] w-[100%] lg:w-[68%] xl:w-[55%] mx-auto">
-									Deploy intelligent automation without complex setup.
-								</p>
 							</FadeInUp>
 							<FadeInUp delay={0.7}>
-								<div className="buttons-section flex flex-wrap items-center justify-center gap-6 md:gap-7 mt-10 md:mt-10">
+								<div className="buttons-section flex flex-wrap items-center justify-center gap-6 md:gap-7 mt-10 md:mt-16">
 									<Button
 										variant="premium"
 										size="premium"
@@ -85,7 +82,7 @@ export default function HeroSection() {
 							</FadeInUp>
 						</div>
 
-						<div className="w-full mt-[70px] md:mt-[100px] relative">
+						<div className="w-full mt-[70px] md:mt-[150px] relative">
 							{/* Main Glow Aura */}
 							<motion.div
 								initial={{ scaleX: 0, opacity: 0 }}
