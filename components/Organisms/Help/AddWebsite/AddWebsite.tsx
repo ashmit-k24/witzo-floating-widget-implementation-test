@@ -248,9 +248,9 @@ const AddWebsite: React.FC = () => {
 
 const StepItem: React.FC<StepProps> = ({ number, title, description, isLast }) => (
 	<div className="flex gap-6 pb-12 last:pb-0 relative">
-		{!isLast && <div className="absolute left-[15px] top-8 bottom-0 w-[1px] bg-slate-200"></div>}
+		{!isLast && <div className="absolute left-[15px] top-8 bottom-0 w-[1px] bg-slate-300"></div>}
 
-		<div className="z-10 w-8 h-8 rounded-lg bg-white border border-slate-200 shadow-sm flex items-center justify-center">
+		<div className="z-10 w-8 h-8 rounded-lg bg-white border border-slate-300 shadow-sm flex items-center justify-center">
 			{number}
 		</div>
 

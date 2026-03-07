@@ -1,6 +1,6 @@
 "use client";
 
-import DashboardCustomizationTab from "@/components/Molecules/Dashboard/CustomizeTab/DashboardCustomizationTab";
+import DashboardCustomizationTabStep2 from "./CustomizeTab/DashboardCustomizationTabStep2";
 
 interface Step2WidgetCustomizationProps {
 	onBack?: () => void;
@@ -9,5 +9,5 @@ interface Step2WidgetCustomizationProps {
 }
 
 export default function Step2WidgetCustomization(props: Step2WidgetCustomizationProps) {
-	return <DashboardCustomizationTab {...props} />;
+	return <DashboardCustomizationTabStep2 {...props} />;
 }
