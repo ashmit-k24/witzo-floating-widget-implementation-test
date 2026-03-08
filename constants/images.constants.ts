@@ -128,7 +128,7 @@ export enum IMAGE_URLS {
 	// herosection
 	CREDIT_CARD = "/assets/icons/credit-card.svg",
 	ANGRY_FACE = "/assets/hero-section/angry-face.svg",
-	HERO_SECTION = "/assets/hero-section/witzo-herosection-image.webp",
+	HERO_SECTION = "/assets/hero-section/herosection-image.webp",
 
 	// discover the witzo
 	DISCOVER_THE_WITZO = "/assets/discover-the-witzo/discover-the-witzo.webp",
