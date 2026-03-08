@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
 import PaymentStatusModal from "@/components/Molecules/Payments/PaymentStatusModal";
+import SidebarToggle from "@/components/Organisms/Dashboard/SidebarToggle";
 import { useAuth } from "@/providers/AuthProvider";
 import {
 	cancelUserSubscription,
@@ -13,19 +12,19 @@ import {
 	SubscriptionCheckoutStatusPayload,
 } from "@/providers/subscription";
 import { BillingCycle, BillingPlan, CurrentSubscriptionData } from "@/types/subscription";
-import SidebarToggle from "@/components/Organisms/Dashboard/SidebarToggle";
 import {
-	CreditCard,
-	Calendar,
-	Zap,
-	CheckCircle2,
-	XCircle,
-	Clock,
-	ShieldCheck,
-	RefreshCw,
-	Loader2,
 	ArrowRight,
+	Calendar,
+	CheckCircle2,
+	Clock,
+	CreditCard,
+	Loader2,
+	ShieldCheck,
+	XCircle,
+	Zap,
 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 const formatCurrency = (amount: number): string => `INR ${amount.toLocaleString("en-IN")}`;
 
