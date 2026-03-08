@@ -414,10 +414,14 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		host.innerHTML = "";
 		const el = document.createElement("witzo-chat") as WitzoChatElement;
 		el.setAttribute("preview-mode", "embedded");
+		const initialPreviewConfig = getPreviewConfig();
+		// Set welcome-message attribute BEFORE appending so connectedCallback reads it correctly
+		if (initialPreviewConfig.welcomeMessage) {
+			el.setAttribute("welcome-message", String(initialPreviewConfig.welcomeMessage));
+		}
 		host.appendChild(el);
 		previewWidgetRef.current = el;
 		previewConfigRef.current = {};
-		const initialPreviewConfig = getPreviewConfig();
 		applyPreviewPatch(el, initialPreviewConfig);
 		previewConfigRef.current = initialPreviewConfig;
 		setIsPreviewBooting(false);

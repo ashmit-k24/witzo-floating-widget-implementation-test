@@ -61,12 +61,9 @@ export default function HeroSection() {
 									Train an AI agent on your website in minutes. Witzo learns from your website pages and documents to
 									answer visitor questions automatically.
 								</p>
-								<p className="text-center text-white text-base md:text-[16px] font-[400] w-[100%] lg:w-[68%] xl:w-[55%] mx-auto">
-									Deploy intelligent automation without complex setup.
-								</p>
 							</FadeInUp>
 							<FadeInUp delay={0.7}>
-								<div className="buttons-section flex flex-wrap items-center justify-center gap-6 md:gap-7 mt-10 md:mt-10">
+								<div className="buttons-section flex flex-wrap items-center justify-center gap-6 md:gap-7 mt-10 md:mt-16">
 									<Button
 										variant="premium"
 										size="premium"
