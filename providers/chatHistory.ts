@@ -4,6 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 
 export interface ChatSessionSummary {
 	sessionId: string;
+	customerName?: string;
+	customerEmail?: string;
+	location?: string;
+	timezone?: string;
+	referringPage?: string;
 	messageCount: number;
 	createdAt: string;
 	updatedAt: string;
@@ -18,6 +23,11 @@ export interface ChatSessionMessage {
 
 export interface ChatSessionDetail {
 	sessionId: string;
+	customerName?: string;
+	customerEmail?: string;
+	location?: string;
+	timezone?: string;
+	referringPage?: string;
 	messageCount: number;
 	createdAt: string;
 	updatedAt: string;

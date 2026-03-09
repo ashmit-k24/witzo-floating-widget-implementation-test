@@ -296,7 +296,7 @@ export default function OverviewPanel() {
 					</div>
 
 					<div className="mx-auto w-full gap-4 mt-5">
-						<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] p-5 shadow-sm xl:col-span-2">
+						<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] p-5 xl:col-span-2">
 							<div className="flex items-center gap-2">
 								<ChartScatter strokeWidth={1} className="h-6 w-6 text-[#CCA1FF]" />
 								<h3 className="text-[18px] text-[#CCA1FF]">Last 7 Days Activity</h3>
