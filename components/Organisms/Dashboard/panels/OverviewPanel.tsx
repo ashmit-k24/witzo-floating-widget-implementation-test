@@ -103,6 +103,12 @@ export default function OverviewPanel() {
 		activityLast7Days,
 	} = analytics;
 	const embedScriptSnippet = widget?.embedScriptUrl ? `<script src="${widget.embedScriptUrl}"></script>` : "";
+	const isInstalled = widget?.installationStatus === "installed";
+	const installedLabel = isInstalled ? "Installed" : "Not Installed";
+	const installedDescription =
+		isInstalled && widget?.installedDomain
+			? `Live on ${widget.installedDomain}`
+			: "Widget not installed on your website";
 	const isEnterprisePlan = conversations.planType === "enterprise";
 	const remainingLabel = isEnterprisePlan ? "Unlimited" : (conversations.conversationsRemaining ?? "Custom");
 	const usageProgressPercent = isEnterprisePlan
@@ -130,17 +136,22 @@ export default function OverviewPanel() {
 						</div>
 
 						{widget ? (
-							<div className="rounded-full border border-[#287130] bg-[#3DB54A]/13 px-5 py-2.5">
+							<div
+								className={`rounded-full border px-5 py-2.5 ${
+									isInstalled ? "border-[#287130] bg-[#3DB54A]/13" : "border-[#5C5C5C] bg-[#A3A3A3]/10"
+								}`}
+							>
 								<div className="flex items-center justify-between gap-3">
-									<p className="text-sm !mb-0 font-semibold dark:text-white">{widget.widgetName}</p>
-									<div className="flex items-center gap-1.5">
+									<div>
+										<p className="text-sm !mb-0 font-semibold dark:text-white">{widget.widgetName}</p>
+										<p className="text-xs !mb-0 text-[#202224]/60 dark:text-white/55">{installedDescription}</p>
+									</div>
+									<div className="flex items-center gap-1.5 shrink-0">
 										<span
-											className={`inline-block h-3 w-3 rounded-full ${
-												widget.isActive ? "bg-green-500 " : "bg-gray-400"
-											}`}
+											className={`inline-block h-3 w-3 rounded-full ${isInstalled ? "bg-green-500 " : "bg-gray-400"}`}
 										/>
-										<span className={`text-sm font-semibold ${widget.isActive ? "text-green-400" : "text-gray-500"}`}>
-											{widget.isActive ? "Active" : "Inactive"}
+										<span className={`text-sm font-semibold ${isInstalled ? "text-green-400" : "text-gray-500"}`}>
+											{installedLabel}
 										</span>
 									</div>
 								</div>

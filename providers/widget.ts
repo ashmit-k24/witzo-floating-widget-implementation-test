@@ -73,6 +73,9 @@ export interface WidgetData {
 	widgetName: string;
 	isActive: boolean;
 	allowedDomains: string[];
+	installationStatus?: "installed" | "not_installed";
+	installedAt?: string | null;
+	installedDomain?: string | null;
 	previewOriginToken?: string;
 	widgetConfig: WidgetConfig;
 	usageCount?: number;
