@@ -152,7 +152,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 
 			{/* Desktop Full-width Header */}
 			<header className="fixed left-3 right-3 top-3 z-[40] rounded-[5px] hidden items-center justify-between px-4 py-2  transition-all duration-300 bg-white dark:bg-DashboardBlack md:flex">
-				<div className="flex items-center gap-4">
+				<div className="flex items-center gap-1">
 					<div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full">
 						<Image
 							src={IMAGE_URLS.DASHBOARD_LOGO}
@@ -163,7 +163,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 						/>
 					</div>
 					{user && (
-						<div className="flex items-center gap-4">
+						<div className="flex items-center gap-2">
 							<span className="text-[34px] font-light leading-none text-black/70 dark:text-white">/</span>
 							<p className="text-[16px] !mb-0 font-medium text-[#171717] dark:text-white">
 								{`${getUsernameFromEmail(user.email)}`}
