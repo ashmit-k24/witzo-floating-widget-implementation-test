@@ -4,6 +4,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { SUPPORTED_CHAT_LANGUAGES } from "@/constants/languages.constants";
 import { useCreateWidget, useUpdateWidget, useWidget, type WidgetConfig } from "@/providers/widget";
 import { ArrowLeft, Loader2, Settings, Palette, Eye, Layout, Sliders, Save, Languages } from "lucide-react";
@@ -21,6 +22,14 @@ interface Step2WidgetCustomizationProps {
 const normalizeFloatingType = (value?: string): "small" | "compact" => {
 	return value === "compact" ? "compact" : "small";
 };
+
+const serializeAllowedDomains = (domains?: string[]) => (domains && domains.length > 0 ? domains.join("\n") : "");
+
+const parseAllowedDomains = (value: string) =>
+	value
+		.split(/\r?\n|,/)
+		.map((domain) => domain.trim())
+		.filter(Boolean);
 
 interface WitzoChatElement extends HTMLElement {
 	config?: {
@@ -135,6 +144,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	const { mutate: updateWidget, isPending: isUpdating } = useUpdateWidget();
 
 	const [widgetName, setWidgetName] = useState("My Chatbot");
+	const [allowedDomainsInput, setAllowedDomainsInput] = useState("");
 
 	const [config, setConfig] = useState<WidgetConfig>(DEFAULT_DASHBOARD_WIDGET_CONFIG);
 
@@ -150,6 +160,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	useEffect(() => {
 		if (widget) {
 			setWidgetName(widget.widgetName || "My Chatbot");
+			setAllowedDomainsInput(serializeAllowedDomains(widget.allowedDomains));
 			setConfig((prev) => hydrateDashboardConfig(widget.widgetConfig || {}, prev));
 		}
 	}, [widget]);
@@ -162,6 +173,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 
 		const widgetData = {
 			widgetName,
+			allowedDomains: parseAllowedDomains(allowedDomainsInput),
 			widgetConfig: getNormalizedConfig(config),
 		};
 
@@ -414,10 +426,14 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		host.innerHTML = "";
 		const el = document.createElement("witzo-chat") as WitzoChatElement;
 		el.setAttribute("preview-mode", "embedded");
+		const initialPreviewConfig = getPreviewConfig();
+		// Set welcome-message attribute BEFORE appending so connectedCallback reads it correctly
+		if (initialPreviewConfig.welcomeMessage) {
+			el.setAttribute("welcome-message", String(initialPreviewConfig.welcomeMessage));
+		}
 		host.appendChild(el);
 		previewWidgetRef.current = el;
 		previewConfigRef.current = {};
-		const initialPreviewConfig = getPreviewConfig();
 		applyPreviewPatch(el, initialPreviewConfig);
 		previewConfigRef.current = initialPreviewConfig;
 		setIsPreviewBooting(false);
@@ -479,6 +495,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		const normalizedConfig = getNormalizedConfig(config);
 		const widgetData = {
 			widgetName,
+			allowedDomains: parseAllowedDomains(allowedDomainsInput),
 			widgetConfig: normalizedConfig,
 		};
 
@@ -509,6 +526,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		const normalizedConfig = getNormalizedConfig(config);
 		const widgetData = {
 			widgetName,
+			allowedDomains: parseAllowedDomains(allowedDomainsInput),
 			widgetConfig: normalizedConfig,
 		};
 
@@ -607,6 +625,22 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 												className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
 												placeholder="Enter widget name"
 											/>
+										</div>
+
+										<div className="space-y-2">
+											<Label htmlFor="allowedDomains" className="dark:text-white/70 text-[#202224]/70 font-medium">
+												Allowed Domains
+											</Label>
+											<Textarea
+												id="allowedDomains"
+												value={allowedDomainsInput}
+												onChange={(e) => setAllowedDomainsInput(e.target.value)}
+												className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] min-h-[110px]"
+												placeholder={"example.com\nsub.example.com\n*.example.com"}
+											/>
+											<p className="text-xs text-[#202224]/60 dark:text-white/55">
+												Leave empty to allow the widget on any website. Add one domain per line or comma-separated.
+											</p>
 										</div>
 
 										<div className="space-y-2">

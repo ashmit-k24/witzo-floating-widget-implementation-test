@@ -73,6 +73,9 @@ export interface WidgetData {
 	widgetName: string;
 	isActive: boolean;
 	allowedDomains: string[];
+	installationStatus?: "installed" | "not_installed";
+	installedAt?: string | null;
+	installedDomain?: string | null;
 	previewOriginToken?: string;
 	widgetConfig: WidgetConfig;
 	usageCount?: number;
@@ -223,7 +226,9 @@ async function updateWidget(request: UpdateWidgetRequest): Promise<WidgetData> {
 		}
 	}
 	const normalizedAllowedDomains =
-		request.allowedDomains?.map((domain) => sanitizeString(domain)).filter(Boolean) || undefined;
+		request.allowedDomains !== undefined
+			? request.allowedDomains.map((domain) => sanitizeString(domain)).filter(Boolean)
+			: undefined;
 	let normalizedConfig = request.widgetConfig ? sanitizeValue(request.widgetConfig) : undefined;
 	if (normalizedConfig) {
 		const defaultLanguage = (normalizedConfig as WidgetConfig).defaultLanguage;
@@ -258,7 +263,7 @@ async function updateWidget(request: UpdateWidgetRequest): Promise<WidgetData> {
 		widgetName: normalizedWidgetName,
 		isActive: request.isActive,
 		widgetConfig: normalizedConfig,
-		...(normalizedAllowedDomains && normalizedAllowedDomains.length > 0
+		...(normalizedAllowedDomains !== undefined
 			? {
 					allowedDomains: normalizedAllowedDomains,
 				}

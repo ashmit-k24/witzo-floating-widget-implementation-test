@@ -6,15 +6,20 @@ import { AxiosError } from "axios";
 
 export interface VerifyGoogleOtpRequest {
 	code: string;
+	pendingToken?: string;
 }
 
 export const verifyGoogleOtp = async (requestData: VerifyGoogleOtpRequest): Promise<VerifyOtpResponse> => {
 	try {
 		const code = sanitizeString(requestData.code);
+		const pendingToken = requestData.pendingToken ? sanitizeString(requestData.pendingToken) : undefined;
 		if (!/^\d{6}$/.test(code)) {
 			throw new Error("Verification code must be 6 digits");
 		}
-		const response = await frontendAxios.post("/auth/google/verify", { code });
+		const response = await frontendAxios.post("/auth/google/verify", {
+			code,
+			...(pendingToken ? { pendingToken } : {}),
+		});
 		return response.data;
 	} catch (error) {
 		console.error("Error while verifying Google OTP:", error);

@@ -8,8 +8,9 @@ import { useAuth } from "@/providers/AuthProvider";
 import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 const navLinks = [
 	{
@@ -36,7 +37,6 @@ export default function Navbar() {
 	const [authMode, setAuthMode] = useState<"login" | "signup">("login");
 	const [initialAuthEmail, setInitialAuthEmail] = useState("");
 	const [initialAuthStep, setInitialAuthStep] = useState<"EMAIL" | "OTP">("EMAIL");
-	const [isGoogleOtpFlow, setIsGoogleOtpFlow] = useState(false);
 	const { isAuthenticated, logout, isLoading: isAuthLoading } = useAuth();
 	const router = useRouter();
 	const pathname = usePathname();
@@ -97,24 +97,29 @@ export default function Navbar() {
 	}, [isMenuOpen, showMenu]);
 
 	useEffect(() => {
-		const params = new URLSearchParams(window.location.search);
-		const authValue = params.get("auth");
-		const emailValue = params.get("email");
-		if (authValue !== "google_otp" || !emailValue) {
+		const error = searchParams.get("error");
+		if (!error) {
 			return;
 		}
 
+		const errorMessages: Record<string, string> = {
+			google_auth_failed: "Google sign-in failed. Please try again.",
+			google_email_not_verified: "Your Google email is not verified. Please verify it with Google and try again.",
+			invalid_profile: "Google did not return a valid profile for sign-in.",
+			oauth_failed: "Google sign-in could not be completed. Please try again.",
+			invalid_redirect: "Google sign-in returned an invalid redirect. Please try again.",
+			invalid_oauth_state: "Google sign-in session expired. Please try again.",
+		};
+
+		toast.error(errorMessages[error] || "Login failed. Please try again.");
 		setAuthMode("login");
-		setInitialAuthEmail(emailValue);
-		setInitialAuthStep("OTP");
-		setIsGoogleOtpFlow(true);
 		setIsAuthModalOpen(true);
 
-		params.delete("auth");
-		params.delete("email");
+		const params = new URLSearchParams(searchParams.toString());
+		params.delete("error");
 		const nextQuery = params.toString();
-		router.replace(nextQuery ? `/?${nextQuery}` : "/");
-	}, [router]);
+		router.replace(nextQuery ? `${pathname}?${nextQuery}` : pathname, { scroll: false });
+	}, [pathname, router, searchParams]);
 
 	return (
 		<>
@@ -374,13 +379,10 @@ export default function Navbar() {
 					setIsAuthModalOpen(false);
 					setInitialAuthEmail("");
 					setInitialAuthStep("EMAIL");
-					setIsGoogleOtpFlow(false);
 				}}
 				mode={authMode}
 				initialEmail={initialAuthEmail}
 				initialStep={initialAuthStep}
-				lockEmail={isGoogleOtpFlow}
-				isGoogleOtpFlow={isGoogleOtpFlow}
 			/>
 		</>
 	);
