@@ -137,22 +137,34 @@ export default function OverviewPanel() {
 
 						{widget ? (
 							<div
-								className={`rounded-full border px-5 py-2.5 ${
-									isInstalled ? "border-[#287130] bg-[#3DB54A]/13" : "border-[#5C5C5C] bg-[#A3A3A3]/10"
+								className={`min-w-[320px] rounded-2xl border px-5 py-4 shadow-[0_10px_30px_rgba(15,23,42,0.08)] ${
+									isInstalled
+										? "border-[#287130]/40 bg-[linear-gradient(135deg,rgba(61,181,74,0.16),rgba(61,181,74,0.06))]"
+										: "border-black/10 bg-[linear-gradient(135deg,rgba(17,24,39,0.04),rgba(17,24,39,0.02))] dark:border-white/10 dark:bg-[linear-gradient(135deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02))]"
 								}`}
 							>
-								<div className="flex items-center justify-between gap-3">
-									<div>
-										<p className="text-sm !mb-0 font-semibold dark:text-white">{widget.widgetName}</p>
-										<p className="text-xs !mb-0 text-[#202224]/60 dark:text-white/55">{installedDescription}</p>
+								<div className="flex items-start justify-between gap-4">
+									<div className="min-w-0">
+										<p className="text-[18px] leading-tight !mb-0 font-semibold text-[#111827] dark:text-white">
+											{widget.widgetName}
+										</p>
+										<p className="mt-1 text-[13px] leading-5 !mb-0 text-[#202224]/62 dark:text-white/58">
+											{installedDescription}
+										</p>
 									</div>
-									<div className="flex items-center gap-1.5 shrink-0">
+									<div
+										className={`shrink-0 inline-flex items-center gap-2 rounded-full border px-3.5 py-2 ${
+											isInstalled
+												? "border-[#2f9e44]/35 bg-[#3DB54A]/12 text-[#238636] dark:text-[#4ade80]"
+												: "border-black/10 bg-black/[0.03] text-[#6b7280] dark:border-white/10 dark:bg-white/[0.05] dark:text-white/70"
+										}`}
+									>
 										<span
-											className={`inline-block h-3 w-3 rounded-full ${isInstalled ? "bg-green-500 " : "bg-gray-400"}`}
+											className={`inline-block h-2.5 w-2.5 rounded-full ${
+												isInstalled ? "bg-[#22c55e] shadow-[0_0_0_4px_rgba(34,197,94,0.14)]" : "bg-[#9ca3af]"
+											}`}
 										/>
-										<span className={`text-sm font-semibold ${isInstalled ? "text-green-400" : "text-gray-500"}`}>
-											{installedLabel}
-										</span>
+										<span className="text-[13px] font-semibold tracking-[0.01em]">{installedLabel}</span>
 									</div>
 								</div>
 							</div>
