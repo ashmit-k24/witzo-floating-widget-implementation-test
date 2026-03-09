@@ -8,7 +8,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const navLinks = [
@@ -36,11 +36,8 @@ export default function Navbar() {
 	const [authMode, setAuthMode] = useState<"login" | "signup">("login");
 	const [initialAuthEmail, setInitialAuthEmail] = useState("");
 	const [initialAuthStep, setInitialAuthStep] = useState<"EMAIL" | "OTP">("EMAIL");
-	const [isGoogleOtpFlow, setIsGoogleOtpFlow] = useState(false);
 	const { isAuthenticated, logout, isLoading: isAuthLoading } = useAuth();
 	const router = useRouter();
-	const pathname = usePathname();
-	const searchParams = useSearchParams();
 
 	const toggleMenu = () => setIsMenuOpen((prev) => !prev);
 	const closeMenu = () => {
@@ -95,26 +92,6 @@ export default function Navbar() {
 			return () => clearTimeout(timeout);
 		}
 	}, [isMenuOpen, showMenu]);
-
-	useEffect(() => {
-		const params = new URLSearchParams(window.location.search);
-		const authValue = params.get("auth");
-		const emailValue = params.get("email");
-		if (authValue !== "google_otp" || !emailValue) {
-			return;
-		}
-
-		setAuthMode("login");
-		setInitialAuthEmail(emailValue);
-		setInitialAuthStep("OTP");
-		setIsGoogleOtpFlow(true);
-		setIsAuthModalOpen(true);
-
-		params.delete("auth");
-		params.delete("email");
-		const nextQuery = params.toString();
-		router.replace(nextQuery ? `/?${nextQuery}` : "/");
-	}, [router]);
 
 	return (
 		<>
@@ -374,13 +351,10 @@ export default function Navbar() {
 					setIsAuthModalOpen(false);
 					setInitialAuthEmail("");
 					setInitialAuthStep("EMAIL");
-					setIsGoogleOtpFlow(false);
 				}}
 				mode={authMode}
 				initialEmail={initialAuthEmail}
 				initialStep={initialAuthStep}
-				lockEmail={isGoogleOtpFlow}
-				isGoogleOtpFlow={isGoogleOtpFlow}
 			/>
 		</>
 	);
