@@ -137,13 +137,13 @@ export default function OverviewPanel() {
 
 						{widget ? (
 							<div
-								className={`min-w-[320px] rounded-2xl border px-5 py-4 shadow-[0_10px_30px_rgba(15,23,42,0.08)] ${
+								className={`min-w-[320px] rounded-2xl border px-4 py-3 ${
 									isInstalled
 										? "border-[#287130]/40 bg-[linear-gradient(135deg,rgba(61,181,74,0.16),rgba(61,181,74,0.06))]"
 										: "border-black/10 bg-[linear-gradient(135deg,rgba(17,24,39,0.04),rgba(17,24,39,0.02))] dark:border-white/10 dark:bg-[linear-gradient(135deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02))]"
 								}`}
 							>
-								<div className="flex items-start justify-between gap-4">
+								<div className="flex items-center justify-between gap-4">
 									<div className="min-w-0">
 										<p className="text-[18px] leading-tight !mb-0 font-semibold text-[#111827] dark:text-white">
 											{widget.widgetName}
@@ -153,7 +153,7 @@ export default function OverviewPanel() {
 										</p>
 									</div>
 									<div
-										className={`shrink-0 inline-flex items-center gap-2 rounded-full border px-3.5 py-2 ${
+										className={`shrink-0 inline-flex items-center gap-3 rounded-full border px-4 py-2 ${
 											isInstalled
 												? "border-[#2f9e44]/35 bg-[#3DB54A]/12 text-[#238636] dark:text-[#4ade80]"
 												: "border-black/10 bg-black/[0.03] text-[#6b7280] dark:border-white/10 dark:bg-white/[0.05] dark:text-white/70"
