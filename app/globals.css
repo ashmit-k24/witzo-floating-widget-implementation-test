@@ -980,7 +980,7 @@ h1,
 }
 
 .dashboard-shell {
-	--dashboard-scroll-track: #101016;
+	--dashboard-scroll-track: transparent;
 	--dashboard-scroll-track-border: rgba(255, 255, 255, 0.06);
 	--dashboard-scroll-thumb-fallback: #c46853;
 	--dashboard-scroll-thumb: linear-gradient(180deg, #fb9c87 0%, #fe4d3a 24%, #bd23a1 62%, #7908fb 100%);

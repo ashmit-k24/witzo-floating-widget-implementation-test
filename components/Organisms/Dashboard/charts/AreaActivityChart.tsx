@@ -112,8 +112,8 @@ export default function AreaActivityChart({ data }: AreaActivityChartProps) {
 					<path
 						d={pathData}
 						fill="none"
-						stroke="#ffffff"
-						strokeWidth="2.5"
+						stroke="#CCA1FF"
+						strokeWidth="1.5"
 						strokeLinecap="round"
 						strokeLinejoin="round"
 						filter="url(#lineGlow)"

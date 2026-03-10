@@ -296,8 +296,8 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 					</div>
 					<div className="flex-1 space-y-2">
 						<div>
-							<h6 className="text-base font-semibold dark:text-[#fafcff]">Shared Widget Icon</h6>
-							<p className="text-sm dark:text-[#f0f0f0] pt-1 !mb-0">
+							<h6 className="text-base text-[#202224] dark:text-white">Shared Widget Icon</h6>
+							<p className="text-sm text-[#202224] dark:text-white pt-3">
 								Upload one image. It will be used for the launcher, header, intro card, and bot avatar.
 							</p>
 						</div>
