@@ -30,7 +30,7 @@ const ImproveAnswers = () => {
 	return (
 		<div className="help-content-rendered max-w-[1100px] mx-auto pb-32 text-left overflow-hidden">
 			{/* Page Hero */}
-			<motion.div {...fadeInUp} className="border-b border-gray-200 pb-8 mb-12">
+			<motion.div {...fadeInUp} className="border-b border-gray-200 md:pb-6 mb-8">
 				<h1 className="section-title-h1">Improving Answer Accuracy</h1>
 				<p className="text-gray-600 text-lg mt-4 font-medium !mb-0">
 					Clean, structured content improves the quality and reliability of AI responses.

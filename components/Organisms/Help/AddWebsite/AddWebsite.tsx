@@ -33,7 +33,7 @@ const AddWebsite = () => {
 	return (
 		<div className="help-content-rendered max-w-[1100px] mx-auto pb-32 text-left">
 			{/* Page Hero */}
-			<motion.div {...fadeInUp} className="border-b border-slate-200 pb-8 mb-12">
+			<motion.div {...fadeInUp} className="border-b border-slate-200 md:pb-6 mb-8">
 				<h1 className="text-3xl font-bold text-slate-950 mb-3 tracking-tight">Add Your Website for Training</h1>
 				<p className="text-slate-600 text-lg">
 					Follow these steps to add your website URL in Data Sources, allowing Witzo to crawl and index your content for
