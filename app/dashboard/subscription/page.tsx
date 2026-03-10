@@ -140,7 +140,8 @@ export default function SubscriptionDashboardPage() {
 		const order: Record<string, number> = {
 			free: 1,
 			basic: 2,
-			enterprise: 3,
+			standard: 3,
+			enterprise: 4,
 		};
 		return [...plans].sort((a, b) => (order[a.name] ?? 99) - (order[b.name] ?? 99));
 	}, [plans]);
@@ -450,7 +451,7 @@ export default function SubscriptionDashboardPage() {
 							</div>
 						</div>
 
-						<div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
+						<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mt-10">
 							{orderedPlans.map((plan) => {
 								const price = billingCycle === "monthly" ? plan.monthlyPrice : plan.yearlyPrice;
 								const isCurrent = plan.name === currentPlanName;

@@ -63,7 +63,7 @@ const AiChatAgentPage = () => {
 
 			<Industry data={IndustryProps} />
 
-			<div className="-mt-30">
+			<div className="xl:-mt-30">
 				<FeatureSet data={featuresData} />
 			</div>
 

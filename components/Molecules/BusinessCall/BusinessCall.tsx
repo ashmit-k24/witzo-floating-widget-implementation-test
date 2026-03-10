@@ -8,7 +8,7 @@ import React from "react";
 export default function BusinessCall() {
 	return (
 		<>
-			<section className="relative bg-VariantBlack z-50 pb-20 lg:pb-0">
+			<section className="relative bg-VariantBlack z-50 pb-20 lg:pb-0 pt-10 md:pt-0">
 				<div
 					className="
 					right-shape w-[240px] md:w-[317px] h-[437px] -z-0 rotate-[45deg] opacity-[0.4]

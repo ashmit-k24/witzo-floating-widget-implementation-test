@@ -20,18 +20,23 @@ import React from "react";
 
 const VoiceAgentPage = () => {
 	return (
-		<>
-			<div className="relative bg-VariantBlack">
+		<div className="bg-VariantBlack">
+			<div className="relative ">
 				<VoiceAgentBannerSection data={VoiceAgentBannerSectionContent} />
 
 				<BusinessCall />
 				<KeyBenefit data={{ heading: KeyBenefits.heading, features: KeyBenefits.KeyBenefitsContent }} />
 			</div>
-			<StrugglingWithSlowSupport data={StrugglingWithSlowSupportContent} />
+
+			<div className="py-6 md:py-0">
+				<StrugglingWithSlowSupport data={StrugglingWithSlowSupportContent} />
+			</div>
 
 			<BuiltToPerform data={BuiltToPerformContent} />
 
-			<FeatureSet data={featuresData} />
+			<div className="py-5 md:py-0">
+				<FeatureSet data={featuresData} />
+			</div>
 
 			<div className="overflow-hidden">
 				<OurProcess data={OurProcessContent} />
@@ -44,7 +49,7 @@ const VoiceAgentPage = () => {
 			<WhyChoose2 data={WhyChooseProps} />
 
 			{/* <Faq data={VoiceAgentFaqs} /> */}
-		</>
+		</div>
 	);
 };
 

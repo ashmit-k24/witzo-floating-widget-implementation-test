@@ -1,4 +1,5 @@
 import { frontendAxios } from "@/config/axios";
+import { fetchCSRFToken } from "@/lib/csrf";
 import { sanitizeString } from "@/lib/inputSecurity";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AxiosInstance } from "axios";
@@ -37,7 +38,16 @@ export const createRequestCode = async (
 		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
 			throw new Error("Invalid email format");
 		}
-		const response = await axiosInstance.post("/auth/request-code", { email });
+		const { csrfToken } = await fetchCSRFToken();
+		const response = await axiosInstance.post(
+			"/auth/request-code",
+			{ email },
+			{
+				headers: {
+					"x-csrf-token": csrfToken,
+				},
+			},
+		);
 		return response.data || null;
 	} catch (error) {
 		console.error("Error while requesting verification code:", error);

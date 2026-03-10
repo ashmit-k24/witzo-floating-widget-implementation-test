@@ -58,7 +58,7 @@ const ContactForm = () => {
 					<div className="form-group flex gap-3 mb-[20px]">
 						<div className="w-full">
 							<Label htmlFor="fullName" className="text-white/80 mb-3">
-								Full Name
+								Full Name *
 							</Label>
 							<Field
 								id="fullName"
@@ -73,7 +73,7 @@ const ContactForm = () => {
 					<div className="form-group flex gap-3 mb-[20px]">
 						<div className="w-1/2">
 							<Label htmlFor="email" className="text-white/80 mb-3">
-								Email
+								Email *
 							</Label>
 							<Field
 								id="email"
@@ -86,7 +86,7 @@ const ContactForm = () => {
 						</div>
 						<div className="w-1/2">
 							<Label htmlFor="phone" className="text-white/80 mb-3">
-								Phone
+								Phone *
 							</Label>
 							<Field
 								id="phone"
@@ -101,7 +101,7 @@ const ContactForm = () => {
 
 					<div className="form-group mb-4">
 						<Label htmlFor="message" className="text-white/80 mb-3">
-							Message
+							Message *
 						</Label>
 						<Field
 							id="message"

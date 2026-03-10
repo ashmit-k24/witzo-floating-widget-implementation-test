@@ -49,8 +49,8 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 						</div>
 					</div>
 
-					<FadeInUp delay={0.7}>
-						<div className="form-container relative w-full lg:w-[548px] md:mt-10 lg:my-14 z-0 p-4 lg:p-8 h-fit rounded-[20px] border border-white/20 bg-[#ffffff04] backdrop-blur-xl">
+					<div className="form-container relative w-full lg:w-[548px] md:mt-10 lg:my-14 z-0 p-6 lg:p-8 h-fit rounded-[20px] border border-white/20 bg-[#ffffff04] backdrop-blur-xl">
+						<FadeInUp delay={0.7}>
 							{/* button + gradient divider */}
 							<div className="flex items-center justify-center max-w-[893px] mx-auto mb-14">
 								<div className="flex-1 flex items-center">
@@ -72,8 +72,8 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 							</div>
 
 							<ContactForm />
-						</div>
-					</FadeInUp>
+						</FadeInUp>
+					</div>
 				</div>
 			</div>
 		</section>

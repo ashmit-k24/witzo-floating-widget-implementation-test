@@ -242,10 +242,10 @@ const OverviewPage = () => {
 							Lead Capture
 						</h3>
 						<p className="text-slate-600">Witzo can collect visitor contact information during conversations.</p>
-						<p className="text-slate-700 font-medium">On Basic and Enterprise plans:</p>
+						<p className="text-slate-700 font-medium">On Basic, Standard, and Enterprise plans:</p>
 						<ul className="grid md:grid-cols-2 gap-4 list-none p-0 ml-4">
 							{[
-								"Plan Restriction: Available on Basic and Enterprise only.",
+								"Plan Restriction: Available on Basic, Standard, and Enterprise plans.",
 								"Fallback lead form activates when limits are reached.",
 								"Leads are stored inside the Leads dashboard.",
 								"Auto follow-up email can be triggered.",
@@ -421,7 +421,7 @@ const OverviewPage = () => {
 						{[
 							"Free plan includes limited pages, documents, and lead storage.",
 							"Fallback lead form is not available on the Free plan.",
-							"CRM integration is Enterprise-only. Plan Restriction: Available on Enterprise only.",
+							"CRM integration is available on Standard and Enterprise plans.",
 							"White-label is Enterprise-only. Plan Restriction: Available on Enterprise only.",
 							"Dedicated AI tone configuration is not currently available in the dashboard.",
 							"A public system status page is not currently available.",
