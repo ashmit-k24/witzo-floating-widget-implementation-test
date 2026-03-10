@@ -21,7 +21,7 @@ const OverviewPage = () => {
 	return (
 		<div id="overview" className="max-w-[1100px] mx-auto pb-32 text-left overflow-hidden text-slate-900">
 			{/* Header */}
-			<header className="border-b border-slate-200 pb-8 mb-12">
+			<header className="border-b border-slate-200 md:pb-6 mb-8">
 				<h1 className="text-3xl font-bold tracking-tight mb-4">What Is Witzo AI Agent?</h1>
 				<section>
 					<p className="text-lg text-slate-600 leading-relaxed font-normal">

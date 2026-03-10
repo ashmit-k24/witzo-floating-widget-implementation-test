@@ -39,7 +39,7 @@ const CustomSites = () => {
 	return (
 		<div className="help-content-rendered max-w-[1100px] mx-auto pb-32 text-left overflow-hidden">
 			{/* Page Hero */}
-			<motion.div {...fadeInUp} className="border-b border-gray-200/90 pb-8 mb-12">
+			<motion.div {...fadeInUp} className="border-b border-gray-200/90 md:pb-6 mb-8">
 				<h1 className="section-title-h1 mb-3">Install on Custom HTML or Framework Sites</h1>
 				<p className="text-gray-600 text-lg">Place the embed script before &lt;/body&gt; in your global layout file.</p>
 			</motion.div>

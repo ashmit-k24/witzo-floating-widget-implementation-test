@@ -32,7 +32,7 @@ const UploadDocuments = () => {
 	return (
 		<div className="help-content-rendered max-w-[1100px] mx-auto pb-32 text-left overflow-hidden">
 			{/* Page Hero */}
-			<motion.div {...fadeInUp} className="border-b border-slate-200 pb-8 mb-12">
+			<motion.div {...fadeInUp} className="border-b border-slate-200 md:pb-6 mb-8">
 				<h1 className="section-title-h1">Upload Documents (PDF, DOC, CSV, XLSX, TXT)</h1>
 				<p className="text-slate-600 text-lg mt-4 font-medium">
 					Upload documents to expand your knowledge base beyond website content.

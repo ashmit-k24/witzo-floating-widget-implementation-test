@@ -29,7 +29,7 @@ const VisitorRatings = () => {
 	return (
 		<div className="help-content-rendered max-w-[1100px] mx-auto pb-32 text-left overflow-hidden">
 			{/* Page Hero */}
-			<motion.div {...fadeInUp} className="border-b border-gray-200/90 pb-8 mb-12">
+			<motion.div {...fadeInUp} className="border-b border-gray-200/90 md:pb-6 mb-8">
 				<h1 className="section-title-h1 mb-3">Visitor Ratings and Feedback</h1>
 				<p className="text-gray-600 text-lg">Track visitor satisfaction using thumbs up and thumbs down responses.</p>
 			</motion.div>
