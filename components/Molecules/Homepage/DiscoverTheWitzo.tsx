@@ -2,10 +2,11 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import ShinyText from "@/components/ShinyText";
 import { useMediaQuery } from "react-responsive";
+import { cn } from "@/lib/utils";
 
 const TAB_CONTENT = [
 	{ label: "Dashboard", image: IMAGE_URLS.DASHBOARD_IMG },
@@ -98,18 +99,20 @@ const DiscoverTheWitzo = () => {
 								/>
 
 								{TAB_CONTENT.map((tab, index) => (
-									<Button
+									<button
 										key={tab.label}
 										ref={(el) => {
 											buttonRefs.current[index] = el;
 										}}
 										onClick={() => handleTabClick(index)}
-										className={`relative z-10 w-full px-4 py-3 rounded-[6px] bg-transparent ${
-											active === index ? "text-white" : "text-black"
-										}`}
+										className={cn(
+											buttonVariants({ variant: "ghost" }),
+											"relative z-10 w-full px-4 py-3 rounded-[6px] bg-transparent",
+											active === index ? "text-white" : "text-black",
+										)}
 									>
 										{tab.label}
-									</Button>
+									</button>
 								))}
 							</div>
 						</div>
@@ -125,18 +128,20 @@ const DiscoverTheWitzo = () => {
 								/>
 
 								{TAB_CONTENT.map((tab, index) => (
-									<Button
+									<button
 										key={tab.label}
 										ref={(el) => {
 											buttonRefs.current[index] = el;
 										}}
 										onClick={() => handleTabClick(index)}
-										className={`relative z-10 px-11 py-4 bg-transparent ${
-											active === index ? "text-white" : "text-black hover:bg-black/10"
-										}`}
+										className={cn(
+											buttonVariants({ variant: "ghost" }),
+											"relative z-10 px-11 py-4 bg-transparent",
+											active === index ? "text-white" : "text-black hover:bg-black/10",
+										)}
 									>
 										{tab.label}
-									</Button>
+									</button>
 								))}
 							</div>
 						</div>

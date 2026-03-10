@@ -42,7 +42,7 @@ const KeyBenefit: React.FC<KeyBenefitProps> = ({ data }) => {
 					</FadeInUp>
 					<div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6">
 						{data.features.map(({ icon, title, description }, idx) => (
-							<FadeInUp delay={0.5}>
+							<FadeInUp key={`${title}-${idx}`} delay={0.5}>
 								<div
 									key={idx}
 									className={`z-[100]

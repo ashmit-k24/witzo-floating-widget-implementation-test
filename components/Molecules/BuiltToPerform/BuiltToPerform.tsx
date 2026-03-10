@@ -60,7 +60,7 @@ const BuiltToPerform: React.FC<BuiltToPerformProps> = ({ data }) => {
 					{cards.map((item, index) => {
 						const { num, suffix } = parseValue(item.value);
 						return (
-							<FadeInUp delay={0.4 + index * 0.1}>
+							<FadeInUp key={`${item.label}-${index}`} delay={0.4 + index * 0.1}>
 								<div
 									key={index}
 									className="card p-1 rounded-[50%] w-[180px] text-center md:w-[200px] xl:w-[230px] h-[180px] md:h-[200px] xl:h-[230px] flex flex-col justify-center border border-[#8F8F8F] items-center"

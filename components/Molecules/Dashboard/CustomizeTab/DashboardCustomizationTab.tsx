@@ -189,7 +189,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 				toast.error(error.message || "Failed to prepare widget customization");
 			},
 		});
-	}, [isLoadingWidget, widget, createWidget, autoCreateFailed, config, widgetName]);
+	}, [isLoadingWidget, widget, createWidget, autoCreateFailed, config, widgetName, allowedDomainsInput]);
 
 	const handleConfigChange = (key: keyof WidgetConfig, value: unknown) => {
 		setConfig((prev) => ({ ...prev, [key]: value }));
