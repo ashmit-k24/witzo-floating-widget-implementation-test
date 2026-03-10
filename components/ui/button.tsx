@@ -37,28 +37,44 @@ const buttonVariants = cva(
 	},
 );
 
+export interface ButtonProps
+	extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+		VariantProps<typeof buttonVariants> {
+	asChild?: boolean;
+}
+
 function Button({
 	className,
 	variant,
 	size,
 	asChild = false,
+	href,
 	...props
-}: React.ComponentProps<"button"> &
-	VariantProps<typeof buttonVariants> & {
-		asChild?: boolean;
-	}) {
-	const Comp = asChild ? Slot : "button";
+}: ButtonProps & React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+	const Comp = asChild ? Slot : href ? "a" : "button";
 
 	if (variant === "premium") {
 		return (
 			<div className="btn-premium-container">
-				<Comp data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />
+				<Comp
+					href={href}
+					data-slot="button"
+					className={cn(buttonVariants({ variant, size, className }))}
+					{...(props as any)}
+				/>
 				<div className="btn-premium-lip" />
 			</div>
 		);
 	}
 
-	return <Comp data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />;
+	return (
+		<Comp
+			href={href}
+			data-slot="button"
+			className={cn(buttonVariants({ variant, size, className }))}
+			{...(props as any)}
+		/>
+	);
 }
 
 export { Button, buttonVariants };

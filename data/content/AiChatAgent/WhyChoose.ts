@@ -49,12 +49,7 @@ export const WhyChooseProps = {
 				"From healthcare to finance, our chat agents are tailored to your industry's workflows, use cases, and compliance requirements.",
 			icon: "/assets/icons/Why-Choose-Witzo-for-AI-Chat-Agent-Development/Customizable for every industry.svg",
 		},
-		{
-			title: "Delivers context-aware responses",
-			description:
-				"Our AI understands conversation history and user intent to deliver fast, accurate, and human-like replies.",
-			icon: "/assets/icons/Why-Choose-Witzo-for-AI-Chat-Agent-Development/Delivers context-aware responses.svg",
-		},
+
 		{
 			title: "GDPR-compliant data security",
 			description:
