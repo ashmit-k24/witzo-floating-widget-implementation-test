@@ -138,18 +138,6 @@ const Wordpress = () => {
 						</TableBody>
 					</Table>
 				</div>
-
-				{/* Screenshot placeholder */}
-				<div className="mt-8 border-2 border-dashed border-gray-200/90 rounded-xl p-8 bg-gray-50/50 flex flex-col items-center justify-center text-center">
-					<div className="w-full h-40 bg-white border border-gray-200/90 rounded-lg flex items-center justify-center text-gray-400 mb-4">
-						<span className="text-sm font-medium italic px-6 text-center">
-							Header and Footer plugin showing Witzo script added to footer section
-						</span>
-					</div>
-					<p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none">
-						UI REFERENCE: WPCODE PLUGIN FOOTER FIELD
-					</p>
-				</div>
 			</motion.section>
 
 			{/* Clear Cache */}
