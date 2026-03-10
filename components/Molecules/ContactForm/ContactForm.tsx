@@ -1,5 +1,6 @@
 "use client";
 import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -112,15 +113,19 @@ const ContactForm = () => {
 					</div>
 
 					<div className="flex justify-center mt-7">
-						{/* If this still doesn't submit, replace AnimatedButton with a plain <button> temporarily */}
-						<AnimatedButton
+						<Button
 							type="submit"
-							variant="filled"
+							variant="premium"
+							size="premium"
 							disabled={isSubmitting || isPending}
-							className={isSubmitting || isPending ? "opacity-60 cursor-not-allowed bg-gray-500 hover:bg-gray-500" : ""}
+							className={
+								isSubmitting || isPending
+									? "opacity-60 cursor-not-allowed bg-gray-500 hover:bg-gray-500"
+									: "font-medium"
+							}
 						>
 							{isSubmitting || isPending ? "Submitting..." : "Submit"}
-						</AnimatedButton>
+						</Button>
 					</div>
 
 					{status && <p className="mt-3 text-center text-white">{status}</p>}

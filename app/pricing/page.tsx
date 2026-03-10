@@ -1,13 +1,17 @@
 "use client";
 
-import { MoveUpRight } from "lucide-react";
+import { CheckIcon, MoveRight, MoveUpRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import FadeInUp from "@/components/Animations/FadeInUp";
 import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
 import PaymentStatusModal from "@/components/Molecules/Payments/PaymentStatusModal";
 import { Button } from "@/components/ui/button";
+import { IMAGE_URLS } from "@/constants/images.constants";
 import { MARKETING_PRICING_PLANS, PRICING_COMPARISON_ROWS, PricingPlanId } from "@/data/content/pricing";
 import { useAuth } from "@/providers/AuthProvider";
 import {
@@ -137,7 +141,7 @@ export default function PricingPage() {
 							: "Pricing unavailable",
 				durationLabel:
 					!isFree && !isEnterprise && price !== null ? `/${billingCycle === "monthly" ? "month" : "year"}` : "",
-				actionLabel: isEnterprise ? "Contact Sales" : isFree ? "Start Free" : "Choose Basic",
+				actionLabel: isEnterprise ? "Contact Sales" : isFree ? "Start Free" : "Get Started",
 				checkoutAvailable: livePlan ? hasProviderPlanForCycle(livePlan, billingCycle) : false,
 			};
 		});
@@ -231,117 +235,157 @@ export default function PricingPage() {
 	};
 
 	return (
-		<div className="bg-VariantBlack text-white">
-			<section className="border-b border-[#202026]">
+		<div className="bg-VariantBlack text-white sec-padding !pb-0">
+			<section className=" md:border-t border-[#202026]">
 				<div className="container">
-					<div className="border-x border-[#202026] px-6 py-12 md:px-10 md:py-14">
-						<div className="flex flex-col gap-6 mt-[65px]">
-							<div className="max-w-3xl">
-								<p className="mb-4 text-sm uppercase tracking-[0.24em] text-[#FFA664]">Pricing</p>
-								<h1 className="section-title-h1 text-white">
-									Simple plans for testing, growing, and scaling with Witzo
+					<div className="flex flex-col md:flex-row justify-between items-start border-b border-l border-r border-[#202026] p-6 gap-6 pt-[100px] lg:pt-[120px]">
+						<div className="max-w-xl">
+							<FadeInUp delay={0.3}>
+								<h1 className="section-title-h2 text-white leading-tight !font-normal">
+									The Best Work Solution, For the Best Price
 								</h1>
-								<p className="mt-5 max-w-2xl text-base text-VariantGray md:text-lg">
+							</FadeInUp>
+						</div>
+						<div className="max-w-md">
+							<FadeInUp delay={0.5}>
+								<p className="text-VariantGray">
 									Choose the plan that matches your knowledge base size, conversation volume, and lead capture needs.
 									Live pricing stays connected to your active billing setup.
 								</p>
-							</div>
+							</FadeInUp>
 						</div>
-						{latestPaymentStatus ? (
-							<p className={`mt-5 text-xs font-medium ${STATUS_TEXT_CLASSES[latestPaymentStatus.status]}`}>
+					</div>
+					{latestPaymentStatus ? (
+						<div className="border-x border-b border-[#202026] px-6 py-2">
+							<p className={`text-xs font-medium ${STATUS_TEXT_CLASSES[latestPaymentStatus.status]}`}>
 								Latest payment: {STATUS_TITLES[latestPaymentStatus.status]} (
 								{new Date(latestPaymentStatus.updatedAt).toLocaleTimeString()})
 							</p>
-						) : null}
-						{plansError ? <p className="mt-4 text-sm text-red-300">{plansError}</p> : null}
-					</div>
+						</div>
+					) : null}
+					{plansError ? (
+						<div className="border-x border-b border-[#202026] px-6 py-2">
+							<p className="text-sm text-red-300">{plansError}</p>
+						</div>
+					) : null}
 				</div>
 			</section>
 
 			<section className="border-b border-[#202026]">
 				<div className="container">
 					<div className="border-x border-[#202026]">
-						<div className="flex justify-center border-b border-[#202026] px-6 py-5 md:px-10">
-							<div className="rounded-2xl border border-[#202026] bg-[#08070E] p-2">
-								<div className="inline-flex items-center gap-2">
-									<button
-										type="button"
-										onClick={() => setBillingCycle("monthly")}
-										className={`rounded-xl px-4 py-2 text-sm transition-colors ${
-											billingCycle === "monthly" ? "bg-white text-black" : "text-VariantGray"
-										}`}
-									>
-										Monthly
-									</button>
-									<button
-										type="button"
-										onClick={() => setBillingCycle("yearly")}
-										className={`rounded-xl px-4 py-2 text-sm transition-colors ${
-											billingCycle === "yearly" ? "bg-white text-black" : "text-VariantGray"
-										}`}
-									>
+						<FadeInUp delay={0.7}>
+							<div className="flex justify-center items-center gap-4 border-b border-[#202026] p-6">
+								<span className={`text-lg ${billingCycle === "monthly" ? "text-white" : "text-gray-500"}`}>
+									Monthly
+								</span>
+								<div
+									className="relative w-14 h-7 bg-gray-800 rounded-full cursor-pointer p-1 transition-colors duration-300"
+									onClick={() => setBillingCycle(billingCycle === "monthly" ? "yearly" : "monthly")}
+								>
+									<div
+										className={`absolute top-1 left-1 w-5 h-5 rounded-full transition-transform duration-300 ${billingCycle === "yearly" ? "translate-x-7" : "translate-x-0"}`}
+										style={{
+											background:
+												"linear-gradient(242.44deg, rgba(107, 12, 222, 0.8) 7.02%, rgba(247, 73, 69, 0.8) 87.34%)",
+										}}
+									/>
+								</div>
+								<div className="flex items-center gap-2">
+									<span className={`text-lg ${billingCycle === "yearly" ? "text-white" : "text-gray-500"}`}>
 										Yearly
-									</button>
+									</span>
+									<span className="bg-gray-800 text-gray-400 text-xs px-2 py-1 rounded-full border border-gray-700">
+										20% OFF
+									</span>
 								</div>
 							</div>
-						</div>
+						</FadeInUp>
 						<div className="grid grid-cols-1 md:grid-cols-3">
 							{displayPlans.map((plan) => {
 								const isBusy = plan.livePlan ? actionPlanId === plan.livePlan.id : false;
 								const isDisabled =
 									plan.isCurrent || (plan.id === "basic" && (!plan.checkoutAvailable || isBusy)) || loading;
+								const isEnterprise = plan.id === "enterprise";
 
 								return (
 									<div
 										key={plan.id}
-										className="flex h-full flex-col border-b border-[#202026] p-6 md:border-b-0 md:border-r md:last:border-r-0 lg:p-8"
+										className="relative group p-3 lg:p-8 border-b md:border-b-0 md:border-r last:border-r-0 border-[#202026] flex flex-col h-full transition-all duration-300"
 									>
-										{plan.isPopular ? (
-											<div className="mb-5 inline-flex w-fit rounded-full border border-[#202026] bg-[#101014] px-3 py-1 text-xs text-[#FFA664]">
-												Most Popular
+										{plan.isPopular && (
+											<div className="absolute top-4 right-4 bg-VariantBlack text-VariantGray text-xs px-3 py-1 rounded-full border border-[#202026]">
+												Popular
 											</div>
-										) : (
-											<div className="mb-5 h-[30px]" />
 										)}
-										<h2 className="text-2xl font-semibold text-white">{plan.title}</h2>
-										<p className="mt-3 text-sm text-[#FFA664]">{plan.detailSummary}</p>
-										<div className="mt-6 flex items-baseline gap-2">
-											<span
-												className={`section-title-h2 ${plan.id === "enterprise" ? "text-[#AA08FB]" : "text-white"}`}
-											>
-												{plan.priceLabel}
-											</span>
-											{plan.durationLabel ? (
-												<span className="text-lg text-VariantGray">{plan.durationLabel}</span>
-											) : null}
+
+										<div className="mb-4 lg:mb-8">
+											<FadeInUp delay={0.3}>
+												<h3 className="text-[#F5F5F5] text-lg mb-6">{plan.title}</h3>
+											</FadeInUp>
+											<FadeInUp delay={0.5}>
+												<div className="flex items-baseline gap-2 mb-2">
+													<span
+														className={`text-[24px] xl:section-title-h2 ${isEnterprise ? "text-[#AA08FB]" : "text-white"}`}
+													>
+														{plan.priceLabel}
+													</span>
+													{plan.durationLabel && <span className="text-[#F5F5F5] text-xl">{plan.durationLabel}</span>}
+												</div>
+												<p
+													className="text-[#D5D5D5] md:w-[80%] xl:w-full text-[14px] lg:text-[16px] mt-4 leading-relaxed"
+													dangerouslySetInnerHTML={{ __html: plan.detailSummary }}
+												/>
+											</FadeInUp>
 										</div>
-										{plan.isCurrent ? <p className="mt-3 text-xs font-medium text-emerald-300">Current plan</p> : null}
-										<ul className="mt-8 space-y-3 text-sm text-VariantGray">
-											{plan.detailHighlights.map((feature) => (
-												<li key={feature} className="flex items-start gap-3">
-													<span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-white" />
-													<span>{feature}</span>
-												</li>
-											))}
-										</ul>
-										<div className="mt-8">
-											<Button
-												type="button"
-												variant="premium"
-												size="premium"
-												className="w-full justify-between px-6 text-base font-normal"
-												onClick={() => void handlePlanAction(plan.id)}
-												disabled={isDisabled}
-											>
-												{plan.isCurrent
-													? "Current Plan"
-													: isBusy
-														? "Processing..."
-														: plan.id === "basic" && !plan.checkoutAvailable
-															? "Unavailable"
-															: plan.actionLabel}
-												<MoveUpRight size={18} />
-											</Button>
+
+										<div className="">
+											<FadeInUp delay={0.7}>
+												<div className="mb-7 lg:mb-12">
+													<Button
+														type="button"
+														variant={plan.id === "free" ? "premium" : "premium"}
+														size="premium"
+														className={`text-base !bg-VariantBlack font-normal  px-8 lg:px-10 ${isDisabled && "!bg-[#202026] !opacity-100 !cursor-not-allowed"}`}
+														onClick={() => void handlePlanAction(plan.id)}
+														disabled={isDisabled}
+													>
+														{plan.isCurrent
+															? "Current Plan"
+															: isBusy
+																? "Processing..."
+																: plan.id === "basic" && !plan.checkoutAvailable
+																	? "Unavailable"
+																	: plan.actionLabel}
+														<MoveUpRight size={18} />
+													</Button>
+												</div>
+											</FadeInUp>
+
+											<div className="relative flex items-center justify-center mb-8">
+												<div className="absolute inset-0 flex items-center">
+													<div className="w-full border-t border-[#202026]"></div>
+												</div>
+												<span className="relative px-4 bg-VariantBlack text-[14px] text-[#D5D5D5]">
+													{plan.includedLabel ??
+														(plan.id === "free"
+															? "Included"
+															: plan.id === "basic"
+																? "Everything in Free +"
+																: "Everything in Basic +")}
+												</span>
+											</div>
+
+											<ul className="space-y-2 lg:space-y-4">
+												{plan.detailHighlights.map((feature, i) => (
+													<FadeInUp key={i} delay={0.9}>
+														<li className="flex gap-2 lg:gap-3 items-start text-[#D5D5D5]">
+															<CheckIcon size={18} className="mt-1 flex-shrink-0 text-white" />
+															<span className="text-[14px] lg:text-[15px]">{feature}</span>
+														</li>
+													</FadeInUp>
+												))}
+											</ul>
 										</div>
 									</div>
 								);
@@ -355,7 +399,7 @@ export default function PricingPage() {
 				<div className="container">
 					<div className="border-x border-[#202026] px-6 py-16 md:px-10">
 						<div className="mb-8 max-w-3xl">
-							<p className="mb-3 text-sm uppercase tracking-[0.24em] text-[#FFA664]">Comparison Table</p>
+							<p className="mb-3 text-sm uppercase text-[#FFA664]">Comparison Table</p>
 							<h2 className="section-title-h2 text-white">Compare plan limits and capabilities at a glance</h2>
 						</div>
 						<div className="overflow-x-auto rounded-2xl border border-[#202026] bg-[#08070E]">
@@ -384,31 +428,42 @@ export default function PricingPage() {
 				</div>
 			</section>
 
-			<section>
+			<section className="border-t border-[#202026]">
 				<div className="container">
-					<div className="border-x border-[#202026] px-6 py-16 md:px-10">
-						<div className="rounded-3xl border border-[#202026] bg-[#08070E] p-8 md:p-10">
-							<p className="mb-3 text-sm uppercase tracking-[0.24em] text-[#FFA664]">Need a custom setup?</p>
-							<h2 className="section-title-h2 text-white">
-								Enterprise can be tailored around your workflow and limits
-							</h2>
-							<p className="mt-4 max-w-3xl text-base text-VariantGray">
-								If you need custom conversation limits, white-label deployment, webhook integrations, or a rollout plan
-								for your team, talk to us and we&apos;ll scope the right setup.
-							</p>
-							<div className="mt-8">
-								<Button
-									variant="premium"
-									size="premium"
-									className="px-8 text-base font-normal"
-									onClick={() => router.push("/contact-us")}
-								>
-									Contact Sales <MoveUpRight size={18} />
-								</Button>
-							</div>
+					<div className="p-8 px-6 lg:px-10 border-l border-b border-r border-[#202026] bg-gradient-to-r from-transparent via-gray-900/50 to-transparent flex flex-col lg:flex-row justify-between items-center gap-8">
+						<div className="flex flex-col lg:flex-row items-center justify-self-auto gap-4 relative">
+							<FadeInUp delay={0.3}>
+								<h3 className="section-title-h2 text-white !font-normal">
+									You Don&apos;t Just Get <br /> a Platform. You Get a Crew.
+								</h3>
+								<p className="text-VariantGray mt-2 w-full lg:w-[60%]">
+									Get guidance, onboarding support, and ongoing improvements as you scale your AI chatbot deployment.
+								</p>
+							</FadeInUp>
+
+							<FadeInUp delay={0.5}>
+								<div className="">
+									<Image src={IMAGE_URLS.GROUP_IMAGE} alt="" height={55} width={200} className="h-auto w-auto" />
+								</div>
+							</FadeInUp>
 						</div>
+						<FadeInUp delay={0.7}>
+							<Button
+								variant="premium"
+								size="premium"
+								className="font-normal text-base"
+								onClick={() => router.push("/contact-us")}
+							>
+								Chat with our Experts <MoveRight size={18} />
+							</Button>
+						</FadeInUp>
 					</div>
-					<div className="border-x border-[#202026] h-[100px] lg:h-[160px]" />
+				</div>
+			</section>
+
+			<section className="">
+				<div className="container">
+					<div className="border-x h-[100px] lg:h-[160px] border-[#202026]"></div>
 				</div>
 			</section>
 

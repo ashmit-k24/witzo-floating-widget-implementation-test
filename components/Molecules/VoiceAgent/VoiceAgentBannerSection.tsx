@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Lottie from "react-lottie-player";
 import ContactForm from "../ContactForm/ContactForm";
+import FadeInUp from "@/components/Animations/FadeInUp";
 
 export interface VoiceAgentBannerSectionData {
 	heading: string;
@@ -39,35 +40,40 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 									className="h-[110px] w-[110px] object-contain transition"
 								/>
 							)}
-							<h1 className="text-white text-3xl font-bold mb-2">{data?.heading}</h1>
-							<p className="text-white">{data?.description}</p>
+							<FadeInUp delay={0.3}>
+								<h1 className="text-white text-3xl !font-normal mb-2">{data?.heading}</h1>
+							</FadeInUp>
+							<FadeInUp delay={0.5}>
+								<p className="text-white">{data?.description}</p>
+							</FadeInUp>
 						</div>
 					</div>
 
-					<div className="form-container relative w-full lg:w-[548px] md:mt-10 lg:my-14 z-0 p-4 lg:p-8 h-fit rounded-[20px] border border-white/20 bg-[#ffffff04] backdrop-blur-xl">
-						{/* button + gradient divider */}
-						<div className="flex items-center justify-center max-w-[893px] mx-auto mb-14">
-							<div className="flex-1 flex items-center">
-								<div className="w-full h-px bg-gradient-to-r from-transparent via-white to-white"></div>
-								<div className="w-2 h-2 bg-white rounded-full flex-shrink-0"></div>
-							</div>
+					<FadeInUp delay={0.7}>
+						<div className="form-container relative w-full lg:w-[548px] md:mt-10 lg:my-14 z-0 p-4 lg:p-8 h-fit rounded-[20px] border border-white/20 bg-[#ffffff04] backdrop-blur-xl">
+							{/* button + gradient divider */}
+							<div className="flex items-center justify-center max-w-[893px] mx-auto mb-14">
+								<div className="flex-1 flex items-center">
+									<div className="w-full h-px bg-gradient-to-r from-transparent via-white to-white"></div>
+									<div className="w-2 h-2 bg-white rounded-full flex-shrink-0"></div>
+								</div>
+								<div className="mx-[16px]">
+									<div className="p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
+										<button className="bg-black text-white px-[12px] md:px-[20px] py-[8px] rounded-full font-normal text-[12px] md:text-sm hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
+											Book a demo to see Our AI Agent in action
+										</button>
+									</div>
+								</div>
 
-							<div className="mx-[16px]">
-								<div className="p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
-									<button className="bg-black text-white px-[12px] md:px-[20px] py-[8px] rounded-full font-normal text-[12px] md:text-sm hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
-										Book a demo to see Our AI Agent in action
-									</button>
+								<div className="flex-1 flex items-center">
+									<div className="w-2 h-2 bg-white rounded-full flex-shrink-0"></div>
+									<div className="w-full h-px bg-gradient-to-l from-transparent via-white to-white"></div>
 								</div>
 							</div>
 
-							<div className="flex-1 flex items-center">
-								<div className="w-2 h-2 bg-white rounded-full flex-shrink-0"></div>
-								<div className="w-full h-px bg-gradient-to-l from-transparent via-white to-white"></div>
-							</div>
+							<ContactForm />
 						</div>
-
-						<ContactForm />
-					</div>
+					</FadeInUp>
 				</div>
 			</div>
 		</section>

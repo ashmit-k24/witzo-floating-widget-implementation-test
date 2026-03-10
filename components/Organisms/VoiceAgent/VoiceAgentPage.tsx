@@ -7,6 +7,7 @@ import OurProcess from "@/components/Molecules/OurProcess/OurProcess";
 import StrugglingWithSlowSupport from "@/components/Molecules/StrugglingWithSlowSupport/StrugglingWithSlowSupport";
 import VoiceAgentBannerSection from "@/components/Molecules/VoiceAgent/VoiceAgentBannerSection";
 import WhyChoose from "@/components/Molecules/WhyChoose/WhyChoose";
+import WhyChoose2 from "@/components/Molecules/WhyChoose/WhyChoose2";
 import { BuiltToPerformContent } from "@/data/content/VoiceAgent/BuiltToPerform";
 import { featuresData } from "@/data/content/VoiceAgent/FeatureSet";
 import { IndustryProps } from "@/data/content/VoiceAgent/Industry";
@@ -20,7 +21,7 @@ import React from "react";
 const VoiceAgentPage = () => {
 	return (
 		<>
-			<div className="relative bg-black">
+			<div className="relative bg-VariantBlack">
 				<VoiceAgentBannerSection data={VoiceAgentBannerSectionContent} />
 
 				<BusinessCall />
@@ -40,7 +41,7 @@ const VoiceAgentPage = () => {
 				<Industry data={IndustryProps} />
 			</div>
 
-			<WhyChoose data={WhyChooseProps} />
+			<WhyChoose2 data={WhyChooseProps} />
 
 			{/* <Faq data={VoiceAgentFaqs} /> */}
 		</>

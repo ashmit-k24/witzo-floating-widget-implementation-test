@@ -36,10 +36,7 @@ const YourNeed: React.FC<YourNeedProps> = ({ data }) => {
 	};
 
 	return (
-		<section
-			className="sec-padding bg-cover bg-center hidden xl:block relative"
-			style={{ backgroundImage: "url('/assets/Benefits-bg.webp')" }}
-		>
+		<section className="bg-VariantBlack hidden xl:block relative">
 			<div className="container">
 				<div className="top-section mb-10 md:mb-16">
 					<h2 className="section-title-h2 text-white" dangerouslySetInnerHTML={{ __html: data.heading || "" }} />

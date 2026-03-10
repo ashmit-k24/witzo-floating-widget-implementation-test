@@ -23,6 +23,7 @@ import { StrugglingWithSlowSupportContent } from "@/data/content/AiChatAgent/Str
 import { VoiceAgentBannerSectionContent } from "@/data/content/AiChatAgent/VoiceAgentBannerSection";
 import { WhyChooseProps } from "@/data/content/AiChatAgent/WhyChoose";
 import { YourNeedContent } from "@/data/content/AiChatAgent/YourNeed";
+import WhyChoose2 from "@/components/Molecules/WhyChoose/WhyChoose2";
 
 const AiChatAgentPage = () => {
 	const [mounted, setMounted] = useState(false);
@@ -35,7 +36,7 @@ const AiChatAgentPage = () => {
 
 	return (
 		<>
-			<div className="relative bg-black">
+			<div className="relative bg-VariantBlack">
 				<VoiceAgentBannerSection data={VoiceAgentBannerSectionContent} />
 				<div className="md:-mt-30">
 					<StrugglingWithSlowSupport data={StrugglingWithSlowSupportContent} />
@@ -44,7 +45,7 @@ const AiChatAgentPage = () => {
 
 			<BuiltToPerform data={BuiltToPerformContent} />
 
-			<div className="md:-mt-24">
+			<div className="">
 				<KeyBenefit
 					data={{
 						heading: ServiceOffer.heading,
@@ -61,11 +62,12 @@ const AiChatAgentPage = () => {
 			{mounted && (isMobile ? <YourNeedMobile data={YourNeedContent} /> : <YourNeed data={YourNeedContent} />)}
 
 			<Industry data={IndustryProps} />
-			<FeatureSet data={featuresData} />
 
-			<div className="sec-padding !pb-0">
-				<WhyChoose data={WhyChooseProps} />
+			<div className="-mt-30">
+				<FeatureSet data={featuresData} />
 			</div>
+
+			<WhyChoose2 data={WhyChooseProps} />
 
 			{/* <div className="mt-14 md:mt-0">
 				<Faq data={VoiceAgentFaqs} />

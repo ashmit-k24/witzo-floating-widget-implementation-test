@@ -24,10 +24,10 @@ const OmnichannelAI: React.FC<OmnichannelAIProps> = ({ data }) => {
 	const { heading, data: cards } = data;
 
 	return (
-		<section className="OmnichannelAI essential_mobile sec-padding  !pt-0 relative" id="OmnichannelAI-section">
+		<section className="OmnichannelAI essential_mobile sec-padding bg-VariantBlack relative" id="OmnichannelAI-section">
 			<div className="container">
 				<div className="top-section max-w-[1000px] mx-auto">
-					<h2 className="section-title-h2 text-center">{heading}</h2>
+					<h2 className="section-title-h2 text-center text-white">{heading}</h2>
 				</div>
 
 				<div className="card-container mt-10 md:mt-20">
@@ -55,8 +55,8 @@ const OmnichannelAI: React.FC<OmnichannelAIProps> = ({ data }) => {
 										alt={card.title}
 										className="mb-4 rounded-lg w-full"
 									/>
-									<h3 className="text-[24px] font-nunito font-semibold mb-4 leading-[28px]">{card.title}</h3>
-									{card.desc && <p className="font-[300] text-[16px] text-content-body-text">{card.desc}</p>}
+									<h3 className="text-[24px] text-white font-semibold mb-4 leading-[28px]">{card.title}</h3>
+									{card.desc && <p className="font-[300] text-[16px] text-white/80">{card.desc}</p>}
 								</div>
 							</SwiperSlide>
 						))}
@@ -65,8 +65,8 @@ const OmnichannelAI: React.FC<OmnichannelAIProps> = ({ data }) => {
 			</div>
 
 			{/* Background Glows */}
-			<div className="absolute -bottom-14 -z-10 -left-32 bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)] w-[250px] h-[250px] rounded-[50%] blur-[100px] opacity-50"></div>
-			<div className="absolute -top-14 -z-10 -right-32 bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)] w-[250px] h-[250px] rounded-[50%] blur-[100px] opacity-40"></div>
+			{/* <div className="absolute -bottom-14 -z-10 -left-32 bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)] w-[250px] h-[250px] rounded-[50%] blur-[100px] opacity-50"></div>
+			<div className="absolute -top-14 -z-10 -right-32 bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)] w-[250px] h-[250px] rounded-[50%] blur-[100px] opacity-40"></div> */}
 		</section>
 	);
 };

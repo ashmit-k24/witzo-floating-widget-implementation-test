@@ -14,9 +14,9 @@ interface BenefitCardProps {
 const BenefitCard: React.FC<BenefitCardProps> = ({ title, description, icon, index }) => {
 	return (
 		<div
-			className={`p-5 md:border-r last:border-b-0 md:first:border-l border-b-[1px] xl:border-b-[0] border-[#202026] h-full ${
-				index === 2 ? "md:border-l md:border-b-0 xl:border-l-0" : ""
-			}`}
+			className={`p-5 md:border-r border-b-[1px] border-[#202026] h-full ${
+				index % 2 === 0 ? "md:border-l" : ""
+			} ${index % 4 === 0 ? "xl:border-l" : "xl:border-l-0"}`}
 		>
 			<FadeInUp delay={0.4}>
 				<div className="w-16 h-16 rounded-full border border-[#303036] flex items-center justify-center mb-8 bg-[#0C0C12] relative group">
@@ -37,7 +37,7 @@ const BenefitCard: React.FC<BenefitCardProps> = ({ title, description, icon, ind
 interface WhyChooseProps {
 	data: {
 		Heading: string;
-		card: { title: string; description: string; iconType?: string }[];
+		card: { title: string; description: string; icon?: string }[];
 	};
 	customPadding?: string;
 }
@@ -50,22 +50,22 @@ const WhyChoose: React.FC<WhyChooseProps> = ({ data }) => {
 					{
 						title: "Smart Automation",
 						description: "Automates repetitive customer questions using AI trained on your website content.",
-						iconType: IMAGE_URLS.SMART_AUTOMATION,
+						icon: IMAGE_URLS.SMART_AUTOMATION,
 					},
 					{
 						title: "24/7 Customer Engagement",
 						description: "Respond to visitor queries instantly and capture inquiries anytime.",
-						iconType: IMAGE_URLS.CUSTOMER_ENGAGEMENT,
+						icon: IMAGE_URLS.CUSTOMER_ENGAGEMENT,
 					},
 					{
 						title: "Cost-Effective Growth",
 						description: "Reduce support workload while improving response speed and efficiency.",
-						iconType: IMAGE_URLS.COST_EFFECTIVE_GROWTH,
+						icon: IMAGE_URLS.COST_EFFECTIVE_GROWTH,
 					},
 					{
 						title: "Scalable & Customizable",
 						description: "Customize branding, assistant name, and widget design to match your business.",
-						iconType: IMAGE_URLS.SCALABLE_CUSTOMIZABLE,
+						icon: IMAGE_URLS.SCALABLE_CUSTOMIZABLE,
 					},
 				];
 
@@ -91,7 +91,7 @@ const WhyChoose: React.FC<WhyChooseProps> = ({ data }) => {
 								index={index}
 								title={feature.title}
 								description={feature.description}
-								icon={feature.iconType || IMAGE_URLS.SMART_AUTOMATION}
+								icon={feature.icon || IMAGE_URLS.SMART_AUTOMATION}
 							/>
 						))}
 					</div>
