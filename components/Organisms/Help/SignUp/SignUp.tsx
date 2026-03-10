@@ -33,7 +33,7 @@ const Section = ({
 
 const SignUp = () => {
 	return (
-		<div className="max-w-[1100px] mx-auto pb-32">
+		<div id="sign-up" className="max-w-[1100px] mx-auto pb-32">
 			{/* Page Header */}
 			<div className=" border-b border-gray-200 pb-6">
 				<h1 className="section-title-h1 text-[#0f172a]">Create and Access Your Account</h1>

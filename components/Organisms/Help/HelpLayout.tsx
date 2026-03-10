@@ -2,6 +2,7 @@
 
 import React from "react";
 import HelpSidebar from "./HelpSidebar";
+import Navbar from "../Navbar/Navbar";
 
 export default function HelpLayout({ children }: { children: React.ReactNode }) {
 	return (
