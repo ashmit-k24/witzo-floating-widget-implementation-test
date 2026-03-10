@@ -1,273 +1,260 @@
+"use client";
+
 import React from "react";
+import { motion } from "framer-motion";
 import {
 	Globe,
-	Database,
-	Shield,
-	FileText,
-	Layers,
-	CheckCircle2,
-	XCircle,
+	MousePointer2,
 	ArrowRight,
+	CheckCircle2,
+	Search,
+	Unlink,
+	ShieldCheck,
+	Zap,
+	FileText,
+	Database,
+	AlertCircle,
 	ExternalLink,
+	Lock,
+	History,
+	FileSearch,
+	Layout,
 } from "lucide-react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-interface ProcessCardProps {
-	icon: React.ReactNode;
-	title: string;
-	desc: string;
-}
+const fadeInUp = {
+	initial: { opacity: 0, y: 10 },
+	whileInView: { opacity: 1, y: 0 },
+	viewport: { once: true },
+	transition: { duration: 0.4 },
+};
 
-interface StepProps {
-	number: number;
-	title: string;
-	description: string;
-	isLast: boolean;
-}
-
-const AddWebsite: React.FC = () => {
+const AddWebsite = () => {
 	return (
-		<div className="max-w-[1100px] mx-auto pb-32 px-6 bg-white text-slate-900">
-			{/* HEADER */}
-			<header className=" space-y-6">
-				<h1 className="section-title-h1">Add Your Website for Training</h1>
-
-				<p className="max-w-2xl leading-relaxed">
-					Connect Witzo to your website. Our crawler will index your content to provide accurate, real-time AI responses
-					based on your brand&apos;s data.
+		<div className="help-content-rendered max-w-[1100px] mx-auto pb-32 text-left">
+			{/* Page Hero */}
+			<motion.div {...fadeInUp} className="border-b border-slate-200 pb-8 mb-12">
+				<h1 className="text-3xl font-bold text-slate-950 mb-3 tracking-tight">Add Your Website for Training</h1>
+				<p className="text-slate-600 text-lg">
+					Follow these steps to add your website URL in Data Sources, allowing Witzo to crawl and index your content for
+					AI responses.
 				</p>
-			</header>
+			</motion.div>
 
-			{/* OVERVIEW */}
-			<section className="section-space">
-				<div className="border border-slate-100 rounded-3xl p-10 shadow-sm">
-					<div className="flex flex-col md:flex-row gap-10 items-center">
-						<div className="p-4 bg-indigo-50 rounded-2xl text-indigo-600">
-							<Database size={32} />
-						</div>
+			{/* Overview Section */}
+			<motion.section {...fadeInUp} className="mb-16">
+				<h2 className="text-xl font-bold text-slate-950 mb-4">Overview</h2>
+				<p className="text-slate-700 leading-relaxed">
+					Website scraping is the primary way Witzo builds your knowledge base. Once added, your pages are crawled,
+					processed, and indexed for AI-powered Conversations. This process ensures your AI has the most up-to-date
+					information directly from your site.
+				</p>
+			</motion.section>
 
-						<div className="space-y-3">
-							<h2>How Witzo Learns</h2>
-
-							<p className="max-w-[600px] leading-relaxed">
-								Website scraping is the backbone of your AI’s knowledge. We convert your site pages into{" "}
-								<span>&quot;knowledge chunks&quot;</span> that the AI can reference instantly.
-							</p>
-						</div>
-					</div>
-				</div>
-			</section>
-
-			{/* STEPS */}
-			<section className="section-space space-y-10">
-				<h2>Setup Guide</h2>
-
-				<div className="grid lg:grid-cols-2 gap-20 items-start pt-6">
-					<div className="space-y-2">
-						<StepItem
-							number={1}
-							title="Navigate to Dashboard"
-							description="Open your project settings and find 'Data Sources'."
-							isLast={false}
-						/>
-
-						<StepItem
-							number={2}
-							title="Initialize Connection"
-							description="Click the 'Add URL' button."
-							isLast={false}
-						/>
-
-						<StepItem
-							number={3}
-							title="Input Homepage URL"
-							description="Enter your primary domain (example: https://yoursite.com)."
-							isLast={false}
-						/>
-
-						<StepItem
-							number={4}
-							title="Configure & Save"
-							description="Adjust crawl settings and click Save."
-							isLast={false}
-						/>
-
-						<StepItem
-							number={5}
-							title="Training Starts"
-							description="Witzo begins indexing your website content."
-							isLast={true}
-						/>
-					</div>
-
-					{/* PREVIEW */}
-					<div className="bg-slate-50 rounded-2xl border border-slate-100 p-4 shadow-sm">
-						<div className="bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm">
-							<div className="bg-slate-50 border-b border-slate-100 p-3 flex gap-1.5">
-								<div className="w-2 h-2 rounded-full bg-slate-200"></div>
-								<div className="w-2 h-2 rounded-full bg-slate-200"></div>
-								<div className="w-2 h-2 rounded-full bg-slate-200"></div>
-							</div>
-
-							<div className="p-16 aspect-video flex flex-col items-center justify-center text-center gap-4">
-								<div className="w-14 h-14 bg-indigo-50 rounded-full flex items-center justify-center text-indigo-600">
-									<ExternalLink size={24} />
-								</div>
-
-								<p>Live preview</p>
-							</div>
-						</div>
-					</div>
-				</div>
-			</section>
-
-			{/* EXTRACTION PROCESS */}
-			<section className="section-space space-y-10">
-				<h2>The Extraction Process</h2>
-
-				<div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-					<ProcessCard icon={<Globe size={20} />} title="Discovery" desc="Spidering internal links to map your site." />
-
-					<ProcessCard
-						icon={<FileText size={20} />}
-						title="Extraction"
-						desc="Stripping HTML to identify useful content."
-					/>
-
-					<ProcessCard icon={<Layers size={20} />} title="Chunking" desc="Splitting content into AI readable blocks." />
-
-					<ProcessCard
-						icon={<Database size={20} />}
-						title="Vectorizing"
-						desc="Storing content in a secure vector database."
-					/>
-				</div>
-			</section>
-
-			{/* COVERAGE */}
-			<section className="section-space grid md:grid-cols-2 gap-8">
-				<div className="p-10 rounded-3xl border border-slate-100 shadow-sm space-y-8">
-					<h3 className="flex items-center gap-2">
-						<CheckCircle2 size={18} className="text-emerald-500" />
-						Included
-					</h3>
-
-					<ul className="space-y-5">
-						{["Public HTML Pages", "Blog & Documentation", "Product Catalogs", "FAQ Sections"].map((item) => (
-							<li key={item} className="flex items-center gap-3">
-								<div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
-								{item}
-							</li>
-						))}
-					</ul>
-				</div>
-
-				<div className="p-10 rounded-3xl border border-slate-100 shadow-sm space-y-8">
-					<h3 className="flex items-center gap-2">
-						<XCircle size={18} className="text-rose-400" />
-						Excluded
-					</h3>
-
-					<ul className="space-y-5">
-						{["Password Protected Pages", "Admin Dashboards", "Media Files", "robots.txt blocked pages"].map((item) => (
-							<li key={item} className="flex items-center gap-3">
-								<div className="w-1.5 h-1.5 rounded-full bg-rose-400"></div>
-								{item}
-							</li>
-						))}
-					</ul>
-				</div>
-			</section>
-
-			{/* PLAN TABLE */}
-			<section className="section-space space-y-4">
-				<h2>Crawl Capacity</h2>
-
-				<div className="overflow-hidden border border-slate-100 rounded-2xl shadow-sm">
-					<table className="w-full text-left border-collapse">
-						<thead>
-							<tr className="bg-slate-50 border-b border-slate-100">
-								<th className="p-5">Plan</th>
-								<th className="p-5">Quota</th>
-								<th className="p-5">Use Case</th>
-							</tr>
-						</thead>
-
-						<tbody className="divide-y divide-slate-50">
+			{/* Step-by-Step Guide */}
+			<motion.section {...fadeInUp} className="mb-16">
+				<h2 className="text-xl font-bold text-slate-950 mb-6">Where to add URL</h2>
+				<div className="border border-slate-200 rounded-lg overflow-hidden">
+					<Table>
+						<TableHeader className="bg-slate-50">
+							<TableRow>
+								<TableHead className="w-[80px] text-slate-950 font-bold">Step</TableHead>
+								<TableHead className="text-slate-950 font-bold">Action</TableHead>
+							</TableRow>
+						</TableHeader>
+						<TableBody>
 							{[
-								{ p: "Free", l: "15 Pages", u: "Personal" },
-								{ p: "Basic", l: "30 Pages", u: "Startup" },
-								{ p: "Standard", l: "100 Pages", u: "Growth" },
-								{ p: "Enterprise", l: "Unlimited", u: "Global" },
-							].map((row, i) => (
-								<tr key={i} className="hover:bg-slate-50">
-									<td className="p-5">{row.p}</td>
-									<td className="p-5">
-										<span className="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-100">{row.l}</span>
-									</td>
-									<td className="p-5">{row.u}</td>
-								</tr>
+								{ step: "1", text: "Go to Dashboard → Data Sources", icon: <Layout size={18} /> },
+								{ step: "2", text: "Click Add URL", icon: <MousePointer2 size={18} /> },
+								{ step: "3", text: "Enter your website homepage URL", icon: <Globe size={18} /> },
+								{ step: "4", text: "Click Save", icon: <CheckCircle2 size={18} /> },
+								{ step: "5", text: "Start training", icon: <Zap size={18} /> },
+							].map((item, i) => (
+								<TableRow key={i} className="hover:bg-slate-50/50 transition-colors">
+									<TableCell className="font-bold text-slate-950">{item.step}</TableCell>
+									<TableCell className="text-slate-700 font-medium">{item.text}</TableCell>
+								</TableRow>
 							))}
-						</tbody>
-					</table>
+						</TableBody>
+					</Table>
 				</div>
-			</section>
 
-			{/* SECURITY */}
-			<div className="section-space p-6 bg-indigo-50 rounded-2xl border border-indigo-100 shadow-sm flex gap-4">
-				<Shield className="text-indigo-500 shrink-0" size={24} />
-
-				<div className="space-y-1">
-					<h4>Security & Privacy</h4>
-
-					<p>
-						Witzo only indexes publicly accessible content. Pages marked with
-						<code className="text-indigo-600 bg-indigo-100 px-1.5 py-0.5 rounded ml-1">noindex</code>
-						will be ignored.
+				<div className="mt-8 border-2 border-dashed border-slate-200 rounded-xl p-8 bg-slate-50/50 flex flex-col items-center justify-center text-center">
+					<div className="w-full h-40 bg-white border border-slate-200 rounded-lg flex items-center justify-center text-slate-400 mb-4 shadow-sm">
+						<span className="text-sm font-medium italic">Screenshot: Add website URL in Data Sources screen</span>
+					</div>
+					<p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+						UI REFERENCE: DATA SOURCES SCREEN
 					</p>
 				</div>
-			</div>
+			</motion.section>
 
-			{/* RELATED */}
-			<section className="section-space">
-				<div className="grid md:grid-cols-3 gap-6">
-					{["Managing Data Sources", "Upload Documents", "Retraining Knowledge"].map((item) => (
-						<a
-							key={item}
-							href="#"
-							className="group p-6 border border-slate-100 rounded-2xl shadow-sm flex items-center justify-between"
+			{/* Data Processing Workflow */}
+			<motion.section {...fadeInUp} className="mb-16">
+				<h2 className="text-xl font-bold text-slate-950 mb-6 flex items-center gap-2">
+					<FileSearch size={22} className="text-slate-950" />
+					How scraping works
+				</h2>
+				<div className="space-y-4">
+					<p className="text-slate-700">Witzo automates the ingestion process through the following sequence:</p>
+					<div className="border border-slate-200 rounded-lg overflow-hidden">
+						<Table>
+							<TableBody>
+								{[
+									{ text: "Discovers internal links within the same domain", icon: <Unlink size={16} /> },
+									{ text: "Extracts readable text content", icon: <FileText size={16} /> },
+									{ text: "Removes scripts and unnecessary code", icon: <ShieldCheck size={16} /> },
+									{ text: "Breaks content into smaller chunks", icon: <Database size={16} /> },
+									{ text: "Stores chunks for AI retrieval", icon: <Search size={16} /> },
+								].map((step, i) => (
+									<TableRow key={i} className="hover:bg-slate-50/50 transition-colors">
+										<TableCell className="w-[50px]">
+											<div className="w-7 h-7 rounded-full bg-gray-50 border border-slate-400 flex items-center justify-center text-black text-[12px] font-bold">
+												{i + 1}
+											</div>
+										</TableCell>
+										<TableCell className="text-slate-700 font-medium">{step.text}</TableCell>
+										<TableCell className="w-[40px]">
+											{React.cloneElement(step.icon as React.ReactElement<{ className?: string }>, {
+												className: "text-slate-950",
+											})}
+										</TableCell>
+									</TableRow>
+								))}
+							</TableBody>
+						</Table>
+					</div>
+					<div className="bg-slate-50 p-4 border-l-4 border-slate-900 rounded-r-lg">
+						<p className="text-slate-600 text-sm italic mb-0">
+							This process enables retrieval-augmented generation (RAG), meaning answers are strictly based on your
+							actual website content.
+						</p>
+					</div>
+				</div>
+			</motion.section>
+
+			{/* Content Inclusion/Exclusion */}
+			<motion.section {...fadeInUp} className="mb-16">
+				<h2 className="text-xl font-bold text-slate-950 mb-6">Content Guidelines</h2>
+				<div className="grid md:grid-cols-2 gap-px bg-slate-200 border border-slate-200 rounded-lg overflow-hidden">
+					<div className="bg-white p-6">
+						<h3 className="text-sm font-bold text-slate-950 uppercase tracking-wider mb-4 flex items-center gap-2">
+							<CheckCircle2 size={16} className="text-slate-900" />
+							What gets included
+						</h3>
+						<ul className="space-y-3">
+							{[
+								"Public HTML pages",
+								"Text inside headings and paragraphs",
+								"FAQ sections",
+								"Product descriptions",
+								"Blog content",
+								"Structured content (lists/tables)",
+							].map((item, i) => (
+								<li key={i} className="flex gap-4 text-slate-700 text-sm items-start">
+									<div className="w-1.5 h-1.5 rounded-full bg-slate-950 mt-1.5 shrink-0" />
+									<span>{item}</span>
+								</li>
+							))}
+						</ul>
+					</div>
+					<div className="bg-slate-50 p-6">
+						<h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
+							<Unlink size={16} className="text-slate-900" />
+							What gets skipped
+						</h3>
+						<ul className="space-y-3">
+							{[
+								"Password-protected pages",
+								"Admin areas / Dashboards",
+								"Non-text-heavy sections",
+								"Pages blocked by robots.txt",
+								"Files beyond size limits",
+							].map((item, i) => (
+								<li key={i} className="flex gap-4 text-slate-600 text-sm items-start">
+									<div className="w-1.5 h-1.5 rounded-full bg-slate-400 mt-1.5 shrink-0" />
+									<span>{item}</span>
+								</li>
+							))}
+						</ul>
+					</div>
+				</div>
+			</motion.section>
+
+			{/* Limits and Notes */}
+			<motion.section {...fadeInUp} className="mb-16">
+				<div className="grid md:grid-cols-2 gap-12">
+					<div>
+						<h2 className="text-xl font-bold text-slate-950 mb-4">Crawl Limits</h2>
+						<p className="text-slate-600 text-sm mb-6">Limits are determined by your active subscription plan.</p>
+						<div className="border border-slate-200 rounded-lg overflow-hidden shadow-sm">
+							<Table>
+								<TableHeader className="bg-slate-50">
+									<TableRow>
+										<TableHead className="text-slate-950 font-bold">Plan</TableHead>
+										<TableHead className="text-slate-950 font-bold text-right">Page Limit</TableHead>
+									</TableRow>
+								</TableHeader>
+								<TableBody>
+									{[
+										{ plan: "Free", limit: "15 pages" },
+										{ plan: "Basic", limit: "30 pages" },
+										{ plan: "Enterprise", limit: "Unlimited" },
+									].map((p, i) => (
+										<TableRow key={i}>
+											<TableCell className="font-bold text-slate-950">{p.plan}</TableCell>
+											<TableCell className="text-right text-slate-700">{p.limit}</TableCell>
+										</TableRow>
+									))}
+								</TableBody>
+							</Table>
+						</div>
+					</div>
+					<div>
+						<h2 className="text-xl font-bold text-slate-950 mb-4 flex items-center gap-2">
+							<AlertCircle size={20} className="text-slate-950" />
+							Important Notes
+						</h2>
+						<ul className="space-y-4">
+							{[
+								"Only public content is scraped by default.",
+								"Large sites may take longer to process.",
+								"Authenticated pages are not supported.",
+								"JavaScript-heavy sites may have partial coverage.",
+							].map((note, i) => (
+								<li key={i} className="flex gap-3 items-start border-b border-slate-100 pb-3 last:border-0">
+									<ArrowRight size={16} className="text-slate-950 mt-0.5 shrink-0" />
+									<p className="text-slate-700 text-sm leading-relaxed mb-0">{note}</p>
+								</li>
+							))}
+						</ul>
+					</div>
+				</div>
+			</motion.section>
+
+			{/* Related Articles */}
+			<motion.section {...fadeInUp} className="border-t border-slate-200 pt-12">
+				<h3 className="text-lg font-bold text-slate-950">Related Documentation</h3>
+				<div className="grid md:grid-cols-3 gap-4 mt-6">
+					{[
+						{ title: "Review and Manage Scraped Pages", slug: "manage-pages" },
+						{ title: "Upload Documents", slug: "upload-documents" },
+						{ title: "Retraining Knowledge", slug: "retraining" },
+					].map((article, i) => (
+						<div
+							key={i}
+							className="p-4 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer group"
 						>
-							<span>{item}</span>
-							<ArrowRight size={16} />
-						</a>
+							<h4 className="text-sm text-slate-900 mb-3 group-hover:text-slate-950">{article.title}</h4>
+							<div className="flex items-center gap-1 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+								View Guide <ArrowRight size={12} />
+							</div>
+						</div>
 					))}
 				</div>
-			</section>
+			</motion.section>
 		</div>
 	);
 };
-
-const StepItem: React.FC<StepProps> = ({ number, title, description, isLast }) => (
-	<div className="flex gap-6 pb-12 last:pb-0 relative">
-		{!isLast && <div className="absolute left-[15px] top-8 bottom-0 w-[1px] bg-slate-300"></div>}
-
-		<div className="z-10 w-8 h-8 rounded-lg bg-white border border-slate-300 shadow-sm flex items-center justify-center">
-			{number}
-		</div>
-
-		<div className="flex-1 space-y-1">
-			<h3>{title}</h3>
-			<p>{description}</p>
-		</div>
-	</div>
-);
-
-const ProcessCard: React.FC<ProcessCardProps> = ({ icon, title, desc }) => (
-	<div className="p-6 border border-slate-100 rounded-2xl shadow-sm space-y-2">
-		<div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center">{icon}</div>
-
-		<h4>{title}</h4>
-		<p>{desc}</p>
-	</div>
-);
 
 export default AddWebsite;

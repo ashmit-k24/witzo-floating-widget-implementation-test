@@ -143,6 +143,7 @@ export default function PricingPage() {
 				...marketingPlan,
 				livePlan,
 				isCurrent: currentPlanName === marketingPlan.id,
+				isEnterprise,
 				priceLabel: isFree
 					? "Free"
 					: isEnterprise
@@ -152,7 +153,13 @@ export default function PricingPage() {
 							: "Pricing unavailable",
 				durationLabel:
 					!isFree && !isEnterprise && price !== null ? `/${billingCycle === "monthly" ? "month" : "year"}` : "",
-				actionLabel: isEnterprise ? "Contact Sales" : "Get Started",
+				actionLabel: isEnterprise
+					? "Contact Sales"
+					: isFree
+						? "Start Free"
+						: marketingPlan.id === "basic"
+							? "Choose Basic"
+							: "Choose Standard",
 				checkoutAvailable: livePlan ? hasProviderPlanForCycle(livePlan, billingCycle) : false,
 			};
 		});
@@ -268,29 +275,27 @@ export default function PricingPage() {
 					</div>
 
 					{/* Toggle Section */}
-					<FadeInUp delay={0.7}>
-						<div className="flex justify-center items-center gap-4 border-l border-r border-[#202026] p-6">
-							<span className={`text-lg ${billingCycle === "monthly" ? "text-white" : "text-gray-500"}`}>Monthly</span>
+					<div className="flex justify-center items-center gap-4 border-l border-r border-[#202026] p-6">
+						<span className={`text-lg ${billingCycle === "monthly" ? "text-white" : "text-gray-500"}`}>Monthly</span>
+						<div
+							className="relative w-14 h-7 bg-gray-800 rounded-full cursor-pointer p-1 transition-colors duration-300"
+							onClick={() => setBillingCycle(billingCycle === "monthly" ? "yearly" : "monthly")}
+						>
 							<div
-								className="relative w-14 h-7 bg-gray-800 rounded-full cursor-pointer p-1 transition-colors duration-300"
-								onClick={() => setBillingCycle(billingCycle === "monthly" ? "yearly" : "monthly")}
-							>
-								<div
-									className={`absolute top-1 left-1 w-5 h-5 rounded-full transition-transform duration-300 ${billingCycle === "yearly" ? "translate-x-7" : "translate-x-0"}`}
-									style={{
-										background:
-											"linear-gradient(242.44deg, rgba(107, 12, 222, 0.8) 7.02%, rgba(247, 73, 69, 0.8) 87.34%)",
-									}}
-								/>
-							</div>
-							<div className="flex items-center gap-2">
-								<span className={`text-lg ${billingCycle === "yearly" ? "text-white" : "text-gray-500"}`}>Yearly</span>
-								<span className="bg-gray-800 text-gray-400 text-xs px-2 py-1 rounded-full border border-gray-700">
-									20% OFF
-								</span>
-							</div>
+								className={`absolute top-1 left-1 w-5 h-5 rounded-full transition-transform duration-300 ${billingCycle === "yearly" ? "translate-x-7" : "translate-x-0"}`}
+								style={{
+									background:
+										"linear-gradient(242.44deg, rgba(107, 12, 222, 0.8) 7.02%, rgba(247, 73, 69, 0.8) 87.34%)",
+								}}
+							/>
 						</div>
-					</FadeInUp>
+						<div className="flex items-center gap-2">
+							<span className={`text-lg ${billingCycle === "yearly" ? "text-white" : "text-gray-500"}`}>Yearly</span>
+							<span className="bg-gray-800 text-gray-400 text-xs px-2 py-1 rounded-full border border-gray-700">
+								20% OFF
+							</span>
+						</div>
+					</div>
 					<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
 						{displayPlans.map((plan) => {
 							const isBusy = plan.livePlan ? actionPlanId === plan.livePlan.id : false;
@@ -298,7 +303,6 @@ export default function PricingPage() {
 								plan.isCurrent ||
 								((plan.id === "basic" || plan.id === "standard") && (!plan.checkoutAvailable || isBusy)) ||
 								loading;
-							const isEnterprise = plan.id === "enterprise";
 
 							return (
 								<div
@@ -317,7 +321,7 @@ export default function PricingPage() {
 										</FadeInUp>
 										<FadeInUp delay={0.5}>
 											<div className="flex items-baseline gap-2 mb-2">
-												<span className={`text-[32px] ${isEnterprise ? "text-[#AA08FB]" : "text-white"}`}>
+												<span className={`text-[32px] ${plan.isEnterprise ? "text-[#AA08FB]" : "text-white"}`}>
 													{plan.priceLabel}
 												</span>
 												{plan.durationLabel && <span className="text-[#F5F5F5] text-xl">{plan.durationLabel}</span>}
@@ -370,6 +374,25 @@ export default function PricingPage() {
 												</FadeInUp>
 											))}
 										</ul>
+										<div className="mt-8">
+											<Button
+												type="button"
+												variant="premium"
+												size="premium"
+												className="w-full justify-between px-6 text-base font-normal"
+												onClick={() => void handlePlanAction(plan.id)}
+												disabled={isDisabled}
+											>
+												{plan.isCurrent
+													? "Current Plan"
+													: isBusy
+														? "Processing..."
+														: (plan.id === "basic" || plan.id === "standard") && !plan.checkoutAvailable
+															? "Unavailable"
+															: plan.actionLabel}
+												<MoveUpRight size={18} />
+											</Button>
+										</div>
 									</div>
 								</div>
 							);

@@ -37,28 +37,28 @@ const TABS: TabData[] = [
 		title: "FAQ Automation",
 		descriptionTitle: "FAQ Automation",
 		descriptionContent: "Answer common questions instantly using your trained website content.",
-		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
+		Image: IMAGE_URLS.FAQ_AUTOMATION,
 	},
 	{
 		id: "Lead-capture",
 		title: "Lead Capture",
 		descriptionTitle: "Lead Capture",
 		descriptionContent: "Collect visitor information directly from conversations.",
-		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
+		Image: IMAGE_URLS.LEAD_CAPTURE,
 	},
 	{
 		id: "Context-aware-responses",
 		title: "Context-aware responses",
 		descriptionTitle: "Context-aware responses",
 		descriptionContent: "Provide accurate answers based on your website pages and uploaded documents.",
-		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
+		Image: IMAGE_URLS.CONTEXT_AWARE_RESPONSES,
 	},
 	{
 		id: "Smart-human-handoff",
 		title: "Smart Human Handoff",
 		descriptionTitle: "Smart Human Handoff",
 		descriptionContent: "Transfer complex queries to your team with full conversation context.",
-		Image: IMAGE_URLS.TESTIMONIAL_CARDS,
+		Image: IMAGE_URLS.SMART_HUMAN_HANDOFF,
 	},
 ];
 
@@ -187,7 +187,7 @@ const FeatureTabs = () => {
 
 								{/* Middle - Chat Interface (Desktop Only) */}
 								<div
-									className="hidden lg:flex lg:col-span-4 p-6 border-r border-[#202026] relative"
+									className="hidden lg:flex lg:col-span-4 border-r border-[#202026] relative"
 									style={{
 										backgroundImage: `url(${IMAGE_URLS.TESTIMONIAL_CARDS_BG})`,
 										backgroundSize: "cover",
