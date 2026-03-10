@@ -2,8 +2,14 @@
 
 import UploadDropzone2 from "@/components/Atoms/UploadDropzone/UploadDropzone2";
 import ScrapedWebsitesSection from "@/components/Molecules/Dashboard/DataSource/ScrapedWebsitesSection";
-import { getScrapePhaseLabel, type ScrapePhase } from "@/components/Molecules/Dashboard/scrapePhase";
+import {
+	deriveScrapeProgress,
+	getScrapePhaseLabel,
+	type ScrapeJobProgressSnapshot,
+	type ScrapePhase,
+} from "@/components/Molecules/Dashboard/scrapePhase";
 import SidebarToggle from "@/components/Organisms/Dashboard/SidebarToggle";
+import { frontendAxios } from "@/config/axios";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -48,7 +54,9 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const [isDeleteAllModalOpen, setIsDeleteAllModalOpen] = useState(false);
 	const [isDeleteAllSyncing, setIsDeleteAllSyncing] = useState(false);
 	const [scrapeProgress, setScrapeProgress] = useState(0);
+	const [scrapeProgressTarget, setScrapeProgressTarget] = useState(0);
 	const [scrapePhase, setScrapePhase] = useState<ScrapePhase>("idle");
+	const [activeScrapeUrl, setActiveScrapeUrl] = useState<string | null>(null);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const progressResetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -92,28 +100,81 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 		}
 
 		setScrapePhase("starting");
-		setScrapeProgress((prev) => (prev > 0 ? prev : 8));
+		setScrapeProgress((prev) => (prev > 0 ? prev : 1));
+		setScrapeProgressTarget((prev) => Math.max(prev, 6));
+	}, [isScrapingWeb]);
+
+	useEffect(() => {
+		if (scrapeProgress === scrapeProgressTarget) {
+			return;
+		}
 
 		const intervalId = setInterval(() => {
 			setScrapeProgress((prev) => {
-				if (prev >= 92) {
+				if (prev === scrapeProgressTarget) {
 					return prev;
 				}
 
-				const next = Math.min(prev + Math.floor(Math.random() * 7) + 2, 92);
-
-				if (next >= 70) {
-					setScrapePhase("indexing");
-				} else if (next >= 30) {
-					setScrapePhase("crawling");
+				if (prev < scrapeProgressTarget) {
+					return Math.min(prev + 1, scrapeProgressTarget);
 				}
 
-				return next;
+				return Math.max(prev - 1, scrapeProgressTarget);
 			});
-		}, 550);
+		}, 22);
 
 		return () => clearInterval(intervalId);
-	}, [isScrapingWeb]);
+	}, [scrapeProgress, scrapeProgressTarget]);
+
+	useEffect(() => {
+		if (!isScrapingWeb) {
+			return;
+		}
+
+		let isCancelled = false;
+
+		const syncLatestScrapeStatus = async () => {
+			try {
+				const response = await frontendAxios.get("/scraper/latest-status", {
+					params: { _t: Date.now() },
+				});
+
+				if (isCancelled || response.status !== 200 || !response.data?.success) {
+					return;
+				}
+
+				const job = response.data.data as
+					| (ScrapeJobProgressSnapshot & {
+							url?: string;
+					  })
+					| null;
+
+				if (!job) {
+					return;
+				}
+
+				if (activeScrapeUrl && job.url && job.url !== activeScrapeUrl) {
+					return;
+				}
+
+				const nextStatus = deriveScrapeProgress(job);
+				setScrapeProgressTarget((prev) => Math.max(prev, nextStatus.progress));
+				setScrapePhase(nextStatus.phase);
+			} catch {
+				// Ignore transient polling errors while the scrape request is still in flight.
+			}
+		};
+
+		void syncLatestScrapeStatus();
+		const intervalId = setInterval(() => {
+			void syncLatestScrapeStatus();
+		}, 700);
+
+		return () => {
+			isCancelled = true;
+			clearInterval(intervalId);
+		};
+	}, [activeScrapeUrl, isScrapingWeb]);
 
 	useEffect(() => {
 		return () => {
@@ -129,6 +190,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 		}
 		progressResetTimeoutRef.current = setTimeout(() => {
 			setScrapeProgress(0);
+			setScrapeProgressTarget(0);
 			setScrapePhase("idle");
 		}, 900);
 	};
@@ -191,13 +253,19 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 			return;
 		}
 
+		setActiveScrapeUrl(url.trim());
+		setScrapeProgress(1);
+		setScrapeProgressTarget(6);
+		setScrapePhase("starting");
+
 		scrapeWebsite(
 			{ url: url.trim() },
 			{
 				onSuccess: () => {
 					const normalizedUrl = url.trim();
 					setScrapePhase("finalizing");
-					setScrapeProgress(100);
+					setScrapeProgressTarget(100);
+					setActiveScrapeUrl(null);
 					toast.success("Website scraped successfully!");
 					if (mode === "wizard") {
 						setUrl(normalizedUrl);
@@ -212,7 +280,9 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 				},
 				onError: (error) => {
 					toast.error(error.message || "Something went wrong while scraping");
+					setActiveScrapeUrl(null);
 					setScrapeProgress(0);
+					setScrapeProgressTarget(0);
 					setScrapePhase("idle");
 				},
 			},

@@ -1,4 +1,5 @@
 import { frontendAxios } from "@/config/axios";
+import { fetchCSRFToken } from "@/lib/csrf";
 import { sanitizeString } from "@/lib/inputSecurity";
 import { VerifyOtpRequest, VerifyOtpResponse } from "@/types/auth";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -17,7 +18,16 @@ export const verifyOtp = async (requestData: VerifyOtpRequest): Promise<VerifyOt
 		if (!/^\d{6}$/.test(code)) {
 			throw new Error("Verification code must be 6 digits");
 		}
-		const response = await frontendAxios.post("/auth/verify", { email, code });
+		const { csrfToken } = await fetchCSRFToken();
+		const response = await frontendAxios.post(
+			"/auth/verify",
+			{ email, code },
+			{
+				headers: {
+					"x-csrf-token": csrfToken,
+				},
+			},
+		);
 		return response.data;
 	} catch (error) {
 		console.error("Error while verifying OTP:", error);

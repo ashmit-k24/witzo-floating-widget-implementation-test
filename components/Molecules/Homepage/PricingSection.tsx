@@ -10,10 +10,17 @@ import { BillingPlan } from "@/types/subscription";
 import { MARKETING_PRICING_PLANS } from "@/data/content/pricing";
 import Link from "next/link";
 
+const FALLBACK_PLAN_PRICES: Record<"free" | "basic" | "standard", { monthly: number; yearly: number }> = {
+	free: { monthly: 0, yearly: 0 },
+	basic: { monthly: 2000, yearly: 20000 },
+	standard: { monthly: 6000, yearly: 60000 },
+};
+
 const PLAN_DISPLAY_ORDER: Record<string, number> = {
 	free: 1,
 	basic: 2,
-	enterprise: 3,
+	standard: 3,
+	enterprise: 4,
 };
 
 const formatPrice = (amount: number): string => `INR ${amount.toLocaleString("en-IN")}`;
@@ -63,7 +70,11 @@ const PricingSection = () => {
 
 		return MARKETING_PRICING_PLANS.map((marketingPlan) => {
 			const livePlan = plansByName.get(marketingPlan.id);
-			const amount = livePlan ? (isYearly ? livePlan.yearlyPrice : livePlan.monthlyPrice) : null;
+			const fallbackAmount =
+				marketingPlan.id === "enterprise"
+					? null
+					: FALLBACK_PLAN_PRICES[marketingPlan.id][isYearly ? "yearly" : "monthly"];
+			const amount = livePlan ? (isYearly ? livePlan.yearlyPrice : livePlan.monthlyPrice) : fallbackAmount;
 			const isFree = marketingPlan.id === "free";
 			const isEnterprise = marketingPlan.id === "enterprise";
 
@@ -133,7 +144,7 @@ const PricingSection = () => {
 						</div>
 					</FadeInUp>
 					{/* Pricing Cards Grid */}
-					<div className="grid grid-cols-1 md:grid-cols-3">
+					<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
 						{pricingPlans.map((plan) => (
 							<PricingCard key={plan.id} plan={plan} />
 						))}

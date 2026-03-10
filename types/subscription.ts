@@ -2,7 +2,7 @@ export type BillingCycle = "monthly" | "yearly";
 
 export type BillingPlan = {
 	id: number;
-	name: "free" | "basic" | "enterprise";
+	name: "free" | "basic" | "standard" | "enterprise";
 	description: string | null;
 	monthlyPrice: number;
 	yearlyPrice: number;

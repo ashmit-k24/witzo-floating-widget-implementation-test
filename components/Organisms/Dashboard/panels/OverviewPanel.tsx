@@ -103,6 +103,12 @@ export default function OverviewPanel() {
 		activityLast7Days,
 	} = analytics;
 	const embedScriptSnippet = widget?.embedScriptUrl ? `<script src="${widget.embedScriptUrl}"></script>` : "";
+	const isInstalled = widget?.installationStatus === "installed";
+	const installedLabel = isInstalled ? "Installed" : "Not Installed";
+	const installedDescription =
+		isInstalled && widget?.installedDomain
+			? `Live on ${widget.installedDomain}`
+			: "Widget not installed on your website";
 	const isEnterprisePlan = conversations.planType === "enterprise";
 	const remainingLabel = isEnterprisePlan ? "Unlimited" : (conversations.conversationsRemaining ?? "Custom");
 	const usageProgressPercent = isEnterprisePlan
@@ -130,18 +136,35 @@ export default function OverviewPanel() {
 						</div>
 
 						{widget ? (
-							<div className="rounded-full border border-[#287130] bg-[#3DB54A]/13 px-5 py-2.5">
-								<div className="flex items-center justify-between gap-3">
-									<p className="text-sm !mb-0 font-semibold dark:text-white">{widget.widgetName}</p>
-									<div className="flex items-center gap-1.5">
+							<div
+								className={`min-w-[320px] rounded-2xl border px-4 py-3 ${
+									isInstalled
+										? "border-[#287130]/40 bg-[linear-gradient(135deg,rgba(61,181,74,0.16),rgba(61,181,74,0.06))]"
+										: "border-black/10 bg-[linear-gradient(135deg,rgba(17,24,39,0.04),rgba(17,24,39,0.02))] dark:border-white/10 dark:bg-[linear-gradient(135deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02))]"
+								}`}
+							>
+								<div className="flex items-center justify-between gap-4">
+									<div className="min-w-0">
+										<p className="text-[18px] leading-tight !mb-0 font-semibold text-[#111827] dark:text-white">
+											{widget.widgetName}
+										</p>
+										<p className="mt-1 text-[13px] leading-5 !mb-0 text-[#202224]/62 dark:text-white/58">
+											{installedDescription}
+										</p>
+									</div>
+									<div
+										className={`shrink-0 inline-flex items-center gap-3 rounded-full border px-4 py-2 ${
+											isInstalled
+												? "border-[#2f9e44]/35 bg-[#3DB54A]/12 text-[#238636] dark:text-[#4ade80]"
+												: "border-black/10 bg-black/[0.03] text-[#6b7280] dark:border-white/10 dark:bg-white/[0.05] dark:text-white/70"
+										}`}
+									>
 										<span
-											className={`inline-block h-3 w-3 rounded-full ${
-												widget.isActive ? "bg-green-500 " : "bg-gray-400"
+											className={`inline-block h-2.5 w-2.5 rounded-full ${
+												isInstalled ? "bg-[#22c55e] shadow-[0_0_0_4px_rgba(34,197,94,0.14)]" : "bg-[#9ca3af]"
 											}`}
 										/>
-										<span className={`text-sm font-semibold ${widget.isActive ? "text-green-400" : "text-gray-500"}`}>
-											{widget.isActive ? "Active" : "Inactive"}
-										</span>
+										<span className="text-[13px] font-semibold tracking-[0.01em]">{installedLabel}</span>
 									</div>
 								</div>
 							</div>
@@ -296,7 +319,7 @@ export default function OverviewPanel() {
 					</div>
 
 					<div className="mx-auto w-full gap-4 mt-5">
-						<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] p-5 shadow-sm xl:col-span-2">
+						<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] p-5 xl:col-span-2">
 							<div className="flex items-center gap-2">
 								<ChartScatter strokeWidth={1} className="h-6 w-6 text-[#CCA1FF]" />
 								<h3 className="text-[18px] text-[#CCA1FF]">Last 7 Days Activity</h3>

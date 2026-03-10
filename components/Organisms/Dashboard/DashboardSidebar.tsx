@@ -58,7 +58,14 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 	const { isCollapsed } = useDashboard();
 	const [isProfileOpen, setIsProfileOpen] = useState(false);
 	const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
-	const planLabel = usage?.planType === "enterprise" ? "Enterprise" : usage?.planType === "basic" ? "Basic" : "Free";
+	const planLabel =
+		usage?.planType === "enterprise"
+			? "Enterprise"
+			: usage?.planType === "standard"
+				? "Standard"
+				: usage?.planType === "basic"
+					? "Basic"
+					: "Free";
 	const isEnterprisePlan = usage?.planType === "enterprise";
 	const remainingLabel = isEnterprisePlan
 		? String(usage?.conversationsUsed ?? 0)
@@ -152,7 +159,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 
 			{/* Desktop Full-width Header */}
 			<header className="fixed left-3 right-3 top-3 z-[40] rounded-[5px] hidden items-center justify-between px-4 py-2  transition-all duration-300 bg-white dark:bg-DashboardBlack md:flex">
-				<div className="flex items-center gap-4">
+				<div className="flex items-center gap-1">
 					<div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full">
 						<Image
 							src={IMAGE_URLS.DASHBOARD_LOGO}
@@ -163,7 +170,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 						/>
 					</div>
 					{user && (
-						<div className="flex items-center gap-4">
+						<div className="flex items-center gap-2">
 							<span className="text-[34px] font-light leading-none text-black/70 dark:text-white">/</span>
 							<p className="text-[16px] !mb-0 font-medium text-[#171717] dark:text-white">
 								{`${getUsernameFromEmail(user.email)}`}
@@ -283,7 +290,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 								className={cn(
 									"relative flex items-center gap-4 border-1 border-transparent hover:border-[#222222] rounded-[5px] px-3 py-[11px] text-[14px] font-regular transition-colors before:absolute before:left-[-12px] before:top-1/2 before:h-12 before:w-1 before:-translate-y-1/2 before:rounded-r-md before:transition-colors",
 									active
-										? "border bg-white dark:bg-transparent border-gray-300 dark:border-[#222222] dark:text-white"
+										? "border bg-white dark:bg-transparent border-[#7D7D89] text-sm dark:border-[#222222] dark:text-white"
 										: "text-black dark:border hover:border-[#222222] hover:text-[#222222] dark:text-gray-200",
 								)}
 							>
@@ -304,35 +311,54 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 					})}
 				</nav>
 
-				<div className="border-t border-gray-200 p-2 dark:border-white/10">
+				<div className="mt-auto border-t border-gray-200 p-3 dark:border-white/10">
 					<div
 						className={cn(
-							"rounded-xl border border-[#E1BCF9] bg-[#F9F0FF] px-2 py-2 dark:border-white/10 dark:bg-white/[0.06]",
-							isCollapsed && "px-2 py-2 text-center",
+							"relative p-[1px] rounded-xl bg-gradient-to-r from-[#ff4d94] via-[#7c3aed] to-[#4c1d95]",
+							isCollapsed && "mx-auto w-12 h-12 p-0.5",
 						)}
 					>
-						{isCollapsed ? (
-							<p className="text-[11px] font-semibold text-purple-800 dark:text-purple-200">{remainingLabel}</p>
-						) : (
-							<>
-								<p className="text-[14px] text-purple-700 dark:text-purple-200">Conversations left</p>
-								<p className="text-md font-semibold text-purple-900 dark:text-white">
-									{remainingLabel} / {limitLabel}
-								</p>
-								<p className="!mb-0 text-[12px] text-purple-700 dark:text-purple-200">Reset: {resetTimeLabel}</p>
-							</>
-						)}
+						<div
+							className={cn(
+								"bg-[#0D0D0D] rounded-[14px]",
+								isCollapsed ? "w-full h-full flex items-center justify-center rounded-[10px]" : "p-3",
+							)}
+						>
+							{isCollapsed ? (
+								<div className="flex flex-col items-center justify-center">
+									<span className="text-[16px] font-bold text-white leading-none">{remainingLabel}</span>
+								</div>
+							) : (
+								<div className="">
+									<div className="flex items-center justify-between">
+										<span className="text-[14px] text-[#FF8A65]">Conversations Left</span>
+										<Link
+											href="/dashboard/subscription"
+											className="rounded-md border border-white/20 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-white/10"
+										>
+											Upgrade
+										</Link>
+									</div>
+									<div className="flex items-baseline gap-1">
+										<span className="text-2xl font-bold tracking-tight text-white">
+											{remainingLabel} / {limitLabel}
+										</span>
+									</div>
+									<p className="text-[12px] font-medium text-white/40 !mb-0">Reset: {resetTimeLabel}</p>
+								</div>
+							)}
+						</div>
 					</div>
 				</div>
 			</aside>
 
 			{isEditProfileOpen ? (
-				<div className="fixed inset-0 z-[100] bg-black/55 backdrop-blur-[1px] flex items-center justify-center p-4">
-					<div className="w-full max-w-2xl rounded-2xl bg-white shadow-xl border border-gray-200 p-6">
+				<div className="fixed inset-0 z-[100] bg-black/55 backdrop-blur-[5px] flex items-center justify-center p-4">
+					<div className="w-full max-w-2xl rounded-2xl dark:bg-[#161616] bg-white p-6">
 						<div className="flex items-start justify-between gap-4">
 							<div>
-								<h2 className="text-2xl font-semibold text-gray-900">Update Profile</h2>
-								<p className="text-sm text-gray-600 mt-1">You can edit profile details here.</p>
+								<h2 className="text-2xl font-semibold text-[#161616] dark:text-white">Update Profile</h2>
+								<p className="text-sm text-[#161616] dark:text-gray-400 mt-1">You can edit profile details here.</p>
 							</div>
 							<button
 								type="button"
@@ -346,7 +372,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 						<form className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3" onSubmit={onSaveProfile}>
 							<div className="space-y-1">
 								<input
-									className="h-11 w-full px-3 rounded-lg border border-gray-300 bg-gray-100 text-gray-500 cursor-not-allowed"
+									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm bg-gray-100 text-gray-500 cursor-not-allowed"
 									value={user?.email || ""}
 									disabled
 									placeholder="Email"
@@ -355,7 +381,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 							<div className="space-y-1">
 								<input
 									name="full_name"
-									className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
 									placeholder="Full Name"
 									value={profileFormik.values.full_name}
 									onChange={profileFormik.handleChange}
@@ -368,7 +394,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 							<div className="space-y-1">
 								<input
 									name="company_name"
-									className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
 									placeholder="Company Name"
 									value={profileFormik.values.company_name}
 									onChange={profileFormik.handleChange}
@@ -381,7 +407,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 							<div className="space-y-1">
 								<input
 									name="phone_number"
-									className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
 									placeholder="Phone Number"
 									value={profileFormik.values.phone_number}
 									onChange={profileFormik.handleChange}
@@ -394,7 +420,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 							<div className="space-y-1">
 								<input
 									name="country"
-									className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
 									placeholder="Country"
 									value={profileFormik.values.country}
 									onChange={profileFormik.handleChange}
@@ -407,7 +433,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 							<div className="space-y-1">
 								<input
 									name="job_title"
-									className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
 									placeholder="Job Title"
 									value={profileFormik.values.job_title}
 									onChange={profileFormik.handleChange}
@@ -420,7 +446,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 							<div className="space-y-1">
 								<input
 									name="industry"
-									className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
 									placeholder="Industry"
 									value={profileFormik.values.industry}
 									onChange={profileFormik.handleChange}
@@ -433,7 +459,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 							<div className="space-y-1 md:col-span-2">
 								<input
 									name="company_website"
-									className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
 									placeholder="Company Website"
 									value={profileFormik.values.company_website}
 									onChange={profileFormik.handleChange}
@@ -443,18 +469,18 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 									<p className="text-sm text-red-600 !mb-0">{profileFormik.errors.company_website}</p>
 								) : null}
 							</div>
-							<div className="md:col-span-2 flex items-center justify-end gap-2">
+							<div className="md:col-span-2 flex items-center justify-end gap-2 mt-5">
 								<button
 									type="button"
 									onClick={() => setIsEditProfileOpen(false)}
-									className="h-11 px-4 rounded-lg border border-gray-300 text-gray-700 cursor-pointer"
+									className="h-12 px-7 rounded-lg border border-[#7D7D89] text-sm cursor-pointer"
 								>
 									Cancel
 								</button>
 								<button
 									type="submit"
 									disabled={profileFormik.isSubmitting}
-									className="h-11 px-4 rounded-lg bg-blue-600 text-white font-semibold disabled:opacity-60 cursor-pointer"
+									className="h-12 px-7 rounded-lg bg-black text-white disabled:opacity-60 cursor-pointer"
 								>
 									{profileFormik.isSubmitting ? "Saving..." : "Save"}
 								</button>

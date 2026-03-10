@@ -21,9 +21,9 @@ function formatDate(value: string | null): string {
 
 export default function LeadWebhookPage() {
 	const { user } = useAuth();
-	const isEnterprise = user?.plan_type === "enterprise";
-	const { data: config, isLoading } = useLeadWebhookConfig(isEnterprise);
-	const { data: events = [], isLoading: isEventsLoading } = useLeadWebhookEvents(50, isEnterprise);
+	const hasWebhookAccess = user?.plan_type === "standard" || user?.plan_type === "enterprise";
+	const { data: config, isLoading } = useLeadWebhookConfig(hasWebhookAccess);
+	const { data: events = [], isLoading: isEventsLoading } = useLeadWebhookEvents(50, hasWebhookAccess);
 	const saveConfigMutation = useSaveLeadWebhookConfig();
 	const testMutation = useSendLeadWebhookTest();
 	const retryMutation = useRetryLeadWebhookEvent();
@@ -68,7 +68,7 @@ export default function LeadWebhookPage() {
 		});
 	};
 
-	if (!isEnterprise) {
+	if (!hasWebhookAccess) {
 		return (
 			<div className="OverflowPanel px-2">
 				<div className="mx-auto bg-white dark:bg-[#0A0A0A] border dark:border-[#2A2A2A]  px-[30px] pb-[30px] rounded-[5px]">
@@ -77,9 +77,9 @@ export default function LeadWebhookPage() {
 					<div className="mx-auto pt-[30px]">
 						<div className="flex items-end justify-between gap-4 mb-6">
 							<div>
-								<h1 className="!text-[36px] !font-normal dark:text-white text-[#202224]">Lead Webhook (Enterprise)</h1>
+								<h1 className="!text-[36px] !font-normal dark:text-white text-[#202224]">Lead Webhook</h1>
 								<p className="dark:text-white/60 text-base !mb-0 mt-4">
-									This feature is available only on the enterprise plan.
+									This feature is available on the Standard and Enterprise plans.
 								</p>
 							</div>
 						</div>

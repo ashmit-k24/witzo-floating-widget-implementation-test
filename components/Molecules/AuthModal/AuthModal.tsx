@@ -16,7 +16,6 @@ import { useAuth } from "@/providers/AuthProvider";
 import { useCSRF } from "@/providers/CSRFProvider";
 import { getCurrentUser } from "@/providers/getCurrentUser";
 import { useCreateRequestCode } from "@/providers/requestCode";
-import { useVerifyGoogleOtp } from "@/providers/verifyGoogleOtp";
 import { useVerifyOtp } from "@/providers/verifyOtp";
 import { VerifyOtpResponse } from "@/types/auth";
 import { Loader2, Lock } from "lucide-react";
@@ -32,8 +31,6 @@ interface AuthModalProps {
 	mode?: "login" | "signup";
 	initialEmail?: string;
 	initialStep?: AuthStep;
-	lockEmail?: boolean;
-	isGoogleOtpFlow?: boolean;
 }
 
 type AuthStep = "EMAIL" | "OTP";
@@ -45,8 +42,6 @@ export default function AuthModal({
 	mode = "login",
 	initialEmail = "",
 	initialStep = "EMAIL",
-	lockEmail = false,
-	isGoogleOtpFlow = false,
 }: AuthModalProps) {
 	const [step, setStep] = useState<AuthStep>("EMAIL");
 	const [email, setEmail] = useState("");
@@ -61,7 +56,6 @@ export default function AuthModal({
 	const { login } = useAuth();
 	const { mutate: requestCode, isPending: isRequestingCode } = useCreateRequestCode();
 	const { mutate: verifyOtp, isPending: isVerifyingOtp } = useVerifyOtp();
-	const { mutate: verifyGoogleOtp, isPending: isVerifyingGoogleOtp } = useVerifyGoogleOtp();
 
 	const authParam = searchParams.get("auth");
 	const isLogin = authParam === "signup" ? false : authParam === "login" ? true : mode === "login";
@@ -103,11 +97,6 @@ export default function AuthModal({
 		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 		if (!emailRegex.test(email)) {
 			toast.error("Please enter a valid email address");
-			return;
-		}
-
-		if (!csrfToken) {
-			toast.error("Security token not available. Please refresh the page and try again.");
 			return;
 		}
 
@@ -167,11 +156,6 @@ export default function AuthModal({
 			toast.error(error.message || "Failed to verify code");
 		};
 
-		if (isGoogleOtpFlow) {
-			verifyGoogleOtp({ code: otp.trim() }, { onSuccess, onError });
-			return;
-		}
-
 		verifyOtp({ email, code: otp.trim() }, { onSuccess, onError });
 	};
 
@@ -204,7 +188,7 @@ export default function AuthModal({
 		}
 	};
 
-	const isPending = isRequestingCode || isVerifyingOtp || isVerifyingGoogleOtp;
+	const isPending = isRequestingCode || isVerifyingOtp;
 
 	return (
 		<Dialog open={isOpen} onOpenChange={handleOpenChange}>
@@ -244,7 +228,7 @@ export default function AuthModal({
 										value={email}
 										onChange={(e) => setEmail(e.target.value)}
 										className="mt-1 mb-4 text-center border border-[#7D7D89] h-12 rounded-[4px] focus:shadow-[0px] text-white"
-										disabled={isPending || isCSRFLoading || lockEmail}
+										disabled={isPending || isCSRFLoading}
 									/>
 								</div>
 							</div>
@@ -353,17 +337,15 @@ export default function AuthModal({
 									/>
 								</div>
 								<div className="text-right">
-									{!isGoogleOtpFlow && (
-										<Button
-											type="button"
-											variant="link"
-											className="px-0 text-sm underline font-normal text-white/80"
-											onClick={() => setStep("EMAIL")}
-											disabled={isPending}
-										>
-											Change Email
-										</Button>
-									)}
+									<Button
+										type="button"
+										variant="link"
+										className="px-0 text-sm underline font-normal text-white/80"
+										onClick={() => setStep("EMAIL")}
+										disabled={isPending}
+									>
+										Change Email
+									</Button>
 								</div>
 							</div>
 						</div>
@@ -374,7 +356,7 @@ export default function AuthModal({
 								variant="default"
 								className="w-[60%] mx-auto rounded-[4px] bg-[#FFFFFF] hover:bg-white text-base text-VariantBlack font-normal transition-all duration-200"
 							>
-								{isVerifyingOtp || isVerifyingGoogleOtp ? (
+								{isVerifyingOtp ? (
 									<>
 										<Loader2 className="mr-2 h-4 w-4 animate-spin" />
 										Verifying...

@@ -38,13 +38,14 @@ export async function GET(req: NextRequest) {
 
 		if (locationHeader) {
 			const candidateUrl = new URL(locationHeader, req.url);
-			if (candidateUrl.origin === req.nextUrl.origin) {
-				redirectTarget = candidateUrl.toString();
-			} else {
-				const fallbackUrl = new URL("/", req.url);
-				fallbackUrl.searchParams.set("error", "invalid_redirect");
-				redirectTarget = fallbackUrl.toString();
-			}
+			// The backend may emit an absolute FRONTEND_URL that differs by host variant
+			// (for example, `www` vs apex). Keep the backend-selected path/query, but
+			// always land on the current site origin so the auth cookies apply locally.
+			const normalizedTarget = new URL(req.nextUrl.origin);
+			normalizedTarget.pathname = candidateUrl.pathname || "/";
+			normalizedTarget.search = candidateUrl.search;
+			normalizedTarget.hash = candidateUrl.hash;
+			redirectTarget = normalizedTarget.toString();
 		}
 
 		// Preserve backend redirect target (success/failure) when provided.
