@@ -26,9 +26,9 @@ export const helpSidebarData: HelpSidebarItem[] = [
 			{ title: "How It Works", slug: "how-it-works" },
 			{ title: "Sign Up", slug: "sign-up" },
 			{ title: "Login", slug: "sign-up#google-login" },
-			{ title: "Use Cases", slug: "use-cases" },
-			{ title: "Architecture", slug: "architecture" },
-			{ title: "Limitations", slug: "limitations" },
+			{ title: "Use Cases", slug: "overview#use-cases" },
+			{ title: "Architecture", slug: "overview#architecture" },
+			{ title: "Limitations", slug: "overview#limitations" },
 		],
 	},
 	{

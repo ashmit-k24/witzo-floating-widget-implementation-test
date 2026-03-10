@@ -216,4 +216,10 @@ export enum IMAGE_URLS {
 
 	WITZO_WHITE_LOGO = "/assets/logo/witzo-logo-white.svg",
 	WITZO_LOGO_GRADIENT_RING = "/assets/logo/gradient-circle.svg",
+
+	// Customer Service AI Agents That Go Beyond Basic Chat SECTION
+	CONTEXT_AWARE_RESPONSES = "/assets/home-page/context-aware-responses.webp",
+	FAQ_AUTOMATION = "/assets/home-page/faq-automation.webp",
+	LEAD_CAPTURE = "/assets/home-page/lead-capture.webp",
+	SMART_HUMAN_HANDOFF = "/assets/home-page/smart-human-handoff.webp",
 }
