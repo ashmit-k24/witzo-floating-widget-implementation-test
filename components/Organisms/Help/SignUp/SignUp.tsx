@@ -1,3 +1,5 @@
+import { IMAGE_URLS } from "@/constants/images.constants";
+import Image from "next/image";
 import React from "react";
 
 const Step = ({ number, children }: { number: number; children: React.ReactNode }) => {
@@ -21,7 +23,7 @@ const Section = ({
 	id?: string;
 }) => {
 	return (
-		<section className="py-10 border-b border-gray-200" id={id}>
+		<section className="section-space" id={id}>
 			<h2 className="text-2xl font-semibold text-gray-900">{title}</h2>
 
 			{description && <p className="text-gray-500 mt-2 max-w-[640px]">{description}</p>}
@@ -33,7 +35,7 @@ const Section = ({
 
 const SignUp = () => {
 	return (
-		<div id="sign-up" className="max-w-[1100px] mx-auto pb-32">
+		<div id="sign-up" className="max-w-[1100px] mx-auto pb-10">
 			{/* Page Header */}
 			<div className=" border-b border-gray-200 pb-6">
 				<h1 className="section-title-h1 text-[#0f172a]">Create and Access Your Account</h1>
@@ -76,11 +78,15 @@ const SignUp = () => {
 
 				<p className="text-gray-600 mt-6">Once completed, you gain access to the full dashboard.</p>
 
-				{/* Screenshot */}
-				<div className="mt-6 border border-gray-200 rounded-lg overflow-hidden">
-					<div className="h-[300px] bg-gray-50 flex items-center justify-center text-gray-400 text-sm">
-						Screenshot: Witzo first-time setup wizard
-					</div>
+				<div className="img-container">
+					<Image
+						src={IMAGE_URLS.SIGNUP_PAGE}
+						alt="Sign up"
+						width={1000}
+						height={1000}
+						className="object-contain w-full"
+					/>
+					<p className="mt-2">Image Reference: Sign up</p>
 				</div>
 			</Section>
 		</div>

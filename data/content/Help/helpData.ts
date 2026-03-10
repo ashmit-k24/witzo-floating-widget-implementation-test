@@ -75,10 +75,10 @@ export const helpSidebarData: HelpSidebarItem[] = [
 			{ title: "Visitor Ratings", slug: "visitor-ratings" },
 		],
 	},
-	{
-		title: "Analytics",
-		items: [{ title: "Dashboard Metrics", slug: "dashboard-metrics" }],
-	},
+	// {
+	// 	title: "Analytics",
+	// 	items: [{ title: "Dashboard Metrics", slug: "dashboard-metrics" }],
+	// },
 	{
 		title: "Billing",
 		items: [

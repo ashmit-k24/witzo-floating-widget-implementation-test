@@ -17,6 +17,8 @@ import {
 	Star,
 	ShieldCheck,
 } from "lucide-react";
+import Image from "next/image";
+import { IMAGE_URLS } from "@/constants/images.constants";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },
@@ -57,15 +59,16 @@ const FeatureRequests = () => {
 					</div>
 
 					{/* Screenshot Placeholder */}
-					<div className="mt-8 border-2 border-dashed border-gray-200/90 rounded-xl p-8 bg-gray-50/50 flex flex-col items-center justify-center text-center">
-						<div className="w-full h-40 bg-white border border-gray-200/90 rounded-lg flex items-center justify-center text-gray-400 mb-4">
-							<span className="text-sm font-medium italic px-6 text-center">
-								Witzo dashboard feedback form for feature requests
-							</span>
-						</div>
-						<p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none">
-							UI REFERENCE: FEEDBACK TAB INSIDE DASHBOARD
-						</p>
+
+					<div className="img-container">
+						<Image
+							src={IMAGE_URLS.FEEDBACK_N_SUGGESTIONS}
+							alt="FEEDBACK TAB INSIDE DASHBOARD"
+							width={1000}
+							height={1000}
+							className="object-contain w-full"
+						/>
+						<p className="mt-2">Image Reference: FEEDBACK TAB INSIDE DASHBOARD</p>
 					</div>
 				</div>
 			</motion.section>

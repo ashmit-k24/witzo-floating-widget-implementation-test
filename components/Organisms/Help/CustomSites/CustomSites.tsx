@@ -18,6 +18,8 @@ import {
 	Package,
 } from "lucide-react";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import Image from "next/image";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },
@@ -84,16 +86,15 @@ const CustomSites = () => {
 					</div>
 				</div>
 
-				{/* Screenshot placeholder */}
-				<div className="mt-8 border-2 border-dashed border-gray-200/90 rounded-xl p-8 bg-gray-50/50 flex flex-col items-center justify-center text-center">
-					<div className="w-full h-40 bg-white border border-gray-200/90 rounded-lg flex items-center justify-center text-gray-400 mb-4">
-						<span className="text-sm font-medium italic px-6 text-center">
-							Custom HTML file showing Witzo embed script before closing body tag
-						</span>
-					</div>
-					<p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none">
-						UI REFERENCE: HTML LAYOUT FILE WITH EMBED SCRIPT
-					</p>
+				<div className="img-container">
+					<Image
+						src={IMAGE_URLS.CUSTOM_HTML}
+						alt="HTML LAYOUT FILE WITH EMBED SCRIPT"
+						width={1000}
+						height={1000}
+						className="object-contain w-full"
+					/>
+					<p className="mt-2">Image Reference: HTML LAYOUT FILE WITH EMBED SCRIPT</p>
 				</div>
 			</motion.section>
 

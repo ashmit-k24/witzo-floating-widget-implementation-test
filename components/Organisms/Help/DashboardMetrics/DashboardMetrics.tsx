@@ -46,18 +46,6 @@ const DashboardMetrics = () => {
 					<p className="text-gray-700 font-medium">
 						Go to <span className="font-bold text-black">Dashboard &rarr; Analytics</span>
 					</p>
-
-					<div className="mt-8 border-2 border-dashed border-gray-200/90 rounded-xl p-8 bg-gray-50/50 flex flex-col items-center justify-center text-center">
-						<div className="w-full h-40 bg-white border border-gray-200/90 rounded-lg flex items-center justify-center text-gray-400 mb-4 shadow-sm">
-							<span className="text-sm font-medium italic px-6 text-center">
-								Analytics dashboard overview showing total conversations, usage bar, and limit indicator. (Screenshot:
-								Analytics dashboard showing conversation count and usage bar)
-							</span>
-						</div>
-						<p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none">
-							UI REFERENCE: ANALYTICS DASHBOARD
-						</p>
-					</div>
 				</div>
 			</motion.section>
 

@@ -21,6 +21,8 @@ import {
 	TrendingUp,
 } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import Image from "next/image";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },
@@ -58,16 +60,15 @@ const ViewLeads = () => {
 					</span>
 				</div>
 
-				<div className="mt-8 border-2 border-dashed border-gray-200/90 rounded-xl p-8 bg-gray-50/50 flex flex-col items-center justify-center text-center">
-					<div className="w-full h-40 bg-white border border-gray-200/90 rounded-lg flex items-center justify-center text-gray-400 mb-4 shadow-sm">
-						<span className="text-sm font-medium italic px-6 text-center">
-							Leads dashboard main table showing Name, Email, Status, Date columns. (Screenshot: Leads dashboard main
-							table showing Name, Email, Status, Date columns.)
-						</span>
-					</div>
-					<p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none">
-						UI REFERENCE: LEADS DASHBOARD
-					</p>
+				<div className="img-container">
+					<Image
+						src={IMAGE_URLS.LEADS}
+						alt="LEADS DASHBOARD"
+						width={1000}
+						height={1000}
+						className="object-contain w-full"
+					/>
+					<p className="mt-2">Image Reference: LEADS DASHBOARD</p>
 				</div>
 
 				<p className="mt-8 text-gray-700 font-medium mb-4">You will see a list of all captured leads with:</p>
