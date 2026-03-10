@@ -572,15 +572,15 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 								</Button>
 							</div>
 						</form>
-						{(isScraping || scrapeProgress > 0) && (
-							<div className="mt-4 rounded-xl border border-blue-100 bg-blue-50 p-3">
-								<div className="mb-2 flex items-center justify-between text-xs font-medium text-blue-900">
+						{(!isScraping || scrapeProgress > 0) && (
+							<div className="mt-4 rounded-[5px]  dark:bg-VariantBlack p-3">
+								<div className="mb-2 flex items-center justify-between text-sm font-medium dark:text-white">
 									<span>{getScrapePhaseLabel(scrapePhase)}</span>
 									<span>{Math.round(scrapeProgress)}%</span>
 								</div>
-								<div className="h-2 w-full overflow-hidden rounded-full bg-blue-100">
+								<div className="h-2 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-900">
 									<div
-										className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-500 ease-out"
+										className="h-full rounded-full bg-gradient-to-r from-[#6B0CDE] to-[#F74945] transition-all duration-500 ease-out"
 										style={{ width: `${scrapeProgress}%` }}
 									/>
 								</div>

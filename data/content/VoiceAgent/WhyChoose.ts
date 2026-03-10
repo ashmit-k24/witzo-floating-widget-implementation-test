@@ -7,12 +7,7 @@ export const WhyChooseProps = {
 				"Our experienced team makes use of advanced AI and NLP to build voice assistants that understand context, respond naturally, and deliver high accuracy across diverse and customer scenarios.",
 			icon: "/assets/icons/Reasons-to-choose-witzo-for-your-ai-voice/Proven ai and nlp expertise.svg",
 		},
-		{
-			title: "Tailored solutions for your business",
-			description:
-				"Witzo crafts personalized voice solutions aligned with your industry, workflows, and goals. We craft every assistant to align with your workflows and produce impactful business performance.",
-			icon: "/assets/icons/Reasons-to-choose-witzo-for-your-ai-voice/Tailored solution for your business.svg",
-		},
+
 		{
 			title: "No-Code options available",
 			description:

@@ -49,12 +49,7 @@ export const WhyChooseProps = {
 			description:
 				"AI agents encourage customers to purchase products in their carts by auto-applying exciting discount codes or promo coupons.",
 		},
-		{
-			icon: "/assets/e-commerce/Everything-Your-Shoppers-Want/Abandoned-Cart-Recovery.png",
-			title: "Abandoned cart recovery",
-			description:
-				"When the shopping carts are filled with products but are abandoned, AI agents use smart strategies to encourage customers to complete their purchase.",
-		},
+
 		{
 			icon: "/assets/e-commerce/Everything-Your-Shoppers-Want/Omnichannel-AI-Support.png",
 			title: "Omnichannel AI support",

@@ -1,5 +1,6 @@
 "use client";
 import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -57,7 +58,7 @@ const ContactForm = () => {
 					<div className="form-group flex gap-3 mb-[20px]">
 						<div className="w-full">
 							<Label htmlFor="fullName" className="text-white/80 mb-3">
-								Full Name
+								Full Name *
 							</Label>
 							<Field
 								id="fullName"
@@ -72,7 +73,7 @@ const ContactForm = () => {
 					<div className="form-group flex gap-3 mb-[20px]">
 						<div className="w-1/2">
 							<Label htmlFor="email" className="text-white/80 mb-3">
-								Email
+								Email *
 							</Label>
 							<Field
 								id="email"
@@ -85,7 +86,7 @@ const ContactForm = () => {
 						</div>
 						<div className="w-1/2">
 							<Label htmlFor="phone" className="text-white/80 mb-3">
-								Phone
+								Phone *
 							</Label>
 							<Field
 								id="phone"
@@ -100,7 +101,7 @@ const ContactForm = () => {
 
 					<div className="form-group mb-4">
 						<Label htmlFor="message" className="text-white/80 mb-3">
-							Message
+							Message *
 						</Label>
 						<Field
 							id="message"
@@ -112,15 +113,19 @@ const ContactForm = () => {
 					</div>
 
 					<div className="flex justify-center mt-7">
-						{/* If this still doesn't submit, replace AnimatedButton with a plain <button> temporarily */}
-						<AnimatedButton
+						<Button
 							type="submit"
-							variant="filled"
+							variant="premium"
+							size="premium"
 							disabled={isSubmitting || isPending}
-							className={isSubmitting || isPending ? "opacity-60 cursor-not-allowed bg-gray-500 hover:bg-gray-500" : ""}
+							className={
+								isSubmitting || isPending
+									? "opacity-60 cursor-not-allowed bg-gray-500 hover:bg-gray-500"
+									: "font-medium"
+							}
 						>
 							{isSubmitting || isPending ? "Submitting..." : "Submit"}
-						</AnimatedButton>
+						</Button>
 					</div>
 
 					{status && <p className="mt-3 text-center text-white">{status}</p>}

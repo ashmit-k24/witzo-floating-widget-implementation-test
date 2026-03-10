@@ -11,6 +11,7 @@ import type { Swiper as SwiperClass } from "swiper/types";
 import type { SwiperRef } from "swiper/react";
 import Image from "next/image";
 import ShinyText from "@/components/ShinyText";
+import FadeInUp from "@/components/Animations/FadeInUp";
 
 export interface OurProcessStep {
 	id: string | number;
@@ -59,21 +60,23 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 	};
 
 	return (
-		<section className="OurProcess sec-padding relative overflow-hidden">
+		<section className="OurProcess sec-padding !pt-0 relative bg-VariantBlack overflow-hidden">
 			<div className="container mx-auto px-4">
-				<h2 className="mt-3 section-title-h2 text-center">
-					<ShinyText
-						text={(heading || "").replace(/<br\s*\/?>/gi, "\n")}
-						direction="right"
-						speed={2.2}
-						spread={120}
-						yoyo={false}
-						pauseOnHover={false}
-						color="#202020"
-						shineColor="#8F8F8F"
-						className="shiny-inline whitespace-pre-line text-center"
-					/>
-				</h2>
+				<FadeInUp delay={0.3}>
+					<h2 className="mt-3 section-title-h2 text-center">
+						<ShinyText
+							text={(heading || "").replace(/<br\s*\/?>/gi, "\n")}
+							direction="right"
+							speed={2.2}
+							spread={120}
+							yoyo={false}
+							pauseOnHover={false}
+							color="#ffffff"
+							shineColor="#8F8F8F"
+							className="shiny-inline whitespace-pre-line text-center"
+						/>
+					</h2>
+				</FadeInUp>
 
 				<div className="grid lg:grid-cols-2 gap-12 items-start mt-10 lg:mt-20">
 					{/* Steps List */}
@@ -91,7 +94,7 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 										<div className="flex gap-4 items-center mb-2">
 											<h3
 												className={`text-[20px] md:text-[24px] font-nunito transition-colors duration-300 ${
-													activeStep === index ? "text-midnightBlue font-medium" : "text-content-body-text font-normal"
+													activeStep === index ? "text-midnightBlue font-medium" : "text-white/80 font-normal"
 												}`}
 											>
 												{step.title}
@@ -153,7 +156,7 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 
 			{/*bottom right side gradient */}
 
-			<div
+			{/* <div
 				className="
 					absolute
 					bottom-[200px] right-[-3%]
@@ -166,10 +169,10 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 					bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
 
 				"
-			/>
+			/> */}
 
 			{/* LEFT GRADIENT */}
-			<div
+			{/* <div
 				className="
 					absolute
 					top-[-5%] left-[-3%]
@@ -182,7 +185,7 @@ const OurProcess: React.FC<OurProcessProps> = ({ data }) => {
 					bg-[linear-gradient(340.09deg,_#F9DAC3_2.55%,_#FE4D3A_24.89%,_#BD23A1_46.81%,_#7908FB_71.26%,_#471791_90.23%)]
 
 				"
-			/>
+			/> */}
 		</section>
 	);
 };
