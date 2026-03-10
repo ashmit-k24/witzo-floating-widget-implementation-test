@@ -520,6 +520,10 @@ h1,
 		margin-top: 16px;
 		margin-bottom: 8px;
 	}
+
+	.help-content-rendered .img-container {
+		margin: 30px 0;
+	}
 }
 
 @media all and (min-width: 1280px) and (max-width: 1439px) {
