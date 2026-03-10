@@ -57,6 +57,17 @@ const SignUp = () => {
 				</Step>
 				<Step number={4}>Enter the OTP sent to your email.</Step>
 				<Step number={5}>You are redirected to your dashboard.</Step>
+
+				<div className="img-container">
+					<Image
+						src={IMAGE_URLS.SIGNUP_PAGE}
+						alt="Sign up"
+						width={1000}
+						height={1000}
+						className="object-contain w-full"
+					/>
+					<p className="mt-2">Image Reference: Sign up</p>
+				</div>
 			</Section>
 
 			{/* Google Login */}
@@ -65,6 +76,11 @@ const SignUp = () => {
 				<Step number={2}>Select your Google account.</Step>
 				<Step number={3}>Approve access.</Step>
 				<Step number={4}>You are redirected to your dashboard.</Step>
+
+				<div className="img-container">
+					<Image src={IMAGE_URLS.LOGIN_PAGE} alt="Login" width={1000} height={1000} className="object-contain w-full" />
+					<p className="mt-2">Image Reference: Login</p>
+				</div>
 			</Section>
 
 			{/* First Time Setup Wizard */}
@@ -77,17 +93,6 @@ const SignUp = () => {
 				<Step number={3}>Embed the script on your website.</Step>
 
 				<p className="text-gray-600 mt-6">Once completed, you gain access to the full dashboard.</p>
-
-				<div className="img-container">
-					<Image
-						src={IMAGE_URLS.SIGNUP_PAGE}
-						alt="Sign up"
-						width={1000}
-						height={1000}
-						className="object-contain w-full"
-					/>
-					<p className="mt-2">Image Reference: Sign up</p>
-				</div>
 			</Section>
 		</div>
 	);
