@@ -195,8 +195,8 @@ const AddWebsite: React.FC = () => {
 						<tbody className="divide-y divide-slate-50">
 							{[
 								{ p: "Free", l: "15 Pages", u: "Personal" },
-								{ p: "Basic", l: "50 Pages", u: "Startup" },
-								{ p: "Pro", l: "500 Pages", u: "Scale" },
+								{ p: "Basic", l: "30 Pages", u: "Startup" },
+								{ p: "Standard", l: "100 Pages", u: "Growth" },
 								{ p: "Enterprise", l: "Unlimited", u: "Global" },
 							].map((row, i) => (
 								<tr key={i} className="hover:bg-slate-50">

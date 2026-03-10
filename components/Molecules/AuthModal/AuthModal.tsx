@@ -100,11 +100,6 @@ export default function AuthModal({
 			return;
 		}
 
-		if (!csrfToken) {
-			toast.error("Security token not available. Please refresh the page and try again.");
-			return;
-		}
-
 		requestCode(
 			{ email },
 			{

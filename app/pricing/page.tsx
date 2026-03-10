@@ -20,6 +20,11 @@ import {
 import { BillingCycle, BillingPlan, CurrentSubscriptionData } from "@/types/subscription";
 
 const formatCurrency = (amount: number): string => `INR ${amount.toLocaleString("en-IN")}`;
+const FALLBACK_PLAN_PRICES: Record<Exclude<PricingPlanId, "enterprise">, { monthly: number; yearly: number }> = {
+	free: { monthly: 0, yearly: 0 },
+	basic: { monthly: 2000, yearly: 20000 },
+	standard: { monthly: 6000, yearly: 60000 },
+};
 
 type PaymentUiState = {
 	open: boolean;
@@ -120,7 +125,13 @@ export default function PricingPage() {
 	const displayPlans = useMemo(() => {
 		return MARKETING_PRICING_PLANS.map((marketingPlan) => {
 			const livePlan = plansByName.get(marketingPlan.id);
-			const price = livePlan ? (billingCycle === "monthly" ? livePlan.monthlyPrice : livePlan.yearlyPrice) : null;
+			const fallbackPrice =
+				marketingPlan.id === "enterprise" ? null : FALLBACK_PLAN_PRICES[marketingPlan.id][billingCycle];
+			const price = livePlan
+				? billingCycle === "monthly"
+					? livePlan.monthlyPrice
+					: livePlan.yearlyPrice
+				: fallbackPrice;
 			const isFree = marketingPlan.id === "free";
 			const isEnterprise = marketingPlan.id === "enterprise";
 
@@ -137,7 +148,13 @@ export default function PricingPage() {
 							: "Pricing unavailable",
 				durationLabel:
 					!isFree && !isEnterprise && price !== null ? `/${billingCycle === "monthly" ? "month" : "year"}` : "",
-				actionLabel: isEnterprise ? "Contact Sales" : isFree ? "Start Free" : "Choose Basic",
+				actionLabel: isEnterprise
+					? "Contact Sales"
+					: isFree
+						? "Start Free"
+						: marketingPlan.id === "basic"
+							? "Choose Basic"
+							: "Choose Standard",
 				checkoutAvailable: livePlan ? hasProviderPlanForCycle(livePlan, billingCycle) : false,
 			};
 		});
@@ -285,11 +302,13 @@ export default function PricingPage() {
 								</div>
 							</div>
 						</div>
-						<div className="grid grid-cols-1 md:grid-cols-3">
+						<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
 							{displayPlans.map((plan) => {
 								const isBusy = plan.livePlan ? actionPlanId === plan.livePlan.id : false;
 								const isDisabled =
-									plan.isCurrent || (plan.id === "basic" && (!plan.checkoutAvailable || isBusy)) || loading;
+									plan.isCurrent ||
+									((plan.id === "basic" || plan.id === "standard") && (!plan.checkoutAvailable || isBusy)) ||
+									loading;
 
 								return (
 									<div
@@ -337,7 +356,7 @@ export default function PricingPage() {
 													? "Current Plan"
 													: isBusy
 														? "Processing..."
-														: plan.id === "basic" && !plan.checkoutAvailable
+														: (plan.id === "basic" || plan.id === "standard") && !plan.checkoutAvailable
 															? "Unavailable"
 															: plan.actionLabel}
 												<MoveUpRight size={18} />
@@ -365,6 +384,7 @@ export default function PricingPage() {
 										<th className="px-5 py-4 font-medium">Feature</th>
 										<th className="px-5 py-4 font-medium">Free</th>
 										<th className="px-5 py-4 font-medium">Basic</th>
+										<th className="px-5 py-4 font-medium">Standard</th>
 										<th className="px-5 py-4 font-medium">Enterprise</th>
 									</tr>
 								</thead>
@@ -374,6 +394,7 @@ export default function PricingPage() {
 											<td className="px-5 py-4 font-medium text-white">{row.feature}</td>
 											<td className="px-5 py-4">{row.free}</td>
 											<td className="px-5 py-4">{row.basic}</td>
+											<td className="px-5 py-4">{row.standard}</td>
 											<td className="px-5 py-4">{row.enterprise}</td>
 										</tr>
 									))}

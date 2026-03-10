@@ -5,11 +5,12 @@ export type DocumentPlanType = NonNullable<User["plan_type"]>;
 export const DOCUMENT_PLAN_LIMITS: Record<DocumentPlanType, number | null> = {
 	free: 4,
 	basic: 10,
+	standard: 50,
 	enterprise: null,
 };
 
 export function normalizeDocumentPlanType(planType?: string | null): DocumentPlanType {
-	if (planType === "basic" || planType === "enterprise") {
+	if (planType === "basic" || planType === "standard" || planType === "enterprise") {
 		return planType;
 	}
 

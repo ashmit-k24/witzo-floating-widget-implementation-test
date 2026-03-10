@@ -58,7 +58,14 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 	const { isCollapsed } = useDashboard();
 	const [isProfileOpen, setIsProfileOpen] = useState(false);
 	const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
-	const planLabel = usage?.planType === "enterprise" ? "Enterprise" : usage?.planType === "basic" ? "Basic" : "Free";
+	const planLabel =
+		usage?.planType === "enterprise"
+			? "Enterprise"
+			: usage?.planType === "standard"
+				? "Standard"
+				: usage?.planType === "basic"
+					? "Basic"
+					: "Free";
 	const isEnterprisePlan = usage?.planType === "enterprise";
 	const remainingLabel = isEnterprisePlan
 		? String(usage?.conversationsUsed ?? 0)

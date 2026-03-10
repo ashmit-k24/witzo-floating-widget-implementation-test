@@ -2,7 +2,7 @@ export interface User {
 	id: string;
 	email: string;
 	isVerified: boolean;
-	plan_type?: "free" | "basic" | "enterprise";
+	plan_type?: "free" | "basic" | "standard" | "enterprise";
 	sessionId?: number;
 	loginCount?: number;
 	fullName?: string | null;

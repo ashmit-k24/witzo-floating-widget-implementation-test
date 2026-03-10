@@ -240,7 +240,7 @@ const HowItWorks = () => {
 								<div className="p-8 bg-slate-50 rounded-3xl border border-slate-100">
 									<p className="text-gray-900 font-bold mb-4">If the fallback lead form is enabled:</p>
 									<p className="text-xs font-bold text-amber-700 mb-6 bg-amber-100 p-2 rounded-lg inline-block uppercase tracking-wider">
-										Plan Restriction: Available on Basic and Enterprise only
+										Plan Restriction: Available on Basic, Standard, and Enterprise plans
 									</p>
 									<p className="text-gray-700 mb-4">When your conversation limit is reached:</p>
 									<div className="grid md:grid-cols-3 gap-4">
@@ -277,7 +277,7 @@ const HowItWorks = () => {
 								</div>
 								<div className="p-3 bg-amber-50 rounded-xl border border-amber-100 inline-block">
 									<p className="text-xs font-bold text-amber-800 !mb-0">
-										PLAN RESTRICTION: Chat rating is available on Basic and Enterprise only.
+										PLAN RESTRICTION: Chat rating is available on Basic, Standard, and Enterprise plans.
 									</p>
 								</div>
 							</>
@@ -341,7 +341,7 @@ const HowItWorks = () => {
 								<div className="w-2 h-2 rounded-full bg-red-400 mt-2 shrink-0" />
 								<p className="text-gray-700 !mb-0">
 									<strong className="text-gray-900">Lead Form:</strong> Fallback lead form may appear if your plan
-									supports it (Basic/Enterprise).
+									supports it (Basic/Standard/Enterprise).
 								</p>
 							</div>
 						</div>
@@ -370,7 +370,7 @@ const HowItWorks = () => {
 						<div className="bg-gray-50 p-8 rounded-3xl border border-gray-100 self-start">
 							<p className="text-sm font-bold text-amber-700 mb-4 uppercase tracking-widest">Plan Restriction</p>
 							<p className="text-gray-800 font-medium mb-6">
-								Fallback lead form is available on Basic and Enterprise only.
+								Fallback lead form is available on Basic, Standard, and Enterprise plans.
 							</p>
 							<div className="bg-amber-100/50 p-4 rounded-xl border border-amber-200 text-amber-900 font-bold text-center">
 								Monthly limits reset automatically
@@ -436,7 +436,7 @@ const HowItWorks = () => {
 							"Private or password-protected pages are not scraped by default.",
 							"Multilingual support depends on source content quality.",
 							"Custom AI tone configuration is not currently available in the dashboard.",
-							"CRM integration is Enterprise only. Plan Restriction: CRM integration is available on Enterprise only.",
+							"CRM integration is available on Standard and Enterprise plans.",
 						].map((note, i) => (
 							<li key={i} className="flex gap-6 group">
 								<ArrowRight

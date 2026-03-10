@@ -2,8 +2,10 @@
 
 import UploadDropzone from "@/components/Atoms/UploadDropzone/UploadDropzone";
 import {
+	deriveScrapeProgress,
 	getScrapePhaseLabel,
 	type ScrapePhase,
+	type ScrapeJobProgressSnapshot,
 	type ScrapeStatusSnapshot,
 } from "@/components/Molecules/Dashboard/scrapePhase";
 import { frontendAxios } from "@/config/axios";
@@ -46,6 +48,7 @@ interface Step1DataCollectionProps {
 const WEBSITE_PAGE_LIMITS = {
 	free: 15,
 	basic: 30,
+	standard: 100,
 	enterprise: null,
 } as const;
 
@@ -167,15 +170,11 @@ export default function Step1DataCollection({
 					return;
 				}
 
-				const job = response.data.data as {
-					url?: string;
-					status?: "pending" | "in_progress" | "completed" | "failed";
-					progress?: {
-						totalPages?: number;
-						scrapedPages?: number;
-						storedPages?: number;
-					};
-				} | null;
+				const job = response.data.data as
+					| (ScrapeJobProgressSnapshot & {
+							url?: string;
+					  })
+					| null;
 
 				if (!job) {
 					return;
@@ -185,32 +184,9 @@ export default function Step1DataCollection({
 					return;
 				}
 
-				const totalPages = Math.max(job.progress?.totalPages ?? 0, 1);
-				const scrapedPages = job.progress?.scrapedPages ?? 0;
-				const storedPages = job.progress?.storedPages ?? 0;
-				const completedPages = Math.max(scrapedPages, storedPages);
-				const rawProgress = Math.round((completedPages / totalPages) * 100);
-				const boundedProgress =
-					job.status === "completed" ? 100 : Math.max(6, Math.min(96, Number.isFinite(rawProgress) ? rawProgress : 6));
-
-				setScrapeProgressTarget((prev) => Math.max(prev, boundedProgress));
-
-				if (job.status === "completed") {
-					setScrapePhase("finalizing");
-					return;
-				}
-
-				if (storedPages > 0) {
-					setScrapePhase("indexing");
-					return;
-				}
-
-				if (scrapedPages > 0) {
-					setScrapePhase("crawling");
-					return;
-				}
-
-				setScrapePhase("starting");
+				const nextStatus = deriveScrapeProgress(job);
+				setScrapeProgressTarget((prev) => Math.max(prev, nextStatus.progress));
+				setScrapePhase(nextStatus.phase);
 			} catch {
 				// Ignore transient polling errors while the scrape request is still in flight.
 			}
