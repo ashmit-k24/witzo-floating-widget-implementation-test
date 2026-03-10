@@ -374,25 +374,6 @@ export default function PricingPage() {
 												</FadeInUp>
 											))}
 										</ul>
-										<div className="mt-8">
-											<Button
-												type="button"
-												variant="premium"
-												size="premium"
-												className="w-full justify-between px-6 text-base font-normal"
-												onClick={() => void handlePlanAction(plan.id)}
-												disabled={isDisabled}
-											>
-												{plan.isCurrent
-													? "Current Plan"
-													: isBusy
-														? "Processing..."
-														: (plan.id === "basic" || plan.id === "standard") && !plan.checkoutAvailable
-															? "Unavailable"
-															: plan.actionLabel}
-												<MoveUpRight size={18} />
-											</Button>
-										</div>
 									</div>
 								</div>
 							);
