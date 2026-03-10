@@ -44,7 +44,7 @@ const ManageSubscription = () => {
 			{/* Overview */}
 			<motion.section {...fadeInUp} className="section-space">
 				<h2 className="font-bold text-black mb-4">Overview</h2>
-				<div className="space-y-6">
+				<div className="space-y-8">
 					<p className="text-gray-700 leading-relaxed">
 						Your subscription determines your active plan, feature access, and usage limits.
 					</p>
@@ -156,16 +156,16 @@ const ManageSubscription = () => {
 				<h2 className="font-bold text-black mb-6">Data Impact After Cancellation</h2>
 				<p className="text-gray-700 leading-relaxed mb-6">When your plan reverts to Free:</p>
 
-				<div className="space-y-6">
+				<div className="space-y-8">
 					<div>
 						<h3 className="text-black font-bold mb-3">Pages</h3>
 						<p className="text-gray-700 leading-relaxed mb-3">If you trained more than 15 pages:</p>
 						<ul className="space-y-1">
-							<li className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium">
+							<li className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium !pb-0">
 								<CheckCircle2 size={16} className="text-black shrink-0" />
 								Only the first 15 remain within Free limits.
 							</li>
-							<li className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium">
+							<li className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium !pb-0">
 								<Ban size={16} className="text-black shrink-0" />
 								Additional pages may not be accessible for retraining until upgrade.
 							</li>
@@ -176,11 +176,11 @@ const ManageSubscription = () => {
 						<h3 className="text-black font-bold mb-3">Documents</h3>
 						<p className="text-gray-700 leading-relaxed mb-3">If you uploaded more than 4 documents:</p>
 						<ul className="space-y-1">
-							<li className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium">
+							<li className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium !pb-0">
 								<CheckCircle2 size={16} className="text-black shrink-0" />
 								Only 4 remain within Free limits.
 							</li>
-							<li className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium">
+							<li className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium !pb-0">
 								<Ban size={16} className="text-black shrink-0" />
 								Extra documents are not processed further unless you upgrade again.
 							</li>
@@ -191,11 +191,11 @@ const ManageSubscription = () => {
 						<h3 className="text-black font-bold mb-3">Leads</h3>
 						<p className="text-gray-700 leading-relaxed mb-3">If you stored more than 3 leads:</p>
 						<ul className="space-y-1">
-							<li className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium">
+							<li className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium !pb-0">
 								<CheckCircle2 size={16} className="text-black shrink-0" />
 								Existing leads remain visible.
 							</li>
-							<li className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium">
+							<li className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium !pb-0">
 								<Ban size={16} className="text-black shrink-0" />
 								New leads beyond Free limit are not stored.
 							</li>
@@ -205,11 +205,11 @@ const ManageSubscription = () => {
 					<div>
 						<h3 className="text-black font-bold mb-3">Conversations</h3>
 						<ul className="space-y-1">
-							<li className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium">
+							<li className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium !pb-0">
 								<TrendingUp size={16} className="text-black shrink-0" />
 								Conversation limit adjusts to Free monthly allowance.
 							</li>
-							<li className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium">
+							<li className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium !pb-0">
 								<CheckCircle2 size={16} className="text-black shrink-0" />
 								No automatic deletion occurs during downgrade.
 							</li>
@@ -246,7 +246,7 @@ const ManageSubscription = () => {
 						].map((item, i) => (
 							<li
 								key={i}
-								className="flex items-center gap-4 p-3 hover:bg-white/50 transition-colors rounded-lg text-gray-700 font-medium"
+								className="flex items-center gap-4 p-3 !pb-0 hover:bg-white/50 transition-colors rounded-lg text-gray-700 font-medium"
 							>
 								{React.cloneElement(item.icon as React.ReactElement<{ className?: string }>, {
 									className: "text-amber-700 shrink-0",

@@ -296,6 +296,17 @@ h1,
 	color: var(--color-midnightBlue);
 }
 
+.help-content-rendered .img-container {
+	margin: 60px 0;
+}
+
+.help-content-rendered .img-container p {
+	color: gray;
+	text-align: center;
+	font-size: 14px;
+	font-weight: 500;
+}
+
 /* Proper visual hierarchy from H1 → H6 */
 .blog-content-rendered h1,
 .BlogDetailBanner h1 {

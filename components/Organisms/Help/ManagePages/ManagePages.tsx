@@ -20,6 +20,8 @@ import {
 	History,
 } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import Image from "next/image";
+import { IMAGE_URLS } from "@/constants/images.constants";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },
@@ -71,16 +73,16 @@ const ManagePages = () => {
 						</TableBody>
 					</Table>
 				</div>
-				<div className="mt-8 border-2 border-dashed border-slate-200 rounded-xl p-8 bg-slate-50/50 flex flex-col items-center justify-center text-center">
-					<div className="w-full h-40 bg-white border border-slate-200 rounded-lg flex items-center justify-center text-slate-400 mb-4 shadow-sm">
-						<span className="text-sm font-medium italic px-6 text-center">
-							Scraped pages list showing URLs and selection options (Screenshot: List of discovered website pages in
-							Data Sources)
-						</span>
-					</div>
-					<p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest leading-none">
-						UI REFERENCE: DATA SOURCES DISCOVERY
-					</p>
+
+				<div className="img-container">
+					<Image
+						src={IMAGE_URLS.MANAGE_SOURCES}
+						alt="Manage sources screen"
+						width={1000}
+						height={1000}
+						className="object-contain w-full"
+					/>
+					<p className="mt-2">Image Reference: Manage sources screen</p>
 				</div>
 				<p className="mt-6 text-slate-700 font-medium">Each page listed is currently part of your training data.</p>
 			</motion.section>

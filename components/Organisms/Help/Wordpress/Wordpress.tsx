@@ -23,6 +23,8 @@ import {
 	Terminal,
 } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import Image from "next/image";
+import { IMAGE_URLS } from "@/constants/images.constants";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },
@@ -90,16 +92,15 @@ const Wordpress = () => {
 					</Table>
 				</div>
 
-				{/* Screenshot placeholder */}
-				<div className="mt-8 border-2 border-dashed border-gray-200/90 rounded-xl p-8 bg-gray-50/50 flex flex-col items-center justify-center text-center">
-					<div className="w-full h-40 bg-white border border-gray-200/90 rounded-lg flex items-center justify-center text-gray-400 mb-4">
-						<span className="text-sm font-medium italic px-6 text-center">
-							WordPress footer.php with Witzo script inserted before closing body tag
-						</span>
-					</div>
-					<p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none">
-						UI REFERENCE: WORDPRESS FOOTER.PHP
-					</p>
+				<div className="img-container">
+					<Image
+						src={IMAGE_URLS.INSTALLATION_ON_WORDPRESS}
+						alt="WORDPRESS FOOTER.PHP"
+						width={1000}
+						height={1000}
+						className="object-contain w-full"
+					/>
+					<p className="mt-2">Image Reference: WORDPRESS FOOTER.PHP</p>
 				</div>
 			</motion.section>
 
@@ -137,18 +138,6 @@ const Wordpress = () => {
 							))}
 						</TableBody>
 					</Table>
-				</div>
-
-				{/* Screenshot placeholder */}
-				<div className="mt-8 border-2 border-dashed border-gray-200/90 rounded-xl p-8 bg-gray-50/50 flex flex-col items-center justify-center text-center">
-					<div className="w-full h-40 bg-white border border-gray-200/90 rounded-lg flex items-center justify-center text-gray-400 mb-4">
-						<span className="text-sm font-medium italic px-6 text-center">
-							Header and Footer plugin showing Witzo script added to footer section
-						</span>
-					</div>
-					<p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none">
-						UI REFERENCE: WPCODE PLUGIN FOOTER FIELD
-					</p>
 				</div>
 			</motion.section>
 

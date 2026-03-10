@@ -21,6 +21,8 @@ import {
 	Layout,
 } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import Image from "next/image";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },
@@ -79,13 +81,15 @@ const AddWebsite = () => {
 					</Table>
 				</div>
 
-				<div className="mt-8 border-2 border-dashed border-slate-200 rounded-xl p-8 bg-slate-50/50 flex flex-col items-center justify-center text-center">
-					<div className="w-full h-40 bg-white border border-slate-200 rounded-lg flex items-center justify-center text-slate-400 mb-4 shadow-sm">
-						<span className="text-sm font-medium italic">Screenshot: Add website URL in Data Sources screen</span>
-					</div>
-					<p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-						UI REFERENCE: DATA SOURCES SCREEN
-					</p>
+				<div className="img-container">
+					<Image
+						src={IMAGE_URLS.DASHBOARD_ADD_WEBSITE}
+						alt="Add website URL in Data Sources screen"
+						width={1000}
+						height={1000}
+						className="object-contain w-full"
+					/>
+					<p className="mt-2">Image Reference: Add website URL in Data Sources screen</p>
 				</div>
 			</motion.section>
 

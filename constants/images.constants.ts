@@ -222,4 +222,17 @@ export enum IMAGE_URLS {
 	FAQ_AUTOMATION = "/assets/home-page/faq-automation.webp",
 	LEAD_CAPTURE = "/assets/home-page/lead-capture.webp",
 	SMART_HUMAN_HANDOFF = "/assets/home-page/smart-human-handoff.webp",
+
+	// dashboard images
+
+	DASHBOARD_ADD_WEBSITE = "/assets/dashboard/add-website.webp",
+	CUSTOM_HTML = "/assets/dashboard/custom-html.webp",
+	FEEDBACK_N_SUGGESTIONS = "/assets/dashboard/feedback-n-suggestions.webp",
+	INSTALLATION_ON_SHOPIFY = "/assets/dashboard/installation-on-shopify.webp",
+	INSTALLATION_ON_WORDPRESS = "/assets/dashboard/installation-on-wordpress.webp",
+	LEADS = "/assets/dashboard/leads.webp",
+	MANAGE_SOURCES = "/assets/dashboard/manage-sources.webp",
+
+	LOGIN_PAGE = "/assets/dashboard/login.webp",
+	SIGNUP_PAGE = "/assets/dashboard/sign-up.webp",
 }

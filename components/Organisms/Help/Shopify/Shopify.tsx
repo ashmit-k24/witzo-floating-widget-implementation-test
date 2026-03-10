@@ -20,6 +20,8 @@ import {
 	Save,
 } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import Image from "next/image";
+import { IMAGE_URLS } from "@/constants/images.constants";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },
@@ -81,16 +83,15 @@ const Shopify = () => {
 					</Table>
 				</div>
 
-				{/* Screenshot placeholder */}
-				<div className="mt-8 border-2 border-dashed border-gray-200/90 rounded-xl p-8 bg-gray-50/50 flex flex-col items-center justify-center text-center">
-					<div className="w-full h-40 bg-white border border-gray-200/90 rounded-lg flex items-center justify-center text-gray-400 mb-4">
-						<span className="text-sm font-medium italic px-6 text-center">
-							Shopify theme.liquid with Witzo script added before closing body tag
-						</span>
-					</div>
-					<p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none">
-						UI REFERENCE: SHOPIFY THEME.LIQUID FILE
-					</p>
+				<div className="img-container">
+					<Image
+						src={IMAGE_URLS.INSTALLATION_ON_SHOPIFY}
+						alt="SHOPIFY THEME.LIQUID FILE"
+						width={1000}
+						height={1000}
+						className="object-contain w-full"
+					/>
+					<p className="mt-2">Image Reference: SHOPIFY THEME.LIQUID FILE</p>
 				</div>
 			</motion.section>
 

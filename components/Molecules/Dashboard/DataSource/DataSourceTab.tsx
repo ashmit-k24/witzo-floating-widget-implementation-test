@@ -572,7 +572,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 								</Button>
 							</div>
 						</form>
-						{(!isScraping || scrapeProgress > 0) && (
+						{(isScraping || scrapeProgress > 0) && (
 							<div className="mt-4 rounded-[5px]  dark:bg-VariantBlack p-3">
 								<div className="mb-2 flex items-center justify-between text-sm font-medium dark:text-white">
 									<span>{getScrapePhaseLabel(scrapePhase)}</span>
