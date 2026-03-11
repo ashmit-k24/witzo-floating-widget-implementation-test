@@ -84,38 +84,6 @@ const nextConfig: NextConfig = {
 			},
 		];
 	},
-	async rewrites() {
-		if (!backendOrigin) {
-			return [];
-		}
-
-		return [
-			{
-				source: "/embed/:path*",
-				destination: `${backendOrigin}/api/v1/embed/:path*`,
-			},
-			{
-				source: "/webhook",
-				destination: `${backendOrigin}/api/v1/webhook`,
-			},
-			{
-				source: "/widget/contact",
-				destination: `${backendOrigin}/api/v1/widget/contact`,
-			},
-			{
-				source: "/widget/rating",
-				destination: `${backendOrigin}/api/v1/widget/rating`,
-			},
-			{
-				source: "/api/v1/:path*",
-				destination: `${backendOrigin}/api/v1/:path*`,
-			},
-			{
-				source: "/widget/:path*",
-				destination: `${backendOrigin}/widget/:path*`,
-			},
-		];
-	},
 	async headers() {
 		return [
 			{
