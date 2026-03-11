@@ -23,6 +23,7 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import Image from "next/image";
+import Link from "next/link";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },
@@ -243,16 +244,18 @@ const AddWebsite = () => {
 					{[
 						{ title: "Review and Manage Scraped Pages", slug: "manage-pages" },
 						{ title: "Upload Documents", slug: "upload-documents" },
-						{ title: "Retraining Knowledge", slug: "retraining" },
+						{ title: "Retraining Knowledge", slug: "retrain-ai" },
 					].map((article, i) => (
 						<div
 							key={i}
 							className="p-4 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer group"
 						>
-							<h4 className="text-sm text-slate-900 mb-3 group-hover:text-slate-950">{article.title}</h4>
-							<div className="flex items-center gap-1 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-								View Guide <ArrowRight size={12} />
-							</div>
+							<Link href={`/help/${article.slug}`}>
+								<h4 className="text-sm text-slate-900 mb-3 group-hover:text-slate-950">{article.title}</h4>
+								<div className="flex items-center gap-1 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+									View Guide <ArrowRight size={12} />
+								</div>
+							</Link>
 						</div>
 					))}
 				</div>

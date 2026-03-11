@@ -213,7 +213,7 @@ const UploadDocuments = () => {
 					{[
 						{ title: "Add Your Website for Training", slug: "add-website" },
 						{ title: "Improving Answer Accuracy", slug: "improve-answers" },
-						{ title: "Retraining and Updating Knowledge", slug: "retraining" },
+						{ title: "Retraining and Updating Knowledge", slug: "retrain-ai" },
 					].map((article, i) => (
 						<a
 							key={i}

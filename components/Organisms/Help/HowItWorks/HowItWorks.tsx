@@ -185,9 +185,9 @@ const HowItWorks = () => {
 							{ t: "Step 2", d: "Update or remove URLs" },
 							{ t: "Step 3", d: "Click retrain" },
 						].map((s, i) => (
-							<div key={i} className="space-y-2 pb-4 border-b border-slate-50">
-								<p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{s.t}</p>
-								<p className="font-bold text-slate-900 border-l-2 border-slate-200 pl-4">{s.d}</p>
+							<div key={i} className="space-y-2 pb-4 border-b border-slate-50 ">
+								<p className="text-[10px] font-medium text-slate-300 uppercase tracking-widest">{s.t}</p>
+								<p className="font-bold text-slate-900 border-l-4 bg-gray-50 py-2 border-gray-600 pl-4">{s.d}</p>
 							</div>
 						))}
 					</div>

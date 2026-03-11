@@ -32,7 +32,7 @@ export default function Navbar() {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 	const [showMenu, setShowMenu] = useState(false);
 	const [isWhiteBg, setIsWhiteBg] = useState(false);
-	const [navTheme, setNavTheme] = useState<"light" | "dark">("light");
+	const [navTheme, setNavTheme] = useState<"light" | "dark" | "dark-text">("light");
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 	const [authMode, setAuthMode] = useState<"login" | "signup">("login");
 	const [initialAuthEmail, setInitialAuthEmail] = useState("");
@@ -48,28 +48,46 @@ export default function Navbar() {
 	};
 
 	useEffect(() => {
-		const observerOptions = {
-			root: null,
-			rootMargin: "0px 0px -100% 0px", // Detect section exactly at the top
-			threshold: 0,
+		const resolveTheme = (value: string | null): "light" | "dark" | "dark-text" => {
+			if (value === "dark" || value === "dark-text") return value;
+			return "light";
 		};
 
-		const observerCallback = (entries: IntersectionObserverEntry[]) => {
-			entries.forEach((entry) => {
-				if (entry.isIntersecting) {
-					const theme = entry.target.getAttribute("data-nav-theme") as "light" | "dark" | null;
-					if (theme) {
-						setNavTheme(theme);
-					} else {
-						setNavTheme("light");
-					}
+		const updateThemeFromViewport = () => {
+			// Probe below the fixed navbar and resolve theme from the nearest themed ancestor.
+			const probeX = Math.floor(window.innerWidth / 2);
+			const probeY = Math.min(window.innerHeight - 1, 110);
+			const elementAtProbe = document.elementFromPoint(probeX, probeY) as HTMLElement | null;
+			const themedContainer = elementAtProbe?.closest("[data-nav-theme]") as HTMLElement | null;
+			setNavTheme(resolveTheme(themedContainer?.getAttribute("data-nav-theme") ?? null));
+		};
+
+		updateThemeFromViewport();
+
+		// Watch for DOM updates that can change the themed container under the probe point.
+		const mutationObserver = new MutationObserver((mutations) => {
+			let shouldUpdateObservation = false;
+			mutations.forEach((mutation) => {
+				if (mutation.addedNodes.length > 0 || mutation.removedNodes.length > 0) {
+					shouldUpdateObservation = true;
 				}
 			});
-		};
 
-		const observer = new IntersectionObserver(observerCallback, observerOptions);
-		const sections = document.querySelectorAll("section");
-		sections.forEach((section) => observer.observe(section));
+			if (shouldUpdateObservation) {
+				updateThemeFromViewport();
+			}
+		});
+
+		mutationObserver.observe(document.body, { childList: true, subtree: true });
+
+		window.addEventListener("scroll", updateThemeFromViewport, { passive: true });
+		window.addEventListener("resize", updateThemeFromViewport);
+
+		return () => {
+			mutationObserver.disconnect();
+			window.removeEventListener("scroll", updateThemeFromViewport);
+			window.removeEventListener("resize", updateThemeFromViewport);
+		};
 	}, []);
 
 	useEffect(() => {
@@ -142,7 +160,11 @@ export default function Navbar() {
 
 					<Link href="/" className="flex z-[9999] items-center gap-2" onClick={closeMenu}>
 						<Image
-							src={IMAGE_URLS.HEADER_LOGO}
+							src={
+								navTheme === "dark-text" || (isWhiteBg && pathname !== "/")
+									? IMAGE_URLS.WITZO_LOGO_TEXT
+									: IMAGE_URLS.HEADER_LOGO
+							}
 							alt="WITZO Logo"
 							width={124}
 							height={46}
@@ -157,7 +179,7 @@ export default function Navbar() {
 						{navLinks.map((link) => (
 							<li
 								key={link.label}
-								className={`relative group font-nunito text-base font-semibold ${navTheme === "dark" ? "text-white" : "text-[#D5D5D5]"}`}
+								className={`relative group font-nunito text-base font-semibold ${navTheme === "dark-text" ? "text-black" : navTheme === "dark" ? "text-white" : "text-[#D5D5D5]"}`}
 							>
 								{link.dropdown ? (
 									<button type="button" className="flex items-center gap-1 rounded transition-colors cursor-default">
@@ -213,7 +235,7 @@ export default function Navbar() {
 											setIsAuthModalOpen(true);
 										}}
 										variant="link"
-										className={navTheme === "dark" ? "!text-white" : "!text-white"}
+										className={navTheme === "dark-text" ? "!text-black hover:bg-black/5" : "!text-white"}
 									>
 										Login
 									</Button>

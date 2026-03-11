@@ -13,6 +13,7 @@ import {
 	Infinity,
 } from "lucide-react";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import Link from "next/link";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },
@@ -175,17 +176,19 @@ const UsageLimits = () => {
 				<div className="grid md:grid-cols-3 gap-4 mt-6">
 					{[
 						{ title: "What Counts as a Conversation?", slug: "what-is-conversation" },
-						{ title: "What Happens When You Reach Your Limit?", slug: "reach-limit" },
-						{ title: "Free vs Basic vs Enterprise Plan Limits", slug: "plan-limits" },
+						{ title: "What Happens When You Reach Your Limit?", slug: "limit-reached" },
+						{ title: "Free vs Basic vs Enterprise Plan Limits", slug: "plan-comparison" },
 					].map((article, i) => (
 						<div
 							key={i}
 							className="p-4 border border-gray-200/90 rounded-lg hover:shadow-sm transition-shadow cursor-pointer group min-h-30"
 						>
-							<h4 className="text-sm text-gray-900 mb-3 group-hover:text-black font-medium">{article.title}</h4>
-							<div className="flex items-center gap-1 text-[10px] font-bold text-gray-500 uppercase tracking-widest">
-								View Guide <ArrowRight size={12} />
-							</div>
+							<Link href={`/help/${article.slug}`}>
+								<h4 className="text-sm text-gray-900 mb-3 group-hover:text-black font-medium">{article.title}</h4>
+								<div className="flex items-center gap-1 text-[10px] font-bold text-gray-500 uppercase tracking-widest">
+									View Guide <ArrowRight size={12} />
+								</div>
+							</Link>
 						</div>
 					))}
 				</div>

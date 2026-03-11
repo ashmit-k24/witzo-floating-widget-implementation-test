@@ -20,6 +20,7 @@ import {
 	AlertCircle,
 	Clock,
 } from "lucide-react";
+import Link from "next/link";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },
@@ -239,12 +240,14 @@ const UpgradePlan = () => {
 							key={i}
 							className="p-6 border border-gray-200/90 rounded-2xl hover:shadow-sm transition-all cursor-pointer group min-h-30 bg-white"
 						>
-							<h4 className="text-base text-gray-900 mb-4 group-hover:text-black font-medium transition-colors">
-								{article.title}
-							</h4>
-							<div className="flex items-center gap-1 text-[10px] font-bold text-gray-500 uppercase tracking-widest group-hover:text-gray-900 transition-colors">
-								View Guide <ArrowRight size={12} className="ml-1 transition-transform group-hover:translate-x-1" />
-							</div>
+							<Link href={`/help/${article.slug}`}>
+								<h4 className="text-base text-gray-900 mb-4 group-hover:text-black font-medium transition-colors">
+									{article.title}
+								</h4>
+								<div className="flex items-center gap-1 text-[10px] font-bold text-gray-500 uppercase tracking-widest group-hover:text-gray-900 transition-colors">
+									View Guide <ArrowRight size={12} className="ml-1 transition-transform group-hover:translate-x-1" />
+								</div>
+							</Link>
 						</div>
 					))}
 				</div>

@@ -273,7 +273,7 @@ const CustomizeWidget = () => {
 				<div className="grid md:grid-cols-3 gap-4 mt-6">
 					{[
 						{ title: "Dashboard Overview", slug: "overview" },
-						{ title: "Embedding the Widget", slug: "embedding" },
+						{ title: "Previewing the Widget", slug: "preview-widget" },
 						{ title: "Advanced Settings", slug: "advanced" },
 					].map((article, i) => (
 						<a

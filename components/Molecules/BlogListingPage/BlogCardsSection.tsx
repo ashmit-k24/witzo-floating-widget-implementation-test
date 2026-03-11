@@ -52,7 +52,7 @@ const BlogCardsSection: React.FC<BlogCardsSectionProps> = ({ data }) => {
 	};
 
 	return (
-		<section ref={sectionRef} className="BlogCardsSection sec-padding" data-nav-theme="dark">
+		<section ref={sectionRef} className="BlogCardsSection sec-padding" data-nav-theme="dark-text">
 			<div className="container">
 				<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-14 mb-12">
 					{isPending
