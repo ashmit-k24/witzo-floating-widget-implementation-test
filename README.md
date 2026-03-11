@@ -36,6 +36,7 @@ docker build -t witzo .
 
 ### 3. Run the Docker Container
 
+
 Start the container using the built image:
 
 ```bash
