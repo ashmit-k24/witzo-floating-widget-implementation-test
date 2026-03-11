@@ -16,6 +16,8 @@ import {
 	HelpCircle,
 } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import Image from "next/image";
+import { IMAGE_URLS } from "@/constants/images.constants";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },
@@ -77,14 +79,17 @@ const CustomizeWidget = () => {
 					</Table>
 				</div>
 				<p className="text-gray-600 italic !mb-0 px-2 font-medium">The preview updates immediately after saving.</p>
-				<div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-xl flex items-start gap-4">
-					<HelpCircle size={20} className="text-blue-600 shrink-0 mt-1" />
-					<p className="text-sm text-blue-700 !mb-0">
-						<span className="font-bold block mb-1">SCREENSHOT SUGGESTION:</span>
-						Widget Customization screen showing color picker and live preview panel side by side.
-						<span className="block mt-2 text-blue-500 font-medium text-xs uppercase tracking-wider">
-							(Alt text: &quot;Color picker in Widget Customization with live preview of chat widget&quot;)
-						</span>
+
+				<div className="img-container">
+					<Image
+						src={IMAGE_URLS.WIDGET_CUSTOMIZE_COLOR_PICKER}
+						alt="Widget Customization screen showing color picker and live preview panel"
+						width={1000}
+						height={1000}
+						className="object-contain w-full"
+					/>
+					<p className="mt-2">
+						Image Reference: Widget Customization screen showing color picker and live preview panel
 					</p>
 				</div>
 			</motion.section>
@@ -119,15 +124,16 @@ const CustomizeWidget = () => {
 					</Table>
 				</div>
 				<p className="text-gray-600 italic !mb-0 px-2 font-medium">The updated name appears in the widget header.</p>
-				<div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-xl flex items-start gap-4">
-					<HelpCircle size={20} className="text-blue-600 shrink-0 mt-1" />
-					<p className="text-sm text-blue-700 !mb-0">
-						<span className="font-bold block mb-1">SCREENSHOT SUGGESTION:</span>
-						Assistant name field highlighted in Widget Customization panel.
-						<span className="block mt-2 text-blue-500 font-medium text-xs uppercase tracking-wider">
-							(Alt text: &quot;Assistant name field in widget settings&quot;)
-						</span>
-					</p>
+
+				<div className="img-container">
+					<Image
+						src={IMAGE_URLS.WIDGET_CUSTOMIZE_ASSISTANT_NAME}
+						alt="Assistant name field in widget settings"
+						width={1000}
+						height={1000}
+						className="object-contain w-full"
+					/>
+					<p className="mt-2">Image Reference: Assistant name field in widget settings</p>
 				</div>
 			</motion.section>
 
