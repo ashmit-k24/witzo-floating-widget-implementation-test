@@ -332,12 +332,14 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 								<div className="">
 									<div className="flex items-center justify-between">
 										<span className="text-[14px] text-[#FF8A65]">Conversations Left</span>
-										<Link
-											href="/dashboard/subscription"
-											className="rounded-md border border-white/20 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-white/10"
-										>
-											Upgrade
-										</Link>
+										{!isEnterprisePlan ? (
+											<Link
+												href="/dashboard/subscription"
+												className="rounded-md border border-white/20 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-white/10"
+											>
+												Upgrade
+											</Link>
+										) : null}
 									</div>
 									<div className="flex items-baseline gap-1">
 										<span className="text-2xl font-bold tracking-tight text-white">

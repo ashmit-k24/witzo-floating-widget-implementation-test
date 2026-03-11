@@ -1,31 +1,14 @@
 "use client";
 
 import SidebarToggle from "@/components/Organisms/Dashboard/SidebarToggle";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { IMAGE_URLS } from "@/constants/images.constants";
 import { useAuth } from "@/providers/AuthProvider";
 import { useChatSession, useChatSessions } from "@/providers/chatHistory";
-import {
-	Clock3,
-	Loader2,
-	MessageSquare,
-	Search,
-	ChevronRight,
-	User,
-	Mail,
-	Globe,
-	Smartphone,
-	Link2,
-	Calendar,
-	Zap,
-	ArrowUpRight,
-	Lock,
-	CircleArrowUp,
-} from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { IMAGE_URLS } from "@/constants/images.constants";
+import { motion } from "framer-motion";
+import { ChevronRight, CircleArrowUp, Clock3, Globe, Loader2, Lock, Mail, MessageSquare, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 
 function formatDate(value: string) {
 	const date = new Date(value);
@@ -317,14 +300,14 @@ export default function ChatHistoryTab() {
 									<div className="w-8 h-8 rounded-lg bg-VariantBlack dark:bg-white/5 flex items-center justify-center text-white dark:text-white/40">
 										<Globe size={14} />
 									</div>
-									<span>{selectedSession?.location || user?.country || "Delhi, India"}</span>
+									<span>{selectedSession?.location || user?.country || "No Location Found"}</span>
 								</div>
-								<div className="flex items-center gap-3 text-sm text-[#212121] dark:text-white/60">
+								{/* <div className="flex items-center gap-3 text-sm text-[#212121] dark:text-white/60">
 									<div className="w-8 h-8 rounded-lg bg-VariantBlack dark:bg-white/5 flex items-center justify-center text-white dark:text-white/40">
 										<Calendar size={14} />
 									</div>
-									<span>{selectedSession?.timezone || "(GMT+05:30) India Standard Time"}</span>
-								</div>
+									<span>{selectedSession?.timezone}</span>
+								</div> */}
 							</div>
 						</div>
 					</div>
@@ -355,7 +338,7 @@ export default function ChatHistoryTab() {
 					</div>
 
 					{/* Visit Info */}
-					<div className="space-y-4">
+					{/* <div className="space-y-4">
 						<div className="bg-white dark:bg-[#212121] rounded-[5px] p-5 space-y-4">
 							<h3 className="text-sm font-medium text-[#212121] dark:text-white/92 tracking-wider">Visit Info</h3>
 							<div className="flex justify-between items-center">
@@ -378,7 +361,7 @@ export default function ChatHistoryTab() {
 								</span>
 							</div>
 						</div>
-					</div>
+					</div> */}
 				</div>
 			</div>
 		</div>
