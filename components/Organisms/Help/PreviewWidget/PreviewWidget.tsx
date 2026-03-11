@@ -18,6 +18,8 @@ import {
 	CheckCircle2,
 } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import Image from "next/image";
+import { IMAGE_URLS } from "@/constants/images.constants";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },
@@ -65,15 +67,15 @@ const PreviewWidget = () => {
 					</Table>
 				</div>
 
-				<div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-xl flex items-start gap-4">
-					<HelpCircle size={20} className="text-blue-600 shrink-0 mt-1" />
-					<p className="text-sm text-blue-700 !mb-0">
-						<span className="font-bold block mb-1">SCREENSHOT SUGGESTION:</span>
-						Full Widget Customization page with preview pane visible.
-						<span className="block mt-2 text-blue-500 font-medium text-xs uppercase tracking-wider">
-							(Alt text: &quot;Live preview of chat widget inside dashboard&quot;)
-						</span>
-					</p>
+				<div className="img-container">
+					<Image
+						src={IMAGE_URLS.WIDGET_FULL_CUSTOMIZE}
+						alt="Live preview of chat widget inside dashboard"
+						width={1000}
+						height={1000}
+						className="object-contain w-full"
+					/>
+					<p className="mt-2">Image Reference: Live preview of chat widget inside dashboard</p>
 				</div>
 			</motion.section>
 
