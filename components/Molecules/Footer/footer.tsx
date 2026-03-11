@@ -11,7 +11,6 @@ const QUICK_LINKS = [
 ];
 
 const RESOURCES = [
-	{ label: "About us", href: "/about-us" },
 	{ label: "Terms & Conditions", href: "/terms-and-conditions" },
 	{ label: "Privacy Policy", href: "/privacy-policy" },
 	{ label: "Refund Policy", href: "/refund-policy" },

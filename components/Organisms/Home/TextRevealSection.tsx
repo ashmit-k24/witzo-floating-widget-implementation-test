@@ -114,7 +114,7 @@ const TextRevealSection = () => {
 				{texts.map((text, tIndex) => (
 					<h2
 						key={tIndex}
-						className="text-block section-title-h1 !font-normal !leading-[1.1] md:leading-[1.3] text-center absolute"
+						className="text-block text-4xl px-2 lg:text-5xl xl:text-[54px] !font-normal !leading-[1.1] md:leading-[1.3] text-center absolute"
 						style={{
 							opacity: 0, // All hidden initially, GSAP will show them
 						}}
