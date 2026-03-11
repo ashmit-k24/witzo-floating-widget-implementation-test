@@ -3,16 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-	Search,
-	ChevronDown,
-	ChevronRight,
-	FileText,
-	Folder,
-	ChevronLeft,
-	PanelLeftClose,
-	PanelLeftOpen,
-} from "lucide-react";
+import { Search, ChevronDown, ChevronRight, FileText, Folder } from "lucide-react";
 import { helpSidebarData } from "@/data/content/Help/helpData";
 import { cn } from "@/lib/utils";
 import { IMAGE_URLS } from "@/constants/images.constants";
