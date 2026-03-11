@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/embed/:path*",
+      "destination": "http://43.204.210.120:3008/embed/:path*"
+    }
+  ]
+}
