@@ -17,6 +17,7 @@ import {
 	LineChart,
 	Database,
 } from "lucide-react";
+import Link from "next/link";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },
@@ -146,20 +147,22 @@ const VisitorRatings = () => {
 				<h3 className="text-lg font-bold text-black">Related Articles</h3>
 				<div className="grid md:grid-cols-3 gap-6 mt-6">
 					{[
-						{ title: "Understanding Analytics Dashboard", slug: "analytics-overview" },
+						{ title: "Understanding Analytics Dashboard", slug: "overview" },
 						{ title: "Retraining Your AI", slug: "retrain-ai" },
-						{ title: "Data Sources Overview", slug: "data-sources" },
+						{ title: "Data Sources Overview", slug: "manage-pages" },
 					].map((article, i) => (
 						<div
 							key={i}
 							className="p-6 border border-gray-200/90 rounded-2xl hover:shadow-sm transition-all cursor-pointer group min-h-30 bg-white"
 						>
-							<h4 className="text-base text-gray-900 mb-4 group-hover:text-black font-medium transition-colors">
-								{article.title}
-							</h4>
-							<div className="flex items-center gap-1 text-[10px] font-bold text-gray-500 uppercase tracking-widest group-hover:text-gray-900 transition-colors">
-								View Guide <ArrowRight size={12} className="ml-1 transition-transform group-hover:translate-x-1" />
-							</div>
+							<Link href={`/help/${article.slug}`}>
+								<h4 className="text-base text-gray-900 mb-4 group-hover:text-black font-medium transition-colors">
+									{article.title}
+								</h4>
+								<div className="flex items-center gap-1 text-[10px] font-bold text-gray-500 uppercase tracking-widest group-hover:text-gray-900 transition-colors">
+									View Guide <ArrowRight size={12} className="ml-1 transition-transform group-hover:translate-x-1" />
+								</div>
+							</Link>
 						</div>
 					))}
 				</div>

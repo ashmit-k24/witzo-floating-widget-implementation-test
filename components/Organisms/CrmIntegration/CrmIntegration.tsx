@@ -17,6 +17,7 @@ import {
 	MousePointer2,
 } from "lucide-react";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import Link from "next/link";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },
@@ -203,20 +204,22 @@ const CrmIntegration = () => {
 				<h3 className="text-lg font-bold text-black">Related Articles</h3>
 				<div className="grid md:grid-cols-3 gap-6 mt-6">
 					{[
-						{ title: "Understanding Leads", slug: "leads", icon: <UserPlus size={18} /> },
-						{ title: "Auto Follow-Up Email", slug: "auto-follow-up", icon: <Mail size={18} /> },
-						{ title: "Enterprise Plan Features", slug: "enterprise-features", icon: <Star size={18} /> },
+						{ title: "Understanding Leads", slug: "view-leads", icon: <UserPlus size={18} /> },
+						{ title: "Auto Follow-Up Email", slug: "follow-up-emails", icon: <Mail size={18} /> },
+						{ title: "Enterprise Plan Features", slug: "plan-comparison", icon: <Star size={18} /> },
 					].map((article, i) => (
 						<div
 							key={i}
 							className="p-6 border border-gray-200/90 rounded-2xl hover:shadow-sm transition-all cursor-pointer group min-h-30 bg-white"
 						>
-							<h4 className="text-base text-gray-900 mb-4 group-hover:text-black font-medium transition-colors">
-								{article.title}
-							</h4>
-							<div className="flex items-center gap-1 text-[10px] font-bold text-gray-500 uppercase tracking-widest group-hover:text-gray-900 transition-colors">
-								View Guide <ArrowRight size={12} className="ml-1 transition-transform group-hover:translate-x-1" />
-							</div>
+							<Link href={`/help/${article.slug}`}>
+								<h4 className="text-base text-gray-900 mb-4 group-hover:text-black font-medium transition-colors">
+									{article.title}
+								</h4>
+								<div className="flex items-center gap-1 text-[10px] font-bold text-gray-500 uppercase tracking-widest group-hover:text-gray-900 transition-colors">
+									View Guide <ArrowRight size={12} className="ml-1 transition-transform group-hover:translate-x-1" />
+								</div>
+							</Link>
 						</div>
 					))}
 				</div>

@@ -157,7 +157,7 @@ const PreviewWidget = () => {
 				<div className="grid md:grid-cols-3 gap-4 mt-6">
 					{[
 						{ title: "Customize Your Chat Widget", slug: "customize-widget" },
-						{ title: "Embedding the Widget", slug: "embedding" },
+						{ title: "Previewing the Widget", slug: "preview-widget" },
 						{ title: "Improving Answer Accuracy", slug: "improve-answers" },
 					].map((article, i) => (
 						<a

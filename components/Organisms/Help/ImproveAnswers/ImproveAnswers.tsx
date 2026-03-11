@@ -213,7 +213,7 @@ const ImproveAnswers = () => {
 					{[
 						{ title: "Add Your Website for Training", slug: "add-website" },
 						{ title: "Review and Manage Scraped Pages", slug: "manage-pages" },
-						{ title: "Retraining and Updating Knowledge", slug: "retraining" },
+						{ title: "Retraining and Updating Knowledge", slug: "retrain-ai" },
 					].map((article, i) => (
 						<a
 							key={i}
