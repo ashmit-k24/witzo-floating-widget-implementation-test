@@ -13,13 +13,14 @@ import Image from "next/image";
 import Link from "next/link";
 import NavLogo from "@/public/assets/witzo-logo.svg";
 import { useEffect, useMemo } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 	const { user, isLoading, updateUser } = useAuth();
 	const { showSidebar, setShowSidebar, isMobileOpen, setIsMobileOpen } = useDashboard();
 	const pathname = usePathname();
+	const router = useRouter();
 	const shouldRequireProfileCompletion = Boolean(user?.requiresProfileCompletion) && !user?.profileCompleted;
 
 	const initialProfileValues = useMemo<ProfileFormValues>(
@@ -191,6 +192,13 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 			</div>
 		</div>
 	) : null;
+
+	useEffect(() => {
+		if (!isLoading && user && !user.onboardingCompleted && pathname !== "/dashboard") {
+			router.replace("/dashboard");
+			return;
+		}
+	}, [isLoading, pathname, router, user]);
 
 	useEffect(() => {
 		if (pathname !== "/dashboard") {

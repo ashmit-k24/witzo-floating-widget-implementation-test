@@ -38,6 +38,7 @@ const navItems = [
 	{ label: "Chat History", href: "/dashboard/chat-history", icon: <MessageSquareText size={20} strokeWidth={1} /> },
 	{ label: "Leads", href: "/dashboard/leads", icon: <Users size={20} strokeWidth={1} /> },
 	{ label: "Feedback", href: "/dashboard/feedback", icon: <ThumbsUp size={20} strokeWidth={1} /> },
+	{ label: "System Message", href: "/dashboard/system-message", icon: <Lightbulb size={20} strokeWidth={1} /> },
 	{ label: "Subscription", href: "/dashboard/subscription", icon: <CreditCard size={20} strokeWidth={1} /> },
 	{ label: "Lead Webhook", href: "/dashboard/lead-webhook", icon: <Webhook size={20} strokeWidth={1} /> },
 	{ label: "Customize Widget", href: "/dashboard/customize", icon: <SlidersHorizontal size={20} strokeWidth={1} /> },

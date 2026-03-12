@@ -18,6 +18,8 @@ export interface User {
 	profileCompletedAt?: string | null;
 	onboardingStep?: number;
 	onboardingCompleted?: boolean;
+	useDefaultSystemMessage?: boolean;
+	systemMessageConfigured?: boolean;
 	name?: string;
 	role?: string;
 }
