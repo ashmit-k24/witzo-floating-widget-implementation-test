@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import Navbar from "@/components/Organisms/Navbar/Navbar";
 import Footer from "@/components/Molecules/Footer/footer";
+import CookieConsentBanner from "@/components/Molecules/CookieConsentBanner/CookieConsentBanner";
 // import SidebarForm from "@/components/Atoms/SidebarForm/SidebarForm";
 import ScrollToTop from "@/providers/ScrollToTop";
 
@@ -22,6 +23,7 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
 			<Navbar />
 			{children}
 			<Footer />
+			<CookieConsentBanner />
 		</>
 	);
 }

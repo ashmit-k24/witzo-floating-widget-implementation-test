@@ -1,4 +1,5 @@
 import LayoutShell from "@/components/Organisms/LayoutShell";
+import { COOKIE_CONSENT_ACCEPTED, COOKIE_CONSENT_NAME } from "@/lib/cookieConsent";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { CSRFProvider } from "@/providers/CSRFProvider";
 import { QueryProvider } from "@/providers/QueryProvider";
@@ -94,31 +95,38 @@ export default async function RootLayout({
 }>) {
 	const appEnv = (process.env.APP_ENV || process.env.NODE_ENV || "").trim().toLowerCase();
 	const initialAuth = await getInitialAuthState();
+	const cookieStore = await cookies();
+	const cookieConsent = cookieStore.get(COOKIE_CONSENT_NAME)?.value ?? "";
+	const canLoadTrackingScripts = cookieConsent === COOKIE_CONSENT_ACCEPTED;
 
 	const clarityProjectId = appEnv === "prod" || appEnv === "production" ? "vquys5qk6f" : "vqv1dstp0c";
 
 	return (
 		<html lang="en">
 			<head>
-				{/* Google Analytics 4 */}
-				<Script src="https://www.googletagmanager.com/gtag/js?id=G-963X2L9XWQ" strategy="afterInteractive" />
-				<Script id="google-analytics" strategy="afterInteractive">
-					{`
+				{canLoadTrackingScripts ? (
+					<>
+						{/* Google Analytics 4 */}
+						<Script src="https://www.googletagmanager.com/gtag/js?id=G-963X2L9XWQ" strategy="afterInteractive" />
+						<Script id="google-analytics" strategy="afterInteractive">
+							{`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
             gtag('config', 'G-963X2L9XWQ');
           `}
-				</Script>
-				<Script id="microsoft-clarity" strategy="afterInteractive">
-					{`
+						</Script>
+						<Script id="microsoft-clarity" strategy="afterInteractive">
+							{`
               (function(c,l,a,r,i,t,y){
                   c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
                   t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
                   y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
               })(window, document, "clarity", "script", "${clarityProjectId}");
             `}
-				</Script>
+						</Script>
+					</>
+				) : null}
 			</head>
 
 			<body
