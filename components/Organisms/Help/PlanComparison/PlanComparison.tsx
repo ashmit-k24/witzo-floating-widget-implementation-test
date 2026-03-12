@@ -1,27 +1,25 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
-	CheckCircle2,
-	XCircle,
 	ArrowRight,
-	Layout,
-	Globe,
-	TrendingUp,
-	ShieldCheck,
-	Database,
-	Zap,
-	MoveUpRight,
 	Check,
+	CheckCircle2,
+	Layout,
+	MoveUpRight,
+	ShieldCheck,
+	TrendingUp,
 	X,
+	XCircle,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
 import PaymentStatusModal from "@/components/Molecules/Payments/PaymentStatusModal";
 import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MARKETING_PRICING_PLANS, PricingPlanId } from "@/data/content/pricing";
 import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
 import { useAuth } from "@/providers/AuthProvider";
@@ -33,7 +31,6 @@ import {
 	SubscriptionCheckoutStatusPayload,
 } from "@/providers/subscription";
 import { BillingCycle, BillingPlan, CurrentSubscriptionData } from "@/types/subscription";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const formatCurrency = (amount: number): string => `$${amount.toLocaleString("en-US")}`;
 
@@ -223,7 +220,7 @@ const PlanComparison = () => {
 							: "Pricing unavailable",
 				durationLabel:
 					!isFree && !isEnterprise && price !== null ? `/${billingCycle === "monthly" ? "month" : "year"}` : "",
-				actionLabel: isEnterprise ? "Contact Sales" : isFree ? "Start Free" : "Pay Now",
+				actionLabel: isEnterprise ? "Contact Sales" : isFree ? "Start Free" : "Get Started",
 				checkoutAvailable: livePlan ? hasProviderPlanForCycle(livePlan, billingCycle) : false,
 			};
 		});
