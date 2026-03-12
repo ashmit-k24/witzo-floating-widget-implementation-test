@@ -56,11 +56,22 @@ type LatestPaymentStatus = {
 };
 
 const getPlanFeatures = (features: unknown): string[] => {
-	if (!Array.isArray(features)) {
-		return [];
+	if (Array.isArray(features)) {
+		return features.map((feature) => String(feature));
 	}
 
-	return features.map((feature) => String(feature));
+	if (features && typeof features === "object") {
+		const featureObject = features as Record<string, unknown>;
+		const featureList = Array.isArray(featureObject.items)
+			? featureObject.items
+			: Array.isArray(featureObject.features)
+				? featureObject.features
+				: [];
+
+		return featureList.map((feature) => String(feature));
+	}
+
+	return [];
 };
 
 const STATUS_TITLES: Record<SubscriptionCheckoutStatus, string> = {

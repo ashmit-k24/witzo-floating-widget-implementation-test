@@ -21,7 +21,26 @@ function getValidationMessage(responseData: any): string | null {
 interface ScrapeWebsiteResponse {
 	success: boolean;
 	message?: string;
-	data?: any;
+	data?: {
+		job?: ScrapeJob;
+		[key: string]: any;
+	};
+	error?: string;
+}
+
+export interface ScrapeJob {
+	jobId: string;
+	url: string;
+	mode?: "scrape" | "retrain";
+	status?: "pending" | "in_progress" | "completed" | "failed";
+	progress?: {
+		totalPages?: number;
+		scrapedPages?: number;
+		storedPages?: number;
+	};
+	startedAt?: string;
+	completedAt?: string;
+	currentUrl?: string;
 	error?: string;
 }
 
@@ -51,6 +70,7 @@ export interface DocumentSource {
 export interface SourcesData {
 	websites: Website[];
 	documents: DocumentSource[];
+	scrapeJob?: ScrapeJob | null;
 	summary?: {
 		totalWebsites: number;
 		totalPages: number;
@@ -133,7 +153,7 @@ async function scrapeWebsite(url: string): Promise<ScrapeWebsiteResponse> {
 		maxPages: SCRAPER_MAX_PAGES,
 	});
 
-	if (response.status !== 200) {
+	if (response.status !== 200 && response.status !== 202) {
 		throw new Error(getWebScraperApiErrorMessage(response.status, response.data, "Failed to scrape website"));
 	}
 
@@ -170,6 +190,7 @@ async function fetchSources(): Promise<SourcesData> {
 	return {
 		websites,
 		documents,
+		scrapeJob: response.data?.data?.scrapeJob || null,
 		summary: response.data?.data?.summary,
 		scraperUsage: response.data?.data?.scraperUsage,
 		documentUsage: response.data?.data?.documentUsage,
@@ -241,7 +262,7 @@ async function retrainWebsite(url: string): Promise<ScrapeWebsiteResponse> {
 		maxPages: SCRAPER_MAX_PAGES,
 	});
 
-	if (response.status !== 200) {
+	if (response.status !== 200 && response.status !== 202) {
 		throw new Error(getWebScraperApiErrorMessage(response.status, response.data, "Failed to retrain website"));
 	}
 
