@@ -16,7 +16,6 @@ Before proceeding, ensure you have the following:
 <<<<<<< development
 =======
 
-
 >>>>>>> main
 ## Steps to Run the Application
 
