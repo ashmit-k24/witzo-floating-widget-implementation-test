@@ -289,9 +289,9 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 									if (window.innerWidth < 768) onClose();
 								}}
 								className={cn(
-									"relative flex items-center gap-4 border-1 border-transparent hover:border-[#222222] rounded-[5px] px-3 py-[11px] text-[14px] font-regular transition-colors before:absolute before:left-[-12px] before:top-1/2 before:h-12 before:w-1 before:-translate-y-1/2 before:rounded-r-md before:transition-colors",
+									"relative flex items-center gap-4 border-1 border-transparent hover:border-[#222222] rounded-[5px] px-3 py-[8px] xl:py-[10px] 2xl:py-[11px] 2xl:text-[14px] text-[12px] font-regular transition-colors before:absolute before:left-[-12px] before:top-1/2 before:h-12 before:w-1 before:-translate-y-1/2 before:rounded-r-md before:transition-colors",
 									active
-										? "border bg-white dark:bg-transparent border-[#7D7D89] text-sm dark:border-[#222222] dark:text-white"
+										? "border bg-white dark:bg-transparent border-[#7D7D89] dark:border-[#222222] dark:text-white"
 										: "text-black dark:border hover:border-[#222222] hover:text-[#222222] dark:text-gray-200",
 								)}
 							>
@@ -300,7 +300,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 										src={item.icon}
 										alt={item.label}
 										width={16}
-										className={`transition-all  duration-300 ${active ? "" : "grayscale-100 brightness-0"}`}
+										className={`transition-all h-[12px] w-[12px] xl:h-[14px] xl:w-[14px] duration-300 ${active ? "" : "grayscale-100 brightness-0"}`}
 										height={16}
 									/>
 								) : (
@@ -315,13 +315,13 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 				<div className="mt-auto border-t border-gray-200 p-3 dark:border-white/10">
 					<div
 						className={cn(
-							"relative p-[1px] rounded-xl bg-gradient-to-r from-[#ff4d94] via-[#7c3aed] to-[#4c1d95]",
+							"relative p-[1px] rounded-[5px] bg-gradient-to-r from-[#ff4d94] via-[#7c3aed] to-[#4c1d95]",
 							isCollapsed && "mx-auto w-12 h-12 p-0.5",
 						)}
 					>
 						<div
 							className={cn(
-								"bg-[#0D0D0D] rounded-[14px]",
+								"bg-[#0D0D0D] rounded-[5px]",
 								isCollapsed ? "w-full h-full flex items-center justify-center rounded-[10px]" : "p-3",
 							)}
 						>
@@ -343,7 +343,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 										) : null}
 									</div>
 									<div className="flex items-baseline gap-1">
-										<span className="text-2xl font-bold tracking-tight text-white">
+										<span className="text-[18px] xl:text-[20px] 2xl:text-[22px] font-bold tracking-tight text-white">
 											{remainingLabel} / {limitLabel}
 										</span>
 									</div>

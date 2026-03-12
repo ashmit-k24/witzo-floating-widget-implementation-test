@@ -1,8 +1,9 @@
 "use client";
 
-import { MoveUpRight } from "lucide-react";
+import { ChevronDown, ChevronUp, MoveUpRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 
 import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
@@ -100,6 +101,7 @@ export default function PricingPage() {
 	const [paymentUi, setPaymentUi] = useState<PaymentUiState>(INITIAL_PAYMENT_UI_STATE);
 	const [latestPaymentStatus, setLatestPaymentStatus] = useState<LatestPaymentStatus | null>(null);
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+	const [isTableExpanded, setIsTableExpanded] = useState(false);
 
 	useEffect(() => {
 		const load = async () => {
@@ -316,10 +318,10 @@ export default function PricingPage() {
 									)}
 
 									<div className="mb-4 lg:mb-8">
-										<FadeInUp delay={0.3}>
+										<FadeInUp delay={0.2}>
 											<h3 className="text-[#F5F5F5] text-lg mb-6">{plan.title}</h3>
 										</FadeInUp>
-										<FadeInUp delay={0.5}>
+										<FadeInUp delay={0.3}>
 											<div className="flex items-baseline gap-2 mb-2">
 												<span className={`text-[32px] ${plan.isEnterprise ? "text-[#AA08FB]" : "text-white"}`}>
 													{plan.priceLabel}
@@ -333,7 +335,7 @@ export default function PricingPage() {
 									</div>
 
 									<div className="flex flex-col flex-grow">
-										<FadeInUp delay={0.7}>
+										<FadeInUp delay={0.4}>
 											<div className="mb-7 lg:mb-12">
 												<Button
 													type="button"
@@ -366,7 +368,7 @@ export default function PricingPage() {
 
 										<ul className="space-y-2 lg:space-y-4">
 											{plan.detailHighlights.map((feature, i) => (
-												<FadeInUp key={i} delay={0.9}>
+												<FadeInUp key={i} delay={0.5}>
 													<li className="flex gap-2 lg:gap-3 items-start text-[#D5D5D5]">
 														<CheckIcon size={18} className="mt-1 flex-shrink-0 text-white" />
 														<span className="text-[14px] lg:text-[15px] ">{feature}</span>
@@ -424,29 +426,76 @@ export default function PricingPage() {
 								Compare plan limits and capabilities at a glance
 							</h2>
 						</div>
-						<div className="overflow-x-auto rounded-2xl border border-[#202026] bg-[#08070E]">
-							<table className="min-w-full divide-y divide-[#202026]">
-								<thead>
-									<tr className="text-left text-sm text-white">
-										<th className="px-5 py-4 font-medium">Feature</th>
-										<th className="px-5 py-4 font-medium">Free</th>
-										<th className="px-5 py-4 font-medium">Basic</th>
-										<th className="px-5 py-4 font-medium">Standard</th>
-										<th className="px-5 py-4 font-medium">Enterprise</th>
-									</tr>
-								</thead>
-								<tbody className="divide-y divide-[#202026] text-sm text-VariantGray">
-									{PRICING_COMPARISON_ROWS.map((row) => (
-										<tr key={row.feature}>
-											<td className="px-5 py-4 font-medium text-white">{row.feature}</td>
-											<td className="px-5 py-4">{row.free}</td>
-											<td className="px-5 py-4">{row.basic}</td>
-											<td className="px-5 py-4">{row.standard}</td>
-											<td className="px-5 py-4">{row.enterprise}</td>
+						<div className="relative">
+							<div className="overflow-x-auto rounded-2xl border border-[#202026] bg-[#08070E]">
+								<table className="min-w-full divide-y divide-[#202026]">
+									<thead>
+										<tr className="text-left text-sm text-white">
+											<th className="px-5 py-4 font-medium">Feature</th>
+											<th className="px-5 py-4 font-medium">Free</th>
+											<th className="px-5 py-4 font-medium">Basic</th>
+											<th className="px-5 py-4 font-medium">Standard</th>
+											<th className="px-5 py-4 font-medium">Enterprise</th>
 										</tr>
-									))}
-								</tbody>
-							</table>
+									</thead>
+									<tbody className="divide-y divide-[#202026] text-sm text-VariantGray">
+										{PRICING_COMPARISON_ROWS.slice(0, 7).map((row) => (
+											<tr key={row.feature}>
+												<td className="px-5 py-4 font-medium text-white">{row.feature}</td>
+												<td className="px-5 py-4">{row.free}</td>
+												<td className="px-5 py-4">{row.basic}</td>
+												<td className="px-5 py-4">{row.standard}</td>
+												<td className="px-5 py-4">{row.enterprise}</td>
+											</tr>
+										))}
+										<AnimatePresence>
+											{isTableExpanded &&
+												PRICING_COMPARISON_ROWS.slice(7).map((row) => (
+													<motion.tr
+														key={row.feature}
+														initial={{ opacity: 0, height: 0 }}
+														animate={{ opacity: 1, height: "auto" }}
+														exit={{ opacity: 0, height: 0 }}
+														transition={{ duration: 0.3, ease: "easeInOut" }}
+														className="overflow-hidden"
+													>
+														<td className="px-5 py-4 font-medium text-white">{row.feature}</td>
+														<td className="px-5 py-4">{row.free}</td>
+														<td className="px-5 py-4">{row.basic}</td>
+														<td className="px-5 py-4">{row.standard}</td>
+														<td className="px-5 py-4">{row.enterprise}</td>
+													</motion.tr>
+												))}
+										</AnimatePresence>
+									</tbody>
+								</table>
+							</div>
+							<AnimatePresence>
+								{!isTableExpanded && (
+									<motion.div
+										initial={{ opacity: 0 }}
+										animate={{ opacity: 1 }}
+										exit={{ opacity: 0 }}
+										className="pointer-events-none absolute bottom-0 left-0 h-40 w-full rounded-b-2xl bg-gradient-to-t from-[#08070E] via-[#08070E]/80 to-transparent"
+									/>
+								)}
+							</AnimatePresence>
+						</div>
+						<div className="relative z-10 mt-4 flex justify-center">
+							<Button
+								onClick={() => setIsTableExpanded(!isTableExpanded)}
+								className="h-[44px] rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-6 text-[14px] font-medium text-[#0F172A] hover:bg-[#F1F5F9]"
+							>
+								{isTableExpanded ? (
+									<>
+										Show Less <ChevronUp size={18} className="ml-2" />
+									</>
+								) : (
+									<>
+										Expand details <ChevronDown size={18} className="ml-2" />
+									</>
+								)}
+							</Button>
 						</div>
 					</div>
 				</div>
@@ -476,7 +525,6 @@ export default function PricingPage() {
 							</div>
 						</div>
 					</div>
-					<div className="border-x border-[#202026] xl:h-[160px]" />
 				</div>
 			</section>
 

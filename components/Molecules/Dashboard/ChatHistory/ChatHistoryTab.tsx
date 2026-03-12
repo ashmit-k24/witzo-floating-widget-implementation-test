@@ -109,18 +109,18 @@ export default function ChatHistoryTab() {
 		<div className="flex flex-col h-[85.5vh] bg-white dark:bg-[#050505] ">
 			<div className="flex justify-start gap-4 p-3 !overflow-hidden bg-white dark:bg-[#0A0A0A] border dark:border-[#2A2A2A] rounded-[5px]">
 				{/* Left Sidebar: Session History */}
-				<div className="w-[400px] flex flex-col justify-start">
-					<div className="px-3 mb-6">
+				<div className="flex-1 max-w-[350px] 2xl:max-w-[400px] overflow-x-scroll xl:overflow-x-hidden flex flex-col justify-start">
+					<div className="px-3 mb-5">
 						<SidebarToggle />
 						<div className="flex items-center gap-4 py-3">
 							<div>
-								<h2 className="font-semibold text-[32px] tracking-tight">Chat History</h2>
+								<h2 className="!font-normal text-[24px] 2xl:text-[28px] tracking-tight">Chat History</h2>
 								<p className="text-sm !mb-0 pt-2 text-[#202224] dark:text-white/60">
 									View recent chat sessions and conversation details
 								</p>
 							</div>
 						</div>
-						<div className="flex items-center justify-between gap-4 mb-5 pb-5  border-b  dark:border-[#2A2A2A]">
+						<div className="flex items-center justify-between gap-4 mb-4 pb-4  border-b  dark:border-[#2A2A2A]">
 							<div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#A960FF15] border border-[#A960FF30] text-[#A960FF] text-xs font-medium">
 								<div className="w-1.5 h-1.5 rounded-full bg-[#A960FF] animate-pulse" />
 								{planType.charAt(0).toUpperCase() + planType.slice(1)} Plan
@@ -145,8 +145,8 @@ export default function ChatHistoryTab() {
 						</div>
 					</div>
 
-					<div className="flex-1 overflow-y-auto px-3 space-y-1">
-						<div className="px-3 mb-2 flex items-center justify-between">
+					<div className="flex-1 px-3 space-y-1">
+						<div className=" mb-2 flex items-center justify-between">
 							<span className="text-xs font-medium text-[#202224] dark:text-white uppercase tracking-wider">
 								Chats ({filteredSessions.length})
 							</span>
@@ -158,15 +158,15 @@ export default function ChatHistoryTab() {
 								<button
 									key={session.sessionId}
 									onClick={() => setSelectedSessionId(session.sessionId)}
-									className={`w-full flex items-center justify-between p-3.5 rounded-[5px] transition-all duration-200 group relative ${
+									className={`w-full flex items-center justify-between p-2.5 2xl:p-3.5 rounded-[5px] transition-all duration-200 group relative ${
 										selectedSessionId === session.sessionId
 											? "border border-[#FB9C874F] bg-white/5"
-											: "border border-transparent hover:bg-white/5"
+											: "border border-transparent hover:bg-white/5 hover:border-[#FB9C874F]"
 									} ${isLocked ? "opacity-60 grayscale-[0.5]" : ""}`}
 								>
 									<div className={`flex flex-col items-start text-left truncate ${isLocked ? "blur-[1.5px]" : ""}`}>
 										<span
-											className={`text-sm ${selectedSessionId === session.sessionId ? "dark:text-white font-medium" : "text-[#202224] dark:text-white/60"}`}
+											className={`text-xs 2xl:text-sm ${selectedSessionId === session.sessionId ? "dark:text-white font-medium" : "text-[#202224] dark:text-white/60"}`}
 										>
 											{formatSessionId(session.sessionId)}
 										</span>
@@ -193,29 +193,47 @@ export default function ChatHistoryTab() {
 								<p className="text-sm text-white/20">No sessions found</p>
 							</div>
 						)}
-					</div>
 
-					{planType === "free" && (
-						<div className="p-3">
-							<Link
-								href="/dashboard/subscription"
-								className="relative p-[1px] block overflow-hidden rounded-[5px] bg-[linear-gradient(242.44deg,rgba(107,12,222,0.8)_7.02%,rgba(247,73,69,0.8)_87.34%)] group transition-all hover:opacity-90"
-							>
-								<div className="relative text-center z-10 bg-[#121212] rounded-[4px] p-5">
-									<h3 className="text-white flex items-center gap-2 text-sm">
-										<CircleArrowUp strokeWidth={1} size={18} />
-										Upgrade Plan to Unlock More Chats
-									</h3>
+						{planType === "free" && (
+							<div className="relative space-y-1 px-3.5">
+								<button className="w-full flex items-center justify-between p-3.5 rounded-[5px] transition-all duration-200 group  border dark:border-[#2B2B2B]">
+									<div className="flex flex-col text-sm items-start text-left truncate dark:text-white/60">
+										6e8b69ac...e17a22f4
+									</div>
+									<div className="flex flex-col items-end gap-2">
+										<ChevronRight size={16} className="transition-transform duration-200" />
+									</div>
+								</button>
+								<button className="w-full flex items-center justify-between p-3.5 rounded-[5px] transition-all duration-200 group  border dark:border-[#2B2B2B]">
+									<div className="flex flex-col text-sm items-start text-left truncate dark:text-white/60">
+										6e8b69ac...e17a22f4
+									</div>
+									<div className="flex flex-col items-end gap-2">
+										<ChevronRight size={16} className="transition-transform duration-200" />
+									</div>
+								</button>
+								<div className="absolute inset-0 dark:bg-[#0A0A0A]/40 backdrop-blur-[1px] dark:backdrop-blur-[1px] flex items-center justify-center z-20 rounded-[5px] px-10">
+									<Link
+										href="/dashboard/subscription"
+										className="relative p-[1px] w-full block overflow-hidden rounded-[5px] bg-[linear-gradient(242.44deg,rgba(107,12,222,0.8)_7.02%,rgba(247,73,69,0.8)_87.34%)] group transition-all hover:opacity-90"
+									>
+										<div className="relative text-center z-10 bg-[#121212] rounded-[4px] px-2 py-3">
+											<h3 className="text-white flex items-center justify-center gap-2 text-xs 2xl:text-sm">
+												<CircleArrowUp strokeWidth={1} size={18} />
+												Upgrade Plan to Unlock More Chats
+											</h3>
+										</div>
+									</Link>
 								</div>
-							</Link>
-						</div>
-					)}
+							</div>
+						)}
+					</div>
 				</div>
 
 				{/* Middle Section: Chat View */}
 				<div className="flex-1 flex flex-col bg-[#F3F4F8] dark:bg-[#121212]">
 					<div className="px-4 pt-4 border-b border-white/5 flex items-center justify-between bg-[#eeeded] dark:bg-[#121212]/80 backdrop-blur-md sticky top-0 z-10">
-						<div>
+						<div className="">
 							<h2 className="text-xl font-medium mb-1">Session</h2>
 							<p className="text-xs text-[#202224] dark:text-white/60">{selectedSessionId}</p>
 						</div>
@@ -279,7 +297,7 @@ export default function ChatHistoryTab() {
 				</div>
 
 				{/* Right Sidebar: Details */}
-				<div className="w-[317px] bg-[#F3F4F8] dark:bg-[#121212] flex flex-col p-3 space-y-3">
+				<div className="flex-1 max-w-[317px] bg-[#F3F4F8] dark:bg-[#121212] flex flex-col p-3 space-y-3">
 					{/* Customer Info */}
 					<div className="space-y-4">
 						<div className="bg-white dark:bg-[#212121] rounded-[5px] p-4 space-y-4">

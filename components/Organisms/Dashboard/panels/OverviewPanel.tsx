@@ -26,6 +26,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import SidebarToggle from "../SidebarToggle";
 import AreaActivityChart from "../charts/AreaActivityChart";
+import { Input } from "@/components/ui/input";
 
 function formatDate(dateString: string) {
 	const date = new Date(dateString);
@@ -52,14 +53,14 @@ function MetricCard({
 	return (
 		<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] relative p-4 transition-shadow">
 			<div className="flex items-start justify-between gap-3">
-				<div>
-					<p className="text-[16px] text-base font-medium dark:text-[#FFFFFF]">{title}</p>
-					<p className="text-[32px] font-bold dark:text-[#FFFFFF]">{value}</p>
+				<div className="w-full">
+					<p className="text-[16px] w-full md:w-[70%] text-base font-medium dark:text-[#FFFFFF]">{title}</p>
+					<p className="text-[28px] font-bold dark:text-[#FFFFFF]">{value}</p>
 					{description ? (
 						<p className="text-[14px] !mb-0 font-light text-base dark:text-[#FFFFFF]/60">{description}</p>
 					) : null}
 				</div>
-				<div className={`rounded-[8px] absolute top-4 right-4 p-2.5 ${accentClass}`}>{icon}</div>
+				<div className={`rounded-[8px] absolute top-4 right-4 p-1.5 xl:p-2.5 ${accentClass}`}>{icon}</div>
 			</div>
 		</div>
 	);
@@ -130,14 +131,13 @@ export default function OverviewPanel() {
 			<div className="mx-auto bg-white dark:bg-[#0A0A0A] border dark:border-[#2A2A2A]  px-[30px] pb-[30px] rounded-[5px]">
 				<SidebarToggle />
 				<div className="mx-auto pt-[30px]">
-					<div className="flex items-end justify-between gap-4 mb-6">
+					<div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
 						<div>
 							<h1 className="!text-[36px] !font-normal dark:text-white text-[#202224]">Dashboard Overview</h1>
 							<p className="dark:text-white/60 text-base !mb-0">
 								Live performance metrics, conversations, and activity trends
 							</p>
 						</div>
-
 						{widget ? (
 							<div
 								className={`min-w-[320px] rounded-2xl border px-4 py-3 ${
@@ -241,12 +241,17 @@ export default function OverviewPanel() {
 									<p className="text-base font-medium dark:text-white !mb-0">Embed Script</p>
 								</div>
 								<div className="flex items-center gap-2 mt-3">
-									<pre className="text-sm dark:text-green-600/80 max-w-[90%] p-3 rounded-[5px] border border-[#484848] overflow-x-auto whitespace-pre-wrap break-all">
-										{embedScriptSnippet}
-									</pre>
+									<div className="flex-1">
+										<Input
+											readOnly
+											value={embedScriptSnippet}
+											variant="auth"
+											className="text-sm dark:text-green-600/80 p-3 rounded-[5px] border border-[#484848] overflow-x-auto whitespace-pre-wrap break-all"
+										/>
+									</div>
 									<div
 										onClick={() => copyToClipboard(embedScriptSnippet, "Embed Script")}
-										className="inline-flex text-sm items-center bg-black text-white px-5 py-3 rounded-[5px] gap-2 cursor-pointer"
+										className="inline-flex text-sm items-center bg-black text-white px-6 !py-5 rounded-[5px] gap-2 cursor-pointer"
 									>
 										<Copy className="h-4 w-4" />
 										Copy Code
@@ -258,8 +263,8 @@ export default function OverviewPanel() {
 				) : null}
 
 				<div className="mt-10">
-					<div className="flex gap-4">
-						<div className="w-[70%]">
+					<div className="flex xl:flex-row flex-col gap-4">
+						<div className="xl:w-[70%] w-full">
 							<div className="mx-auto grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
 								<MetricCard
 									title="Avg Session Duration"
@@ -308,7 +313,7 @@ export default function OverviewPanel() {
 							<div className="mx-auto grid grid-cols-1 md:grid-cols-3 gap-4 mt-5"></div>
 							) : null} */}
 						</div>
-						<div className="w-[30%]">
+						<div className="xl:w-[30%] w-full">
 							<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] p-5">
 								<div className="flex items-center justify-between gap-2">
 									<h3 className="text-[20px] font-bold dark:text-white">Conversation Health</h3>
@@ -351,8 +356,8 @@ export default function OverviewPanel() {
 					<div className="mx-auto w-full gap-4 mt-5">
 						<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] p-5 xl:col-span-2">
 							<div className="flex items-center gap-2">
-								<ChartScatter strokeWidth={1} className="h-6 w-6 text-[#CCA1FF]" />
-								<h3 className="text-[18px] text-[#CCA1FF]">Last 7 Days Activity</h3>
+								<ChartScatter strokeWidth={1} className="h-6 w-6 dark:text-[#CCA1FF]" />
+								<h3 className="text-[18px] dark:text-[#CCA1FF]">Last 7 Days Activity</h3>
 							</div>
 							<AreaActivityChart data={activityLast7Days} />
 						</div>

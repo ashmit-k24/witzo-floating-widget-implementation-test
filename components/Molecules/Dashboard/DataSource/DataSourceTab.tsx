@@ -687,13 +687,11 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 						/>
 
 						{sortedDocuments.length > 0 && (
-							<div className="rounded-2xl border border-green-100 bg-white p-4 shadow-sm">
+							<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] p-4 mt-4">
 								<div className="mb-3 flex items-center justify-between gap-3">
 									<div className="flex items-center gap-2">
-										<CheckCircle2 className="h-4 w-4 text-green-600" />
-										<h2 className="text-base font-semibold text-gray-900">
-											Trained Documents ({sortedDocuments.length})
-										</h2>
+										{/* <CheckCircle2 className="h-4 w-4 text-green-600" /> */}
+										<h2 className="text-base dark:text-white">Trained Documents ({sortedDocuments.length})</h2>
 									</div>
 									<Button
 										variant="outline"
@@ -711,15 +709,15 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 									{sortedDocuments.map((doc) => (
 										<div
 											key={doc.url}
-											className="flex items-center justify-between rounded-lg border border-green-100 bg-green-50 p-3"
+											className="flex items-center justify-between !rounded-[5px] !bg-transparent border dark:border-[#484848] dark:text-white p-3"
 										>
-											<div className="flex min-w-0 items-center gap-3">
+											<div className="flex min-w-0 items-start gap-3">
 												<FileText className="h-4 w-4 flex-shrink-0 text-green-600" />
 												<div className="min-w-0">
-													<p className="truncate text-sm font-medium text-gray-900">
+													<p className="truncate text-sm font-medium dark:text-white !mb-2">
 														{doc.title || doc.url?.replace("document://", "")}
 													</p>
-													<p className="truncate text-xs text-gray-600">{doc.filename || doc.url}</p>
+													<p className="truncate text-xs dark:text-white/70 !mb-0">{doc.filename || doc.url}</p>
 												</div>
 											</div>
 											<Button
