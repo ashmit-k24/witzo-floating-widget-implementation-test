@@ -26,6 +26,26 @@ const TextRevealSection = () => {
 
 		const ctx = gsap.context(() => {
 			const textBlocks = container.querySelectorAll(".text-block");
+			if (textBlocks.length === 0) return;
+
+			gsap.set(textBlocks, {
+				opacity: 0,
+				y: 16,
+			});
+
+			gsap.set(textBlocks[0], {
+				opacity: 1,
+				y: 0,
+			});
+
+			textBlocks.forEach((block, blockIndex) => {
+				const words = block.querySelectorAll(".word");
+				gsap.set(words, {
+					opacity: blockIndex === 0 ? 0.24 : 0.18,
+					y: 4,
+					filter: "blur(5px)",
+				});
+			});
 
 			const tl = gsap.timeline({
 				scrollTrigger: {
@@ -43,43 +63,40 @@ const TextRevealSection = () => {
 			textBlocks.forEach((block, blockIndex) => {
 				const words = block.querySelectorAll(".word");
 
-				// Initial state for words in this block
-				gsap.set(words, {
-					opacity: 0.5, // Lower initial opacity for better contrast
-					filter: "blur(3px)",
-					y: 10,
-				});
+				if (blockIndex > 0) {
+					tl.to(
+						block,
+						{
+							opacity: 1,
+							y: 0,
+							duration: 0.6,
+							ease: "power2.out",
+						},
+						">",
+					);
+				}
 
-				// Fade in the block (if not already visible)
-				tl.to(block, {
-					opacity: 1,
-					duration: 0.2,
-					ease: "power2.inOut",
-				});
-
-				// Reveal this block's words
 				tl.to(words, {
 					opacity: 1,
-					filter: "blur(0px)",
 					y: 0,
-					color: "rgba(255, 255, 255, 1)",
-					stagger: 0.1,
+					filter: "blur(0px)",
+					stagger: 0.07,
+					duration: 0.55,
 					ease: "power2.out",
 				});
 
-				// If not the last block, fade it out to make room for the next
 				if (blockIndex < textBlocks.length - 1) {
 					tl.to(
 						block,
 						{
 							opacity: 0,
 							y: -20,
-							filter: "blur(5px)",
-							duration: 1,
+							filter: "blur(2px)",
+							duration: 0.7,
 							ease: "power2.inOut",
 						},
-						"+=0.5",
-					); // Pause briefly before switching
+						"+=0.45",
+					);
 				}
 			});
 		}, sectionRef);
@@ -108,15 +125,11 @@ const TextRevealSection = () => {
 						key={tIndex}
 						className="text-block text-4xl px-2 lg:text-5xl xl:text-[54px] !font-normal !leading-[1.1] md:leading-[1.3] text-center absolute"
 						style={{
-							opacity: tIndex === 0 ? 1 : 0, // Show the first block initially (blurred) so the section isn't blank
+							opacity: tIndex === 0 ? 1 : 0,
 						}}
 					>
 						{text.split(" ").map((word, wIndex) => (
-							<span
-								key={wIndex}
-								className="word inline-block mr-[0.3em] mb-2 text-white/40"
-								style={{ filter: "blur(3px)" }}
-							>
+							<span key={wIndex} className="word inline-block mr-[0.28em] text-white">
 								{word}
 							</span>
 						))}
