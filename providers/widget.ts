@@ -3,6 +3,9 @@ import { SUPPORTED_CHAT_LANGUAGE_CODES } from "@/constants/languages.constants";
 import { isValidHttpUrl, normalizeHttpUrl, sanitizeString, sanitizeValue } from "@/lib/inputSecurity";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+export const ALLOWED_DOMAINS_INPUT_MAX_LENGTH = 500;
+export const HEADER_TITLE_MAX_LENGTH = 25;
+
 // ============================================
 // Types
 // ============================================
@@ -45,6 +48,8 @@ export interface WidgetConfig {
 	introSecondaryButtonColor?: string;
 	introPrimaryButtonBackgroundColor?: string;
 	introSecondaryButtonBackgroundColor?: string;
+
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	[key: string]: any;
 }
 
@@ -98,6 +103,8 @@ interface WidgetAnalytics {
 	totalViews: number;
 	totalMessages: number;
 	uniqueVisitors: number;
+
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	events: any[];
 }
 
@@ -241,7 +248,8 @@ async function updateWidget(request: UpdateWidgetRequest): Promise<WidgetData> {
 		request.allowedDomains !== undefined
 			? request.allowedDomains.map((domain) => sanitizeString(domain)).filter(Boolean)
 			: undefined;
-	let normalizedConfig = request.widgetConfig ? sanitizeValue(request.widgetConfig) : undefined;
+
+	const normalizedConfig = request.widgetConfig ? sanitizeValue(request.widgetConfig) : undefined;
 	if (normalizedConfig) {
 		const defaultLanguage = (normalizedConfig as WidgetConfig).defaultLanguage;
 		if (typeof defaultLanguage === "string" && defaultLanguage) {
