@@ -186,7 +186,7 @@ export default function Navbar() {
 									key={link.label}
 									className={`relative group font-nunito text-base font-semibold ${
 										isActive
-											? "text-[#7908FB]"
+											? "text-[#AA08FB]"
 											: navTheme === "dark-text"
 												? "text-black"
 												: navTheme === "dark"
@@ -224,7 +224,7 @@ export default function Navbar() {
 															<Link
 																href={item.href}
 																className={`flex items-center gap-x-3 px-3 py-2 rounded-2xl hover:bg-white/20 ${
-																	isSubActive ? "text-[#7908FB]" : isWhiteBg ? "text-black" : "text-white"
+																	isSubActive ? "text-[#AA08FB]" : isWhiteBg ? "text-black" : "text-white"
 																}`}
 															>
 																<Image
@@ -330,14 +330,14 @@ export default function Navbar() {
 										<li key={link.label} className="w-full">
 											{link.dropdown ? (
 												<div
-													className={`block py-2 text-lg font-light rounded ${isActive ? "text-[#7908FB]" : isWhiteBg ? "text-black" : "text-white"}`}
+													className={`block py-2 text-lg font-light rounded ${isActive ? "text-[#AA08FB]" : isWhiteBg ? "text-black" : "text-white"}`}
 												>
 													{link.label}
 												</div>
 											) : (
 												<Link
 													href={link.href}
-													className={`block py-2 text-lg font-light rounded ${isActive ? "text-[#7908FB]" : isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-black"}`}
+													className={`block py-2 text-lg font-light rounded ${isActive ? "text-[#AA08FB]" : isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-black"}`}
 													onClick={closeMenu}
 												>
 													{link.label}
@@ -353,7 +353,7 @@ export default function Navbar() {
 															<li key={item.label}>
 																<Link
 																	href={item.href}
-																	className={`block px-2 py-1 text-[15px] font-normal rounded ${isSubActive ? "text-[#7908FB]" : isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-black"}`}
+																	className={`block px-2 py-1 text-[15px] font-normal rounded ${isSubActive ? "text-[#AA08FB]" : isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-black"}`}
 																	onClick={closeMenu}
 																>
 																	{item.label}
