@@ -383,7 +383,7 @@ export default function DashboardImage2() {
 					element.dataset.dashboardHighlight = "true";
 					element.style.outline = "2px solid rgba(251, 156, 135, 0.95)";
 					element.style.outlineOffset = "7px";
-					element.style.boxShadow = "0 0 0 2px rgba(251, 156, 135, 0.18)";
+					element.style.boxShadow = "0 0 60px 2px rgba(251, 156, 135, 0.18)";
 					element.style.borderRadius = element.style.borderRadius || "10px";
 				});
 			});
