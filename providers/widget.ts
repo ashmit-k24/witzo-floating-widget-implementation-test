@@ -3,6 +3,8 @@ import { SUPPORTED_CHAT_LANGUAGE_CODES } from "@/constants/languages.constants";
 import { isValidHttpUrl, normalizeHttpUrl, sanitizeString, sanitizeValue } from "@/lib/inputSecurity";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+export const ALLOWED_DOMAINS_INPUT_MAX_LENGTH = 2000;
+
 // ============================================
 // Types
 // ============================================

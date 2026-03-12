@@ -6,12 +6,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { SUPPORTED_CHAT_LANGUAGES } from "@/constants/languages.constants";
-import { useCreateWidget, useUpdateWidget, useWidget, type WidgetConfig } from "@/providers/widget";
+import {
+	ALLOWED_DOMAINS_INPUT_MAX_LENGTH,
+	useCreateWidget,
+	useUpdateWidget,
+	useWidget,
+	type WidgetConfig,
+} from "@/providers/widget";
 import { ArrowLeft, Loader2, Settings, Palette, Eye, Layout, Sliders, Save, Languages } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import WidgetIconUploader from "./WidgetIconUploader";
 import { Select } from "@/components/ui/select";
+import * as Yup from "yup";
 
 interface Step2WidgetCustomizationProps {
 	onBack?: () => void;
@@ -30,6 +37,23 @@ const parseAllowedDomains = (value: string) =>
 		.split(/\r?\n|,/)
 		.map((domain) => domain.trim())
 		.filter(Boolean);
+
+const allowedDomainsInputSchema = Yup.string()
+	.trim()
+	.max(
+		ALLOWED_DOMAINS_INPUT_MAX_LENGTH,
+		`Allowed Domains must be ${ALLOWED_DOMAINS_INPUT_MAX_LENGTH} characters or less`,
+	);
+
+const getAllowedDomainsInputError = (value: string): string | null => {
+	try {
+		allowedDomainsInputSchema.validateSync(value);
+		return null;
+	} catch (error) {
+		if (error instanceof Yup.ValidationError) return error.message;
+		return "Allowed Domains is invalid.";
+	}
+};
 
 interface WitzoChatElement extends HTMLElement {
 	config?: {
@@ -145,6 +169,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 
 	const [widgetName, setWidgetName] = useState("My Chatbot");
 	const [allowedDomainsInput, setAllowedDomainsInput] = useState("");
+	const [allowedDomainsError, setAllowedDomainsError] = useState<string | null>(null);
 
 	const [config, setConfig] = useState<WidgetConfig>(DEFAULT_DASHBOARD_WIDGET_CONFIG);
 
@@ -161,6 +186,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		if (widget) {
 			setWidgetName(widget.widgetName || "My Chatbot");
 			setAllowedDomainsInput(serializeAllowedDomains(widget.allowedDomains));
+			setAllowedDomainsError(null);
 			setConfig((prev) => hydrateDashboardConfig(widget.widgetConfig || {}, prev));
 		}
 	}, [widget]);
@@ -492,6 +518,13 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	}, [config, widget, getPreviewConfig, applyPreviewPatch]);
 
 	const handleSave = () => {
+		const nextAllowedDomainsError = getAllowedDomainsInputError(allowedDomainsInput);
+		if (nextAllowedDomainsError) {
+			setAllowedDomainsError(nextAllowedDomainsError);
+			toast.error(nextAllowedDomainsError);
+			return;
+		}
+
 		const normalizedConfig = getNormalizedConfig(config);
 		const widgetData = {
 			widgetName,
@@ -523,6 +556,13 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	};
 
 	const handleSaveAndNext = () => {
+		const nextAllowedDomainsError = getAllowedDomainsInputError(allowedDomainsInput);
+		if (nextAllowedDomainsError) {
+			setAllowedDomainsError(nextAllowedDomainsError);
+			toast.error(nextAllowedDomainsError);
+			return;
+		}
+
 		const normalizedConfig = getNormalizedConfig(config);
 		const widgetData = {
 			widgetName,
@@ -634,13 +674,22 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 											<Textarea
 												id="allowedDomains"
 												value={allowedDomainsInput}
-												onChange={(e) => setAllowedDomainsInput(e.target.value)}
+												maxLength={ALLOWED_DOMAINS_INPUT_MAX_LENGTH}
+												onChange={(e) => {
+													const nextValue = e.target.value;
+													setAllowedDomainsInput(nextValue);
+													setAllowedDomainsError(getAllowedDomainsInputError(nextValue));
+												}}
 												className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] min-h-[110px]"
 												placeholder={"example.com\nsub.example.com\n*.example.com"}
 											/>
-											<p className="text-xs text-[#202224]/60 dark:text-white/55">
-												Leave empty to allow the widget on any website. Add one domain per line or comma-separated.
-											</p>
+											{allowedDomainsError ? (
+												<p className="text-xs text-red-600 dark:text-red-400">{allowedDomainsError}</p>
+											) : (
+												<p className="text-xs text-[#202224]/60 dark:text-white/55">
+													Leave empty to allow the widget on any website. Add one domain per line or comma-separated.
+												</p>
+											)}
 										</div>
 
 										<div className="space-y-2">

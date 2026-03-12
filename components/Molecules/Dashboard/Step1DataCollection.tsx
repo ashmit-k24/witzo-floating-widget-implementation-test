@@ -795,7 +795,7 @@ export default function Step1DataCollection({
 					</div>
 				</div>
 			)}
-			<div className="mt-2 flex justify-end border-t border-border-gray pt-4">
+			<div className="flex justify-end border-t border-border-gray pt-4">
 				{/* Next Button — wizard only */}
 				{mode === "wizard" && onNext && (
 					<div className="flex w-full justify-end">
