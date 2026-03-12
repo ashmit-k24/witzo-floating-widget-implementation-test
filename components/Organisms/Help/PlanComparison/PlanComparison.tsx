@@ -23,6 +23,7 @@ import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
 import PaymentStatusModal from "@/components/Molecules/Payments/PaymentStatusModal";
 import { Button } from "@/components/ui/button";
 import { MARKETING_PRICING_PLANS, PricingPlanId } from "@/data/content/pricing";
+import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
 import { useAuth } from "@/providers/AuthProvider";
 import {
 	fetchBillingPlans,
@@ -79,6 +80,7 @@ const STATUS_TEXT_CLASSES: Record<SubscriptionCheckoutStatus, string> = {
 	cancelled: "text-gray-600",
 	failed: "text-rose-600",
 };
+const CONTACT_TEAM_MESSAGE = "Please contact the team to activate this plan.";
 
 function mapEventToUi(payload: SubscriptionCheckoutStatusPayload): PaymentUiState {
 	return {
@@ -199,7 +201,12 @@ const PlanComparison = () => {
 	const displayPlans = useMemo(() => {
 		return MARKETING_PRICING_PLANS.map((marketingPlan) => {
 			const livePlan = plansByName.get(marketingPlan.id);
-			const price = livePlan ? (billingCycle === "monthly" ? livePlan.monthlyPrice : livePlan.yearlyPrice) : null;
+			const resolvedPrice = livePlan
+				? billingCycle === "monthly"
+					? livePlan.monthlyPrice
+					: livePlan.yearlyPrice
+				: null;
+			const price = getHardcodedPlanPrice(livePlan?.name ?? marketingPlan.id, billingCycle, resolvedPrice);
 			const isFree = marketingPlan.id === "free";
 			const isEnterprise = marketingPlan.id === "enterprise";
 
@@ -216,7 +223,7 @@ const PlanComparison = () => {
 							: "Pricing unavailable",
 				durationLabel:
 					!isFree && !isEnterprise && price !== null ? `/${billingCycle === "monthly" ? "month" : "year"}` : "",
-				actionLabel: isEnterprise ? "Contact Sales" : isFree ? "Start Free" : "Choose Basic",
+				actionLabel: isEnterprise ? "Contact Sales" : isFree ? "Start Free" : "Pay Now",
 				checkoutAvailable: livePlan ? hasProviderPlanForCycle(livePlan, billingCycle) : false,
 			};
 		});
@@ -224,7 +231,7 @@ const PlanComparison = () => {
 
 	const onSelectPlan = async (plan: BillingPlan) => {
 		if (!hasProviderPlanForCycle(plan, billingCycle)) {
-			toast.error(`The ${plan.name} plan is not available for ${billingCycle} billing yet.`);
+			toast.info(CONTACT_TEAM_MESSAGE);
 			return;
 		}
 		if (!user) {
@@ -302,7 +309,12 @@ const PlanComparison = () => {
 		}
 
 		if (!livePlan) {
-			toast.error("Pricing is not available right now. Please try again shortly.");
+			toast.info(CONTACT_TEAM_MESSAGE);
+			return;
+		}
+
+		if (!hasProviderPlanForCycle(livePlan, billingCycle)) {
+			toast.info(CONTACT_TEAM_MESSAGE);
 			return;
 		}
 
@@ -361,8 +373,7 @@ const PlanComparison = () => {
 				<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 					{displayPlans.map((plan) => {
 						const isBusy = plan.livePlan ? actionPlanId === plan.livePlan.id : false;
-						const isDisabled =
-							plan.isCurrent || (plan.id === "basic" && (!plan.checkoutAvailable || isBusy)) || loading;
+						const isDisabled = plan.isCurrent || isBusy || loading;
 
 						return (
 							<div
@@ -415,13 +426,7 @@ const PlanComparison = () => {
 										onClick={() => void handlePlanAction(plan.id)}
 										disabled={isDisabled}
 									>
-										{plan.isCurrent
-											? "Current Plan"
-											: isBusy
-												? "Processing..."
-												: plan.id === "basic" && !plan.checkoutAvailable
-													? "Unavailable"
-													: plan.actionLabel}
+										{plan.isCurrent ? "Current Plan" : isBusy ? "Processing..." : plan.actionLabel}
 										<MoveUpRight size={18} />
 									</Button>
 								</div>

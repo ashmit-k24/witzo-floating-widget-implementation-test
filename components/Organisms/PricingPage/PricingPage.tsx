@@ -10,6 +10,7 @@ import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
 import PaymentStatusModal from "@/components/Molecules/Payments/PaymentStatusModal";
 import { Button } from "@/components/ui/button";
 import { MARKETING_PRICING_PLANS, PRICING_COMPARISON_ROWS, PricingPlanId } from "@/data/content/pricing";
+import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
 import { useAuth } from "@/providers/AuthProvider";
 import {
 	fetchBillingPlans,
@@ -27,8 +28,8 @@ import { IMAGE_URLS } from "@/constants/images.constants";
 const formatCurrency = (amount: number): string => `$${amount.toLocaleString("en-US")}`;
 const FALLBACK_PLAN_PRICES: Record<Exclude<PricingPlanId, "enterprise">, { monthly: number; yearly: number }> = {
 	free: { monthly: 0, yearly: 0 },
-	basic: { monthly: 2000, yearly: 20000 },
-	standard: { monthly: 6000, yearly: 60000 },
+	basic: { monthly: 30, yearly: 360 },
+	standard: { monthly: 60, yearly: 720 },
 };
 
 type PaymentUiState = {
@@ -74,6 +75,7 @@ const STATUS_TEXT_CLASSES: Record<SubscriptionCheckoutStatus, string> = {
 	cancelled: "text-gray-300",
 	failed: "text-rose-300",
 };
+const CONTACT_TEAM_MESSAGE = "Please contact the team to activate this plan.";
 
 function mapEventToUi(payload: SubscriptionCheckoutStatusPayload): PaymentUiState {
 	return {
@@ -133,11 +135,12 @@ export default function PricingPage() {
 			const livePlan = plansByName.get(marketingPlan.id);
 			const fallbackPrice =
 				marketingPlan.id === "enterprise" ? null : FALLBACK_PLAN_PRICES[marketingPlan.id][billingCycle];
-			const price = livePlan
+			const resolvedPrice = livePlan
 				? billingCycle === "monthly"
 					? livePlan.monthlyPrice
 					: livePlan.yearlyPrice
 				: fallbackPrice;
+			const price = getHardcodedPlanPrice(livePlan?.name ?? marketingPlan.id, billingCycle, resolvedPrice);
 			const isFree = marketingPlan.id === "free";
 			const isEnterprise = marketingPlan.id === "enterprise";
 
@@ -155,13 +158,7 @@ export default function PricingPage() {
 							: "Pricing unavailable",
 				durationLabel:
 					!isFree && !isEnterprise && price !== null ? `/${billingCycle === "monthly" ? "month" : "year"}` : "",
-				actionLabel: isEnterprise
-					? "Contact Sales"
-					: isFree
-						? "Start Free"
-						: marketingPlan.id === "basic"
-							? "Choose Basic"
-							: "Choose Standard",
+				actionLabel: isEnterprise ? "Contact Sales" : isFree ? "Start Free" : "Pay Now",
 				checkoutAvailable: livePlan ? hasProviderPlanForCycle(livePlan, billingCycle) : false,
 			};
 		});
@@ -169,7 +166,7 @@ export default function PricingPage() {
 
 	const onSelectPlan = async (plan: BillingPlan) => {
 		if (!hasProviderPlanForCycle(plan, billingCycle)) {
-			toast.error(`The ${plan.name} plan is not available for ${billingCycle} billing yet.`);
+			toast.info(CONTACT_TEAM_MESSAGE);
 			return;
 		}
 		if (!user) {
@@ -247,7 +244,12 @@ export default function PricingPage() {
 		}
 
 		if (!livePlan) {
-			toast.error("Pricing is not available right now. Please try again shortly.");
+			toast.info(CONTACT_TEAM_MESSAGE);
+			return;
+		}
+
+		if (!hasProviderPlanForCycle(livePlan, billingCycle)) {
+			toast.info(CONTACT_TEAM_MESSAGE);
 			return;
 		}
 
@@ -301,10 +303,7 @@ export default function PricingPage() {
 					<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
 						{displayPlans.map((plan) => {
 							const isBusy = plan.livePlan ? actionPlanId === plan.livePlan.id : false;
-							const isDisabled =
-								plan.isCurrent ||
-								((plan.id === "basic" || plan.id === "standard") && (!plan.checkoutAvailable || isBusy)) ||
-								loading;
+							const isDisabled = plan.isCurrent || isBusy || loading;
 
 							return (
 								<div
@@ -345,13 +344,7 @@ export default function PricingPage() {
 													onClick={() => void handlePlanAction(plan.id)}
 													disabled={isDisabled}
 												>
-													{plan.isCurrent
-														? "Current Plan"
-														: isBusy
-															? "Processing..."
-															: (plan.id === "basic" || plan.id === "standard") && !plan.checkoutAvailable
-																? "Unavailable"
-																: plan.actionLabel}
+													{plan.isCurrent ? "Current Plan" : isBusy ? "Processing..." : plan.actionLabel}
 													<MoveUpRight size={18} />
 												</Button>
 											</div>

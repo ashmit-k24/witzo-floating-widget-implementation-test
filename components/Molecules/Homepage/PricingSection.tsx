@@ -9,11 +9,12 @@ import { fetchBillingPlans } from "@/providers/subscription";
 import { BillingPlan } from "@/types/subscription";
 import { MARKETING_PRICING_PLANS } from "@/data/content/pricing";
 import Link from "next/link";
+import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
 
 const FALLBACK_PLAN_PRICES: Record<"free" | "basic" | "standard", { monthly: number; yearly: number }> = {
 	free: { monthly: 0, yearly: 0 },
-	basic: { monthly: 2000, yearly: 20000 },
-	standard: { monthly: 6000, yearly: 60000 },
+	basic: { monthly: 30, yearly: 360 },
+	standard: { monthly: 60, yearly: 720 },
 };
 
 const PLAN_DISPLAY_ORDER: Record<string, number> = {
@@ -74,7 +75,12 @@ const PricingSection = () => {
 				marketingPlan.id === "enterprise"
 					? null
 					: FALLBACK_PLAN_PRICES[marketingPlan.id][isYearly ? "yearly" : "monthly"];
-			const amount = livePlan ? (isYearly ? livePlan.yearlyPrice : livePlan.monthlyPrice) : fallbackAmount;
+			const resolvedAmount = livePlan ? (isYearly ? livePlan.yearlyPrice : livePlan.monthlyPrice) : fallbackAmount;
+			const amount = getHardcodedPlanPrice(
+				livePlan?.name ?? marketingPlan.id,
+				isYearly ? "yearly" : "monthly",
+				resolvedAmount,
+			);
 			const isFree = marketingPlan.id === "free";
 			const isEnterprise = marketingPlan.id === "enterprise";
 

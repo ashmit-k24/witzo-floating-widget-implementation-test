@@ -2,6 +2,7 @@
 
 import PaymentStatusModal from "@/components/Molecules/Payments/PaymentStatusModal";
 import SidebarToggle from "@/components/Organisms/Dashboard/SidebarToggle";
+import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
 import { useAuth } from "@/providers/AuthProvider";
 import {
 	cancelUserSubscription,
@@ -466,7 +467,8 @@ export default function SubscriptionDashboardPage() {
 
 						<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 mt-10">
 							{orderedPlans.map((plan) => {
-								const price = billingCycle === "monthly" ? plan.monthlyPrice : plan.yearlyPrice;
+								const rawPrice = billingCycle === "monthly" ? plan.monthlyPrice : plan.yearlyPrice;
+								const price = getHardcodedPlanPrice(plan.name, billingCycle, rawPrice) ?? 0;
 								const isCurrent = plan.name === currentPlanName;
 								const features = getPlanFeatures(plan.features);
 
