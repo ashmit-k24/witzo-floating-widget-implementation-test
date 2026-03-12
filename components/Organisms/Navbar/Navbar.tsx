@@ -176,52 +176,75 @@ export default function Navbar() {
 					<ul
 						className={`hidden lg:flex z-[9999] lg:w-[38%] xl:w-[52%] items-center justify-end lg:gap-6 xl:gap-10 text-black`}
 					>
-						{navLinks.map((link) => (
-							<li
-								key={link.label}
-								className={`relative group font-nunito text-base font-semibold ${navTheme === "dark-text" ? "text-black" : navTheme === "dark" ? "text-white" : "text-[#D5D5D5]"}`}
-							>
-								{link.dropdown ? (
-									<button type="button" className="flex items-center gap-1 rounded transition-colors cursor-default">
-										{link.label}
-										<ChevronDown size={20} strokeWidth={1.5} className="transition-transform group-hover:rotate-180" />
-									</button>
-								) : (
-									<Link href={link.href} className="flex items-center gap-1 rounded transition-colors">
-										{link.label}
-									</Link>
-								)}
+						{navLinks.map((link) => {
+							const isActive = link.dropdown
+								? link.submenu?.some((sub) => sub.href === pathname)
+								: pathname === link.href;
 
-								{/* Desktop Dropdown on hover */}
-								{link.dropdown && link.submenu && (
-									<div className="absolute left-0 top-full z-[10000] pt-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition duration-200 ease-in-out">
-										<ul
-											className={`py-2 px-2 w-[250px] rounded-2xl
+							return (
+								<li
+									key={link.label}
+									className={`relative group font-nunito text-base font-semibold ${
+										isActive
+											? "text-[#7908FB]"
+											: navTheme === "dark-text"
+												? "text-black"
+												: navTheme === "dark"
+													? "text-white"
+													: "text-[#D5D5D5]"
+									}`}
+								>
+									{link.dropdown ? (
+										<button type="button" className="flex items-center gap-1 rounded transition-colors cursor-default">
+											{link.label}
+											<ChevronDown
+												size={20}
+												strokeWidth={1.5}
+												className="transition-transform group-hover:rotate-180"
+											/>
+										</button>
+									) : (
+										<Link href={link.href} className="flex items-center gap-1 rounded transition-colors">
+											{link.label}
+										</Link>
+									)}
+
+									{/* Desktop Dropdown on hover */}
+									{link.dropdown && link.submenu && (
+										<div className="absolute left-0 top-full z-[10000] pt-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition duration-200 ease-in-out">
+											<ul
+												className={`py-2 px-2 w-[250px] rounded-2xl
 												${isWhiteBg ? "bg-white text-black" : "bg-white/10 backdrop-blur-2xl text-black"}
 											`}
-										>
-											{link.submenu.map((item) => (
-												<li key={item.label}>
-													<Link
-														href={item.href}
-														className={`flex items-center gap-x-3 px-3 py-2 rounded-2xl hover:bg-white/20 ${isWhiteBg ? "text-black" : "text-white"}`}
-													>
-														<Image
-															src={item.icon}
-															alt={item.label}
-															width={40}
-															height={40}
-															className="inline-block w-[30px]"
-														/>
-														{item.label}
-													</Link>
-												</li>
-											))}
-										</ul>
-									</div>
-								)}
-							</li>
-						))}
+											>
+												{link.submenu.map((item) => {
+													const isSubActive = pathname === item.href;
+													return (
+														<li key={item.label}>
+															<Link
+																href={item.href}
+																className={`flex items-center gap-x-3 px-3 py-2 rounded-2xl hover:bg-white/20 ${
+																	isSubActive ? "text-[#7908FB]" : isWhiteBg ? "text-black" : "text-white"
+																}`}
+															>
+																<Image
+																	src={item.icon}
+																	alt={item.label}
+																	width={40}
+																	height={40}
+																	className="inline-block w-[30px]"
+																/>
+																{item.label}
+															</Link>
+														</li>
+													);
+												})}
+											</ul>
+										</div>
+									)}
+								</li>
+							);
+						})}
 					</ul>
 					{/* Desktop Buttons */}
 
@@ -298,47 +321,56 @@ export default function Navbar() {
 			${isWhiteBg ? "bg-white border-gray-200" : "bg-black/10 border-white/20"}`}
 						>
 							<ul className="flex flex-col gap-2 w-full">
-								{navLinks.map((link, idx) => (
-									<li key={link.label} className="w-full">
-										{link.dropdown ? (
-											<div
-												className={`block py-2 text-lg font-light rounded ${isWhiteBg ? "text-black" : "text-white"}`}
-											>
-												{link.label}
-											</div>
-										) : (
-											<Link
-												href={link.href}
-												className={`block py-2 text-lg font-light rounded ${isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-black"}`}
-												onClick={closeMenu}
-											>
-												{link.label}
-											</Link>
-										)}
+								{navLinks.map((link, idx) => {
+									const isActive = link.dropdown
+										? link.submenu?.some((sub) => sub.href === pathname)
+										: pathname === link.href;
 
-										{/* Show submenu if exists */}
-										{link.dropdown && link.submenu && (
-											<ul className="ml-0 flex flex-col gap-1">
-												{link.submenu.map((item) => (
-													<li key={item.label}>
-														<Link
-															href={item.href}
-															className={`block px-2 py-1 text-[15px] font-normal rounded ${isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-black"}`}
-															onClick={closeMenu}
-														>
-															{item.label}
-														</Link>
-													</li>
-												))}
-											</ul>
-										)}
-										{idx !== navLinks.length - 1 && (
-											<div
-												className={`my-1 h-px w-[70%] ${isWhiteBg ? "bg-gradient-to-r from-black/30 to-transparent " : "bg-gradient-to-r from-white/50 to-transparent "}`}
-											/>
-										)}
-									</li>
-								))}
+									return (
+										<li key={link.label} className="w-full">
+											{link.dropdown ? (
+												<div
+													className={`block py-2 text-lg font-light rounded ${isActive ? "text-[#7908FB]" : isWhiteBg ? "text-black" : "text-white"}`}
+												>
+													{link.label}
+												</div>
+											) : (
+												<Link
+													href={link.href}
+													className={`block py-2 text-lg font-light rounded ${isActive ? "text-[#7908FB]" : isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-black"}`}
+													onClick={closeMenu}
+												>
+													{link.label}
+												</Link>
+											)}
+
+											{/* Show submenu if exists */}
+											{link.dropdown && link.submenu && (
+												<ul className="ml-0 flex flex-col gap-1">
+													{link.submenu.map((item) => {
+														const isSubActive = pathname === item.href;
+														return (
+															<li key={item.label}>
+																<Link
+																	href={item.href}
+																	className={`block px-2 py-1 text-[15px] font-normal rounded ${isSubActive ? "text-[#7908FB]" : isWhiteBg ? "text-black hover:bg-gray-200" : "text-white hover:bg-black"}`}
+																	onClick={closeMenu}
+																>
+																	{item.label}
+																</Link>
+															</li>
+														);
+													})}
+												</ul>
+											)}
+											{idx !== navLinks.length - 1 && (
+												<div
+													className={`my-1 h-px w-[70%] ${isWhiteBg ? "bg-gradient-to-r from-black/30 to-transparent " : "bg-gradient-to-r from-white/50 to-transparent "}`}
+												/>
+											)}
+										</li>
+									);
+								})}
 							</ul>
 
 							<div className="flex flex-col gap-4 w-full items-start lg:items-center">
