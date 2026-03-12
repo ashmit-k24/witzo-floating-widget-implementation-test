@@ -38,7 +38,7 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 			number: 1,
 			title: "Let's train your Witzo",
 			description:
-				"Add your website link so Noupe can learn from your public pages, or upload your own FAQs and documents to train it manually.",
+				"Add your website link so Witzo can learn from your public pages, or upload your own FAQs and documents to train it manually.",
 			completed: currentStep > 1,
 		},
 		{
@@ -105,7 +105,7 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 				className={`flex flex-col items-stretch border border-border-gray ${isSystemMessageStep ? "" : "xl:flex-row"}`}
 			>
 				<div
-					className={`relative z-30 w-full min-h-[600px] px-6 py-6 md:px-14 ${
+					className={`relative z-30 w-full min-h-[600px] px-6 py-6 md:px-10 ${
 						currentStep === 2 ? "md:min-h-screen" : "md:min-h-[91vh]"
 					} ${isSystemMessageStep ? "xl:w-full" : "xl:w-6/12"}`}
 				>

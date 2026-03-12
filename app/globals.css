@@ -1080,3 +1080,12 @@ h1,
 .dashboard-shell ::-webkit-scrollbar-corner {
 	background: var(--dashboard-scroll-track);
 }
+
+@keyframes tabProgress {
+	from {
+		width: 0%;
+	}
+	to {
+		width: 100%;
+	}
+}

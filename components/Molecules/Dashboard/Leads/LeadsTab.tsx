@@ -161,13 +161,13 @@ export default function LeadsTab() {
 
 	return (
 		<div className="OverflowPanel px-2">
-			<div className="mx-auto bg-white dark:bg-[#0A0A0A] border dark:border-[#2A2A2A]  px-[30px] pb-[30px] rounded-[5px]">
+			<div className="mx-auto bg-white dark:bg-[#0A0A0A] border dark:border-[#2A2A2A] px-[20px] xl:px-[30px] pb-[30px] rounded-[5px]">
 				<SidebarToggle />
 
 				<div className="mx-auto pt-[30px]">
 					<div className="flex items-end justify-between gap-4 mb-6">
 						<div>
-							<h1 className="!text-[36px] !font-normal dark:text-white text-[#202224]">Leads</h1>
+							<h1 className="!text-[24px] lg:!text-[36px] !font-normal dark:text-white text-[#202224]">Leads</h1>
 							<p className="dark:text-white/60 text-base !mb-0">
 								Visitor contact info and chat summaries auto-extracted from widget conversations
 							</p>
@@ -176,8 +176,8 @@ export default function LeadsTab() {
 				</div>
 
 				<div className="TableComponent bg-white dark:bg-[#0A0A0A] border dark:border-[#2A2A2A]  rounded-[5px] mt-6">
-					<div className="Table_header flex justify-between items-center border-b-0 border-[#F0F0F0] py-3 px-7 bg-[#FAFAFA] dark:bg-[#121212] rounded-tr-[5px] rounded-tl-[5px]">
-						<InputGroup className="!shadow-[0px] dark:bg-transparent w-96 h-10 border border-[#202224]/20">
+					<div className="Table_header flex flex-col gap-4 xl:flex-row justify-between items-center border-b-0 border-[#F0F0F0] py-3 px-4 lg:px-7 bg-[#FAFAFA] dark:bg-[#121212] rounded-tr-[5px] rounded-tl-[5px]">
+						<InputGroup className="!shadow-[0px] dark:bg-transparent w-full xl:w-96 h-10 border border-[#202224]">
 							<InputGroupInput
 								placeholder="Search by name, email, company..."
 								value={search}
@@ -207,7 +207,7 @@ export default function LeadsTab() {
 								<button
 									key={s.value}
 									onClick={() => handleStatusFilter(s.value)}
-									className={`px-4 py-1.5 text-xs font-medium cursor-pointer rounded-[5px] border transition-colors ${
+									className={`px-2 lg:px-3 xl:px-4 py-1 lg:py-1.5 text-xs font-medium cursor-pointer rounded-[5px] border transition-colors ${
 										statusFilter === s.value
 											? "bg-[#A960FF26] text-[#121212] dark:text-[#A960FF] border-[#A960FF]"
 											: "border-[#4B4B4B] text-[#ADADAD] dark:text-[#ADADAD] hover:bg-[#A960FF26] hover:text-[#A960FF]"
@@ -234,7 +234,7 @@ export default function LeadsTab() {
 						<>
 							<div className="TableSection relative px-7 mt-4">
 								<Table>
-									<TableHeader className="bg-white dark:bg-[#121212]">
+									<TableHeader className="bg-white dark:bg-[#121212] ">
 										<TableRow className="hover:bg-transparent">
 											<TableHead className="font-bold">Name</TableHead>
 											<TableHead className="font-bold">Email</TableHead>

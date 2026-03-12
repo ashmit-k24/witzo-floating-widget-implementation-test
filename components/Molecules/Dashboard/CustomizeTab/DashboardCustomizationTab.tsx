@@ -602,7 +602,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 							value="basic"
 							className="border border-gray-200 dark:border-[#2A2A2A] bg-[#F3F4F8] dark:bg-[#121212] rounded-xl overflow-hidden !shadow-[0px] !p-0"
 						>
-							<AccordionTrigger className="hover:no-underline px-5 pb-4 pt-2 !shadow-none dark:[&_svg_path]:!stroke-white">
+							<AccordionTrigger className="hover:no-underline px-5 pb-4 pt-2 !shadow-none [&_svg_path]:!stroke-black dark:[&_svg_path]:!stroke-white">
 								<div className="flex items-center gap-3">
 									<div className="p-2 rounded-lg bg-[#8280FF]/10">
 										<Settings className="w-5 h-5 text-[#8280FF]" strokeWidth={1.5} />
@@ -903,7 +903,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 							value="appearance"
 							className="border border-gray-200 dark:border-[#2A2A2A] bg-[#F3F4F8] dark:bg-[#121212] rounded-xl overflow-hidden !shadow-[0px] !p-0"
 						>
-							<AccordionTrigger className="hover:no-underline  px-5 pb-4 pt-2 !shadow-none dark:[&_svg_path]:!stroke-white">
+							<AccordionTrigger className="hover:no-underline  px-5 pb-4 pt-2 !shadow-none [&_svg_path]:!stroke-black  dark:[&_svg_path]:!stroke-white">
 								<div className="flex items-center gap-3">
 									<div className="p-2 rounded-lg bg-[#3F90FF]/10">
 										<Palette className="w-5 h-5 text-[#3F90FF]" strokeWidth={1.5} />

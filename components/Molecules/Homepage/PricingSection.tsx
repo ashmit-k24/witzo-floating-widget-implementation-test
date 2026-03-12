@@ -173,7 +173,7 @@ const PricingSection = () => {
 								<h3 className="section-title-h2 text-white !font-normal">
 									You Don&apos;t Just Get <br /> a Platform. You Get a Crew.
 								</h3>
-								<p className="text-VariantGray mt-2 w-[60%]">
+								<p className="text-VariantGray mt-2 lg:w-[60%]">
 									Get guidance, onboarding support, and ongoing improvements as you scale your AI chatbot deployment.
 								</p>
 							</FadeInUp>

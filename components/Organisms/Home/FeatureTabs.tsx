@@ -66,16 +66,11 @@ const FeatureTabs = () => {
 	const TAB_DURATION = 5000;
 	const [activeTab, setActiveTab] = useState(TABS[0]);
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+	const [isPaused, setIsPaused] = useState(false);
 
 	useEffect(() => {
-		const timer = setTimeout(() => {
-			const currentIndex = TABS.findIndex((t) => t.id === activeTab.id);
-			const nextIndex = (currentIndex + 1) % TABS.length;
-			setActiveTab(TABS[nextIndex]);
-		}, TAB_DURATION);
-
-		return () => clearTimeout(timer);
-	}, [activeTab]);
+		// No longer using setTimeout here to avoid sync issues with CSS animation
+	}, [activeTab, isPaused]);
 
 	return (
 		<>
@@ -101,7 +96,11 @@ const FeatureTabs = () => {
 				</div>
 				{/* Main Content Grid */}
 				<FadeInUp delay={0.9}>
-					<div className="border-t border-[#202026]">
+					<div
+						className="border-t border-[#202026]"
+						onMouseEnter={() => setIsPaused(true)}
+						onMouseLeave={() => setIsPaused(false)}
+					>
 						<div className="container">
 							<div className="grid grid-cols-1 lg:grid-cols-12 overflow-hidden border-x border-[#202026]">
 								{/* Sidebar / Accordion */}
@@ -119,11 +118,17 @@ const FeatureTabs = () => {
 													)}
 												>
 													{activeTab.id === tab.id && (
-														<motion.div
-															key={tab.id}
-															initial={{ width: "0%" }}
-															animate={{ width: "100%" }}
-															transition={{ duration: TAB_DURATION / 1000, ease: "linear" }}
+														<div
+															key={activeTab.id}
+															style={{
+																animation: `tabProgress ${TAB_DURATION}ms linear forwards`,
+																animationPlayState: isPaused ? "paused" : "running",
+															}}
+															onAnimationEnd={() => {
+																const currentIndex = TABS.findIndex((t) => t.id === activeTab.id);
+																const nextIndex = (currentIndex + 1) % TABS.length;
+																setActiveTab(TABS[nextIndex]);
+															}}
 															className="absolute left-0 bottom-0 h-[1px] w-full bg-[#FFA664]"
 														/>
 													)}
@@ -131,9 +136,10 @@ const FeatureTabs = () => {
 												</button>
 
 												{/* Accordion Content for Mobile */}
-												<AnimatePresence>
+												<AnimatePresence initial={false}>
 													{activeTab.id === tab.id && (
 														<motion.div
+															key={`content-${tab.id}`}
 															initial={{ height: 0, opacity: 0 }}
 															animate={{ height: "auto", opacity: 1 }}
 															exit={{ height: 0, opacity: 0 }}
@@ -195,7 +201,7 @@ const FeatureTabs = () => {
 									}}
 								>
 									<div className="h-full w-full flex flex-col justify-center relative z-10 items-center">
-										<AnimatePresence mode="wait">
+										<AnimatePresence mode="wait" initial={false}>
 											<motion.div
 												key={activeTab.id}
 												initial={{ opacity: 0, scale: 0.98, y: 10 }}
@@ -221,7 +227,7 @@ const FeatureTabs = () => {
 								{/* Right - Description (Desktop Only) */}
 								<div className="hidden lg:flex lg:col-span-4 p-6 flex-col justify-between bg-[#08080a]">
 									<div className="space-y-3">
-										<AnimatePresence mode="wait">
+										<AnimatePresence mode="wait" initial={false}>
 											<motion.div
 												key={activeTab.id}
 												initial={{ opacity: 0, x: 20 }}
@@ -238,7 +244,7 @@ const FeatureTabs = () => {
 									</div>
 
 									<div className="mt-16 lg:mt-0">
-										<AnimatePresence mode="wait">
+										<AnimatePresence mode="wait" initial={false}>
 											<motion.div
 												key={activeTab.id}
 												initial={{ opacity: 0, x: 20 }}

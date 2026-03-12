@@ -38,7 +38,7 @@ export default function ScrapedWebsitesSection({
 	}
 
 	return (
-		<div className="rounded-2xl bg-[#F3F4F8] dark:bg-[#121212] p-4 mt-5">
+		<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] p-4 mt-5">
 			<div className="mb-3 flex items-center justify-between gap-3">
 				<div className="flex items-center gap-2">
 					<h2 className="text-base dark:text-white">Scraped Websites ({websites.length})</h2>
