@@ -10,6 +10,7 @@ import DashboardImage2 from "@/components/Molecules/DashBoardImageSection/Dashbo
 import DashboardImage3 from "@/components/Molecules/DashBoardImageSection/DashboardImage3";
 import ShinyText from "@/components/ShinyText";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
 import { useUpdateOnboarding } from "@/providers/onboarding";
 import { useQueryClient } from "@tanstack/react-query";
@@ -102,12 +103,14 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 	return (
 		<div className={`${currentStep === 2 ? "h-screen overflow-auto" : "min-h-screen"} bg-black sm:px-13 sm:py-6`}>
 			<div
-				className={`flex flex-col items-stretch border border-border-gray ${isSystemMessageStep ? "" : "xl:flex-row"}`}
+				className={`flex flex-col items-stretch border border-border-gray ${isSystemMessageStep ? "" : "lg:flex-row"}`}
 			>
 				<div
-					className={`relative z-30 w-full min-h-[600px] px-6 py-6 md:px-10 ${
-						currentStep === 2 ? "md:min-h-screen" : "md:min-h-[91vh]"
-					} ${isSystemMessageStep ? "xl:w-full" : "xl:w-6/12"}`}
+					className={cn(
+						"relative z-30 w-full px-6 py-6 md:px-10",
+						currentStep === 2 ? "md:min-h-screen" : "md:min-h-[91vh]",
+						isSystemMessageStep ? "lg:w-full flex flex-col" : "lg:w-6/12 flex-none",
+					)}
 				>
 					<Image
 						src={IMAGE_URLS.WITZO_WHITE_LOGO_V2}
@@ -132,7 +135,7 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 						) : null}
 					</div>
 
-					<div className="bg-transparent">
+					<div className={cn("bg-transparent", isSystemMessageStep && "flex-1 flex flex-col min-h-0")}>
 						{currentStep === 1 ? (
 							<Step1DataCollection onNext={handleNext} mode="wizard" onScrapeStatusChange={setScrapeStatus} />
 						) : null}
@@ -147,7 +150,9 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 								completeLabel="Continue to System Message"
 							/>
 						) : null}
-						{currentStep === 4 ? <SystemMessagePanel mode="onboarding" onContinue={onSetupComplete} /> : null}
+						{currentStep === 4 ? (
+							<SystemMessagePanel mode="onboarding" onBack={handleBack} onContinue={onSetupComplete} />
+						) : null}
 					</div>
 				</div>
 
