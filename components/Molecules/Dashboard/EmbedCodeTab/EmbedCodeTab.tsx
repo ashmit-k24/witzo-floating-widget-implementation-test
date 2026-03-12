@@ -255,11 +255,11 @@ ${singleScriptCode}
 				<div className="space-y-3">
 					<h2 className="text-2xl font-normal mb-6 dark:text-white">Set Up Witzo on Your Platform</h2>
 
-					<div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-8 gap-3">
+					<div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-2 xl:gap-3">
 						{platforms.map((platform) => (
 							<Dialog key={platform.id}>
 								<DialogTrigger asChild>
-									<button className="flex flex-col cursor-pointer items-center justify-center gap-4 px-3 py-4 bg-white dark:bg-[#121212] border dark:border-[#222222] rounded-2xl transition-all group active:scale-95 ">
+									<button className="flex flex-col cursor-pointer items-center justify-center gap-3 xl:gap-4 px-2 xl:px-3 py-3 xl:py-4 bg-white dark:bg-[#121212] border dark:border-[#222222] rounded-2xl transition-all group active:scale-95 ">
 										<div className="transform group-hover:scale-110 transition-transform duration-300">
 											<Image
 												src={platform.icon}
