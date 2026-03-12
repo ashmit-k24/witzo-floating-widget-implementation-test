@@ -6,10 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import { useCharacterLimitField } from "@/hooks/useCharacterLimitField";
 import { cn } from "@/lib/utils";
 import { SUPPORTED_CHAT_LANGUAGES } from "@/constants/languages.constants";
 import {
 	ALLOWED_DOMAINS_INPUT_MAX_LENGTH,
+	HEADER_TITLE_MAX_LENGTH,
 	useCreateWidget,
 	useUpdateWidget,
 	useWidget,
@@ -21,7 +23,6 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import WidgetIconUploader from "./WidgetIconUploader";
-import * as Yup from "yup";
 
 interface Step2WidgetCustomizationProps {
 	onBack?: () => void;
@@ -48,23 +49,6 @@ const parseAllowedDomains = (value: string) =>
 		.split(/\r?\n|,/)
 		.map((domain) => domain.trim())
 		.filter(Boolean);
-
-const allowedDomainsInputSchema = Yup.string()
-	.trim()
-	.max(
-		ALLOWED_DOMAINS_INPUT_MAX_LENGTH,
-		`Allowed Domains must be ${ALLOWED_DOMAINS_INPUT_MAX_LENGTH} characters or less`,
-	);
-
-const getAllowedDomainsInputError = (value: string): string | null => {
-	try {
-		allowedDomainsInputSchema.validateSync(value);
-		return null;
-	} catch (error) {
-		if (error instanceof Yup.ValidationError) return error.message;
-		return "Allowed Domains is invalid.";
-	}
-};
 
 const deriveWidgetNameFromUrl = (url?: string | null) => {
 	if (!url) return "";
@@ -182,7 +166,6 @@ export default function DashboardCustomizationTabStep2({
 	const { mutate: createWidget, isPending: isCreating } = useCreateWidget();
 	const { mutate: updateWidget, isPending: isUpdating } = useUpdateWidget();
 	const [allowedDomainsInput, setAllowedDomainsInput] = useState("");
-	const [allowedDomainsError, setAllowedDomainsError] = useState<string | null>(null);
 	const [config, setConfig] = useState<WidgetConfig>(DEFAULT_DASHBOARD_WIDGET_CONFIG);
 	const [activeField, setActiveField] = useState<string>("headerTitle");
 	const [activePreviewScreen, setActivePreviewScreen] = useState<PreviewScreen>("chat");
@@ -200,7 +183,6 @@ export default function DashboardCustomizationTabStep2({
 	useEffect(() => {
 		if (widget) {
 			setAllowedDomainsInput(serializeAllowedDomains(widget.allowedDomains));
-			setAllowedDomainsError(null);
 			setConfig((prev) => hydrateDashboardConfig(widget.widgetConfig || {}, prev));
 		}
 	}, [widget]);
@@ -274,6 +256,22 @@ export default function DashboardCustomizationTabStep2({
 		setActivePreviewScreen(previewScreen);
 	};
 
+	const allowedDomainsField = useCharacterLimitField<HTMLTextAreaElement>({
+		fieldLabel: "Allowed Domains",
+		maxLength: ALLOWED_DOMAINS_INPUT_MAX_LENGTH,
+		value: allowedDomainsInput,
+		onValueChange: setAllowedDomainsInput,
+	});
+
+	const headerTitleField = useCharacterLimitField<HTMLInputElement>({
+		fieldLabel: "Header Title",
+		maxLength: HEADER_TITLE_MAX_LENGTH,
+		value: String(config.headerTitle || ""),
+		onValueChange: (value) => handleConfigChange("headerTitle", value, "headerTitle", "chat"),
+		showHelperOnlyOnFocus: true,
+		onFocus: () => activateField("headerTitle", "chat"),
+	});
+
 	useEffect(() => {
 		window.dispatchEvent(
 			new CustomEvent<PreviewEventDetail>(PREVIEW_EVENT, {
@@ -295,10 +293,8 @@ export default function DashboardCustomizationTabStep2({
 		);
 
 	const handleSave = () => {
-		const nextAllowedDomainsError = getAllowedDomainsInputError(allowedDomainsInput);
-		if (nextAllowedDomainsError) {
-			setAllowedDomainsError(nextAllowedDomainsError);
-			toast.error(nextAllowedDomainsError);
+		if (allowedDomainsField.error) {
+			toast.error(allowedDomainsField.error);
 			return;
 		}
 
@@ -333,10 +329,8 @@ export default function DashboardCustomizationTabStep2({
 	};
 
 	const handleSaveAndNext = () => {
-		const nextAllowedDomainsError = getAllowedDomainsInputError(allowedDomainsInput);
-		if (nextAllowedDomainsError) {
-			setAllowedDomainsError(nextAllowedDomainsError);
-			toast.error(nextAllowedDomainsError);
+		if (allowedDomainsField.error) {
+			toast.error(allowedDomainsField.error);
 			return;
 		}
 
@@ -438,21 +432,17 @@ export default function DashboardCustomizationTabStep2({
 										<Textarea
 											id="allowedDomains"
 											value={allowedDomainsInput}
-											maxLength={ALLOWED_DOMAINS_INPUT_MAX_LENGTH}
-											onChange={(e) => {
-												const nextValue = e.target.value;
-												setAllowedDomainsInput(nextValue);
-												setAllowedDomainsError(getAllowedDomainsInputError(nextValue));
-											}}
+											{...allowedDomainsField.inputProps}
 											rows={4}
 											className="mt-2 min-h-[110px] resize-y border border-[#484848] bg-transparent text-white"
 											placeholder={"example.com\nsub.example.com\n*.example.com"}
 										/>
-										{allowedDomainsError ? (
-											<p className="mt-2 text-xs text-red-400">{allowedDomainsError}</p>
+										{allowedDomainsField.isWarning ? (
+											<p className="mt-2 text-xs text-amber-400">{allowedDomainsField.helperText}</p>
 										) : (
 											<p className="mt-2 text-xs text-gray-medium">
-												Leave empty to allow the widget on any website. Add one domain per line or comma-separated.
+												Leave empty to allow the widget on any website. Add one domain per line or comma-separated.{" "}
+												{allowedDomainsField.helperText}
 											</p>
 										)}
 									</div>
@@ -464,10 +454,16 @@ export default function DashboardCustomizationTabStep2({
 										<Input
 											id="headerTitle"
 											value={config.headerTitle}
-											onFocus={() => activateField("headerTitle", "chat")}
-											onChange={(e) => handleConfigChange("headerTitle", e.target.value, "headerTitle", "chat")}
+											{...headerTitleField.inputProps}
 											className="mt-1 border border-[#484848]"
 										/>
+										{headerTitleField.showHelper ? (
+											headerTitleField.isWarning ? (
+												<p className="mt-2 text-xs text-amber-400">{headerTitleField.helperText}</p>
+											) : (
+												<p className="mt-2 text-xs text-gray-medium">{headerTitleField.helperText}</p>
+											)
+										) : null}
 									</div>
 
 									<div className={getFieldCardClass("introTitle")}>

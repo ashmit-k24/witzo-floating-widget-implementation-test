@@ -6,8 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { SUPPORTED_CHAT_LANGUAGES } from "@/constants/languages.constants";
+import { useCharacterLimitField } from "@/hooks/useCharacterLimitField";
 import {
 	ALLOWED_DOMAINS_INPUT_MAX_LENGTH,
+	HEADER_TITLE_MAX_LENGTH,
 	useCreateWidget,
 	useUpdateWidget,
 	useWidget,
@@ -18,7 +20,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import WidgetIconUploader from "./WidgetIconUploader";
 import { Select } from "@/components/ui/select";
-import * as Yup from "yup";
 
 interface Step2WidgetCustomizationProps {
 	onBack?: () => void;
@@ -37,23 +38,6 @@ const parseAllowedDomains = (value: string) =>
 		.split(/\r?\n|,/)
 		.map((domain) => domain.trim())
 		.filter(Boolean);
-
-const allowedDomainsInputSchema = Yup.string()
-	.trim()
-	.max(
-		ALLOWED_DOMAINS_INPUT_MAX_LENGTH,
-		`Allowed Domains must be ${ALLOWED_DOMAINS_INPUT_MAX_LENGTH} characters or less`,
-	);
-
-const getAllowedDomainsInputError = (value: string): string | null => {
-	try {
-		allowedDomainsInputSchema.validateSync(value);
-		return null;
-	} catch (error) {
-		if (error instanceof Yup.ValidationError) return error.message;
-		return "Allowed Domains is invalid.";
-	}
-};
 
 interface WitzoChatElement extends HTMLElement {
 	config?: {
@@ -169,7 +153,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 
 	const [widgetName, setWidgetName] = useState("My Chatbot");
 	const [allowedDomainsInput, setAllowedDomainsInput] = useState("");
-	const [allowedDomainsError, setAllowedDomainsError] = useState<string | null>(null);
 
 	const [config, setConfig] = useState<WidgetConfig>(DEFAULT_DASHBOARD_WIDGET_CONFIG);
 
@@ -186,7 +169,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		if (widget) {
 			setWidgetName(widget.widgetName || "My Chatbot");
 			setAllowedDomainsInput(serializeAllowedDomains(widget.allowedDomains));
-			setAllowedDomainsError(null);
 			setConfig((prev) => hydrateDashboardConfig(widget.widgetConfig || {}, prev));
 		}
 	}, [widget]);
@@ -236,6 +218,21 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		}
 		handleConfigChange(key, value);
 	};
+
+	const allowedDomainsField = useCharacterLimitField<HTMLTextAreaElement>({
+		fieldLabel: "Allowed Domains",
+		maxLength: ALLOWED_DOMAINS_INPUT_MAX_LENGTH,
+		value: allowedDomainsInput,
+		onValueChange: setAllowedDomainsInput,
+	});
+
+	const headerTitleField = useCharacterLimitField<HTMLInputElement>({
+		fieldLabel: "Header Title",
+		maxLength: HEADER_TITLE_MAX_LENGTH,
+		value: String(config.headerTitle || ""),
+		onValueChange: (value) => handleConfigChange("headerTitle", value),
+		showHelperOnlyOnFocus: true,
+	});
 
 	useEffect(() => {
 		window.dispatchEvent(new CustomEvent<WidgetConfig>(PREVIEW_EVENT, { detail: config }));
@@ -518,10 +515,8 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	}, [config, widget, getPreviewConfig, applyPreviewPatch]);
 
 	const handleSave = () => {
-		const nextAllowedDomainsError = getAllowedDomainsInputError(allowedDomainsInput);
-		if (nextAllowedDomainsError) {
-			setAllowedDomainsError(nextAllowedDomainsError);
-			toast.error(nextAllowedDomainsError);
+		if (allowedDomainsField.error) {
+			toast.error(allowedDomainsField.error);
 			return;
 		}
 
@@ -556,10 +551,8 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	};
 
 	const handleSaveAndNext = () => {
-		const nextAllowedDomainsError = getAllowedDomainsInputError(allowedDomainsInput);
-		if (nextAllowedDomainsError) {
-			setAllowedDomainsError(nextAllowedDomainsError);
-			toast.error(nextAllowedDomainsError);
+		if (allowedDomainsField.error) {
+			toast.error(allowedDomainsField.error);
 			return;
 		}
 
@@ -674,20 +667,16 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 											<Textarea
 												id="allowedDomains"
 												value={allowedDomainsInput}
-												maxLength={ALLOWED_DOMAINS_INPUT_MAX_LENGTH}
-												onChange={(e) => {
-													const nextValue = e.target.value;
-													setAllowedDomainsInput(nextValue);
-													setAllowedDomainsError(getAllowedDomainsInputError(nextValue));
-												}}
+												{...allowedDomainsField.inputProps}
 												className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] min-h-[110px]"
 												placeholder={"example.com\nsub.example.com\n*.example.com"}
 											/>
-											{allowedDomainsError ? (
-												<p className="text-xs text-red-600 dark:text-red-400">{allowedDomainsError}</p>
+											{allowedDomainsField.isWarning ? (
+												<p className="text-xs text-amber-600 dark:text-amber-400">{allowedDomainsField.helperText}</p>
 											) : (
 												<p className="text-xs text-[#202224]/60 dark:text-white/55">
-													Leave empty to allow the widget on any website. Add one domain per line or comma-separated.
+													Leave empty to allow the widget on any website. Add one domain per line or comma-separated.{" "}
+													{allowedDomainsField.helperText}
 												</p>
 											)}
 										</div>
@@ -699,9 +688,16 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 											<Input
 												id="headerTitle"
 												value={config.headerTitle}
-												onChange={(e) => handleConfigChange("headerTitle", e.target.value)}
+												{...headerTitleField.inputProps}
 												className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
 											/>
+											{headerTitleField.showHelper ? (
+												headerTitleField.isWarning ? (
+													<p className="text-xs text-amber-600 dark:text-amber-400">{headerTitleField.helperText}</p>
+												) : (
+													<p className="text-xs text-[#202224]/60 dark:text-white/55">{headerTitleField.helperText}</p>
+												)
+											) : null}
 										</div>
 
 										<div className="space-y-2">
