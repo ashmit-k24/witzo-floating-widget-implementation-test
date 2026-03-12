@@ -404,7 +404,7 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 				)}
 			</div>
 
-			<style jsx global>{`
+			<style>{`
 				.custom-scrollbar::-webkit-scrollbar {
 					width: 6px;
 				}
