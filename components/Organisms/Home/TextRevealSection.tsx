@@ -90,7 +90,7 @@ const TextRevealSection = () => {
 						block,
 						{
 							opacity: 0,
-							y: -10,
+							y: -20,
 							filter: "blur(2px)",
 							duration: 0.7,
 							ease: "power2.inOut",
