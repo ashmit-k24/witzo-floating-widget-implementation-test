@@ -3,6 +3,13 @@ import { SUPPORTED_CHAT_LANGUAGE_CODES } from "@/constants/languages.constants";
 import { isValidHttpUrl, normalizeHttpUrl, sanitizeString, sanitizeValue } from "@/lib/inputSecurity";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+export const ALLOWED_DOMAINS_INPUT_MAX_LENGTH = 500;
+export const HEADER_TITLE_MAX_LENGTH = 35;
+export const INTRO_TITLE_MAX_LENGTH = 25;
+export const INTRO_MESSAGE_MAX_LENGTH = 80;
+export const PLACEHOLDER_TEXT_MAX_WORDS = 25;
+export const INTRO_ACTION_TEXT_MAX_LENGTH = 25;
+
 // ============================================
 // Types
 // ============================================
@@ -45,6 +52,8 @@ export interface WidgetConfig {
 	introSecondaryButtonColor?: string;
 	introPrimaryButtonBackgroundColor?: string;
 	introSecondaryButtonBackgroundColor?: string;
+
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	[key: string]: any;
 }
 
@@ -73,6 +82,9 @@ export interface WidgetData {
 	widgetName: string;
 	isActive: boolean;
 	allowedDomains: string[];
+	installationStatus?: "installed" | "not_installed";
+	installedAt?: string | null;
+	installedDomain?: string | null;
 	previewOriginToken?: string;
 	widgetConfig: WidgetConfig;
 	usageCount?: number;
@@ -95,6 +107,8 @@ interface WidgetAnalytics {
 	totalViews: number;
 	totalMessages: number;
 	uniqueVisitors: number;
+
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	events: any[];
 }
 
@@ -110,6 +124,18 @@ interface WidgetIconUploadResponse {
 	data?: WidgetIconUploadData;
 	error?: string;
 }
+
+const getWidgetApiErrorMessage = (
+	status: number,
+	data: { error?: string; message?: string } | undefined,
+	fallbackMessage: string,
+): string => {
+	if (status === 429) {
+		return fallbackMessage;
+	}
+
+	return data?.error || data?.message || fallbackMessage;
+};
 
 const normalizeOptionalHttpUrl = (value: unknown, errorMessage: string): string | undefined => {
 	if (typeof value !== "string") return undefined;
@@ -184,7 +210,7 @@ async function createWidget(request: CreateWidgetRequest): Promise<WidgetData> {
 	const response = await frontendAxios.post<WidgetResponse>("/widget/create", payload);
 
 	if (response.status !== 201) {
-		throw new Error(response.data?.error || response.data?.message || "Failed to create widget");
+		throw new Error(getWidgetApiErrorMessage(response.status, response.data, "Failed to create widget"));
 	}
 
 	if (!response.data?.data) {
@@ -205,7 +231,7 @@ async function getWidget(): Promise<WidgetData | null> {
 	}
 
 	if (response.status !== 200) {
-		throw new Error(response.data?.error || response.data?.message || "Failed to fetch widget");
+		throw new Error(getWidgetApiErrorMessage(response.status, response.data, "Failed to fetch widget"));
 	}
 
 	return response.data?.data || null;
@@ -226,7 +252,8 @@ async function updateWidget(request: UpdateWidgetRequest): Promise<WidgetData> {
 		request.allowedDomains !== undefined
 			? request.allowedDomains.map((domain) => sanitizeString(domain)).filter(Boolean)
 			: undefined;
-	let normalizedConfig = request.widgetConfig ? sanitizeValue(request.widgetConfig) : undefined;
+
+	const normalizedConfig = request.widgetConfig ? sanitizeValue(request.widgetConfig) : undefined;
 	if (normalizedConfig) {
 		const defaultLanguage = (normalizedConfig as WidgetConfig).defaultLanguage;
 		if (typeof defaultLanguage === "string" && defaultLanguage) {
@@ -269,7 +296,7 @@ async function updateWidget(request: UpdateWidgetRequest): Promise<WidgetData> {
 	const response = await frontendAxios.put<WidgetResponse>("/widget/update", payload);
 
 	if (response.status !== 200) {
-		throw new Error(response.data?.error || response.data?.message || "Failed to update widget");
+		throw new Error(getWidgetApiErrorMessage(response.status, response.data, "Failed to update widget"));
 	}
 
 	if (!response.data?.data) {
@@ -286,7 +313,7 @@ async function regenerateWidget(): Promise<WidgetData> {
 	const response = await frontendAxios.post<WidgetResponse>("/widget/regenerate");
 
 	if (response.status !== 200) {
-		throw new Error(response.data?.error || response.data?.message || "Failed to regenerate widget");
+		throw new Error(getWidgetApiErrorMessage(response.status, response.data, "Failed to regenerate widget"));
 	}
 
 	if (!response.data?.data) {
@@ -303,7 +330,7 @@ async function deleteWidget(): Promise<void> {
 	const response = await frontendAxios.delete<WidgetResponse>("/widget/delete");
 
 	if (response.status !== 200) {
-		throw new Error(response.data?.error || response.data?.message || "Failed to delete widget");
+		throw new Error(getWidgetApiErrorMessage(response.status, response.data, "Failed to delete widget"));
 	}
 }
 
@@ -314,7 +341,7 @@ async function getWidgetAnalytics(limit = 100): Promise<WidgetAnalytics> {
 	const response = await frontendAxios.get<AnalyticsResponse>(`/widget/analytics?limit=${limit}`);
 
 	if (response.status !== 200) {
-		throw new Error(response.data?.error || "Failed to fetch analytics");
+		throw new Error(getWidgetApiErrorMessage(response.status, response.data, "Failed to fetch analytics"));
 	}
 
 	return (
@@ -338,7 +365,7 @@ async function uploadWidgetIcon(file: File): Promise<WidgetIconUploadData> {
 	});
 
 	if (response.status !== 200 || !response.data?.data) {
-		throw new Error(response.data?.error || response.data?.message || "Failed to upload widget icon");
+		throw new Error(getWidgetApiErrorMessage(response.status, response.data, "Failed to upload widget icon"));
 	}
 
 	return response.data.data;

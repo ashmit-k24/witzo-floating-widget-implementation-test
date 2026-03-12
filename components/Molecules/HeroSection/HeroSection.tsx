@@ -119,6 +119,8 @@ export default function HeroSection() {
 								height={728}
 								className="mx-auto w-full h-auto object-contain relative z-10"
 							/>
+							{/* Bottom Overlay Fade */}
+							{/* <div className="absolute -bottom-0 left-0 right-0 h-[40px] md:h-[400px] bg-gradient-to-t from-VariantBlack via-VariantBlack/40 to-transparent z-20" /> */}
 						</div>
 					</div>
 				</div>

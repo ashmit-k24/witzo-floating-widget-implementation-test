@@ -12,7 +12,7 @@ const BlogContentSection: React.FC<BlogContentSectionProps> = ({ data }) => {
 	if (!data) return null;
 
 	return (
-		<section className="py-16">
+		<section className="py-16" data-nav-theme="dark-text">
 			<div className="container">
 				{/* Render blog content */}
 				<div className=" sm:w-9/12 mx-auto">

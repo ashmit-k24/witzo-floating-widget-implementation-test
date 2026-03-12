@@ -43,10 +43,7 @@ const YourNeedMobile: React.FC<YourNeedMobileProps> = ({ data }) => {
 	}, [swiperInstance]);
 
 	return (
-		<section
-			className="sec-padding bg-cover bg-center relative YourNeedMobile essential_mobile block lg:hidden"
-			style={{ backgroundImage: "url('/assets/Benefits-bg.webp')" }}
-		>
+		<section className="sec-padding relative YourNeedMobile essential_mobile bg-VariantBlack block lg:hidden">
 			<div className="container relative">
 				<div className="top-section mb-16">
 					<h2 className="section-title-h2 text-white" dangerouslySetInnerHTML={{ __html: data.heading || "" }} />

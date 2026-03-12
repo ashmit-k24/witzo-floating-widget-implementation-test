@@ -37,28 +37,49 @@ const buttonVariants = cva(
 	},
 );
 
-function Button({
-	className,
-	variant,
-	size,
-	asChild = false,
-	...props
-}: React.ComponentProps<"button"> &
-	VariantProps<typeof buttonVariants> & {
-		asChild?: boolean;
-	}) {
-	const Comp = asChild ? Slot : "button";
+type AnchorProps = Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
+	href: string;
+};
+
+type NativeButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+	href?: undefined;
+};
+
+type SlotProps = React.ComponentPropsWithoutRef<typeof Slot>;
+type AnchorPropsWithoutHref = Omit<AnchorProps, "href">;
+
+export type ButtonProps = VariantProps<typeof buttonVariants> & {
+	asChild?: boolean;
+} & (AnchorProps | NativeButtonProps);
+
+function Button({ className, variant, size, asChild = false, href, ...props }: ButtonProps) {
+	const sharedProps = {
+		"data-slot": "button",
+		className: cn(buttonVariants({ variant, size, className })),
+	};
 
 	if (variant === "premium") {
 		return (
 			<div className="btn-premium-container">
-				<Comp data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />
+				{asChild ? (
+					<Slot {...sharedProps} {...(props as SlotProps)} />
+				) : href ? (
+					<a {...sharedProps} {...(props as AnchorPropsWithoutHref)} href={href} />
+				) : (
+					<button {...sharedProps} {...(props as NativeButtonProps)} />
+				)}
 				<div className="btn-premium-lip" />
 			</div>
 		);
 	}
 
-	return <Comp data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />;
+	if (asChild) {
+		return <Slot {...sharedProps} {...(props as SlotProps)} />;
+	}
+	if (href) {
+		return <a {...sharedProps} {...(props as AnchorPropsWithoutHref)} href={href} />;
+	}
+	return <button {...sharedProps} {...(props as NativeButtonProps)} />;
 }
 
 export { Button, buttonVariants };

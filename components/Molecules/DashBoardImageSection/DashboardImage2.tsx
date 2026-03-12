@@ -21,10 +21,13 @@ interface WitzoChatElement extends HTMLElement {
 		bubbleIcon?: string | null;
 		floatingType?: string;
 		primaryText?: string | null;
+		defaultLanguage?: string | null;
 	};
+	selectedLanguage?: string;
 	isOpen?: boolean;
 	hasStartedChat?: boolean;
 	toggleChat?: () => void;
+	handleLanguageSelect?: (code?: string) => void;
 	updateFloatingType?: (type: string) => void;
 	showIntroScreen?: (visible: boolean, animate?: boolean) => void;
 	startChatFromIntro?: () => void;
@@ -213,6 +216,32 @@ export default function DashboardImage2() {
 				const input = shadow.getElementById("textMessageInput") as HTMLInputElement | null;
 				if (input) input.placeholder = String(patch.placeholderText);
 			}
+			if (patch.defaultLanguage != null) {
+				const nextLanguage =
+					String(patch.defaultLanguage || "en")
+						.trim()
+						.toLowerCase() || "en";
+				if (widgetEl.config) widgetEl.config.defaultLanguage = nextLanguage;
+				widgetEl.selectedLanguage = nextLanguage;
+				widgetEl.hasStartedChat = true;
+
+				if (typeof widgetEl.showIntroScreen === "function") {
+					widgetEl.showIntroScreen(false, false);
+				} else if (typeof widgetEl.startChatFromIntro === "function") {
+					widgetEl.startChatFromIntro();
+				}
+
+				if (typeof widgetEl.handleLanguageSelect === "function") {
+					widgetEl.handleLanguageSelect(nextLanguage);
+				} else {
+					const pillCode = shadow.getElementById("langPillCode");
+					if (pillCode) pillCode.textContent = nextLanguage.slice(0, 2).toUpperCase();
+					shadow.querySelectorAll(".lang-dropdown-item").forEach((node) => {
+						const item = node as HTMLElement;
+						item.classList.toggle("active", item.getAttribute("data-code") === nextLanguage);
+					});
+				}
+			}
 			if (patch.welcomeMessage != null) {
 				const nextMessage = String(patch.welcomeMessage || "");
 				// Set primaryText BEFORE displayDefaultMessage() so it renders with the correct value
@@ -382,8 +411,9 @@ export default function DashboardImage2() {
 					const element = node as HTMLElement;
 					element.dataset.dashboardHighlight = "true";
 					element.style.outline = "2px solid rgba(251, 156, 135, 0.95)";
-					element.style.boxShadow = "0 0 0 6px rgba(251, 156, 135, 0.18)";
-					element.style.borderRadius = element.style.borderRadius || "16px";
+					element.style.outlineOffset = "7px";
+					element.style.boxShadow = "0 0 60px 2px rgba(251, 156, 135, 0.18)";
+					element.style.borderRadius = element.style.borderRadius || "10px";
 				});
 			});
 		},

@@ -8,10 +8,10 @@ const QUICK_LINKS = [
 	{ label: "Chat agent", href: "/ai-chat-agent" },
 	{ label: "Voice Agent", href: "/ai-voice-agent" },
 	{ label: "Pricing", href: "/pricing" },
+	{ label: "Contact Us", href: "/contact-us" },
 ];
 
 const RESOURCES = [
-	{ label: "About us", href: "/about-us" },
 	{ label: "Terms & Conditions", href: "/terms-and-conditions" },
 	{ label: "Privacy Policy", href: "/privacy-policy" },
 	{ label: "Refund Policy", href: "/refund-policy" },

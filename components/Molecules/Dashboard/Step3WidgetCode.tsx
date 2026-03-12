@@ -10,9 +10,15 @@ interface Step3WidgetCodeProps {
 	onBack?: () => void;
 	onComplete?: () => void;
 	mode?: "wizard" | "standalone";
+	completeLabel?: string;
 }
 
-export default function Step3WidgetCode({ onBack, onComplete, mode = "wizard" }: Step3WidgetCodeProps) {
+export default function Step3WidgetCode({
+	onBack,
+	onComplete,
+	mode = "wizard",
+	completeLabel = "Move To Dashboard",
+}: Step3WidgetCodeProps) {
 	const { data: widget, isLoading } = useWidget();
 	const [copiedTab, setCopiedTab] = useState<string | null>(null);
 
@@ -100,7 +106,7 @@ export default function Step3WidgetCode({ onBack, onComplete, mode = "wizard" }:
 							>
 								<span className="z-20 relative flex">
 									<CheckCircle2 className="mr-2 h-5 w-5" />
-									Move To Dashboard
+									{completeLabel}
 								</span>
 							</Button>
 						</div>

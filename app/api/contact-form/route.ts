@@ -75,6 +75,7 @@ function createTransporter() {
 
 export async function POST(request: NextRequest) {
 	try {
+		const baseUrl = process.env.BASE_URL || "https://witzo.ai";
 		const body = await request.json();
 		const { isValid, missingFields } = validateEmailRequest(body);
 
@@ -119,7 +120,7 @@ export async function POST(request: NextRequest) {
 				from: `"${process.env.MAIL_FROM_NAME || "Demo Requests"}" <${process.env.MAIL_FROM_ADDRESS}>`,
 				to: sanitizedData.email,
 				subject: "Your Demo Request Has Been Received",
-				html: sendEmailToUser(`${sanitizedData.fullName} `),
+				html: sendEmailToUser(`${sanitizedData.fullName} `, baseUrl),
 			}),
 		];
 

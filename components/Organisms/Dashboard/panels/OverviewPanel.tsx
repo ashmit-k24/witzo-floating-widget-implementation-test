@@ -6,6 +6,7 @@ import { useWidget } from "@/providers/widget";
 import {
 	BarChart3,
 	Blocks,
+	AlertTriangle,
 	ChartScatter,
 	Clock3,
 	Copy,
@@ -21,9 +22,11 @@ import {
 	Zap,
 } from "lucide-react";
 import { ReactNode } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import SidebarToggle from "../SidebarToggle";
 import AreaActivityChart from "../charts/AreaActivityChart";
+import { Input } from "@/components/ui/input";
 
 function formatDate(dateString: string) {
 	const date = new Date(dateString);
@@ -50,14 +53,14 @@ function MetricCard({
 	return (
 		<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] relative p-4 transition-shadow">
 			<div className="flex items-start justify-between gap-3">
-				<div>
-					<p className="text-[16px] text-base font-medium dark:text-[#FFFFFF]">{title}</p>
-					<p className="text-[32px] font-bold dark:text-[#FFFFFF]">{value}</p>
+				<div className="w-full">
+					<p className="text-[16px] w-full md:w-[70%] text-base font-medium dark:text-[#FFFFFF]">{title}</p>
+					<p className="text-[28px] font-bold dark:text-[#FFFFFF]">{value}</p>
 					{description ? (
 						<p className="text-[14px] !mb-0 font-light text-base dark:text-[#FFFFFF]/60">{description}</p>
 					) : null}
 				</div>
-				<div className={`rounded-[8px] absolute top-4 right-4 p-2.5 ${accentClass}`}>{icon}</div>
+				<div className={`rounded-[8px] absolute top-4 right-4 p-1.5 xl:p-2.5 ${accentClass}`}>{icon}</div>
 			</div>
 		</div>
 	);
@@ -103,6 +106,12 @@ export default function OverviewPanel() {
 		activityLast7Days,
 	} = analytics;
 	const embedScriptSnippet = widget?.embedScriptUrl ? `<script src="${widget.embedScriptUrl}"></script>` : "";
+	const isInstalled = widget?.installationStatus === "installed";
+	const installedLabel = isInstalled ? "Installed" : "Not Installed";
+	const installedDescription =
+		isInstalled && widget?.installedDomain
+			? `Live on ${widget.installedDomain}`
+			: "Widget not installed on your website";
 	const isEnterprisePlan = conversations.planType === "enterprise";
 	const remainingLabel = isEnterprisePlan ? "Unlimited" : (conversations.conversationsRemaining ?? "Custom");
 	const usageProgressPercent = isEnterprisePlan
@@ -115,39 +124,83 @@ export default function OverviewPanel() {
 			: conversations.isApproachingLimit
 				? "bg-amber-500"
 				: "bg-gradient-to-r from-[#6B0CDE] to-[#F74945]";
+	const hasKnowledgeSources = knowledgeBase.totalPages > 0 || knowledgeBase.totalDocuments > 0;
 
 	return (
 		<div className="OverflowPanel px-2">
 			<div className="mx-auto bg-white dark:bg-[#0A0A0A] border dark:border-[#2A2A2A]  px-[30px] pb-[30px] rounded-[5px]">
 				<SidebarToggle />
 				<div className="mx-auto pt-[30px]">
-					<div className="flex items-end justify-between gap-4 mb-6">
+					<div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
 						<div>
 							<h1 className="!text-[36px] !font-normal dark:text-white text-[#202224]">Dashboard Overview</h1>
 							<p className="dark:text-white/60 text-base !mb-0">
 								Live performance metrics, conversations, and activity trends
 							</p>
 						</div>
-
 						{widget ? (
-							<div className="rounded-full border border-[#287130] bg-[#3DB54A]/13 px-5 py-2.5">
-								<div className="flex items-center justify-between gap-3">
-									<p className="text-sm !mb-0 font-semibold dark:text-white">{widget.widgetName}</p>
-									<div className="flex items-center gap-1.5">
+							<div
+								className={`min-w-[320px] rounded-2xl border px-4 py-3 ${
+									isInstalled
+										? "border-[#287130]/40 bg-[linear-gradient(135deg,rgba(61,181,74,0.16),rgba(61,181,74,0.06))]"
+										: "border-black/10 bg-[linear-gradient(135deg,rgba(17,24,39,0.04),rgba(17,24,39,0.02))] dark:border-white/10 dark:bg-[linear-gradient(135deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02))]"
+								}`}
+							>
+								<div className="flex items-center justify-between gap-4">
+									<div className="min-w-0">
+										<p className="text-[18px] leading-tight !mb-0 font-semibold text-[#111827] dark:text-white">
+											{widget.widgetName}
+										</p>
+										<p className="mt-1 text-[13px] leading-5 !mb-0 text-[#202224]/62 dark:text-white/58">
+											{installedDescription}
+										</p>
+									</div>
+									<div
+										className={`shrink-0 inline-flex items-center gap-3 rounded-full border px-4 py-2 ${
+											isInstalled
+												? "border-[#2f9e44]/35 bg-[#3DB54A]/12 text-[#238636] dark:text-[#4ade80]"
+												: "border-black/10 bg-black/[0.03] text-[#6b7280] dark:border-white/10 dark:bg-white/[0.05] dark:text-white/70"
+										}`}
+									>
 										<span
-											className={`inline-block h-3 w-3 rounded-full ${
-												widget.isActive ? "bg-green-500 " : "bg-gray-400"
+											className={`inline-block h-2.5 w-2.5 rounded-full ${
+												isInstalled ? "bg-[#22c55e] shadow-[0_0_0_4px_rgba(34,197,94,0.14)]" : "bg-[#9ca3af]"
 											}`}
 										/>
-										<span className={`text-sm font-semibold ${widget.isActive ? "text-green-400" : "text-gray-500"}`}>
-											{widget.isActive ? "Active" : "Inactive"}
-										</span>
+										<span className="text-[13px] font-semibold tracking-[0.01em]">{installedLabel}</span>
 									</div>
 								</div>
 							</div>
 						) : null}
 					</div>
 				</div>
+
+				{!hasKnowledgeSources ? (
+					<div className="mt-6 rounded-[5px] border border-amber-500/30 bg-amber-500/8 p-5">
+						<div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+							<div className="flex items-start gap-3">
+								<div className="rounded-full bg-amber-500/15 p-2 text-amber-400">
+									<AlertTriangle className="h-5 w-5" />
+								</div>
+								<div>
+									<h2 className="text-[18px] font-semibold text-[#202224] dark:text-white">
+										No training data available
+									</h2>
+									<p className="mt-1 max-w-3xl text-sm leading-6 text-[#202224]/70 dark:text-white/65">
+										Your chatbot does not have any scraped pages or uploaded documents right now. Add a website or
+										upload documents so it has data to answer visitors correctly.
+									</p>
+								</div>
+							</div>
+							<Link
+								href="/dashboard/data-sources"
+								className="inline-flex h-11 items-center justify-center rounded-[5px] border border-amber-400/40 bg-amber-500/12 px-5 text-sm font-medium text-[#202224] transition-colors hover:bg-amber-500/18 dark:text-white"
+							>
+								Manage Data Sources
+							</Link>
+						</div>
+					</div>
+				) : null}
 
 				<div className="mx-auto grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-10">
 					<MetricCard
@@ -188,12 +241,17 @@ export default function OverviewPanel() {
 									<p className="text-base font-medium dark:text-white !mb-0">Embed Script</p>
 								</div>
 								<div className="flex items-center gap-2 mt-3">
-									<pre className="text-sm dark:text-green-600/80 max-w-[90%] p-3 rounded-[5px] border border-[#484848] overflow-x-auto whitespace-pre-wrap break-all">
-										{embedScriptSnippet}
-									</pre>
+									<div className="flex-1">
+										<Input
+											readOnly
+											value={embedScriptSnippet}
+											variant="auth"
+											className="text-sm dark:text-green-600/80 p-3 rounded-[5px] border border-[#484848] overflow-x-auto whitespace-pre-wrap break-all"
+										/>
+									</div>
 									<div
 										onClick={() => copyToClipboard(embedScriptSnippet, "Embed Script")}
-										className="inline-flex text-sm items-center bg-black text-white px-5 py-3 rounded-[5px] gap-2 cursor-pointer"
+										className="inline-flex text-sm items-center bg-black text-white px-6 !py-5 rounded-[5px] gap-2 cursor-pointer"
 									>
 										<Copy className="h-4 w-4" />
 										Copy Code
@@ -205,8 +263,8 @@ export default function OverviewPanel() {
 				) : null}
 
 				<div className="mt-10">
-					<div className="flex gap-4">
-						<div className="w-[70%]">
+					<div className="flex xl:flex-row flex-col gap-4">
+						<div className="xl:w-[70%] w-full">
 							<div className="mx-auto grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
 								<MetricCard
 									title="Avg Session Duration"
@@ -255,7 +313,7 @@ export default function OverviewPanel() {
 							<div className="mx-auto grid grid-cols-1 md:grid-cols-3 gap-4 mt-5"></div>
 							) : null} */}
 						</div>
-						<div className="w-[30%]">
+						<div className="xl:w-[30%] w-full">
 							<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] p-5">
 								<div className="flex items-center justify-between gap-2">
 									<h3 className="text-[20px] font-bold dark:text-white">Conversation Health</h3>
@@ -296,10 +354,10 @@ export default function OverviewPanel() {
 					</div>
 
 					<div className="mx-auto w-full gap-4 mt-5">
-						<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] p-5 shadow-sm xl:col-span-2">
+						<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] p-5 xl:col-span-2">
 							<div className="flex items-center gap-2">
-								<ChartScatter strokeWidth={1} className="h-6 w-6 text-[#CCA1FF]" />
-								<h3 className="text-[18px] text-[#CCA1FF]">Last 7 Days Activity</h3>
+								<ChartScatter strokeWidth={1} className="h-6 w-6 dark:text-[#CCA1FF]" />
+								<h3 className="text-[18px] dark:text-[#CCA1FF]">Last 7 Days Activity</h3>
 							</div>
 							<AreaActivityChart data={activityLast7Days} />
 						</div>

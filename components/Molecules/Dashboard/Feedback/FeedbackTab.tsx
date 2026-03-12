@@ -75,7 +75,9 @@ export default function FeedbackTab() {
 				<div className="mx-auto pt-[30px]">
 					<div className="flex items-end justify-between gap-4 mb-6">
 						<div>
-							<h1 className="!text-[36px] !font-normal dark:text-white text-[#202224]">Feedback & Suggestions</h1>
+							<h1 className="!text-[24px] lg:!text-[36px] !font-normal dark:text-white text-[#202224]">
+								Feedback & Suggestions
+							</h1>
 							<p className="dark:text-white/60 text-base !mb-0">
 								Share what should be improved next in your dashboard and widget experience.
 							</p>

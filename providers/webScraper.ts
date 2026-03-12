@@ -21,7 +21,26 @@ function getValidationMessage(responseData: any): string | null {
 interface ScrapeWebsiteResponse {
 	success: boolean;
 	message?: string;
-	data?: any;
+	data?: {
+		job?: ScrapeJob;
+		[key: string]: any;
+	};
+	error?: string;
+}
+
+export interface ScrapeJob {
+	jobId: string;
+	url: string;
+	mode?: "scrape" | "retrain";
+	status?: "pending" | "in_progress" | "completed" | "failed";
+	progress?: {
+		totalPages?: number;
+		scrapedPages?: number;
+		storedPages?: number;
+	};
+	startedAt?: string;
+	completedAt?: string;
+	currentUrl?: string;
 	error?: string;
 }
 
@@ -51,6 +70,7 @@ export interface DocumentSource {
 export interface SourcesData {
 	websites: Website[];
 	documents: DocumentSource[];
+	scrapeJob?: ScrapeJob | null;
 	summary?: {
 		totalWebsites: number;
 		totalPages: number;
@@ -107,6 +127,18 @@ interface UploadDocumentsResponse {
 	error?: string;
 }
 
+const getWebScraperApiErrorMessage = (
+	status: number,
+	data: { error?: string; message?: string; errors?: string[] } | undefined,
+	fallbackMessage: string,
+): string => {
+	if (status === 429) {
+		return fallbackMessage;
+	}
+
+	return getValidationMessage(data) || data?.error || data?.message || fallbackMessage;
+};
+
 /**
  * Scrapes a website using the backend scraper API
  */
@@ -121,13 +153,8 @@ async function scrapeWebsite(url: string): Promise<ScrapeWebsiteResponse> {
 		maxPages: SCRAPER_MAX_PAGES,
 	});
 
-	if (response.status !== 200) {
-		throw new Error(
-			getValidationMessage(response.data) ||
-				response.data?.error ||
-				response.data?.message ||
-				"Failed to scrape website",
-		);
+	if (response.status !== 200 && response.status !== 202) {
+		throw new Error(getWebScraperApiErrorMessage(response.status, response.data, "Failed to scrape website"));
 	}
 
 	return response.data;
@@ -142,7 +169,9 @@ async function fetchSources(): Promise<SourcesData> {
 	});
 
 	if (response.status !== 200) {
-		const error = new Error(response.data?.error || response.data?.message || "Failed to fetch sources") as Error & {
+		const error = new Error(
+			getWebScraperApiErrorMessage(response.status, response.data, "Failed to fetch sources"),
+		) as Error & {
 			status?: number;
 		};
 		error.status = response.status;
@@ -161,6 +190,7 @@ async function fetchSources(): Promise<SourcesData> {
 	return {
 		websites,
 		documents,
+		scrapeJob: response.data?.data?.scrapeJob || null,
 		summary: response.data?.data?.summary,
 		scraperUsage: response.data?.data?.scraperUsage,
 		documentUsage: response.data?.data?.documentUsage,
@@ -180,7 +210,7 @@ async function deleteSource(url: string): Promise<DeleteResponse> {
 	});
 
 	if (response.status !== 200) {
-		throw new Error(response.data?.error || response.data?.message || "Failed to delete source");
+		throw new Error(getWebScraperApiErrorMessage(response.status, response.data, "Failed to delete source"));
 	}
 
 	return response.data;
@@ -199,7 +229,7 @@ async function deletePage(url: string): Promise<DeleteResponse> {
 	});
 
 	if (response.status !== 200) {
-		throw new Error(response.data?.error || response.data?.message || "Failed to delete page");
+		throw new Error(getWebScraperApiErrorMessage(response.status, response.data, "Failed to delete page"));
 	}
 
 	return response.data;
@@ -212,7 +242,7 @@ async function deleteAllSources(): Promise<DeleteResponse> {
 	const response = await frontendAxios.delete<DeleteResponse>("/scraper/delete-all");
 
 	if (response.status !== 200) {
-		throw new Error(response.data?.error || response.data?.message || "Failed to delete all sources");
+		throw new Error(getWebScraperApiErrorMessage(response.status, response.data, "Failed to delete all sources"));
 	}
 
 	return response.data;
@@ -232,13 +262,8 @@ async function retrainWebsite(url: string): Promise<ScrapeWebsiteResponse> {
 		maxPages: SCRAPER_MAX_PAGES,
 	});
 
-	if (response.status !== 200) {
-		throw new Error(
-			getValidationMessage(response.data) ||
-				response.data?.error ||
-				response.data?.message ||
-				"Failed to retrain website",
-		);
+	if (response.status !== 200 && response.status !== 202) {
+		throw new Error(getWebScraperApiErrorMessage(response.status, response.data, "Failed to retrain website"));
 	}
 
 	return response.data;
@@ -265,7 +290,7 @@ async function uploadDocuments(files: File[]): Promise<UploadDocumentsResponse> 
 	});
 
 	if (response.status !== 200) {
-		throw new Error(response.data?.error || response.data?.message || "Failed to upload documents");
+		throw new Error(getWebScraperApiErrorMessage(response.status, response.data, "Failed to upload documents"));
 	}
 
 	return response.data;
@@ -365,8 +390,9 @@ export function useUploadDocuments() {
 
 	return useMutation({
 		mutationFn: (files: File[]) => uploadDocuments(files),
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["sources"] });
+		onSuccess: async () => {
+			await queryClient.invalidateQueries({ queryKey: ["sources"] });
+			await queryClient.refetchQueries({ queryKey: ["sources"], type: "active" });
 		},
 		onError: (error: Error) => {
 			console.error("Upload documents error:", error);

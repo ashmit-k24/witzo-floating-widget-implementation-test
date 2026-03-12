@@ -4,6 +4,11 @@ import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+// Register ScrollTrigger outside the component to ensure it's only registered once
+if (typeof window !== "undefined") {
+	gsap.registerPlugin(ScrollTrigger);
+}
+
 const TextRevealSection = () => {
 	const sectionRef = useRef<HTMLDivElement>(null);
 	const containerRef = useRef<HTMLDivElement>(null);
@@ -19,85 +24,89 @@ const TextRevealSection = () => {
 		const container = containerRef.current;
 		if (!section || !container) return;
 
-		let ctx: gsap.Context;
+		const ctx = gsap.context(() => {
+			const textBlocks = container.querySelectorAll(".text-block");
+			if (textBlocks.length === 0) return;
 
-		const observer = new IntersectionObserver(
-			(entries) => {
-				if (entries[0].isIntersecting) {
-					ctx = gsap.context(() => {
-						gsap.registerPlugin(ScrollTrigger);
+			gsap.set(textBlocks, {
+				opacity: 0,
+				y: 16,
+			});
 
-						const textBlocks = container.querySelectorAll(".text-block");
+			gsap.set(textBlocks[0], {
+				opacity: 1,
+				y: 0,
+			});
 
-						const tl = gsap.timeline({
-							scrollTrigger: {
-								trigger: section,
-								start: "top top",
-								end: "+=300%",
-								scrub: 2,
-								pin: true,
-								pinSpacing: true,
-								anticipatePin: 1,
-							},
-						});
+			textBlocks.forEach((block, blockIndex) => {
+				const words = block.querySelectorAll(".word");
+				gsap.set(words, {
+					opacity: blockIndex === 0 ? 0.24 : 0.18,
+					y: 4,
+					filter: "blur(5px)",
+				});
+			});
 
-						textBlocks.forEach((block, blockIndex) => {
-							const words = block.querySelectorAll(".word");
+			const tl = gsap.timeline({
+				scrollTrigger: {
+					trigger: section,
+					start: "top top",
+					end: "+=300%",
+					scrub: 2,
+					pin: true,
+					pinSpacing: true,
+					anticipatePin: 1,
+					// markers: true, // Set to true for debugging if needed
+				},
+			});
 
-							// Initial state for words in this block
-							gsap.set(words, {
-								opacity: 0.2, // Lower initial opacity for better contrast
-								filter: "blur(4px)",
-								y: 10,
-							});
+			textBlocks.forEach((block, blockIndex) => {
+				const words = block.querySelectorAll(".word");
 
-							// Set the block itself to visible when its turn starts
-							tl.to(block, {
-								opacity: 1,
-								duration: 0.1,
-							});
-
-							// Reveal this block's words
-							tl.to(words, {
-								opacity: 1,
-								filter: "blur(0px)",
-								y: 0,
-								color: "rgba(255, 255, 255, 1)",
-								stagger: 0.1,
-								ease: "power2.out",
-							});
-
-							// If not the last block, fade it out to make room for the next
-							if (blockIndex < textBlocks.length - 1) {
-								tl.to(
-									block,
-									{
-										opacity: 0,
-										y: -20,
-										filter: "blur(5px)",
-										duration: 1,
-										ease: "power2.inOut",
-									},
-									"+=0.5",
-								); // Pause briefly before switching
-							}
-						});
-					}, sectionRef);
-
-					setTimeout(() => {
-						ScrollTrigger.refresh();
-					}, 100);
-
-					observer.disconnect();
+				if (blockIndex > 0) {
+					tl.to(
+						block,
+						{
+							opacity: 1,
+							y: 0,
+							duration: 0.6,
+							ease: "power2.out",
+						},
+						">",
+					);
 				}
-			},
-			{ threshold: 0.1 },
-		);
 
-		observer.observe(section);
+				tl.to(words, {
+					opacity: 1,
+					y: 0,
+					filter: "blur(0px)",
+					stagger: 0.07,
+					duration: 0.55,
+					ease: "power2.out",
+				});
+
+				if (blockIndex < textBlocks.length - 1) {
+					tl.to(
+						block,
+						{
+							opacity: 0,
+							y: -20,
+							filter: "blur(2px)",
+							duration: 0.7,
+							ease: "power2.inOut",
+						},
+						"+=0.45",
+					);
+				}
+			});
+		}, sectionRef);
+
+		// Refresh ScrollTrigger to ensure correct positions
+		setTimeout(() => {
+			ScrollTrigger.refresh();
+		}, 100);
 
 		return () => {
-			observer.disconnect();
 			if (ctx) ctx.revert();
 		};
 	}, []);
@@ -109,22 +118,18 @@ const TextRevealSection = () => {
 		>
 			<div
 				ref={containerRef}
-				className="lg:max-w-[55%] mx-auto px-4 md:px-6 relative w-full h-screen flex items-center justify-center"
+				className="lg:max-w-[60%] mx-auto px-4 md:px-6 relative w-full h-screen flex items-center justify-center"
 			>
 				{texts.map((text, tIndex) => (
 					<h2
 						key={tIndex}
-						className="text-block section-title-h1 !font-normal !leading-[1.1] md:leading-[1.3] text-center absolute"
+						className="text-block text-4xl px-2 lg:text-5xl xl:text-[54px] !font-normal !leading-[1.1] md:leading-[1.3] text-center absolute"
 						style={{
-							opacity: 0, // All hidden initially, GSAP will show them
+							opacity: tIndex === 0 ? 1 : 0,
 						}}
 					>
 						{text.split(" ").map((word, wIndex) => (
-							<span
-								key={wIndex}
-								className="word inline-block mr-[0.3em] mb-2 text-white/60"
-								style={{ filter: "blur(3px)" }}
-							>
+							<span key={wIndex} className="word inline-block mr-[0.28em] text-white">
 								{word}
 							</span>
 						))}

@@ -1,0 +1,234 @@
+"use client";
+
+import React from "react";
+import { motion } from "framer-motion";
+import {
+	Database,
+	Server,
+	Zap,
+	Globe,
+	FileText,
+	ShieldCheck,
+	CheckCircle2,
+	ArrowRight,
+	Search,
+	History,
+	Users,
+	Settings,
+	Layout,
+	Clock,
+	AlertCircle,
+	TrendingUp,
+} from "lucide-react";
+import Link from "next/link";
+
+const fadeInUp = {
+	initial: { opacity: 0, y: 10 },
+	whileInView: { opacity: 1, y: 0 },
+	viewport: { once: true },
+	transition: { duration: 0.4 },
+};
+
+const DataStorage = () => {
+	return (
+		<div className="help-content-rendered max-w-[1100px] mx-auto pb-32 text-left overflow-hidden">
+			{/* Page Hero */}
+			<motion.div {...fadeInUp} className="border-b border-gray-200/90 md:pb-6 mb-8">
+				<h1 className="section-title-h1 mb-3">Data Storage and Hosting</h1>
+				<p className="text-gray-600 text-lg">
+					Witzo stores operational and AI data using Postgres, Redis, and vector indexing, hosted according to your
+					deployment environment.
+				</p>
+			</motion.div>
+
+			{/* Overview */}
+			<motion.section {...fadeInUp} className="section-space">
+				<h2 className="font-bold text-black mb-4">Overview</h2>
+				<div className="space-y-4">
+					<p className="text-gray-700 leading-relaxed">
+						Witzo uses multiple storage layers to manage conversations, leads, usage, and AI retrieval. Hosting location
+						depends on where you deploy the system.
+					</p>
+				</div>
+			</motion.section>
+
+			{/* Database (Postgres) */}
+			<motion.section {...fadeInUp} className="section-space">
+				<h2 className="font-bold text-black mb-6">Database (Postgres)</h2>
+				<p className="text-gray-700 mb-4 leading-relaxed">
+					Primary application data is stored in Postgres. This includes:
+				</p>
+				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1 mb-6">
+					{[
+						{ text: "User accounts", icon: <Users size={16} /> },
+						{ text: "Widget configurations", icon: <Settings size={16} /> },
+						{ text: "Usage tracking", icon: <TrendingUp size={16} /> },
+						{ text: "Leads", icon: <Users size={16} /> },
+						{ text: "Conversations metadata", icon: <History size={16} /> },
+						{ text: "Plan details", icon: <Layout size={16} /> },
+					].map((item, i) => (
+						<div
+							key={i}
+							className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium !mb-0"
+						>
+							{React.cloneElement(item.icon as React.ReactElement<{ className?: string }>, {
+								className: "text-black shrink-0",
+							})}
+							{item.text}
+						</div>
+					))}
+				</div>
+				<div className="mx-2 px-3 py-2 bg-blue-50 rounded-lg border border-blue-200/90 inline-flex items-center gap-2">
+					<span className="text-xs font-bold text-blue-900 uppercase tracking-wider">Note:</span>
+					<span className="text-sm text-blue-900 font-medium">
+						Retention policies depend on your deployment configuration.
+					</span>
+				</div>
+			</motion.section>
+
+			{/* Redis */}
+			<motion.section {...fadeInUp} className="section-space">
+				<h2 className="font-bold text-black mb-6">Redis</h2>
+				<p className="text-gray-700 mb-4 leading-relaxed">Redis is used for:</p>
+				<ul className="space-y-1 mb-6">
+					{[
+						{ text: "Caching", icon: <Zap size={16} /> },
+						{ text: "Session-related performance improvements", icon: <Clock size={16} /> },
+						{ text: "Rate limiting", icon: <ShieldCheck size={16} /> },
+						{ text: "Queue support (if configured)", icon: <Server size={16} /> },
+					].map((item, i) => (
+						<li
+							key={i}
+							className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium !mb-0"
+						>
+							{React.cloneElement(item.icon as React.ReactElement<{ className?: string }>, {
+								className: "text-black shrink-0",
+							})}
+							{item.text}
+						</li>
+					))}
+				</ul>
+				<p className="text-gray-700 text-sm italic">Redis improves speed but does not replace persistent storage.</p>
+			</motion.section>
+
+			{/* Vector Storage */}
+			<motion.section {...fadeInUp} className="section-space">
+				<h2 className="font-bold text-black mb-6">Vector Storage</h2>
+				<p className="text-gray-700 mb-4 leading-relaxed">Website content and uploaded documents are:</p>
+				<ul className="grid grid-cols-1 md:grid-cols-2 gap-1 mb-6">
+					{["Extracted", "Chunked", "Embedded", "Stored for retrieval"].map((step, i) => (
+						<li
+							key={i}
+							className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium !mb-0"
+						>
+							<CheckCircle2 size={16} className="text-black shrink-0" />
+							{step}
+						</li>
+					))}
+				</ul>
+				<div className="space-y-4">
+					<p className="text-gray-700 leading-relaxed font-bold">
+						Vector storage enables Retrieval-Augmented Generation (RAG).
+					</p>
+					<div className="mx-2 px-3 py-2 bg-blue-50 rounded-lg border border-blue-200/90 inline-flex items-center gap-2">
+						<span className="text-xs font-bold text-blue-900 uppercase tracking-wider">Note:</span>
+						<span className="text-sm text-blue-900 font-medium">
+							The exact vector service depends on your configured AI provider.
+						</span>
+					</div>
+				</div>
+			</motion.section>
+
+			{/* Deployment-Dependent Hosting */}
+			<motion.section {...fadeInUp} className="section-space">
+				<h2 className="font-bold text-black mb-6">Deployment-Dependent Hosting</h2>
+				<p className="text-gray-700 mb-4 leading-relaxed">
+					Witzo does not enforce a single hosting provider. It supports:
+				</p>
+				<ul className="space-y-1 mb-8">
+					{[
+						{ text: "Self-hosted deployments", icon: <Server size={16} /> },
+						{ text: "Cloud infrastructure", icon: <Globe size={16} /> },
+						{ text: "Managed database providers", icon: <Database size={16} /> },
+					].map((item, i) => (
+						<li
+							key={i}
+							className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium !mb-0"
+						>
+							{React.cloneElement(item.icon as React.ReactElement<{ className?: string }>, {
+								className: "text-black shrink-0",
+							})}
+							{item.text}
+						</li>
+					))}
+				</ul>
+
+				<p className="text-black font-bold mb-4">Hosting determines:</p>
+				<ul className="grid grid-cols-1 md:grid-cols-2 gap-1 mb-6">
+					{["Data residency", "Backup policy", "Encryption at rest", "Regional compliance controls"].map((item, i) => (
+						<li
+							key={i}
+							className="flex items-center gap-4 p-3 hover:bg-gray-50/50 transition-colors rounded-lg text-gray-700 font-medium !mb-0"
+						>
+							<ShieldCheck size={16} className="text-black shrink-0" />
+							{item}
+						</li>
+					))}
+				</ul>
+			</motion.section>
+
+			{/* Important Notes or Limitations */}
+			<motion.section {...fadeInUp} className="section-space">
+				<div className="pt-10 p-6 bg-amber-50 rounded-2xl border border-amber-200">
+					<div className="flex items-start gap-3 mb-6">
+						<AlertCircle className="text-amber-700 mt-1 shrink-0" size={20} />
+						<h2 className="text-xl font-bold text-black !mb-0">Important Notes or Limitations</h2>
+					</div>
+					<ul className="space-y-1 bg-white/50 rounded-xl border border-amber-200 overflow-hidden mb-6 p-2">
+						{[
+							"Data residency depends entirely on your hosting provider.",
+							"Backup and retention are infrastructure responsibilities.",
+							"Vector storage provider configuration affects data flow.",
+						].map((note, i) => (
+							<li
+								key={i}
+								className="flex items-center gap-4 p-3 hover:bg-white/50 transition-colors rounded-lg text-gray-700 font-medium !mb-0"
+							>
+								<ArrowRight size={16} className="text-amber-700 shrink-0" />
+								{note}
+							</li>
+						))}
+					</ul>
+				</div>
+			</motion.section>
+
+			{/* Related Articles */}
+			<motion.section {...fadeInUp} className="border-t border-gray-200/90 pt-12">
+				<h3 className="text-lg font-bold text-black">Related Articles</h3>
+				<div className="grid md:grid-cols-3 gap-6 mt-6">
+					{[
+						{ title: "Is My Data Secure?", slug: "data-security" },
+						{ title: "Data Deletion and GDPR Considerations", slug: "data-deletion" },
+						{ title: "Understanding Plans and Limits", slug: "usage-limits" },
+					].map((article, i) => (
+						<div
+							key={i}
+							className="p-6 border border-gray-200/90 rounded-2xl hover:shadow-sm transition-all cursor-pointer group min-h-30 bg-white"
+						>
+							<Link href={`/help/${article.slug}`}>
+								<h4 className="text-base text-gray-900 mb-4 group-hover:text-black font-medium transition-colors">
+									{article.title}
+								</h4>
+								<div className="flex items-center gap-1 text-[10px] font-bold text-gray-500 uppercase tracking-widest group-hover:text-gray-900 transition-colors">
+									View Guide <ArrowRight size={12} className="ml-1 transition-transform group-hover:translate-x-1" />
+								</div>
+							</Link>
+						</div>
+					))}
+				</div>
+			</motion.section>
+		</div>
+	);
+};
+
+export default DataStorage;

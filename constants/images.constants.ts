@@ -128,7 +128,7 @@ export enum IMAGE_URLS {
 	// herosection
 	CREDIT_CARD = "/assets/icons/credit-card.svg",
 	ANGRY_FACE = "/assets/hero-section/angry-face.svg",
-	HERO_SECTION = "/assets/hero-section/herosection-image.webp",
+	HERO_SECTION = "/assets/hero-section/hero-section-image.webp",
 
 	// discover the witzo
 	DISCOVER_THE_WITZO = "/assets/discover-the-witzo/discover-the-witzo.webp",
@@ -216,4 +216,26 @@ export enum IMAGE_URLS {
 
 	WITZO_WHITE_LOGO = "/assets/logo/witzo-logo-white.svg",
 	WITZO_LOGO_GRADIENT_RING = "/assets/logo/gradient-circle.svg",
+
+	// Customer Service AI Agents That Go Beyond Basic Chat SECTION
+	CONTEXT_AWARE_RESPONSES = "/assets/home-page/context-aware-responses.webp",
+	FAQ_AUTOMATION = "/assets/home-page/faq-automation.webp",
+	LEAD_CAPTURE = "/assets/home-page/lead-capture.webp",
+	SMART_HUMAN_HANDOFF = "/assets/home-page/smart-human-handoff.webp",
+
+	// dashboard images
+
+	DASHBOARD_ADD_WEBSITE = "/assets/dashboard/add-website.webp",
+	CUSTOM_HTML = "/assets/dashboard/custom-html.webp",
+	FEEDBACK_N_SUGGESTIONS = "/assets/dashboard/feedback-n-suggestions.webp",
+	INSTALLATION_ON_SHOPIFY = "/assets/dashboard/installation-on-shopify.webp",
+	INSTALLATION_ON_WORDPRESS = "/assets/dashboard/installation-on-wordpress.webp",
+	LEADS = "/assets/dashboard/leads.webp",
+	MANAGE_SOURCES = "/assets/dashboard/manage-sources.webp",
+	WIDGET_FULL_CUSTOMIZE = "/assets/dashboard/widget-full-customize.webp",
+	WIDGET_CUSTOMIZE_ASSISTANT_NAME = "/assets/dashboard/widget-customize-assitant-name.webp",
+	WIDGET_CUSTOMIZE_COLOR_PICKER = "/assets/dashboard/widget-customize-color-picker.webp",
+
+	LOGIN_PAGE = "/assets/dashboard/login.webp",
+	SIGNUP_PAGE = "/assets/dashboard/sign-up.webp",
 }
