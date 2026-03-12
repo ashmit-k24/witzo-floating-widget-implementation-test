@@ -151,7 +151,7 @@ export default function SystemMessagePanel({ mode, onContinue }: SystemMessagePa
 			return;
 		}
 
-		if (mode === "onboarding" && !settings.systemMessageConfigured) {
+		if (mode === "onboarding" && settings && !settings.systemMessageConfigured) {
 			if (!isCustomDraft) {
 				await handleUseDefault(true);
 				onContinue();
