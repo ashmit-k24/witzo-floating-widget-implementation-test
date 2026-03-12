@@ -1,6 +1,8 @@
 "use client";
 
 import DashboardSidebar from "@/components/Organisms/Dashboard/DashboardSidebar";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { frontendAxios } from "@/config/axios";
 import { DashboardProvider, useDashboard } from "@/providers/DashboardContext";
 import { DashboardThemeProvider } from "@/providers/DashboardThemeProvider";
@@ -14,7 +16,15 @@ import Link from "next/link";
 import NavLogo from "@/public/assets/witzo-logo.svg";
 import { useEffect, useMemo } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import countryList from "react-select-country-list";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+
+const profileInputClassName =
+	"h-12 rounded-lg border border-[#7D7D89] bg-transparent px-3 text-sm text-white shadow-none placeholder:text-gray-400";
+const profileSelectTriggerClassName =
+	"h-12 w-full rounded-lg border border-[#7D7D89] bg-transparent px-3 py-6 text-sm text-white shadow-none";
+const profileSelectContentClassName = "border border-[#7D7D89] bg-[#161616] text-white z-[9999]";
 
 function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 	const { user, isLoading, updateUser } = useAuth();
@@ -35,6 +45,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 		}),
 		[user],
 	);
+	const countryOptions = useMemo(() => countryList().getData(), []);
 
 	const profileFormik = useFormik<ProfileFormValues>({
 		enableReinitialize: true,
@@ -84,19 +95,28 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 	};
 
 	const profileCompletionModal = shouldRequireProfileCompletion ? (
-		<div className="fixed inset-0 z-[100] bg-black/55 backdrop-blur-[1px] flex items-center justify-center p-4">
-			<div className="w-full max-w-2xl rounded-2xl bg-white shadow-xl border border-gray-200 p-6">
-				<h2 className="text-2xl font-semibold text-gray-900">Complete Your Profile</h2>
-				<p className="text-sm text-gray-600 mt-1">Please complete these details to continue using your dashboard.</p>
+		<div className="fixed inset-0 z-[100] bg-black/55 backdrop-blur-[5px] flex items-center justify-center p-4">
+			<div className="w-full max-w-2xl rounded-2xl bg-[#161616] p-6 text-white">
+				<div className="flex items-start justify-between gap-4">
+					<div>
+						<h2 className="text-2xl font-semibold text-white">Complete Your Profile</h2>
+						<p className="mt-1 text-sm text-gray-400">
+							Please complete these details to continue using your dashboard.
+						</p>
+					</div>
+				</div>
 
 				<form className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3" onSubmit={handleProfileSubmit}>
 					<div className="space-y-1">
-						<input
+						<Input
 							name="full_name"
-							className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+							className={profileInputClassName}
 							placeholder="Full Name"
 							value={profileFormik.values.full_name}
-							onChange={profileFormik.handleChange}
+							onChange={(e) => {
+								const value = e.target.value.replace(/[0-9]/g, "");
+								profileFormik.setFieldValue("full_name", value);
+							}}
 							onBlur={profileFormik.handleBlur}
 						/>
 						{profileFormik.touched.full_name && profileFormik.errors.full_name ? (
@@ -104,12 +124,15 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 						) : null}
 					</div>
 					<div className="space-y-1">
-						<input
+						<Input
 							name="company_name"
-							className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+							className={profileInputClassName}
 							placeholder="Company Name"
 							value={profileFormik.values.company_name}
-							onChange={profileFormik.handleChange}
+							onChange={(e) => {
+								const value = e.target.value.replace(/[0-9]/g, "");
+								profileFormik.setFieldValue("company_name", value);
+							}}
 							onBlur={profileFormik.handleBlur}
 						/>
 						{profileFormik.touched.company_name && profileFormik.errors.company_name ? (
@@ -117,12 +140,15 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 						) : null}
 					</div>
 					<div className="space-y-1">
-						<input
+						<Input
 							name="phone_number"
-							className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+							className={profileInputClassName}
 							placeholder="Phone Number"
 							value={profileFormik.values.phone_number}
-							onChange={profileFormik.handleChange}
+							onChange={(e) => {
+								const value = e.target.value.replace(/[^0-9+]/g, "");
+								profileFormik.setFieldValue("phone_number", value);
+							}}
 							onBlur={profileFormik.handleBlur}
 						/>
 						{profileFormik.touched.phone_number && profileFormik.errors.phone_number ? (
@@ -130,22 +156,32 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 						) : null}
 					</div>
 					<div className="space-y-1">
-						<input
-							name="country"
-							className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
-							placeholder="Country"
+						<Select
 							value={profileFormik.values.country}
-							onChange={profileFormik.handleChange}
-							onBlur={profileFormik.handleBlur}
-						/>
+							onValueChange={(value) => {
+								profileFormik.setFieldValue("country", value);
+								profileFormik.setFieldTouched("country", true, false);
+							}}
+						>
+							<SelectTrigger className={profileSelectTriggerClassName}>
+								<SelectValue placeholder="Country" />
+							</SelectTrigger>
+							<SelectContent className={profileSelectContentClassName}>
+								{countryOptions.map((country) => (
+									<SelectItem key={country.value} value={country.label}>
+										{country.label}
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
 						{profileFormik.touched.country && profileFormik.errors.country ? (
 							<p className="text-sm text-red-600 !mb-0">{profileFormik.errors.country}</p>
 						) : null}
 					</div>
 					<div className="space-y-1">
-						<input
+						<Input
 							name="job_title"
-							className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+							className={profileInputClassName}
 							placeholder="Job Title"
 							value={profileFormik.values.job_title}
 							onChange={profileFormik.handleChange}
@@ -156,12 +192,15 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 						) : null}
 					</div>
 					<div className="space-y-1">
-						<input
+						<Input
 							name="industry"
-							className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+							className={profileInputClassName}
 							placeholder="Industry"
 							value={profileFormik.values.industry}
-							onChange={profileFormik.handleChange}
+							onChange={(e) => {
+								const value = e.target.value.replace(/[0-9]/g, "");
+								profileFormik.setFieldValue("industry", value);
+							}}
 							onBlur={profileFormik.handleBlur}
 						/>
 						{profileFormik.touched.industry && profileFormik.errors.industry ? (
@@ -169,25 +208,26 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 						) : null}
 					</div>
 					<div className="space-y-1 md:col-span-2">
-						<input
+						<Input
 							name="company_website"
-							className="h-11 w-full px-3 rounded-lg border border-gray-300 outline-none focus:border-blue-500"
+							className={profileInputClassName}
 							placeholder="Company Website"
 							value={profileFormik.values.company_website}
-							onChange={profileFormik.handleChange}
+							onChange={(e) => {
+								const value = e.target.value.replace(/\s/g, "");
+								profileFormik.setFieldValue("company_website", value);
+							}}
 							onBlur={profileFormik.handleBlur}
 						/>
 						{profileFormik.touched.company_website && profileFormik.errors.company_website ? (
 							<p className="text-sm text-red-600 !mb-0">{profileFormik.errors.company_website}</p>
 						) : null}
 					</div>
-					<button
-						type="submit"
-						disabled={profileFormik.isSubmitting}
-						className="md:col-span-2 h-11 rounded-lg bg-blue-600 text-white font-semibold disabled:opacity-60"
-					>
-						{profileFormik.isSubmitting ? "Saving..." : "Save And Continue"}
-					</button>
+					<div className="md:col-span-2 mt-5 flex items-center justify-end">
+						<Button type="submit" disabled={profileFormik.isSubmitting} variant={"step_button"}>
+							{profileFormik.isSubmitting ? "Saving..." : "Save And Continue"}
+						</Button>
+					</div>
 				</form>
 			</div>
 		</div>

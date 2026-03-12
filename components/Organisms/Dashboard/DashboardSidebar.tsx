@@ -1,5 +1,7 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { frontendAxios } from "@/config/axios";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { cn } from "@/lib/utils";
@@ -30,7 +32,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
+import countryList from "react-select-country-list";
 import { toast } from "sonner";
+
+const profileInputClassName = "h-12 rounded-lg border border-[#7D7D89] text-sm outline-none shadow-none";
+const profileSelectTriggerClassName = "h-12 w-full rounded-lg border border-[#7D7D89] text-sm shadow-none";
+const profileSelectContentClassName = "border border-[#7D7D89] dark:bg-[#161616] dark:text-white z-[9999]";
 
 const navItems = [
 	{ label: "Overview", href: "/dashboard", icon: <House size={20} strokeWidth={1} /> },
@@ -94,6 +101,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 		}),
 		[user],
 	);
+	const countryOptions = useMemo(() => countryList().getData(), []);
 
 	const profileFormik = useFormik<ProfileFormValues>({
 		enableReinitialize: true,
@@ -374,17 +382,20 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 
 						<form className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3" onSubmit={onSaveProfile}>
 							<div className="space-y-1">
-								<input
-									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm bg-gray-100 text-gray-500 cursor-not-allowed"
+								<Input
+									className="h-12 w-full rounded-lg border border-[#7D7D89] bg-gray-100 px-3 text-sm text-gray-500 shadow-none cursor-not-allowed"
 									value={user?.email || ""}
 									disabled
 									placeholder="Email"
 								/>
 							</div>
 							<div className="space-y-1">
-								<input
+								<Input
 									name="full_name"
-									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
+									className={cn(
+										profileInputClassName,
+										"px-3 dark:bg-transparent dark:text-white dark:placeholder:text-gray-400",
+									)}
 									placeholder="Full Name"
 									value={profileFormik.values.full_name}
 									onChange={(e) => {
@@ -398,9 +409,12 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 								) : null}
 							</div>
 							<div className="space-y-1">
-								<input
+								<Input
 									name="company_name"
-									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
+									className={cn(
+										profileInputClassName,
+										"px-3 dark:bg-transparent dark:text-white dark:placeholder:text-gray-400",
+									)}
 									placeholder="Company Name"
 									value={profileFormik.values.company_name}
 									onChange={(e) => {
@@ -414,9 +428,12 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 								) : null}
 							</div>
 							<div className="space-y-1">
-								<input
+								<Input
 									name="phone_number"
-									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
+									className={cn(
+										profileInputClassName,
+										"px-3 dark:bg-transparent dark:text-white dark:placeholder:text-gray-400",
+									)}
 									placeholder="Phone Number"
 									value={profileFormik.values.phone_number}
 									onChange={(e) => {
@@ -430,25 +447,40 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 								) : null}
 							</div>
 							<div className="space-y-1">
-								<input
-									name="country"
-									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
-									placeholder="Country"
+								<Select
 									value={profileFormik.values.country}
-									onChange={(e) => {
-										const value = e.target.value.replace(/[0-9]/g, "");
+									onValueChange={(value) => {
 										profileFormik.setFieldValue("country", value);
+										profileFormik.setFieldTouched("country", true, false);
 									}}
-									onBlur={profileFormik.handleBlur}
-								/>
+								>
+									<SelectTrigger
+										className={cn(
+											profileSelectTriggerClassName,
+											"px-3 dark:bg-transparent dark:text-white dark:placeholder:text-gray-400 py-6",
+										)}
+									>
+										<SelectValue placeholder="Country" />
+									</SelectTrigger>
+									<SelectContent className={profileSelectContentClassName}>
+										{countryOptions.map((country) => (
+											<SelectItem key={country.value} value={country.label}>
+												{country.label}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
 								{profileFormik.touched.country && profileFormik.errors.country ? (
 									<p className="text-sm text-red-600 !mb-0">{profileFormik.errors.country}</p>
 								) : null}
 							</div>
 							<div className="space-y-1">
-								<input
+								<Input
 									name="job_title"
-									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
+									className={cn(
+										profileInputClassName,
+										"px-3 dark:bg-transparent dark:text-white dark:placeholder:text-gray-400",
+									)}
 									placeholder="Job Title"
 									value={profileFormik.values.job_title}
 									onChange={profileFormik.handleChange}
@@ -459,9 +491,12 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 								) : null}
 							</div>
 							<div className="space-y-1">
-								<input
+								<Input
 									name="industry"
-									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
+									className={cn(
+										profileInputClassName,
+										"px-3 dark:bg-transparent dark:text-white dark:placeholder:text-gray-400",
+									)}
 									placeholder="Industry"
 									value={profileFormik.values.industry}
 									onChange={(e) => {
@@ -475,9 +510,12 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 								) : null}
 							</div>
 							<div className="space-y-1 md:col-span-2">
-								<input
+								<Input
 									name="company_website"
-									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
+									className={cn(
+										profileInputClassName,
+										"px-3 dark:bg-transparent dark:text-white dark:placeholder:text-gray-400",
+									)}
 									placeholder="Company Website"
 									value={profileFormik.values.company_website}
 									onChange={(e) => {
