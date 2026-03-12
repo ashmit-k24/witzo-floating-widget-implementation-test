@@ -26,7 +26,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-const formatCurrency = (amount: number): string => `INR ${amount.toLocaleString("en-IN")}`;
+const formatCurrency = (amount: number): string => `$${amount.toLocaleString("en-US")}`;
 
 const formatDate = (value: string | null): string =>
 	value

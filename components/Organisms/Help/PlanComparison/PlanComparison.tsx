@@ -34,7 +34,7 @@ import {
 import { BillingCycle, BillingPlan, CurrentSubscriptionData } from "@/types/subscription";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-const formatCurrency = (amount: number): string => `INR ${amount.toLocaleString("en-IN")}`;
+const formatCurrency = (amount: number): string => `$${amount.toLocaleString("en-US")}`;
 
 type PaymentUiState = {
 	open: boolean;
@@ -133,10 +133,10 @@ const COMPARISON_DATA = [
 ];
 
 const ADD_ONS = [
-	{ name: "1,000 Extra Conversations", price: "₹500" },
-	{ name: "5,000 Extra Conversations", price: "₹2,000" },
-	{ name: "Extra Website", price: "₹500 / month" },
-	{ name: "Extra Widget", price: "₹300 / month" },
+	{ name: "1,000 Extra Conversations", price: "$500" },
+	{ name: "5,000 Extra Conversations", price: "$2,000" },
+	{ name: "Extra Website", price: "$500 / month" },
+	{ name: "Extra Widget", price: "$300 / month" },
 ];
 
 const FAQS = [

@@ -23,7 +23,7 @@ const PLAN_DISPLAY_ORDER: Record<string, number> = {
 	enterprise: 4,
 };
 
-const formatPrice = (amount: number): string => `INR ${amount.toLocaleString("en-IN")}`;
+const formatPrice = (amount: number): string => `$${amount.toLocaleString("en-US")}`;
 
 const PricingSection = () => {
 	const [isYearly, setIsYearly] = useState(false);

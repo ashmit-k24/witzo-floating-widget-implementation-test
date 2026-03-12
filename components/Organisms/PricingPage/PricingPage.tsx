@@ -24,7 +24,7 @@ import { CheckIcon, MoveRight } from "lucide-react";
 import Image from "next/image";
 import { IMAGE_URLS } from "@/constants/images.constants";
 
-const formatCurrency = (amount: number): string => `INR ${amount.toLocaleString("en-IN")}`;
+const formatCurrency = (amount: number): string => `$${amount.toLocaleString("en-US")}`;
 const FALLBACK_PLAN_PRICES: Record<Exclude<PricingPlanId, "enterprise">, { monthly: number; yearly: number }> = {
 	free: { monthly: 0, yearly: 0 },
 	basic: { monthly: 2000, yearly: 20000 },
