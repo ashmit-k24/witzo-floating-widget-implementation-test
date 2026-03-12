@@ -232,6 +232,9 @@ export enum IMAGE_URLS {
 	INSTALLATION_ON_WORDPRESS = "/assets/dashboard/installation-on-wordpress.webp",
 	LEADS = "/assets/dashboard/leads.webp",
 	MANAGE_SOURCES = "/assets/dashboard/manage-sources.webp",
+	WIDGET_FULL_CUSTOMIZE = "/assets/dashboard/widget-full-customize.webp",
+	WIDGET_CUSTOMIZE_ASSISTANT_NAME = "/assets/dashboard/widget-customize-assitant-name.webp",
+	WIDGET_CUSTOMIZE_COLOR_PICKER = "/assets/dashboard/widget-customize-color-picker.webp",
 
 	LOGIN_PAGE = "/assets/dashboard/login.webp",
 	SIGNUP_PAGE = "/assets/dashboard/sign-up.webp",

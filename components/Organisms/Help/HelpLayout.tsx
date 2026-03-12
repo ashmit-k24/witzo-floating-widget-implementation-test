@@ -1,15 +1,30 @@
 "use client";
 
-import React, { useState, ReactNode } from "react";
+import React, { useEffect, useState, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import HelpSidebar from "./HelpSidebar";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import Image from "next/image";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 export default function HelpLayout({ children }: { children: ReactNode }) {
 	const [isOpen, setIsOpen] = useState(false);
+	const pathname = usePathname();
+
+	// Close the mobile drawer only after navigation completes (pathname changes),
+	// instead of immediately on link click.
+	useEffect(() => {
+		setIsOpen(false);
+	}, [pathname]);
+
+	// `usePathname()` does not include hash fragments; close after hash navigation too.
+	useEffect(() => {
+		const onHashChange = () => setIsOpen(false);
+		window.addEventListener("hashchange", onHashChange);
+		return () => window.removeEventListener("hashchange", onHashChange);
+	}, []);
 
 	return (
 		<div className="flex h-screen bg-white selection:bg-gray-900 selection:text-white overflow-hidden relative">

@@ -13,7 +13,6 @@ Before proceeding, ensure you have the following:
    git clone <repository-url>
    cd witzo/Backend
    ```
-
 ## Steps to Run the Application
 
 
@@ -35,6 +34,7 @@ docker build -t witzo .
 2. Update the `.env` file with the appropriate environment variables for your server.
 
 ### 3. Run the Docker Container
+
 
 Start the container using the built image:
 
