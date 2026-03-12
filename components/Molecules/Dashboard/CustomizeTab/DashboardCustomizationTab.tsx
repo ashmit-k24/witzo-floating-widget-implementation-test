@@ -6,7 +6,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { SUPPORTED_CHAT_LANGUAGES } from "@/constants/languages.constants";
-import { useCreateWidget, useUpdateWidget, useWidget, type WidgetConfig } from "@/providers/widget";
+import { useCharacterLimitField } from "@/hooks/useCharacterLimitField";
+import {
+	ALLOWED_DOMAINS_INPUT_MAX_LENGTH,
+	HEADER_TITLE_MAX_LENGTH,
+	INTRO_ACTION_TEXT_MAX_LENGTH,
+	INTRO_MESSAGE_MAX_LENGTH,
+	INTRO_TITLE_MAX_LENGTH,
+	PLACEHOLDER_TEXT_MAX_WORDS,
+	useCreateWidget,
+	useUpdateWidget,
+	useWidget,
+	type WidgetConfig,
+} from "@/providers/widget";
 import { ArrowLeft, Loader2, Settings, Palette, Eye, Layout, Sliders, Save, Languages } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -216,6 +228,78 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		}
 		handleConfigChange(key, value);
 	};
+
+	const allowedDomainsField = useCharacterLimitField<HTMLTextAreaElement>({
+		fieldLabel: "Allowed Domains",
+		maxLength: ALLOWED_DOMAINS_INPUT_MAX_LENGTH,
+		value: allowedDomainsInput,
+		onValueChange: setAllowedDomainsInput,
+	});
+
+	const headerTitleField = useCharacterLimitField<HTMLInputElement>({
+		fieldLabel: "Header Title",
+		maxLength: HEADER_TITLE_MAX_LENGTH,
+		value: String(config.headerTitle || ""),
+		onValueChange: (value) => handleConfigChange("headerTitle", value),
+		showHelperOnlyOnFocus: true,
+	});
+
+	const introTitleField = useCharacterLimitField<HTMLInputElement>({
+		fieldLabel: "Intro Title",
+		maxLength: INTRO_TITLE_MAX_LENGTH,
+		value: String(config.introTitle || ""),
+		onValueChange: (value) => handleConfigChange("introTitle", value),
+		showHelperOnlyOnFocus: true,
+	});
+
+	const introMessageField = useCharacterLimitField<HTMLInputElement>({
+		fieldLabel: "Intro Message",
+		maxLength: INTRO_MESSAGE_MAX_LENGTH,
+		value: String(config.introMessage || ""),
+		onValueChange: (value) => handleConfigChange("introMessage", value),
+		showHelperOnlyOnFocus: true,
+	});
+
+	const placeholderTextField = useCharacterLimitField<HTMLInputElement>({
+		fieldLabel: "Placeholder Text",
+		maxLength: PLACEHOLDER_TEXT_MAX_WORDS,
+		value: String(config.placeholderText || ""),
+		onValueChange: (value) => handleConfigChange("placeholderText", value),
+		limitType: "words",
+		showHelperOnlyOnFocus: true,
+	});
+
+	const introPrimaryButtonTextField = useCharacterLimitField<HTMLInputElement>({
+		fieldLabel: "Let's Chat Button Text",
+		maxLength: INTRO_ACTION_TEXT_MAX_LENGTH,
+		value: String(config.introPrimaryButtonText || ""),
+		onValueChange: (value) => handleConfigChange("introPrimaryButtonText", value),
+		showHelperOnlyOnFocus: true,
+	});
+
+	const introSecondaryButtonTextField = useCharacterLimitField<HTMLInputElement>({
+		fieldLabel: "Just Browsing Button Text",
+		maxLength: INTRO_ACTION_TEXT_MAX_LENGTH,
+		value: String(config.introSecondaryButtonText || ""),
+		onValueChange: (value) => handleConfigChange("introSecondaryButtonText", value),
+		showHelperOnlyOnFocus: true,
+	});
+
+	const introHelpOptionOneTextField = useCharacterLimitField<HTMLInputElement>({
+		fieldLabel: "Quick Option 1 Text",
+		maxLength: INTRO_ACTION_TEXT_MAX_LENGTH,
+		value: String(config.introHelpOptionOneText || ""),
+		onValueChange: (value) => handleConfigChange("introHelpOptionOneText", value),
+		showHelperOnlyOnFocus: true,
+	});
+
+	const introHelpOptionTwoTextField = useCharacterLimitField<HTMLInputElement>({
+		fieldLabel: "Quick Option 2 Text",
+		maxLength: INTRO_ACTION_TEXT_MAX_LENGTH,
+		value: String(config.introHelpOptionTwoText || ""),
+		onValueChange: (value) => handleConfigChange("introHelpOptionTwoText", value),
+		showHelperOnlyOnFocus: true,
+	});
 
 	useEffect(() => {
 		window.dispatchEvent(new CustomEvent<WidgetConfig>(PREVIEW_EVENT, { detail: config }));
@@ -524,6 +608,11 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	}, [config, widget, getPreviewConfig, applyPreviewPatch]);
 
 	const handleSave = () => {
+		if (allowedDomainsField.error) {
+			toast.error(allowedDomainsField.error);
+			return;
+		}
+
 		const normalizedConfig = getNormalizedConfig(config);
 		const widgetData = {
 			widgetName,
@@ -555,6 +644,11 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	};
 
 	const handleSaveAndNext = () => {
+		if (allowedDomainsField.error) {
+			toast.error(allowedDomainsField.error);
+			return;
+		}
+
 		const normalizedConfig = getNormalizedConfig(config);
 		const widgetData = {
 			widgetName,
@@ -666,13 +760,18 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 											<Textarea
 												id="allowedDomains"
 												value={allowedDomainsInput}
-												onChange={(e) => setAllowedDomainsInput(e.target.value)}
+												{...allowedDomainsField.inputProps}
 												className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] min-h-[110px]"
 												placeholder={"example.com\nsub.example.com\n*.example.com"}
 											/>
-											<p className="text-xs text-[#202224]/60 dark:text-white/55">
-												Leave empty to allow the widget on any website. Add one domain per line or comma-separated.
-											</p>
+											{allowedDomainsField.isWarning ? (
+												<p className="text-xs text-amber-600 dark:text-amber-400">{allowedDomainsField.helperText}</p>
+											) : (
+												<p className="text-xs text-[#202224]/60 dark:text-white/55">
+													Leave empty to allow the widget on any website. Add one domain per line or comma-separated.{" "}
+													{allowedDomainsField.helperText}
+												</p>
+											)}
 										</div>
 
 										<div className="space-y-2">
@@ -682,9 +781,16 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 											<Input
 												id="headerTitle"
 												value={config.headerTitle}
-												onChange={(e) => handleConfigChange("headerTitle", e.target.value)}
+												{...headerTitleField.inputProps}
 												className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
 											/>
+											{headerTitleField.showHelper ? (
+												headerTitleField.isWarning ? (
+													<p className="text-xs text-amber-600 dark:text-amber-400">{headerTitleField.helperText}</p>
+												) : (
+													<p className="text-xs text-[#202224]/60 dark:text-white/55">{headerTitleField.helperText}</p>
+												)
+											) : null}
 										</div>
 
 										<div className="space-y-2">
@@ -706,9 +812,20 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 											<Input
 												id="placeholderText"
 												value={config.placeholderText}
-												onChange={(e) => handleConfigChange("placeholderText", e.target.value)}
+												{...placeholderTextField.inputProps}
 												className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
 											/>
+											{placeholderTextField.showHelper ? (
+												placeholderTextField.isWarning ? (
+													<p className="text-xs text-amber-600 dark:text-amber-400">
+														{placeholderTextField.helperText}
+													</p>
+												) : (
+													<p className="text-xs text-[#202224]/60 dark:text-white/55">
+														{placeholderTextField.helperText}
+													</p>
+												)
+											) : null}
 										</div>
 									</div>
 
@@ -777,10 +894,17 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 												<Input
 													id="introTitle"
 													value={config.introTitle || ""}
-													onChange={(e) => handleConfigChange("introTitle", e.target.value)}
+													{...introTitleField.inputProps}
 													className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
 													placeholder="Witzo AI"
 												/>
+												{introTitleField.showHelper ? (
+													introTitleField.isWarning ? (
+														<p className="text-xs text-amber-600 dark:text-amber-400">{introTitleField.helperText}</p>
+													) : (
+														<p className="text-xs text-[#202224]/60 dark:text-white/55">{introTitleField.helperText}</p>
+													)
+												) : null}
 											</div>
 
 											<div className="space-y-2">
@@ -790,10 +914,19 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 												<Input
 													id="introMessage"
 													value={config.introMessage || ""}
-													onChange={(e) => handleConfigChange("introMessage", e.target.value)}
+													{...introMessageField.inputProps}
 													className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
 													placeholder="We're ready to help..."
 												/>
+												{introMessageField.showHelper ? (
+													introMessageField.isWarning ? (
+														<p className="text-xs text-amber-600 dark:text-amber-400">{introMessageField.helperText}</p>
+													) : (
+														<p className="text-xs text-[#202224]/60 dark:text-white/55">
+															{introMessageField.helperText}
+														</p>
+													)
+												) : null}
 											</div>
 										</div>
 
@@ -808,10 +941,21 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 												<Input
 													id="introPrimaryButtonText"
 													value={config.introPrimaryButtonText || ""}
-													onChange={(e) => handleConfigChange("introPrimaryButtonText", e.target.value)}
+													{...introPrimaryButtonTextField.inputProps}
 													className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
 													placeholder="Let's Chat!"
 												/>
+												{introPrimaryButtonTextField.showHelper ? (
+													introPrimaryButtonTextField.isWarning ? (
+														<p className="text-xs text-amber-600 dark:text-amber-400">
+															{introPrimaryButtonTextField.helperText}
+														</p>
+													) : (
+														<p className="text-xs text-[#202224]/60 dark:text-white/55">
+															{introPrimaryButtonTextField.helperText}
+														</p>
+													)
+												) : null}
 											</div>
 											<div className="space-y-2">
 												<Label
@@ -823,10 +967,21 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 												<Input
 													id="introSecondaryButtonText"
 													value={config.introSecondaryButtonText || ""}
-													onChange={(e) => handleConfigChange("introSecondaryButtonText", e.target.value)}
+													{...introSecondaryButtonTextField.inputProps}
 													className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
 													placeholder="Just browsing"
 												/>
+												{introSecondaryButtonTextField.showHelper ? (
+													introSecondaryButtonTextField.isWarning ? (
+														<p className="text-xs text-amber-600 dark:text-amber-400">
+															{introSecondaryButtonTextField.helperText}
+														</p>
+													) : (
+														<p className="text-xs text-[#202224]/60 dark:text-white/55">
+															{introSecondaryButtonTextField.helperText}
+														</p>
+													)
+												) : null}
 											</div>
 										</div>
 
@@ -846,10 +1001,21 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 													<Input
 														id="introHelpOptionOneText"
 														value={config.introHelpOptionOneText || ""}
-														onChange={(e) => handleConfigChange("introHelpOptionOneText", e.target.value)}
+														{...introHelpOptionOneTextField.inputProps}
 														className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
 														placeholder="How Witzo works"
 													/>
+													{introHelpOptionOneTextField.showHelper ? (
+														introHelpOptionOneTextField.isWarning ? (
+															<p className="text-xs text-amber-600 dark:text-amber-400">
+																{introHelpOptionOneTextField.helperText}
+															</p>
+														) : (
+															<p className="text-xs text-[#202224]/60 dark:text-white/55">
+																{introHelpOptionOneTextField.helperText}
+															</p>
+														)
+													) : null}
 												</div>
 												<div className="space-y-2">
 													<Label
@@ -880,10 +1046,21 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 													<Input
 														id="introHelpOptionTwoText"
 														value={config.introHelpOptionTwoText || ""}
-														onChange={(e) => handleConfigChange("introHelpOptionTwoText", e.target.value)}
+														{...introHelpOptionTwoTextField.inputProps}
 														className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
 														placeholder="Explore AI features"
 													/>
+													{introHelpOptionTwoTextField.showHelper ? (
+														introHelpOptionTwoTextField.isWarning ? (
+															<p className="text-xs text-amber-600 dark:text-amber-400">
+																{introHelpOptionTwoTextField.helperText}
+															</p>
+														) : (
+															<p className="text-xs text-[#202224]/60 dark:text-white/55">
+																{introHelpOptionTwoTextField.helperText}
+															</p>
+														)
+													) : null}
 												</div>
 												<div className="space-y-2">
 													<Label

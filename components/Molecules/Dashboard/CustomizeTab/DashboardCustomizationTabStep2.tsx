@@ -6,9 +6,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import { useCharacterLimitField } from "@/hooks/useCharacterLimitField";
 import { cn } from "@/lib/utils";
 import { SUPPORTED_CHAT_LANGUAGES } from "@/constants/languages.constants";
-import { useCreateWidget, useUpdateWidget, useWidget, type WidgetConfig } from "@/providers/widget";
+import {
+	ALLOWED_DOMAINS_INPUT_MAX_LENGTH,
+	HEADER_TITLE_MAX_LENGTH,
+	INTRO_ACTION_TEXT_MAX_LENGTH,
+	INTRO_MESSAGE_MAX_LENGTH,
+	INTRO_TITLE_MAX_LENGTH,
+	PLACEHOLDER_TEXT_MAX_WORDS,
+	useCreateWidget,
+	useUpdateWidget,
+	useWidget,
+	type WidgetConfig,
+} from "@/providers/widget";
 import { useFetchSources } from "@/providers/webScraper";
 import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import Image from "next/image";
@@ -236,6 +248,87 @@ export default function DashboardCustomizationTabStep2({
 		setActivePreviewScreen(previewScreen);
 	};
 
+	const allowedDomainsField = useCharacterLimitField<HTMLTextAreaElement>({
+		fieldLabel: "Allowed Domains",
+		maxLength: ALLOWED_DOMAINS_INPUT_MAX_LENGTH,
+		value: allowedDomainsInput,
+		onValueChange: setAllowedDomainsInput,
+	});
+
+	const headerTitleField = useCharacterLimitField<HTMLInputElement>({
+		fieldLabel: "Header Title",
+		maxLength: HEADER_TITLE_MAX_LENGTH,
+		value: String(config.headerTitle || ""),
+		onValueChange: (value) => handleConfigChange("headerTitle", value, "headerTitle", "chat"),
+		showHelperOnlyOnFocus: true,
+		onFocus: () => activateField("headerTitle", "chat"),
+	});
+
+	const introTitleField = useCharacterLimitField<HTMLInputElement>({
+		fieldLabel: "Intro Title",
+		maxLength: INTRO_TITLE_MAX_LENGTH,
+		value: String(config.introTitle || ""),
+		onValueChange: (value) => handleConfigChange("introTitle", value, "introTitle", "intro"),
+		showHelperOnlyOnFocus: true,
+		onFocus: () => activateField("introTitle", "intro"),
+	});
+
+	const introMessageField = useCharacterLimitField<HTMLInputElement>({
+		fieldLabel: "Intro Message",
+		maxLength: INTRO_MESSAGE_MAX_LENGTH,
+		value: String(config.introMessage || ""),
+		onValueChange: (value) => handleConfigChange("introMessage", value, "introMessage", "intro"),
+		showHelperOnlyOnFocus: true,
+		onFocus: () => activateField("introMessage", "intro"),
+	});
+
+	const placeholderTextField = useCharacterLimitField<HTMLInputElement>({
+		fieldLabel: "Placeholder Text",
+		maxLength: PLACEHOLDER_TEXT_MAX_WORDS,
+		value: String(config.placeholderText || ""),
+		onValueChange: (value) => handleConfigChange("placeholderText", value, "placeholderText", "chat"),
+		limitType: "words",
+		showHelperOnlyOnFocus: true,
+		onFocus: () => activateField("placeholderText", "chat"),
+	});
+
+	const introPrimaryButtonTextField = useCharacterLimitField<HTMLInputElement>({
+		fieldLabel: "Let's Chat Button Text",
+		maxLength: INTRO_ACTION_TEXT_MAX_LENGTH,
+		value: String(config.introPrimaryButtonText || ""),
+		onValueChange: (value) => handleConfigChange("introPrimaryButtonText", value, "introPrimaryButtonText", "intro"),
+		showHelperOnlyOnFocus: true,
+		onFocus: () => activateField("introPrimaryButtonText", "intro"),
+	});
+
+	const introSecondaryButtonTextField = useCharacterLimitField<HTMLInputElement>({
+		fieldLabel: "Just Browsing Button Text",
+		maxLength: INTRO_ACTION_TEXT_MAX_LENGTH,
+		value: String(config.introSecondaryButtonText || ""),
+		onValueChange: (value) =>
+			handleConfigChange("introSecondaryButtonText", value, "introSecondaryButtonText", "intro"),
+		showHelperOnlyOnFocus: true,
+		onFocus: () => activateField("introSecondaryButtonText", "intro"),
+	});
+
+	const introHelpOptionOneTextField = useCharacterLimitField<HTMLInputElement>({
+		fieldLabel: "Quick Option 1 Text",
+		maxLength: INTRO_ACTION_TEXT_MAX_LENGTH,
+		value: String(config.introHelpOptionOneText || ""),
+		onValueChange: (value) => handleConfigChange("introHelpOptionOneText", value, "introHelpOptionOneText", "intro"),
+		showHelperOnlyOnFocus: true,
+		onFocus: () => activateField("introHelpOptionOneText", "intro"),
+	});
+
+	const introHelpOptionTwoTextField = useCharacterLimitField<HTMLInputElement>({
+		fieldLabel: "Quick Option 2 Text",
+		maxLength: INTRO_ACTION_TEXT_MAX_LENGTH,
+		value: String(config.introHelpOptionTwoText || ""),
+		onValueChange: (value) => handleConfigChange("introHelpOptionTwoText", value, "introHelpOptionTwoText", "intro"),
+		showHelperOnlyOnFocus: true,
+		onFocus: () => activateField("introHelpOptionTwoText", "intro"),
+	});
+
 	useEffect(() => {
 		window.dispatchEvent(
 			new CustomEvent<PreviewEventDetail>(PREVIEW_EVENT, {
@@ -257,6 +350,11 @@ export default function DashboardCustomizationTabStep2({
 		);
 
 	const handleSave = () => {
+		if (allowedDomainsField.error) {
+			toast.error(allowedDomainsField.error);
+			return;
+		}
+
 		const normalizedConfig = getNormalizedConfig(config);
 		const widgetData = {
 			widgetName: autoGeneratedWidgetName,
@@ -288,6 +386,11 @@ export default function DashboardCustomizationTabStep2({
 	};
 
 	const handleSaveAndNext = () => {
+		if (allowedDomainsField.error) {
+			toast.error(allowedDomainsField.error);
+			return;
+		}
+
 		const normalizedConfig = getNormalizedConfig(config);
 		const widgetData = {
 			widgetName: autoGeneratedWidgetName,
@@ -360,14 +463,19 @@ export default function DashboardCustomizationTabStep2({
 										<Textarea
 											id="allowedDomains"
 											value={allowedDomainsInput}
-											onChange={(e) => setAllowedDomainsInput(e.target.value)}
+											{...allowedDomainsField.inputProps}
 											rows={4}
 											className="mt-2 min-h-[110px] resize-y border border-[#484848] bg-transparent text-white"
 											placeholder={"example.com\nsub.example.com\n*.example.com"}
 										/>
-										<p className="mt-2 text-xs text-gray-medium">
-											Leave empty to allow the widget on any website. Add one domain per line or comma-separated.
-										</p>
+										{allowedDomainsField.isWarning ? (
+											<p className="mt-2 text-xs text-amber-400">{allowedDomainsField.helperText}</p>
+										) : (
+											<p className="mt-2 text-xs text-gray-medium">
+												Leave empty to allow the widget on any website. Add one domain per line or comma-separated.{" "}
+												{allowedDomainsField.helperText}
+											</p>
+										)}
 									</div>
 
 									<div className={getFieldCardClass("headerTitle")}>
@@ -377,10 +485,16 @@ export default function DashboardCustomizationTabStep2({
 										<Input
 											id="headerTitle"
 											value={config.headerTitle}
-											onFocus={() => activateField("headerTitle", "chat")}
-											onChange={(e) => handleConfigChange("headerTitle", e.target.value, "headerTitle", "chat")}
+											{...headerTitleField.inputProps}
 											className="mt-1 border border-[#484848]"
 										/>
+										{headerTitleField.showHelper ? (
+											headerTitleField.isWarning ? (
+												<p className="mt-2 text-xs text-amber-400">{headerTitleField.helperText}</p>
+											) : (
+												<p className="mt-2 text-xs text-gray-medium">{headerTitleField.helperText}</p>
+											)
+										) : null}
 									</div>
 
 									<div className={getFieldCardClass("introTitle")}>
@@ -390,11 +504,17 @@ export default function DashboardCustomizationTabStep2({
 										<Input
 											id="introTitle"
 											value={config.introTitle || ""}
-											onFocus={() => activateField("introTitle", "intro")}
-											onChange={(e) => handleConfigChange("introTitle", e.target.value, "introTitle", "intro")}
+											{...introTitleField.inputProps}
 											className="mt-1 border border-[#484848] h-10"
 											placeholder="Witzo AI"
 										/>
+										{introTitleField.showHelper ? (
+											introTitleField.isWarning ? (
+												<p className="mt-2 text-xs text-amber-400">{introTitleField.helperText}</p>
+											) : (
+												<p className="mt-2 text-xs text-gray-medium">{introTitleField.helperText}</p>
+											)
+										) : null}
 									</div>
 
 									<div className={getFieldCardClass("introMessage")}>
@@ -404,11 +524,17 @@ export default function DashboardCustomizationTabStep2({
 										<Input
 											id="introMessage"
 											value={config.introMessage || ""}
-											onFocus={() => activateField("introMessage", "intro")}
-											onChange={(e) => handleConfigChange("introMessage", e.target.value, "introMessage", "intro")}
+											{...introMessageField.inputProps}
 											className="mt-1 border border-[#484848] h-10"
 											placeholder="We're ready to help. Ask anything..."
 										/>
+										{introMessageField.showHelper ? (
+											introMessageField.isWarning ? (
+												<p className="mt-2 text-xs text-amber-400">{introMessageField.helperText}</p>
+											) : (
+												<p className="mt-2 text-xs text-gray-medium">{introMessageField.helperText}</p>
+											)
+										) : null}
 									</div>
 
 									<div className={getFieldCardClass("welcomeMessage")}>
@@ -432,10 +558,16 @@ export default function DashboardCustomizationTabStep2({
 										<Input
 											id="placeholderText"
 											value={config.placeholderText}
-											onFocus={() => activateField("placeholderText", "chat")}
-											onChange={(e) => handleConfigChange("placeholderText", e.target.value, "placeholderText", "chat")}
+											{...placeholderTextField.inputProps}
 											className="mt-1 border border-[#484848]"
 										/>
+										{placeholderTextField.showHelper ? (
+											placeholderTextField.isWarning ? (
+												<p className="mt-2 text-xs text-amber-400">{placeholderTextField.helperText}</p>
+											) : (
+												<p className="mt-2 text-xs text-gray-medium">{placeholderTextField.helperText}</p>
+											)
+										) : null}
 									</div>
 
 									<div className="grid gap-4 md:grid-cols-2">
@@ -507,18 +639,17 @@ export default function DashboardCustomizationTabStep2({
 												<Input
 													id="introPrimaryButtonText"
 													value={config.introPrimaryButtonText || ""}
-													onFocus={() => activateField("introPrimaryButtonText", "intro")}
-													onChange={(e) =>
-														handleConfigChange(
-															"introPrimaryButtonText",
-															e.target.value,
-															"introPrimaryButtonText",
-															"intro",
-														)
-													}
+													{...introPrimaryButtonTextField.inputProps}
 													className="mt-1 border border-[#484848] h-10"
 													placeholder="Let's Chat!"
 												/>
+												{introPrimaryButtonTextField.showHelper ? (
+													introPrimaryButtonTextField.isWarning ? (
+														<p className="mt-2 text-xs text-amber-400">{introPrimaryButtonTextField.helperText}</p>
+													) : (
+														<p className="mt-2 text-xs text-gray-medium">{introPrimaryButtonTextField.helperText}</p>
+													)
+												) : null}
 											</div>
 
 											<div className={getFieldCardClass("introSecondaryButtonText")}>
@@ -528,18 +659,17 @@ export default function DashboardCustomizationTabStep2({
 												<Input
 													id="introSecondaryButtonText"
 													value={config.introSecondaryButtonText || ""}
-													onFocus={() => activateField("introSecondaryButtonText", "intro")}
-													onChange={(e) =>
-														handleConfigChange(
-															"introSecondaryButtonText",
-															e.target.value,
-															"introSecondaryButtonText",
-															"intro",
-														)
-													}
+													{...introSecondaryButtonTextField.inputProps}
 													className="mt-1 border border-[#484848] h-10"
 													placeholder="Just browsing"
 												/>
+												{introSecondaryButtonTextField.showHelper ? (
+													introSecondaryButtonTextField.isWarning ? (
+														<p className="mt-2 text-xs text-amber-400">{introSecondaryButtonTextField.helperText}</p>
+													) : (
+														<p className="mt-2 text-xs text-gray-medium">{introSecondaryButtonTextField.helperText}</p>
+													)
+												) : null}
 											</div>
 
 											<div className="grid gap-4 md:grid-cols-2">
@@ -550,18 +680,17 @@ export default function DashboardCustomizationTabStep2({
 													<Input
 														id="introHelpOptionOneText"
 														value={config.introHelpOptionOneText || ""}
-														onFocus={() => activateField("introHelpOptionOneText", "intro")}
-														onChange={(e) =>
-															handleConfigChange(
-																"introHelpOptionOneText",
-																e.target.value,
-																"introHelpOptionOneText",
-																"intro",
-															)
-														}
+														{...introHelpOptionOneTextField.inputProps}
 														className="mt-1 border border-[#484848] h-10"
 														placeholder="How Witzo works"
 													/>
+													{introHelpOptionOneTextField.showHelper ? (
+														introHelpOptionOneTextField.isWarning ? (
+															<p className="mt-2 text-xs text-amber-400">{introHelpOptionOneTextField.helperText}</p>
+														) : (
+															<p className="mt-2 text-xs text-gray-medium">{introHelpOptionOneTextField.helperText}</p>
+														)
+													) : null}
 												</div>
 
 												<div className={getFieldCardClass("introHelpOptionOneUrl")}>
@@ -588,18 +717,17 @@ export default function DashboardCustomizationTabStep2({
 													<Input
 														id="introHelpOptionTwoText"
 														value={config.introHelpOptionTwoText || ""}
-														onFocus={() => activateField("introHelpOptionTwoText", "intro")}
-														onChange={(e) =>
-															handleConfigChange(
-																"introHelpOptionTwoText",
-																e.target.value,
-																"introHelpOptionTwoText",
-																"intro",
-															)
-														}
+														{...introHelpOptionTwoTextField.inputProps}
 														className="mt-1 border border-[#484848] h-10"
 														placeholder="Explore AI features"
 													/>
+													{introHelpOptionTwoTextField.showHelper ? (
+														introHelpOptionTwoTextField.isWarning ? (
+															<p className="mt-2 text-xs text-amber-400">{introHelpOptionTwoTextField.helperText}</p>
+														) : (
+															<p className="mt-2 text-xs text-gray-medium">{introHelpOptionTwoTextField.helperText}</p>
+														)
+													) : null}
 												</div>
 
 												<div className={getFieldCardClass("introHelpOptionTwoUrl")}>
