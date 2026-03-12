@@ -11,6 +11,7 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { useAuth } from "@/providers/AuthProvider";
 import { useCSRF } from "@/providers/CSRFProvider";
@@ -192,7 +193,7 @@ export default function AuthModal({
 
 	return (
 		<Dialog open={isOpen} onOpenChange={handleOpenChange}>
-			<DialogContent className="sm:max-w-[600px] bg-[#161616] border-1 border-[#585858]">
+			<DialogContent className="sm:max-w-[600px] bg-[#161616] border-1 border-[#585858] [&>button]:text-white [&>button]:hover:text-white">
 				<DialogHeader>
 					<Image
 						src={IMAGE_URLS.WITZO_LOGO}
@@ -219,7 +220,7 @@ export default function AuthModal({
 				{step === "EMAIL" ? (
 					<form onSubmit={handleRequestCode}>
 						<div className="grid gap-3 mx-auto">
-							<div className="space-y-2 w-[60%] mx-auto">
+							<div className="space-y-2 w-full md:w-[60%] mx-auto">
 								<div className="relative">
 									<Input
 										id="email"
@@ -318,23 +319,50 @@ export default function AuthModal({
 				) : (
 					<form onSubmit={handleVerifyOtp}>
 						<div className="grid gap-6 pb-2">
-							<div className="space-y-2 w-[60%] mx-auto">
+							<div className="space-y-2 w-full md:w-[60%] mx-auto">
 								<label htmlFor="otp" className="text-sm font-medium text-[#fff]/80">
 									Verification Code
 								</label>
-								<div className="relative">
-									<Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#fff]" />
-									<Input
+								<div className="mt-1 flex items-center gap-3">
+									<InputOTP
 										id="otp"
-										type="text"
-										placeholder="Enter 6-digit code"
 										value={otp}
-										onChange={(e) => setOtp(e.target.value)}
-										className="pl-10 mt-1 border border-[#7D7D89] h-12 rounded-[4px] focus:shadow-[0px] text-white"
+										onChange={(value) => {
+											const digitsOnly = value.replace(/\D/g, "");
+											setOtp(digitsOnly);
+										}}
+										maxLength={6}
 										disabled={isPending}
 										autoFocus
-										maxLength={6}
-									/>
+										containerClassName="w-full"
+									>
+										<InputOTPGroup className="w-full justify-between gap-2">
+											<InputOTPSlot
+												index={0}
+												className="h-12 w-12 rounded-[4px] border border-[#7D7D89] text-white shadow-none first:rounded-[4px] first:border-l last:rounded-[4px]"
+											/>
+											<InputOTPSlot
+												index={1}
+												className="h-12 w-12 rounded-[4px] border border-[#E1E1E1]/50 text-white shadow-none first:rounded-[4px] first:border-l last:rounded-[4px]"
+											/>
+											<InputOTPSlot
+												index={2}
+												className="h-12 w-12 rounded-[4px] border border-[#E1E1E1]/50 text-white shadow-none first:rounded-[4px] first:border-l last:rounded-[4px]"
+											/>
+											<InputOTPSlot
+												index={3}
+												className="h-12 w-12 rounded-[4px] border border-[#E1E1E1]/50 text-white shadow-none first:rounded-[4px] first:border-l last:rounded-[4px]"
+											/>
+											<InputOTPSlot
+												index={4}
+												className="h-12 w-12 rounded-[4px] border border-[#E1E1E1]/50 text-white shadow-none first:rounded-[4px] first:border-l last:rounded-[4px]"
+											/>
+											<InputOTPSlot
+												index={5}
+												className="h-12 w-12 rounded-[4px] border border-[#E1E1E1]/50 text-white shadow-none first:rounded-[4px] first:border-l last:rounded-[4px]"
+											/>
+										</InputOTPGroup>
+									</InputOTP>
 								</div>
 								<div className="text-right">
 									<Button
