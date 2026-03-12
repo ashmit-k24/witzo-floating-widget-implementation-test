@@ -452,6 +452,10 @@ export default function Step1DataCollection({
 			onSuccess: (response) => {
 				const successCount = response?.data?.successCount ?? selectedFiles.length;
 				const limitExceededCount = response?.data?.results?.filter((result) => result.limitExceeded).length ?? 0;
+				const expectedDocumentUrls = (response?.data?.results || [])
+					.filter((result) => result.success)
+					.map((result) => `document://${result.filename}`);
+
 				if (limitExceededCount > 0) {
 					toast.error(
 						response?.data?.upgradeMessage || response?.message || "Document limit reached. Upgrade to continue.",
@@ -464,7 +468,14 @@ export default function Step1DataCollection({
 
 				if (successCount > 0 && mode === "wizard") {
 					setHasPendingDocumentTraining(true);
-					void waitForSourcesConsistency((data) => (data?.documents || []).length > 0);
+					void waitForSourcesConsistency((data) => {
+						const currentDocuments = data?.documents || [];
+						if (expectedDocumentUrls.length > 0) {
+							return expectedDocumentUrls.every((url) => currentDocuments.some((document) => document.url === url));
+						}
+
+						return currentDocuments.length >= documents.length + successCount;
+					});
 				}
 
 				setSelectedFiles([]);

@@ -151,6 +151,17 @@ export default function SystemMessagePanel({ mode, onContinue }: SystemMessagePa
 			return;
 		}
 
+		if (mode === "onboarding" && !settings.systemMessageConfigured) {
+			if (!isCustomDraft) {
+				await handleUseDefault(true);
+				onContinue();
+				return;
+			}
+
+			toast.error("Save your custom system message before continuing.");
+			return;
+		}
+
 		if (user?.onboardingCompleted) {
 			onContinue();
 			return;
@@ -282,7 +293,11 @@ export default function SystemMessagePanel({ mode, onContinue }: SystemMessagePa
 							)}
 							Save Custom Message
 						</Button>
-						<Button variant="default" disabled={!canContinue || isBusy} onClick={handleContinue}>
+						<Button
+							variant="default"
+							disabled={isBusy || (Boolean(settings) && isCustomDraft && !settings.systemMessageConfigured)}
+							onClick={handleContinue}
+						>
 							Continue to Dashboard
 						</Button>
 					</>

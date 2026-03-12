@@ -348,6 +348,9 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 			onSuccess: (response) => {
 				const limitExceededCount = response?.data?.results?.filter((r) => r.limitExceeded).length || 0;
 				const successCount = response?.data?.successCount ?? selectedFiles.length;
+				const expectedDocumentUrls = (response?.data?.results || [])
+					.filter((result) => result.success)
+					.map((result) => `document://${result.filename}`);
 
 				if (limitExceededCount > 0) {
 					toast.error(
@@ -363,7 +366,14 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 				}
 				if (successCount > 0 && mode === "wizard") {
 					setHasPendingDocumentTraining(true);
-					void waitForSourcesConsistency((data) => (data?.documents || []).length > 0);
+					void waitForSourcesConsistency((data) => {
+						const currentDocuments = data?.documents || [];
+						if (expectedDocumentUrls.length > 0) {
+							return expectedDocumentUrls.every((url) => currentDocuments.some((document) => document.url === url));
+						}
+
+						return currentDocuments.length >= documents.length + successCount;
+					});
 				}
 			},
 			onError: (error) => {

@@ -103,7 +103,8 @@ const ACTIVATION_PENDING_HINT = "activation is in progress";
 
 function extractData<T>(response: { status: number; data: ApiEnvelope<T> }): T {
 	if (response.status >= 400) {
-		throw new Error(response.data?.message ?? "Request failed");
+		const fallbackMessage = response.status === 429 ? "Request failed" : (response.data?.message ?? "Request failed");
+		throw new Error(fallbackMessage);
 	}
 	if (!response.data?.data) {
 		throw new Error(response.data?.message ?? "Invalid response payload");

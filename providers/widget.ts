@@ -114,6 +114,18 @@ interface WidgetIconUploadResponse {
 	error?: string;
 }
 
+const getWidgetApiErrorMessage = (
+	status: number,
+	data: { error?: string; message?: string } | undefined,
+	fallbackMessage: string,
+): string => {
+	if (status === 429) {
+		return fallbackMessage;
+	}
+
+	return data?.error || data?.message || fallbackMessage;
+};
+
 const normalizeOptionalHttpUrl = (value: unknown, errorMessage: string): string | undefined => {
 	if (typeof value !== "string") return undefined;
 	const trimmedValue = value.trim();
@@ -187,7 +199,7 @@ async function createWidget(request: CreateWidgetRequest): Promise<WidgetData> {
 	const response = await frontendAxios.post<WidgetResponse>("/widget/create", payload);
 
 	if (response.status !== 201) {
-		throw new Error(response.data?.error || response.data?.message || "Failed to create widget");
+		throw new Error(getWidgetApiErrorMessage(response.status, response.data, "Failed to create widget"));
 	}
 
 	if (!response.data?.data) {
@@ -208,7 +220,7 @@ async function getWidget(): Promise<WidgetData | null> {
 	}
 
 	if (response.status !== 200) {
-		throw new Error(response.data?.error || response.data?.message || "Failed to fetch widget");
+		throw new Error(getWidgetApiErrorMessage(response.status, response.data, "Failed to fetch widget"));
 	}
 
 	return response.data?.data || null;
@@ -272,7 +284,7 @@ async function updateWidget(request: UpdateWidgetRequest): Promise<WidgetData> {
 	const response = await frontendAxios.put<WidgetResponse>("/widget/update", payload);
 
 	if (response.status !== 200) {
-		throw new Error(response.data?.error || response.data?.message || "Failed to update widget");
+		throw new Error(getWidgetApiErrorMessage(response.status, response.data, "Failed to update widget"));
 	}
 
 	if (!response.data?.data) {
@@ -289,7 +301,7 @@ async function regenerateWidget(): Promise<WidgetData> {
 	const response = await frontendAxios.post<WidgetResponse>("/widget/regenerate");
 
 	if (response.status !== 200) {
-		throw new Error(response.data?.error || response.data?.message || "Failed to regenerate widget");
+		throw new Error(getWidgetApiErrorMessage(response.status, response.data, "Failed to regenerate widget"));
 	}
 
 	if (!response.data?.data) {
@@ -306,7 +318,7 @@ async function deleteWidget(): Promise<void> {
 	const response = await frontendAxios.delete<WidgetResponse>("/widget/delete");
 
 	if (response.status !== 200) {
-		throw new Error(response.data?.error || response.data?.message || "Failed to delete widget");
+		throw new Error(getWidgetApiErrorMessage(response.status, response.data, "Failed to delete widget"));
 	}
 }
 
@@ -317,7 +329,7 @@ async function getWidgetAnalytics(limit = 100): Promise<WidgetAnalytics> {
 	const response = await frontendAxios.get<AnalyticsResponse>(`/widget/analytics?limit=${limit}`);
 
 	if (response.status !== 200) {
-		throw new Error(response.data?.error || "Failed to fetch analytics");
+		throw new Error(getWidgetApiErrorMessage(response.status, response.data, "Failed to fetch analytics"));
 	}
 
 	return (
@@ -341,7 +353,7 @@ async function uploadWidgetIcon(file: File): Promise<WidgetIconUploadData> {
 	});
 
 	if (response.status !== 200 || !response.data?.data) {
-		throw new Error(response.data?.error || response.data?.message || "Failed to upload widget icon");
+		throw new Error(getWidgetApiErrorMessage(response.status, response.data, "Failed to upload widget icon"));
 	}
 
 	return response.data.data;

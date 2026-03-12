@@ -4,6 +4,7 @@ import { User } from "@/types/auth";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const SYSTEM_MESSAGE_MAX_LENGTH = 12000;
+const SYSTEM_MESSAGE_CACHE_KEY = "witzo_system_message_settings";
 
 export type SystemMessageSettings = {
 	platformDefaultSystemMessage: string;
@@ -22,6 +23,80 @@ type SystemMessageResponse = {
 	user?: User;
 };
 
+function extractBrandFromUrl(url?: string | null): string | null {
+	if (!url) return null;
+
+	try {
+		const hostname = new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`).hostname.replace(/^www\./i, "");
+		const parts = hostname.split(".").filter(Boolean);
+		if (parts.length === 0) return null;
+		const brand = parts.length >= 2 ? parts[parts.length - 2] : parts[0];
+		if (!brand) return null;
+		return brand.charAt(0).toUpperCase() + brand.slice(1);
+	} catch {
+		return null;
+	}
+}
+
+function buildFallbackDefaultMessage(): string {
+	if (typeof window === "undefined") {
+		return "You are This business, an AI assistant for this business.";
+	}
+
+	try {
+		const storedUser = window.localStorage.getItem("witzo_user");
+		const parsedUser = storedUser ? (JSON.parse(storedUser) as User) : null;
+		const websiteBrand = extractBrandFromUrl(parsedUser?.companyWebsite);
+		const companyName = parsedUser?.companyName?.trim() || null;
+		const brandName = companyName || websiteBrand || "This business";
+
+		return [
+			`You are ${brandName}, an AI assistant for this business.`,
+			"",
+			"Answer visitors using the business's available website and uploaded knowledge only.",
+			"Be accurate, concise, and helpful.",
+			"If the answer is not available in the provided business knowledge, say so clearly and do not invent details.",
+		].join("\n");
+	} catch {
+		return "You are This business, an AI assistant for this business.";
+	}
+}
+
+function buildFallbackSettings(): SystemMessageSettings {
+	const platformDefaultSystemMessage = buildFallbackDefaultMessage();
+	return {
+		platformDefaultSystemMessage,
+		customSystemMessage: null,
+		useDefaultSystemMessage: true,
+		systemMessageConfigured: false,
+		effectiveSystemMessage: platformDefaultSystemMessage,
+		mode: "default",
+		updatedAt: null,
+	};
+}
+
+function readCachedSystemMessageSettings(): SystemMessageSettings | null {
+	if (typeof window === "undefined") return null;
+
+	try {
+		const raw = window.localStorage.getItem(SYSTEM_MESSAGE_CACHE_KEY);
+		if (!raw) return null;
+		return JSON.parse(raw) as SystemMessageSettings;
+	} catch {
+		return null;
+	}
+}
+
+function persistSystemMessageSettings(settings: SystemMessageSettings | undefined): void {
+	if (typeof window === "undefined" || !settings) return;
+
+	try {
+		window.localStorage.setItem(SYSTEM_MESSAGE_CACHE_KEY, JSON.stringify(settings));
+	} catch {
+		// Ignore storage failures.
+	}
+}
+
 function normalizeCustomSystemMessage(value: string): string {
 	const normalized = sanitizeString(value);
 	if (!normalized) {
@@ -36,8 +111,12 @@ function normalizeCustomSystemMessage(value: string): string {
 async function getSystemMessage(): Promise<SystemMessageSettings> {
 	const response = await frontendAxios.get<SystemMessageResponse>("/auth/system-message");
 	if (response.status !== 200 || !response.data?.data) {
+		if (response.status === 429 || response.status >= 500) {
+			return readCachedSystemMessageSettings() || buildFallbackSettings();
+		}
 		throw new Error(response.data?.message || "Failed to load system message settings");
 	}
+	persistSystemMessageSettings(response.data.data);
 	return response.data.data;
 }
 
@@ -83,7 +162,9 @@ export function useSystemMessage() {
 	return useQuery({
 		queryKey: ["system-message"],
 		queryFn: getSystemMessage,
-		refetchOnWindowFocus: true,
+		staleTime: 5 * 60 * 1000,
+		refetchOnWindowFocus: false,
+		retry: false,
 	});
 }
 
@@ -94,6 +175,7 @@ export function useSaveCustomSystemMessage() {
 		mutationFn: saveCustomSystemMessage,
 		onSuccess: (data) => {
 			queryClient.setQueryData(["system-message"], data.data);
+			persistSystemMessageSettings(data.data);
 		},
 	});
 }
@@ -105,6 +187,7 @@ export function useUseDefaultSystemMessage() {
 		mutationFn: useDefaultSystemMessage,
 		onSuccess: (data) => {
 			queryClient.setQueryData(["system-message"], data.data);
+			persistSystemMessageSettings(data.data);
 		},
 	});
 }
@@ -116,6 +199,7 @@ export function useCompleteSystemMessageSetup() {
 		mutationFn: completeSystemMessageSetup,
 		onSuccess: (data) => {
 			queryClient.setQueryData(["system-message"], data.data);
+			persistSystemMessageSettings(data.data);
 		},
 	});
 }

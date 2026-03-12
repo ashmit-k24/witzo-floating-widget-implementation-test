@@ -6,6 +6,7 @@ import { useWidget } from "@/providers/widget";
 import {
 	BarChart3,
 	Blocks,
+	AlertTriangle,
 	ChartScatter,
 	Clock3,
 	Copy,
@@ -21,6 +22,7 @@ import {
 	Zap,
 } from "lucide-react";
 import { ReactNode } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import SidebarToggle from "../SidebarToggle";
 import AreaActivityChart from "../charts/AreaActivityChart";
@@ -121,6 +123,7 @@ export default function OverviewPanel() {
 			: conversations.isApproachingLimit
 				? "bg-amber-500"
 				: "bg-gradient-to-r from-[#6B0CDE] to-[#F74945]";
+	const hasKnowledgeSources = knowledgeBase.totalPages > 0 || knowledgeBase.totalDocuments > 0;
 
 	return (
 		<div className="OverflowPanel px-2">
@@ -171,6 +174,33 @@ export default function OverviewPanel() {
 						) : null}
 					</div>
 				</div>
+
+				{!hasKnowledgeSources ? (
+					<div className="mt-6 rounded-[5px] border border-amber-500/30 bg-amber-500/8 p-5">
+						<div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+							<div className="flex items-start gap-3">
+								<div className="rounded-full bg-amber-500/15 p-2 text-amber-400">
+									<AlertTriangle className="h-5 w-5" />
+								</div>
+								<div>
+									<h2 className="text-[18px] font-semibold text-[#202224] dark:text-white">
+										No training data available
+									</h2>
+									<p className="mt-1 max-w-3xl text-sm leading-6 text-[#202224]/70 dark:text-white/65">
+										Your chatbot does not have any scraped pages or uploaded documents right now. Add a website or
+										upload documents so it has data to answer visitors correctly.
+									</p>
+								</div>
+							</div>
+							<Link
+								href="/dashboard/data-sources"
+								className="inline-flex h-11 items-center justify-center rounded-[5px] border border-amber-400/40 bg-amber-500/12 px-5 text-sm font-medium text-[#202224] transition-colors hover:bg-amber-500/18 dark:text-white"
+							>
+								Manage Data Sources
+							</Link>
+						</div>
+					</div>
+				) : null}
 
 				<div className="mx-auto grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-10">
 					<MetricCard

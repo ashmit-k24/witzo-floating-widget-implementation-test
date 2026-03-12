@@ -47,10 +47,13 @@ export async function fetchCSRFToken(): Promise<CSRFTokenResponse> {
 	}
 
 	const response = await frontendAxios.get<CSRFTokenResponse>("/auth/csrf-token");
+	const fallbackMessage = response.status === 429 ? "Failed to fetch CSRF token" : "Failed to fetch CSRF token";
 
 	if (response.status !== 200) {
 		throw new CSRFTokenFetchError(
-			(response.data as { error?: string } | undefined)?.error || "Failed to fetch CSRF token",
+			response.status === 429
+				? fallbackMessage
+				: (response.data as { error?: string } | undefined)?.error || fallbackMessage,
 			response.status,
 		);
 	}
