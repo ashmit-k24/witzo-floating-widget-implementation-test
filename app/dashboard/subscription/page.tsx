@@ -259,18 +259,20 @@ export default function SubscriptionDashboardPage() {
 				<SidebarToggle />
 
 				<div className="pt-[30px]">
-					<div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+					<div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 mb-10">
 						<div>
-							<h1 className="!text-[36px] !font-normal dark:text-white text-[#202224]">Subscription Management</h1>
+							<h1 className="!text-[24px] lg:!text-[36px] !font-normal dark:text-white text-[#202224]">
+								Subscription Management
+							</h1>
 							<p className="dark:text-white/60 text-base !mb-0 mt-1">
 								Manage your billing, plans, and track your subscription status
 							</p>
 						</div>
 
 						{latestPaymentStatus && (
-							<div className="flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50/50 dark:bg-[#121212] dark:border-[#2A2A2A] px-4 py-2">
+							<div className="flex items-start gap-2 rounded-full border border-gray-200 bg-gray-50/50 dark:bg-[#121212] dark:border-[#2A2A2A] px-4 py-2">
 								<div
-									className={`h-2 w-2 rounded-full animate-pulse ${
+									className={`h-2.5 w-2.5 mt-1 rounded-full animate-pulse ${
 										latestPaymentStatus.status === "completed"
 											? "bg-emerald-500"
 											: latestPaymentStatus.status === "failed"
@@ -278,8 +280,8 @@ export default function SubscriptionDashboardPage() {
 												: "bg-blue-500"
 									}`}
 								/>
-								<p className="text-xs font-medium text-gray-600 dark:text-white/70">
-									Last Activity:{" "}
+								<p className="text-xs !mb-0 font-medium text-gray-600 dark:text-white/70">
+									Last Activity: <br />
 									<span className={STATUS_TEXT_CLASSES[latestPaymentStatus.status]}>
 										{STATUS_TITLES[latestPaymentStatus.status]}
 									</span>
@@ -296,10 +298,10 @@ export default function SubscriptionDashboardPage() {
 						<div className="lg:col-span-2 rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] p-6">
 							<div className="flex items-center justify-between mb-6">
 								<div className="flex items-center gap-3">
-									<div className="rounded-[8px] p-2.5 bg-[#8280FF]/11">
+									<div className="rounded-[8px] p-2 bg-[#8280FF]/11">
 										<ShieldCheck strokeWidth={1} className="h-6 w-6 text-[#8280FF]" />
 									</div>
-									<h2 className="text-[20px] font-bold dark:text-white">Active Subscription</h2>
+									<h2 className="text-[20px] dark:text-white">Active Subscription</h2>
 								</div>
 								{!loading && subscription && (
 									<button
@@ -381,7 +383,7 @@ export default function SubscriptionDashboardPage() {
 
 						{/* Quick Stats or Billing Info Card */}
 						<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] p-6">
-							<h3 className="text-[20px] font-bold dark:text-white mb-6">Billing Info</h3>
+							<h3 className="text-[20px] dark:text-white mb-6">Billing Info</h3>
 							<div className="space-y-6">
 								<div className="flex items-start gap-3">
 									<div className="rounded-[8px] p-2 bg-[#4AD991]/11">
@@ -451,7 +453,7 @@ export default function SubscriptionDashboardPage() {
 							</div>
 						</div>
 
-						<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mt-10">
+						<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 mt-10">
 							{orderedPlans.map((plan) => {
 								const price = billingCycle === "monthly" ? plan.monthlyPrice : plan.yearlyPrice;
 								const isCurrent = plan.name === currentPlanName;
@@ -460,7 +462,7 @@ export default function SubscriptionDashboardPage() {
 								return (
 									<div
 										key={plan.id}
-										className={`group relative rounded-[5px] bg-white dark:bg-[#121212] border p-6 transition-all duration-300 hover:shadow-xl ${
+										className={`group relative rounded-[5px] bg-white dark:bg-[#121212] border px-4 pt-6 pb-4 transition-all duration-300 hover:shadow-xl ${
 											isCurrent
 												? "border-[#8280FF] ring-[0.5px] ring-[#8280FF]"
 												: "border-gray-200 dark:border-[#2A2A2A]"
@@ -479,7 +481,9 @@ export default function SubscriptionDashboardPage() {
 
 										<div className="mb-8">
 											<div className="flex items-baseline gap-1">
-												<h3 className="text-4xl font-normal dark:text-white">{formatCurrency(price)}</h3>
+												<h3 className="text-[24px] xl:text-[28px] 2xl:text-[32px] font-normal dark:text-white">
+													{formatCurrency(price)}
+												</h3>
 												<span className="text-sm dark:text-white/40">/{billingCycle === "monthly" ? "mo" : "yr"}</span>
 											</div>
 										</div>

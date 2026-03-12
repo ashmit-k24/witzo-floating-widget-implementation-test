@@ -9,7 +9,7 @@ export const PricingCard = ({ plan }: PricingCardProps) => {
 
 	return (
 		<div
-			className={`relative group p-3 lg:p-8 border border-b-0 border-[#202026] flex flex-col h-full transition-all duration-300 ${
+			className={`relative group p-3 lg:p-5 border border-b-0 border-[#202026] flex flex-col h-full transition-all duration-300 ${
 				plan.isPopular ? "" : ""
 			}`}
 		>
@@ -19,17 +19,19 @@ export const PricingCard = ({ plan }: PricingCardProps) => {
 				</div>
 			)}
 
-			<div className="mb-4 lg:mb-8">
+			<div className="mb-4 lg:mb-8 min-h-[150px] lg:min-h-[180px]">
 				<FadeInUp delay={0.3}>
 					<h3 className="text-[#F5F5F5] text-lg mb-6">{plan.title}</h3>
 				</FadeInUp>
 				<FadeInUp delay={0.5}>
 					<div className="flex items-baseline gap-2 mb-2">
-						<span className={`section-title-h2 ${isEnterprise ? "text-[#AA08FB]" : "text-white"}`}>{plan.price}</span>
+						<span className={`text-[28px] lg:text-[32px] ${isEnterprise ? "text-[#AA08FB]" : "text-white"}`}>
+							{plan.price}
+						</span>
 						{plan.duration && <span className="text-[#F5F5F5] text-xl">{plan.duration}</span>}
 					</div>
 					<p
-						className="text-[#D5D5D5] md:w-[80%] xl:w-full text-[14px] lg:text-[16px] mt-4 leading-relaxed"
+						className="text-[#D5D5D5] md:w-[80%] xl:w-full text-[12px] lg:text-[14px] mt-2"
 						dangerouslySetInnerHTML={{ __html: plan.description ?? "" }}
 					/>
 				</FadeInUp>
@@ -66,7 +68,7 @@ export const PricingCard = ({ plan }: PricingCardProps) => {
 					</span>
 				</div>
 
-				<ul className="space-y-2 lg:space-y-4">
+				<ul className="space-y-2 lg:space-y-4 pb-4">
 					{plan.features.map((feature, i) => (
 						<FadeInUp key={i} delay={0.9}>
 							<li className="flex gap-2 lg:gap-3 items-start text-[#D5D5D5]">

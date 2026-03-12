@@ -563,7 +563,7 @@ export default function Step1DataCollection({
 				</p>
 			</form>
 
-			{(isScrapingWeb || scrapeProgress > 0) && (
+			{/* {(!isScrapingWeb || scrapeProgress > 0) && (
 				<div className="rounded-xl  p-3">
 					<div className="mb-2 flex items-center justify-between text-xs font-medium text-gray-medium">
 						<span>{getScrapePhaseLabel(scrapePhase)}</span>
@@ -576,7 +576,7 @@ export default function Step1DataCollection({
 						/>
 					</div>
 				</div>
-			)}
+			)} */}
 
 			{/* Scraped Websites List — standalone only */}
 			{mode === "standalone" && websites.length > 0 && (
@@ -684,7 +684,7 @@ export default function Step1DataCollection({
 			)}
 
 			{/* Document Upload Section */}
-			<div className="mt-5">
+			<div className="mt-0">
 				<UploadDropzone
 					label="Upload Documents"
 					helperText="Drag and drop your files here or upload files."
