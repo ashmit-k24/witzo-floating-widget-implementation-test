@@ -36,10 +36,16 @@ interface WitzoChatElement extends HTMLElement {
 		logoIcon?: string | null;
 		bubbleIcon?: string | null;
 		floatingType?: string;
+		defaultLanguage?: string | null;
 	};
+	selectedLanguage?: string;
+	hasStartedChat?: boolean;
 	isOpen?: boolean;
 	toggleChat?: () => void;
+	handleLanguageSelect?: (code?: string) => void;
 	updateFloatingType?: (type: string) => void;
+	showIntroScreen?: (visible: boolean, animate?: boolean) => void;
+	startChatFromIntro?: () => void;
 }
 
 const getDefaultPreviewIconUrl = () => "/api/widget/preview-icon";
@@ -341,6 +347,32 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			if (patch.placeholderText != null) {
 				const input = shadow.getElementById("textMessageInput") as HTMLInputElement | null;
 				if (input) input.placeholder = String(patch.placeholderText);
+			}
+			if (patch.defaultLanguage != null) {
+				const nextLanguage =
+					String(patch.defaultLanguage || "en")
+						.trim()
+						.toLowerCase() || "en";
+				if (widgetEl.config) widgetEl.config.defaultLanguage = nextLanguage;
+				widgetEl.selectedLanguage = nextLanguage;
+				widgetEl.hasStartedChat = true;
+
+				if (typeof widgetEl.showIntroScreen === "function") {
+					widgetEl.showIntroScreen(false, false);
+				} else if (typeof widgetEl.startChatFromIntro === "function") {
+					widgetEl.startChatFromIntro();
+				}
+
+				if (typeof widgetEl.handleLanguageSelect === "function") {
+					widgetEl.handleLanguageSelect(nextLanguage);
+				} else {
+					const pillCode = shadow.getElementById("langPillCode");
+					if (pillCode) pillCode.textContent = nextLanguage.slice(0, 2).toUpperCase();
+					shadow.querySelectorAll(".lang-dropdown-item").forEach((node) => {
+						const item = node as HTMLElement;
+						item.classList.toggle("active", item.getAttribute("data-code") === nextLanguage);
+					});
+				}
 			}
 			if (patch.introTitle != null) {
 				const introTitle = shadow.getElementById("introTitle");
