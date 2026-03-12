@@ -11,8 +11,8 @@ export default function TermsAndConditionsPage() {
 	return (
 		<LegalDocument title="Terms and Conditions" lastUpdated="March 2026">
 			<p>
-				These Terms and Conditions ("Terms") govern your access to and use of the Witzo AI platform, website, and
-				related services operated by Webomindapps Private Limited ("Webomindapps", "Witzo", "we", "our", or "us").
+				These Terms and Conditions (Terms) govern your access to and use of the Witzo AI platform, website, and related
+				services operated by Webomindapps Private Limited (Webomindapps, Witzo, we, our, or us).
 			</p>
 			<p>
 				By accessing or using Witzo, you agree to be bound by these Terms. If you do not agree to these Terms, you must

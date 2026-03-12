@@ -11,9 +11,8 @@ export default function PrivacyPolicyPage() {
 	return (
 		<LegalDocument title="Privacy Policy" lastUpdated="March 2026">
 			<p>
-				This Privacy Policy explains how Webomindapps Private Limited ("Webomindapps", "Witzo", "we", "our", or "us")
-				collects, uses, stores, and protects information when you use the Witzo AI platform, website, and related
-				services.
+				This Privacy Policy explains how Webomindapps Private Limited (Webomindapps, Witzo, we, our, or us) collects,
+				uses, stores, and protects information when you use the Witzo AI platform, website, and related services.
 			</p>
 			<p>
 				Witzo is an AI chat agent platform that allows businesses to train an AI assistant using their website content
