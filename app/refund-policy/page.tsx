@@ -4,140 +4,117 @@ import LegalDocument from "@/components/Molecules/LegalDocument/LegalDocument";
 
 export const metadata: Metadata = {
 	title: "Refund Policy | Witzo",
-	description: "Read the Witzo refund policy for subscription payments processed through Stripe.",
+	description: "Read the Witzo refund policy for subscription payments processed through Paddle.",
 };
 
 export default function RefundPolicyPage() {
 	return (
 		<LegalDocument title="Refund Policy">
-			<p>
-				This Refund Policy describes the terms under which Witzo provides refunds for subscription payments processed
-				through Stripe.
+			<p className="mb-2">
+				<strong>Last Updated:</strong> March 2026
 			</p>
-			<p>By purchasing a Witzo subscription, you agree to this Refund Policy.</p>
+			<p>
+				Payments for Witzo subscriptions are processed by Paddle, which acts as the Merchant of Record for all
+				transactions. Paddle handles billing, payment processing, tax collection, and refunds for purchases made through
+				the platform.
+			</p>
+			<p className="mb-8">
+				By purchasing Witzo through Paddle, you agree to Paddle&apos;s consumer terms:{" "}
+				<a
+					href="https://www.paddle.com/legal/invoiced-consumer-terms"
+					target="_blank"
+					rel="noopener noreferrer"
+					className="text-blue-400 underline"
+				>
+					https://www.paddle.com/legal/invoiced-consumer-terms
+				</a>
+			</p>
+
+			<section>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">Merchant of Record</h2>
+				<p className="mb-4">
+					All purchases of Witzo subscriptions are made through Paddle.com Market Limited or Paddle.com Inc., depending
+					on your location.
+				</p>
+				<p className="mb-4">Paddle is the official Merchant of Record for these transactions. This means:</p>
+				<ul className="mb-8 list-disc space-y-3 pl-6">
+					<li>Paddle manages payment processing and invoicing.</li>
+					<li>Paddle collects and remits applicable taxes.</li>
+					<li>Paddle processes refund requests.</li>
+					<li>
+						Your bank or card statement may show the payment as being made to Paddle rather than directly to Witzo.
+					</li>
+				</ul>
+			</section>
 
 			<section>
 				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">30-Day Money-Back Guarantee</h2>
+				<p className="mb-4">Witzo offers a 30-day money-back guarantee for purchases made through Paddle.</p>
 				<p className="mb-4">
-					Witzo offers a 30-day money-back guarantee for the first payment of a new paid subscription.
+					If you are not satisfied with the service, you may request a refund within 30 days from the original purchase
+					date.
 				</p>
 				<p className="mb-4">
-					If you are not satisfied with the service, you may request a full refund within 30 days from the date of the
-					initial purchase.
+					Refund requests submitted within this period will be processed in accordance with Paddle&apos;s refund
+					procedures.
 				</p>
-				<p className="mb-4">
-					Refund requests submitted within this period will be processed without requiring justification.
-				</p>
-				<p className="mb-8">Refunds will be issued to the original payment method used during checkout.</p>
+				<p className="mb-8">Approved refunds will be issued to the original payment method used during checkout.</p>
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">Eligible Purchases</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">Requesting a Refund</h2>
+				<p className="mb-4">Refund requests can be submitted through Paddle or by contacting Witzo support.</p>
 				<p className="mb-4">
-					Refunds are available only for the first subscription payment made for a Witzo paid plan.
+					You can contact Paddle directly at:{" "}
+					<a href="https://paddle.net" target="_blank" rel="noopener noreferrer" className="text-blue-400 underline">
+						https://paddle.net
+					</a>
 				</p>
-				<p className="mb-4">The following conditions apply:</p>
+				<p className="mb-4">When requesting a refund, you may be asked to provide:</p>
 				<ul className="mb-4 list-disc space-y-3 pl-6">
-					<li>The request must be submitted within 30 calendar days of the original payment date.</li>
-					<li>The payment must have been processed through Stripe.</li>
-					<li>The refund request must come from the account holder or billing contact.</li>
+					<li>The email address used for the purchase.</li>
+					<li>The Paddle transaction receipt or invoice.</li>
+					<li>The purchase date.</li>
 				</ul>
 				<p className="mb-8">
-					If the request meets these conditions, a full refund of the subscription fee will be issued.
-				</p>
-			</section>
-
-			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">Non-Refundable Payments</h2>
-				<p className="mb-4">The following payments are not eligible for refunds:</p>
-				<ul className="mb-8 list-disc space-y-3 pl-6">
-					<li>Subscription renewal charges</li>
-					<li>Plan upgrades or downgrades</li>
-					<li>Add-on purchases</li>
-					<li>Usage-based charges or overage fees</li>
-					<li>Payments older than 30 days</li>
-					<li>Accounts that have already received a refund for the same subscription</li>
-				</ul>
-			</section>
-
-			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">Subscription Cancellation</h2>
-				<p className="mb-4">You may cancel your subscription at any time.</p>
-				<p className="mb-4">
-					Cancellation prevents future billing, but it does not automatically create a refund unless the request is made
-					within the 30-day refund window.
-				</p>
-				<p className="mb-8">
-					After cancellation, your subscription will remain active until the end of the current billing cycle.
-				</p>
-			</section>
-
-			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">Refund Request Process</h2>
-				<p className="mb-4">To request a refund, contact our support team and provide the following information:</p>
-				<ul className="mb-4 list-disc space-y-3 pl-6">
-					<li>Account email address</li>
-					<li>Date of purchase</li>
-					<li>Payment confirmation or invoice (if available)</li>
-				</ul>
-				<p className="mb-4">Our support team will review the request and verify the payment through Stripe.</p>
-				<p className="mb-8">
-					If the request meets the eligibility criteria, the refund will be approved and processed.
+					Paddle will review the request and process the refund if it meets the applicable refund policy requirements.
 				</p>
 			</section>
 
 			<section>
 				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">Refund Processing</h2>
-				<p className="mb-4">All refunds are processed through Stripe, our payment provider.</p>
-				<p className="mb-4">After the refund is issued:</p>
+				<p className="mb-4">If a refund is approved:</p>
 				<ul className="mb-4 list-disc space-y-3 pl-6">
-					<li>The refund will be sent to the original payment method.</li>
-					<li>Processing times depend on the card issuer or bank.</li>
-					<li>Most refunds appear within 5 to 10 business days.</li>
+					<li>The refund will be issued to the original payment method used for the purchase.</li>
+					<li>Processing times depend on the bank or card provider.</li>
+					<li>Most refunds are completed within 5 to 10 business days.</li>
 				</ul>
-				<p className="mb-8">In some cases, international banks may take longer to post the refund.</p>
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">Chargebacks</h2>
-				<p className="mb-8">
-					If a chargeback is initiated through your bank or card provider instead of contacting support, the associated
-					Witzo account may be temporarily suspended while the dispute is reviewed. We recommend contacting our support
-					team first to resolve billing concerns.
-				</p>
-			</section>
-
-			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">Abuse Prevention</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">Subscription Billing</h2>
+				<p className="mb-4">Witzo subscriptions may be billed on a recurring basis depending on the selected plan.</p>
 				<p className="mb-4">
-					Witzo reserves the right to deny refund requests in cases of suspected abuse or fraudulent behavior,
-					including:
+					Subscriptions renew automatically at the end of each billing period unless cancelled before the renewal date.
 				</p>
-				<ul className="mb-4 list-disc space-y-3 pl-6">
-					<li>Repeated purchase-refund cycles</li>
-					<li>Excessive usage followed by refund requests</li>
-					<li>Violations of the Terms of Service</li>
-				</ul>
-				<p className="mb-8">Accounts involved in such activity may be restricted or terminated.</p>
+				<p className="mb-4">You may cancel your subscription at any time to stop future billing.</p>
+				<p className="mb-8">Cancellation will prevent future charges but does not affect the current billing period.</p>
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">Payment Provider</h2>
-				<p className="mb-4">
-					Payments for Witzo subscriptions are processed securely through Stripe, a global payment processing platform.
-				</p>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">Payment Disputes</h2>
 				<p className="mb-8">
-					Witzo does not store full credit card information. All payment data is handled according to Stripe&apos;s
-					security and compliance standards.
+					If you experience a billing issue, we recommend contacting Paddle support first to resolve the matter.
+					Initiating a chargeback through your bank without contacting Paddle may delay resolution and could temporarily
+					restrict access to the service while the dispute is reviewed.
 				</p>
 			</section>
 
 			<section>
 				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">Policy Updates</h2>
 				<p className="mb-8">
-					Witzo may update this Refund Policy from time to time. Updates will apply to purchases made after the revised
-					policy is published on this page. Existing purchases remain governed by the policy in effect at the time of
-					payment.
+					This refund policy may be updated from time to time to reflect changes in payment processing policies or legal
+					requirements. The most recent version will always be available on this page.
 				</p>
 			</section>
 		</LegalDocument>

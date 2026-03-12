@@ -13,13 +13,7 @@ Before proceeding, ensure you have the following:
    git clone <repository-url>
    cd witzo/Backend
    ```
-<<<<<<< development
-=======
-
-
->>>>>>> main
 ## Steps to Run the Application
-
 
 ### 1. Build the Docker Image
 
