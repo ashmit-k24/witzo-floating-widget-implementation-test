@@ -356,7 +356,7 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 			</aside>
 
 			{isEditProfileOpen ? (
-				<div className="fixed inset-0 z-[100] bg-black/55 backdrop-blur-[5px] flex items-center justify-center p-4">
+				<div className="fixed profile_update_modal inset-0 z-[100] bg-black/55 backdrop-blur-[5px] flex items-center justify-center p-4">
 					<div className="w-full max-w-2xl rounded-2xl dark:bg-[#161616] bg-white p-6">
 						<div className="flex items-start justify-between gap-4">
 							<div>
@@ -387,7 +387,10 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
 									placeholder="Full Name"
 									value={profileFormik.values.full_name}
-									onChange={profileFormik.handleChange}
+									onChange={(e) => {
+										const value = e.target.value.replace(/[0-9]/g, "");
+										profileFormik.setFieldValue("full_name", value);
+									}}
 									onBlur={profileFormik.handleBlur}
 								/>
 								{profileFormik.touched.full_name && profileFormik.errors.full_name ? (
@@ -400,7 +403,10 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
 									placeholder="Company Name"
 									value={profileFormik.values.company_name}
-									onChange={profileFormik.handleChange}
+									onChange={(e) => {
+										const value = e.target.value.replace(/[0-9]/g, "");
+										profileFormik.setFieldValue("company_name", value);
+									}}
 									onBlur={profileFormik.handleBlur}
 								/>
 								{profileFormik.touched.company_name && profileFormik.errors.company_name ? (
@@ -413,7 +419,10 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
 									placeholder="Phone Number"
 									value={profileFormik.values.phone_number}
-									onChange={profileFormik.handleChange}
+									onChange={(e) => {
+										const value = e.target.value.replace(/[^0-9+]/g, "");
+										profileFormik.setFieldValue("phone_number", value);
+									}}
 									onBlur={profileFormik.handleBlur}
 								/>
 								{profileFormik.touched.phone_number && profileFormik.errors.phone_number ? (
@@ -426,7 +435,10 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
 									placeholder="Country"
 									value={profileFormik.values.country}
-									onChange={profileFormik.handleChange}
+									onChange={(e) => {
+										const value = e.target.value.replace(/[0-9]/g, "");
+										profileFormik.setFieldValue("country", value);
+									}}
 									onBlur={profileFormik.handleBlur}
 								/>
 								{profileFormik.touched.country && profileFormik.errors.country ? (
@@ -452,7 +464,10 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
 									placeholder="Industry"
 									value={profileFormik.values.industry}
-									onChange={profileFormik.handleChange}
+									onChange={(e) => {
+										const value = e.target.value.replace(/[0-9]/g, "");
+										profileFormik.setFieldValue("industry", value);
+									}}
 									onBlur={profileFormik.handleBlur}
 								/>
 								{profileFormik.touched.industry && profileFormik.errors.industry ? (
@@ -465,7 +480,10 @@ export default function DashboardSidebar({ isOpen, onClose }: DashboardSidebarPr
 									className="h-12 w-full px-3 rounded-lg border border-[#7D7D89] text-sm outline-none"
 									placeholder="Company Website"
 									value={profileFormik.values.company_website}
-									onChange={profileFormik.handleChange}
+									onChange={(e) => {
+										const value = e.target.value.replace(/\s/g, "");
+										profileFormik.setFieldValue("company_website", value);
+									}}
 									onBlur={profileFormik.handleBlur}
 								/>
 								{profileFormik.touched.company_website && profileFormik.errors.company_website ? (

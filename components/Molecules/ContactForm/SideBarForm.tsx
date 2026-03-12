@@ -55,7 +55,7 @@ const SideBarForm = () => {
 				});
 			}}
 		>
-			{({ isSubmitting }) => (
+			{({ isSubmitting, setFieldValue }) => (
 				<Form>
 					{/* First Name */}
 					<div className="form-group flex gap-3 mb-[20px]">
@@ -65,6 +65,10 @@ const SideBarForm = () => {
 								name="fullName"
 								as={Input}
 								placeholder="Name"
+								onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+									const value = e.target.value.replace(/[0-9]/g, "");
+									setFieldValue("fullName", value);
+								}}
 								className="py-6 px-3.5 bg-white/5 text-[15px] text-white placeholder:text-white/70 border border-white/20"
 							/>
 							<ErrorMessage name="Name" component="div" className="text-red-500 mt-1 text-sm" />
@@ -91,6 +95,10 @@ const SideBarForm = () => {
 								type="tel" // changed to tel so it stays as string
 								as={Input}
 								placeholder=""
+								onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+									const value = e.target.value.replace(/[^0-9+]/g, "");
+									setFieldValue("phone", value);
+								}}
 								className="py-6 px-3.5 bg-white/5 text-[15px] text-white placeholder:text-white/70 border border-white/20"
 							/>
 							<ErrorMessage name="phone" component="div" className="text-red-500 mt-1 text-sm" />

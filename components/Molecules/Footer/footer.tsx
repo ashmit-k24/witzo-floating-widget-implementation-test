@@ -8,6 +8,7 @@ const QUICK_LINKS = [
 	{ label: "Chat agent", href: "/ai-chat-agent" },
 	{ label: "Voice Agent", href: "/ai-voice-agent" },
 	{ label: "Pricing", href: "/pricing" },
+	{ label: "Contact Us", href: "/contact-us" },
 ];
 
 const RESOURCES = [

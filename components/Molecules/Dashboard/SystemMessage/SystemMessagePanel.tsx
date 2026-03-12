@@ -1,7 +1,9 @@
 "use client";
 
+import ShinyText from "@/components/ShinyText";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
 import {
 	SYSTEM_MESSAGE_MAX_LENGTH,
@@ -10,12 +12,13 @@ import {
 	useSystemMessage,
 	useUseDefaultSystemMessage,
 } from "@/providers/systemMessage";
-import { AlertTriangle, Loader2, PencilLine, RotateCcw, Save } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Loader2, PencilLine, RotateCcw, Save, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 type SystemMessagePanelProps = {
 	mode: "onboarding" | "dashboard";
+	onBack?: () => void;
 	onContinue?: () => void;
 };
 
@@ -58,7 +61,7 @@ function useUnsavedChangesGuard(enabled: boolean) {
 	}, [enabled]);
 }
 
-export default function SystemMessagePanel({ mode, onContinue }: SystemMessagePanelProps) {
+export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemMessagePanelProps) {
 	const { user, updateUser } = useAuth();
 	const { data: settings, isLoading, isError, refetch } = useSystemMessage();
 	const saveCustomMutation = useSaveCustomSystemMessage();
@@ -98,9 +101,9 @@ export default function SystemMessagePanel({ mode, onContinue }: SystemMessagePa
 	const helperText = useMemo(() => {
 		if (!settings) return "";
 		if (settings.mode === "custom") {
-			return "Your chatbot is currently using your saved custom instructions.";
+			return "Using your saved custom instructions.";
 		}
-		return "Your chatbot is currently using the platform default instructions.";
+		return "Using the platform default instructions.";
 	}, [settings]);
 
 	useUnsavedChangesGuard(hasUnsavedChanges);
@@ -178,20 +181,24 @@ export default function SystemMessagePanel({ mode, onContinue }: SystemMessagePa
 
 	if (isLoading) {
 		return (
-			<div className="flex min-h-[320px] items-center justify-center">
-				<Loader2 className="h-7 w-7 animate-spin text-white" />
+			<div className="flex h-[400px] items-center justify-center">
+				<Loader2 className="h-8 w-8 animate-spin text-[#FFA664]" />
 			</div>
 		);
 	}
 
 	if (isError || !settings) {
 		return (
-			<div className="rounded-[6px] border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-100">
-				<div className="flex items-center gap-2 font-medium">
-					<AlertTriangle className="h-4 w-4" />
+			<div className="rounded-xl border border-red-500/20 bg-red-500/5 p-6 text-sm">
+				<div className="flex items-center gap-3 font-medium text-red-200">
+					<AlertTriangle className="h-5 w-5" />
 					Unable to load system message settings.
 				</div>
-				<Button variant="outline" className="mt-4 border-red-200 text-red-100" onClick={() => refetch()}>
+				<Button
+					variant="outline"
+					className="mt-4 border-red-500/30 text-red-200 hover:bg-red-500/10"
+					onClick={() => refetch()}
+				>
 					Retry
 				</Button>
 			</div>
@@ -199,77 +206,114 @@ export default function SystemMessagePanel({ mode, onContinue }: SystemMessagePa
 	}
 
 	return (
-		<div className="space-y-6">
-			<div className="space-y-3">
-				<div className="flex flex-wrap items-center gap-3">
-					<span className="rounded-full border border-[#df4f73]/40 bg-[#df4f73]/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#ffb0c5]">
-						{currentModeLabel}
-					</span>
-					<span className="text-sm text-white/55">{helperText}</span>
+		<div className="flex flex-col gap-6 lg:h-[calc(100vh-280px)] min-h-[600px]">
+			{/* Header Info */}
+			<div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+				<div className="space-y-2">
+					<div className="flex items-center gap-3">
+						<div className="flex items-center gap-2 rounded-full bg-[#FFA6641C] border border-[#FFA66433] px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FFA664]">
+							{currentModeLabel}
+						</div>
+						<span className="text-xs text-white-60-opacity">{helperText}</span>
+					</div>
+					<p className="text-sm leading-relaxed text-white-60-opacity">
+						Define your assistant&apos;s behavior, tone, and boundaries before it processes your website content.
+					</p>
 				</div>
-				<p className="max-w-3xl text-sm leading-6 text-white/70">
-					The system message defines your assistant&apos;s baseline behavior, tone, and boundaries before it answers
-					visitors using your scraped website content.
-				</p>
 			</div>
 
-			<div className="grid gap-5 xl:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]">
-				<div className="rounded-[6px] border border-white/10 bg-white/[0.03] p-4">
-					<div className="mb-3 flex items-center justify-between gap-3">
-						<div>
-							<h3 className="text-lg font-medium text-white">Current Instructions</h3>
-							<p className="text-sm text-white/50">
-								Changes take effect for future chatbot responses immediately after save.
-							</p>
+			{/* Main Grid - side-by-side but controlled height for "one view" */}
+			<div className="grid gap-6 lg:grid-cols-2 lg:flex-1 min-h-0">
+				{/* Current / Custom Instructions Panel */}
+				<div className="flex flex-col rounded-2xl border border-[#202026] bg-[#08070e] overflow-hidden">
+					<div className="flex items-center justify-between px-5 py-4 border-b border-[#202026] bg-white/[0.02]">
+						<div className="flex items-center gap-4">
+							<div className="flex gap-1.5 flex-none">
+								<div className="h-2.5 w-2.5 rounded-full bg-[#FF5F56] shadow-[0_0_10px_rgba(255,95,86,0.2)]" />
+								<div className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E] shadow-[0_0_10px_rgba(255,189,46,0.2)]" />
+								<div className="h-2.5 w-2.5 rounded-full bg-[#27C93F] shadow-[0_0_10px_rgba(39,201,63,0.2)]" />
+							</div>
+							<ShinyText
+								text="Current Instructions"
+								className="text-base font-medium"
+								color="#ffffff"
+								shineColor="#FFA664"
+								speed={4}
+							/>
 						</div>
 						{mode === "dashboard" && !isEditing ? (
-							<Button variant="outline" className="border-white/15 text-white" onClick={() => setIsEditing(true)}>
-								<PencilLine className="h-4 w-4" />
+							<Button
+								variant="outline"
+								size="sm"
+								className="h-8 border-[#202026] bg-white/5 text-white hover:bg-white/10"
+								onClick={() => setIsEditing(true)}
+							>
+								<PencilLine className="h-3.5 w-3.5" />
 								Edit
 							</Button>
 						) : null}
 					</div>
 
-					{mode === "dashboard" && !isEditing ? (
-						<div className="min-h-[320px] whitespace-pre-wrap rounded-[6px] border border-white/10 bg-black/20 p-4 text-sm leading-6 text-white/80">
-							{settings.effectiveSystemMessage}
-						</div>
-					) : (
-						<>
-							<Textarea
-								value={draft}
-								onChange={(event) => setDraft(event.target.value)}
-								maxLength={SYSTEM_MESSAGE_MAX_LENGTH}
-								rows={16}
-								className={`border-white/10 bg-black/20 text-white placeholder:text-white/35 ${
-									isOnboarding
-										? "min-h-[420px] resize-y overflow-y-auto [field-sizing:fixed]"
-										: "min-h-[320px] resize-y overflow-y-auto [field-sizing:fixed]"
-								}`}
-								placeholder="Add the instructions your AI should follow..."
-							/>
-							<div className="mt-2 flex items-center justify-between gap-3 text-xs text-white/45">
-								<span>Whitespace is trimmed before saving. Line breaks are preserved.</span>
-								<span>
-									{normalizedDraft.length}/{SYSTEM_MESSAGE_MAX_LENGTH}
-								</span>
+					<div className="flex-1 flex flex-col p-5 min-h-0">
+						{mode === "dashboard" && !isEditing ? (
+							<div className="flex-1 overflow-y-auto whitespace-pre-wrap rounded-xl border border-[#202026] bg-black/40 p-5 text-sm leading-relaxed text-white-60-opacity custom-scrollbar">
+								{settings.effectiveSystemMessage}
 							</div>
-						</>
-					)}
+						) : (
+							<div className="flex-1 flex flex-col min-h-0 gap-3">
+								<Textarea
+									value={draft}
+									onChange={(event) => setDraft(event.target.value)}
+									maxLength={SYSTEM_MESSAGE_MAX_LENGTH}
+									className={cn(
+										"flex-1 resize-none border-[#202026] bg-black/40 p-5 text-sm leading-relaxed text-white placeholder:text-white/20 focus:border-[#FFA66433] focus:ring-[#FFA6641A] transition-all custom-scrollbar",
+										isOnboarding ? "min-h-[300px]" : "min-h-[200px]",
+									)}
+									placeholder="Describe how your AI should behave..."
+								/>
+								<div className="flex items-center justify-between px-1">
+									<span className="text-[10px] text-white/30 uppercase tracking-widest font-medium">
+										Changes apply to future responses
+									</span>
+									<span
+										className={cn(
+											"text-[10px] font-mono",
+											normalizedDraft.length > SYSTEM_MESSAGE_MAX_LENGTH * 0.9 ? "text-orange-400" : "text-white/30",
+										)}
+									>
+										{normalizedDraft.length.toLocaleString()} / {SYSTEM_MESSAGE_MAX_LENGTH.toLocaleString()}
+									</span>
+								</div>
+							</div>
+						)}
+					</div>
 				</div>
 
-				<div className="rounded-[6px] border border-white/10 bg-white/[0.03] p-4">
-					<h3 className="text-lg font-medium text-white">Platform Default</h3>
-					<p className="mt-1 text-sm text-white/50">
-						Users on default mode automatically inherit future platform updates to this message.
-					</p>
-					<div className="mt-4 min-h-[320px] whitespace-pre-wrap rounded-[6px] border border-white/10 bg-black/20 p-4 text-sm leading-6 text-white/72">
-						{settings.platformDefaultSystemMessage}
+				{/* Platform Default Panel */}
+				<div className="flex flex-col rounded-2xl border border-[#202026] bg-[#08070e] overflow-hidden opacity-90">
+					<div className="flex items-center gap-4 px-5 py-4 border-b border-[#202026] bg-white/[0.02]">
+						<div className="flex gap-1.5 flex-none">
+							<div className="h-2.5 w-2.5 rounded-full bg-[#FF5F56]/30" />
+							<div className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]/30" />
+							<div className="h-2.5 w-2.5 rounded-full bg-[#27C93F]/30" />
+						</div>
+						<h3 className="text-base font-medium text-white-60-opacity">Platform Default</h3>
+					</div>
+					<div className="flex-1 p-5 overflow-hidden">
+						<div className="h-full overflow-y-auto whitespace-pre-wrap rounded-xl border border-[#202026] bg-black/40 p-5 text-sm leading-relaxed text-white/40 italic custom-scrollbar">
+							{settings.platformDefaultSystemMessage}
+						</div>
+					</div>
+					<div className="px-5 py-3 bg-black/20">
+						<p className="text-[10px] text-white/20 uppercase tracking-widest leading-none">
+							Automatically updated by platform
+						</p>
 					</div>
 				</div>
 			</div>
 
-			<div className="flex flex-wrap items-center gap-3">
+			{/* Action Buttons */}
+			<div className="flex flex-col lg:flex-row flex-wrap items-center gap-4 pt-2">
 				{mode === "onboarding" ? (
 					<>
 						<Button
@@ -303,7 +347,13 @@ export default function SystemMessagePanel({ mode, onContinue }: SystemMessagePa
 					</>
 				) : isEditing ? (
 					<>
-						<Button variant="default" disabled={!canSaveCustom} onClick={() => handleSaveCustom(false)}>
+						<Button
+							variant="premium"
+							size="lg"
+							className="h-12"
+							disabled={!canSaveCustom}
+							onClick={() => handleSaveCustom(false)}
+						>
 							{saveCustomMutation.isPending ? (
 								<Loader2 className="h-4 w-4 animate-spin" />
 							) : (
@@ -313,7 +363,7 @@ export default function SystemMessagePanel({ mode, onContinue }: SystemMessagePa
 						</Button>
 						<Button
 							variant="outline"
-							className="border-white/15 text-white"
+							className="h-12 border-[#202026] bg-white/5 text-white hover:bg-white/10 px-6"
 							disabled={isBusy}
 							onClick={() => {
 								setDraft(savedDraft);
@@ -325,7 +375,7 @@ export default function SystemMessagePanel({ mode, onContinue }: SystemMessagePa
 						</Button>
 						<Button
 							variant="outline"
-							className="border-white/15 text-white"
+							className="h-12 border-[#202026] bg-white/5 text-white hover:bg-white/10 px-6 ml-auto"
 							disabled={isBusy || settings.mode === "default"}
 							onClick={() => handleUseDefault(false)}
 						>
@@ -340,7 +390,7 @@ export default function SystemMessagePanel({ mode, onContinue }: SystemMessagePa
 				) : (
 					<Button
 						variant="outline"
-						className="border-white/15 text-white"
+						className="h-12 border-[#202026] bg-white/5 text-white hover:bg-white/10 px-6 ml-auto"
 						disabled={isBusy || settings.mode === "default"}
 						onClick={() => handleUseDefault(false)}
 					>
@@ -353,6 +403,22 @@ export default function SystemMessagePanel({ mode, onContinue }: SystemMessagePa
 					</Button>
 				)}
 			</div>
+
+			<style jsx global>{`
+				.custom-scrollbar::-webkit-scrollbar {
+					width: 6px;
+				}
+				.custom-scrollbar::-webkit-scrollbar-track {
+					background: transparent;
+				}
+				.custom-scrollbar::-webkit-scrollbar-thumb {
+					background: #202026;
+					border-radius: 10px;
+				}
+				.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+					background: #303036;
+				}
+			`}</style>
 		</div>
 	);
 }
