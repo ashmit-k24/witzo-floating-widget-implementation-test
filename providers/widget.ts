@@ -4,7 +4,11 @@ import { isValidHttpUrl, normalizeHttpUrl, sanitizeString, sanitizeValue } from 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const ALLOWED_DOMAINS_INPUT_MAX_LENGTH = 500;
-export const HEADER_TITLE_MAX_LENGTH = 25;
+export const HEADER_TITLE_MAX_LENGTH = 35;
+export const INTRO_TITLE_MAX_LENGTH = 25;
+export const INTRO_MESSAGE_MAX_LENGTH = 80;
+export const PLACEHOLDER_TEXT_MAX_WORDS = 25;
+export const INTRO_ACTION_TEXT_MAX_LENGTH = 25;
 
 // ============================================
 // Types
