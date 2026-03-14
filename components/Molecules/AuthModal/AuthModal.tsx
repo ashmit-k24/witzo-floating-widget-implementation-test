@@ -196,7 +196,7 @@ export default function AuthModal({
 			<DialogContent className="sm:max-w-[600px] bg-[#161616] border-1 border-[#585858] [&>button]:text-white [&>button]:hover:text-white">
 				<DialogHeader>
 					<Image
-						src={IMAGE_URLS.WITZO_LOGO}
+						src={IMAGE_URLS.WITZO_WHITE_EYES}
 						width={70}
 						height={70}
 						alt="Witzo Logo"
@@ -306,12 +306,14 @@ export default function AuthModal({
 								)}
 							</p>
 
-							<div className="flex justify-center items-center gap-6 mt-6">
-								<Link href="/terms-and-conditions" className="text-center text-white text-[10px]">
-									Terms
+							<div className="flex justify-center text-[13px] !text-white items-center mt-4">
+								By signing up, you accept our &nbsp;
+								<Link href="/terms-and-conditions" target="_blank" className="text-[#FB9C87]">
+									Terms & Conditions
 								</Link>
-								<Link href="/privacy-policy" className="text-center text-white text-[10px]">
-									Privacy Policy
+								&nbsp; and &nbsp;
+								<Link href="/privacy-policy" target="_blank" className="text-[#FB9C87]">
+									Privacy Policy.
 								</Link>
 							</div>
 						</div>
@@ -327,7 +329,7 @@ export default function AuthModal({
 									<InputOTP
 										id="otp"
 										value={otp}
-										onChange={(value) => {
+										onChange={(value: string) => {
 											const digitsOnly = value.replace(/\D/g, "");
 											setOtp(digitsOnly);
 										}}
