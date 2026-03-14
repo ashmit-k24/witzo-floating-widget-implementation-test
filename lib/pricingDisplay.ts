@@ -3,11 +3,11 @@ import { BillingCycle } from "@/types/subscription";
 const HARD_CODED_USD_PRICES: Record<string, Record<BillingCycle, number>> = {
 	basic: {
 		monthly: 30,
-		yearly: 360,
+		yearly: 288,
 	},
 	standard: {
 		monthly: 60,
-		yearly: 720,
+		yearly: 576,
 	},
 };
 
