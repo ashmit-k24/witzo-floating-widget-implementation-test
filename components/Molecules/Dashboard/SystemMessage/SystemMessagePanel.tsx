@@ -100,13 +100,13 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 		!isBusy;
 	const currentModeLabel = settings?.mode === "custom" ? "Custom" : "Default";
 	const isOnboarding = mode === "onboarding";
-	const helperText = useMemo(() => {
-		if (!settings) return "";
-		if (settings.mode === "custom") {
-			return "Using your saved custom instructions.";
-		}
-		return "Using the platform default instructions.";
-	}, [settings]);
+	// const helperText = useMemo(() => {
+	// 	if (!settings) return "";
+	// 	if (settings.mode === "custom") {
+	// 		return "Using your saved custom instructions.";
+	// 	}
+	// 	return "Using the platform default instructions.";
+	// }, [settings]);
 
 	useUnsavedChangesGuard(hasUnsavedChanges);
 
@@ -231,7 +231,7 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 	return (
 		<div className="flex flex-col gap-6 min-h-[600px]">
 			{/* Header Info */}
-			<div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+			{/* <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
 				<div className="space-y-2">
 					<div className="flex items-center gap-3">
 						<div className="flex items-center gap-2 rounded-full bg-[#FFA6641C] border border-[#FFA66433] px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FFA664]">
@@ -243,30 +243,34 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 						Define your assistant&apos;s behavior, tone, and boundaries before it processes your website content.
 					</p>
 				</div>
-			</div>
+			</div> */}
 
 			{/* Tab Switcher */}
-			<div className="flex gap-1 rounded-xl border border-[#202026] bg-white/[0.02] p-1 w-fit">
+			<div className="flex gap-1 rounded-lg border border-gray-200 dark:border-[#484848] bg-[#F3F4F8] dark:bg-white/[0.02] p-1 w-fit">
 				<button
 					type="button"
 					onClick={() => setActiveTab("builder")}
 					className={cn(
-						"flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all",
-						activeTab === "builder" ? "bg-[#FFA664] text-black shadow" : "text-white/40 hover:text-white/70",
+						"flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-all",
+						activeTab === "builder"
+							? "bg-[#FFA664] text-black"
+							: "text-[#202224]/60 dark:text-white/60 hover:text-[#202224] dark:hover:text-white cursor-pointer",
 					)}
 				>
-					<Wand2 className="h-3.5 w-3.5" />
+					{/* <Wand2 className="h-3.5 w-3.5" /> */}
 					Prompt Builder
 				</button>
 				<button
 					type="button"
 					onClick={() => setActiveTab("manual")}
 					className={cn(
-						"flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all",
-						activeTab === "manual" ? "bg-[#FFA664] text-black shadow" : "text-white/40 hover:text-white/70",
+						"flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-all",
+						activeTab === "manual"
+							? "bg-[#FFA664] text-black shadow"
+							: "text-[#202224]/60 dark:text-white/60 hover:text-[#202224] dark:hover:text-white cursor-pointer",
 					)}
 				>
-					<PencilLine className="h-3.5 w-3.5" />
+					{/* <PencilLine className="h-3.5 w-3.5" /> */}
 					Manual Editor
 				</button>
 			</div>
@@ -279,27 +283,21 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 				<>
 					<div className="grid gap-6 lg:grid-cols-2">
 						{/* Current / Custom Instructions Panel */}
-						<div className="flex flex-col rounded-2xl border border-[#202026] bg-[#08070e] overflow-hidden">
-							<div className="flex items-center justify-between px-5 py-4 border-b border-[#202026] bg-white/[0.02]">
+						<div className="flex flex-col rounded-[5px] border border-gray-200 dark:border-[#484848] bg-white dark:bg-[#0A0A0A] overflow-hidden">
+							<div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-[#202026] bg-[#F3F4F8] dark:bg-white/[0.02]">
 								<div className="flex items-center gap-4">
 									<div className="flex gap-1.5 flex-none">
 										<div className="h-2.5 w-2.5 rounded-full bg-[#FF5F56] shadow-[0_0_10px_rgba(255,95,86,0.2)]" />
 										<div className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E] shadow-[0_0_10px_rgba(255,189,46,0.2)]" />
 										<div className="h-2.5 w-2.5 rounded-full bg-[#27C93F] shadow-[0_0_10px_rgba(39,201,63,0.2)]" />
 									</div>
-									<ShinyText
-										text="Current Instructions"
-										className="text-base font-medium"
-										color="#ffffff"
-										shineColor="#FFA664"
-										speed={4}
-									/>
+									<h3 className="text-base font-medium text-[#202224] dark:text-white">Current Instructions</h3>
 								</div>
 								{mode === "dashboard" && !isEditing ? (
 									<Button
 										variant="outline"
 										size="sm"
-										className="h-8 border-[#202026] bg-white/5 text-white hover:bg-white/10"
+										className="h-8 border-gray-200 dark:border-[#202026] bg-white dark:bg-white/5 text-[#202224] dark:text-white hover:bg-[#F3F4F8] dark:hover:bg-white/10"
 										onClick={() => setIsEditing(true)}
 									>
 										<PencilLine className="h-3.5 w-3.5" />
@@ -310,7 +308,7 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 
 							<div className="flex-1 flex flex-col p-5 min-h-0">
 								{mode === "dashboard" && !isEditing ? (
-									<div className="flex-1 overflow-y-auto whitespace-pre-wrap rounded-xl border border-[#202026] bg-black/40 p-5 text-sm leading-relaxed text-white-60-opacity custom-scrollbar">
+									<div className="flex-1 overflow-y-auto whitespace-pre-wrap rounded-xl border border-gray-200 dark:border-[#202026] bg-[#F3F4F8] dark:bg-black/40 p-5 text-sm leading-relaxed text-[#202224]/80 dark:text-white-60-opacity custom-scrollbar">
 										{settings.effectiveSystemMessage}
 									</div>
 								) : (
@@ -320,21 +318,21 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 											onChange={(event) => setDraft(event.target.value)}
 											maxLength={SYSTEM_MESSAGE_MAX_LENGTH}
 											className={cn(
-												"flex-1 resize-none border-[#202026] bg-black/40 p-5 text-sm leading-relaxed text-white placeholder:text-white/20 focus:border-[#FFA66433] focus:ring-[#FFA6641A] transition-all custom-scrollbar",
+												"flex-1 resize-none border-gray-200 dark:border-[#202026] bg-[#F3F4F8] dark:bg-black/40 p-5 text-sm leading-relaxed text-[#202224] dark:text-white placeholder:text-[#202224]/40 dark:placeholder:text-white/20 focus:border-[#FFA66433] focus:ring-[#FFA6641A] transition-all custom-scrollbar",
 												isOnboarding ? "min-h-[300px]" : "min-h-[200px]",
 											)}
 											placeholder="Describe how your AI should behave..."
 										/>
 										<div className="flex items-center justify-between px-1">
-											<span className="text-[10px] text-white/30 uppercase tracking-widest font-medium">
+											<span className="text-[10px] text-[#202224] dark:text-white/80 uppercase tracking-widest font-medium">
 												Changes apply to future responses
 											</span>
 											<span
 												className={cn(
 													"text-[10px] font-mono",
 													normalizedDraft.length > SYSTEM_MESSAGE_MAX_LENGTH * 0.9
-														? "text-orange-400"
-														: "text-white/30",
+														? "text-[#F74945] dark:text-orange-400"
+														: "text-[#202224] dark:text-white/80",
 												)}
 											>
 												{normalizedDraft.length.toLocaleString()} / {SYSTEM_MESSAGE_MAX_LENGTH.toLocaleString()}
@@ -346,22 +344,22 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 						</div>
 
 						{/* Platform Default Panel */}
-						<div className="flex flex-col rounded-2xl border border-[#202026] bg-[#08070e] overflow-hidden opacity-90">
-							<div className="flex items-center gap-4 px-5 py-4 border-b border-[#202026] bg-white/[0.02]">
+						<div className="flex flex-col rounded-[5px] border border-gray-200 dark:border-[#202026] bg-white dark:bg-[#08070e] overflow-hidden opacity-90">
+							<div className="flex items-center gap-4 px-5 py-4 border-b border-gray-200 dark:border-[#202026] bg-[#F3F4F8] dark:bg-white/[0.02]">
 								<div className="flex gap-1.5 flex-none">
 									<div className="h-2.5 w-2.5 rounded-full bg-[#FF5F56]/30" />
 									<div className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]/30" />
 									<div className="h-2.5 w-2.5 rounded-full bg-[#27C93F]/30" />
 								</div>
-								<h3 className="text-base font-medium text-white-60-opacity">Platform Default</h3>
+								<h3 className="text-base font-medium text-[#202224] dark:text-white-60-opacity">Platform Default</h3>
 							</div>
 							<div className="flex-1 p-5 overflow-hidden">
-								<div className="h-full overflow-y-auto whitespace-pre-wrap rounded-xl border border-[#202026] bg-black/40 p-5 text-sm leading-relaxed text-white/40 italic custom-scrollbar">
+								<div className="h-full overflow-y-auto whitespace-pre-wrap rounded-xl border border-gray-200 dark:border-[#202026] bg-[#F3F4F8] dark:bg-black/40 p-5 text-sm leading-relaxed text-[#202224]/50 dark:text-white/40 italic custom-scrollbar">
 									{settings.platformDefaultSystemMessage}
 								</div>
 							</div>
-							<div className="px-5 py-3 bg-black/20">
-								<p className="text-[10px] text-white/20 uppercase tracking-widest leading-none">
+							<div className="px-5 py-3 bg-[#E5E7EB] dark:bg-black/20">
+								<p className="text-[10px] text-[#202224] dark:text-white/80 uppercase tracking-widest leading-none">
 									Automatically updated by platform
 								</p>
 							</div>
@@ -406,7 +404,7 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 								<Button
 									variant="premium"
 									size="lg"
-									className="h-12"
+									className={`h-12 !px-10 ${!canSaveCustom ? "!opacity-100 !pointer-events-auto !cursor-not-allowed" : ""}`}
 									disabled={!canSaveCustom}
 									onClick={() => handleSaveCustom(false)}
 								>
@@ -418,8 +416,8 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 									Save
 								</Button>
 								<Button
-									variant="outline"
-									className="h-12 border-[#202026] bg-white/5 text-white hover:bg-white/10 px-6"
+									variant="premium"
+									className="h-12 !px-10 border border-[#222222] dark:border-[#202026] bg-white dark:bg-white/5 text-[#222222] dark:text-white hover:bg-[#222222] hover:text-white dark:hover:bg-white/10"
 									disabled={isBusy}
 									onClick={() => {
 										setDraft(savedDraft);
@@ -431,7 +429,7 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 								</Button>
 								<Button
 									variant="outline"
-									className="h-12 border-[#202026] bg-white/5 text-white hover:bg-white/10 px-6 ml-auto"
+									className="h-12 border border-[#222222] dark:border-[#202026] bg-white dark:bg-white/5 text-[#222222] dark:text-white hover:bg-[#222222] hover:text-white dark:hover:bg-white/10 px-6 ml-auto"
 									disabled={isBusy || settings.mode === "default"}
 									onClick={() => handleUseDefault(false)}
 								>
@@ -446,7 +444,7 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 						) : (
 							<Button
 								variant="outline"
-								className="h-12 border-[#202026] bg-white/5 text-white hover:bg-white/10 px-6 ml-auto"
+								className="h-12 border border-[#222222] dark:border-[#202026] bg-white dark:bg-white/5 text-[#222222] dark:text-white hover:bg-[#222222] hover:text-white dark:hover:bg-white/10 px-6 ml-auto"
 								disabled={isBusy || settings.mode === "default"}
 								onClick={() => handleUseDefault(false)}
 							>
