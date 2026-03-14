@@ -1,20 +1,20 @@
-import { PricingCard } from "./PricingCard";
-import { Button } from "@/components/ui/button";
-import { useEffect, useMemo, useState } from "react";
-import { MoveRight } from "lucide-react";
 import FadeInUp from "@/components/Animations/FadeInUp";
-import Image from "next/image";
+import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import { MARKETING_PRICING_PLANS } from "@/data/content/pricing";
+import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
 import { fetchBillingPlans } from "@/providers/subscription";
 import { BillingPlan } from "@/types/subscription";
-import { MARKETING_PRICING_PLANS } from "@/data/content/pricing";
+import { MoveRight } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
+import { useEffect, useMemo, useState } from "react";
+import { PricingCard } from "./PricingCard";
 
 const FALLBACK_PLAN_PRICES: Record<"free" | "basic" | "standard", { monthly: number; yearly: number }> = {
 	free: { monthly: 0, yearly: 0 },
-	basic: { monthly: 30, yearly: 360 },
-	standard: { monthly: 60, yearly: 720 },
+	basic: { monthly: 30, yearly: 288 },
+	standard: { monthly: 60, yearly: 576 },
 };
 
 const PLAN_DISPLAY_ORDER: Record<string, number> = {

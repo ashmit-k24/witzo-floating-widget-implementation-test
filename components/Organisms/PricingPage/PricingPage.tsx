@@ -28,8 +28,8 @@ import Image from "next/image";
 const formatCurrency = (amount: number): string => `$${amount.toLocaleString("en-US")}`;
 const FALLBACK_PLAN_PRICES: Record<Exclude<PricingPlanId, "enterprise">, { monthly: number; yearly: number }> = {
 	free: { monthly: 0, yearly: 0 },
-	basic: { monthly: 30, yearly: 360 },
-	standard: { monthly: 60, yearly: 720 },
+	basic: { monthly: 30, yearly: 288 },
+	standard: { monthly: 60, yearly: 576 },
 };
 
 type PaymentUiState = {
