@@ -1,12 +1,11 @@
 "use client";
-import React from "react";
 import { motion } from "framer-motion";
 
-import VoiceAgent from "../../../public/assets/json/Voice-Agent.json";
-import ChatAgent from "../../../public/assets/json/Agent-chat.json";
-import Lottie from "react-lottie-player";
-import AIAGENT from "../../../public/assets/json/AI-Agents.json";
 import Link from "next/link";
+import Lottie from "react-lottie-player";
+import ChatAgent from "../../../public/assets/json/Agent-chat.json";
+import AIAGENT from "../../../public/assets/json/AI-Agents.json";
+import VoiceAgent from "../../../public/assets/json/Voice-Agent.json";
 
 export default function WhatAreAiAgent() {
 	return (
@@ -50,20 +49,20 @@ export default function WhatAreAiAgent() {
 
 				{/* Connector section */}
 				<motion.div
-					className="flex items-center justify-center max-w-[893px] mx-auto"
+					className="flex items-center justify-center max-w-223.25 mx-auto"
 					initial="hidden"
 					whileInView="visible"
 					variants={{ hidden: {}, visible: {} }}
 				>
 					<motion.div className="flex-1 flex items-center">
 						<motion.div
-							className="w-full h-px bg-gradient-to-r from-transparent via-white to-white"
+							className="w-full h-px bg-linear-to-r from-transparent via-white to-white"
 							initial={{ clipPath: "inset(0% 100% 0% 0%)" }}
 							whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
 							transition={{ duration: 0.8, ease: "easeInOut" }}
 						/>
 						<motion.div
-							className="w-3 h-3 bg-white rounded-full flex-shrink-0"
+							className="w-3 h-3 bg-white rounded-full shrink-0"
 							initial={{ scale: 0 }}
 							whileInView={{ scale: 1 }}
 							transition={{ duration: 0.5, delay: 0.2 }}
@@ -71,8 +70,8 @@ export default function WhatAreAiAgent() {
 					</motion.div>
 
 					<div className="px-4 md:mx-6">
-						<div className="p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
-							<h2 className="bg-[#230B40] text-white px-4 md:px-8 py-[6px] md:py-[10px] rounded-full font-normal text-sm md:text-base hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
+						<div className="p-px rounded-full bg-linear-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
+							<h2 className="bg-[#230B40] text-white px-4 md:px-8 py-[6px] md:py-[10px] rounded-full font-normal text-sm md:text-base hover:bg-linear-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
 								Explore our AI agents
 							</h2>
 						</div>
@@ -80,13 +79,13 @@ export default function WhatAreAiAgent() {
 
 					<motion.div className="flex-1 flex items-center">
 						<motion.div
-							className="w-3 h-3 bg-white rounded-full flex-shrink-0"
+							className="w-3 h-3 bg-white rounded-full shrink-0"
 							initial={{ scale: 0 }}
 							whileInView={{ scale: 1 }}
 							transition={{ duration: 0.5, delay: 0.4 }}
 						/>
 						<motion.div
-							className="w-full h-px bg-gradient-to-l from-transparent via-white to-white"
+							className="w-full h-px bg-linear-to-l from-transparent via-white to-white"
 							initial={{ clipPath: "inset(0% 0% 0% 100%)" }}
 							whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
 							transition={{ duration: 0.8, ease: "easeInOut" }}

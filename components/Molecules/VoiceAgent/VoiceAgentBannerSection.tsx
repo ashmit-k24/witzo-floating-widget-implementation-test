@@ -1,8 +1,8 @@
 "use client";
+import FadeInUp from "@/components/Animations/FadeInUp";
 import { useEffect, useState } from "react";
 import Lottie from "react-lottie-player";
 import ContactForm from "../ContactForm/ContactForm";
-import FadeInUp from "@/components/Animations/FadeInUp";
 
 export interface VoiceAgentBannerSectionData {
 	heading: string;
@@ -52,22 +52,22 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 					<div className="form-container relative w-full lg:w-[548px] md:mt-10 lg:my-14 z-0 p-6 lg:p-8 h-fit rounded-[20px] border border-white/20 bg-[#ffffff04] backdrop-blur-xl">
 						<FadeInUp delay={0.7}>
 							{/* button + gradient divider */}
-							<div className="flex items-center justify-center max-w-[893px] mx-auto mb-14">
+							<div className="flex items-center justify-center max-w-223.25 mx-auto mb-14">
 								<div className="flex-1 flex items-center">
-									<div className="w-full h-px bg-gradient-to-r from-transparent via-white to-white"></div>
-									<div className="w-2 h-2 bg-white rounded-full flex-shrink-0"></div>
+									<div className="w-full h-px bg-linear-to-r from-transparent via-white to-white"></div>
+									<div className="w-2 h-2 bg-white rounded-full shrink-0"></div>
 								</div>
-								<div className="mx-[16px]">
-									<div className="p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
-										<button className="bg-black text-white px-[12px] md:px-[20px] py-[8px] rounded-full font-normal text-[12px] md:text-sm hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
+								<div className="mx-4">
+									<div className="p-px rounded-full bg-linear-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
+										<button className="bg-black text-white px-[12px] md:px-[20px] py-[8px] rounded-full font-normal text-[12px] md:text-sm hover:bg-linear-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
 											Book a demo to see Our AI Agent in action
 										</button>
 									</div>
 								</div>
 
 								<div className="flex-1 flex items-center">
-									<div className="w-2 h-2 bg-white rounded-full flex-shrink-0"></div>
-									<div className="w-full h-px bg-gradient-to-l from-transparent via-white to-white"></div>
+									<div className="w-2 h-2 bg-white rounded-full shrink-0"></div>
+									<div className="w-full h-px bg-linear-to-l from-transparent via-white to-white"></div>
 								</div>
 							</div>
 

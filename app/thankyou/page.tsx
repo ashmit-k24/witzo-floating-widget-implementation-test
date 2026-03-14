@@ -1,14 +1,14 @@
 "use client";
+import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 import Lottie from "react-lottie-player";
 import BannerJson from "../../public/assets/json/banner.json";
-import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 
 const page = () => {
 	return (
 		<div
 			className="relative z-10 bg-black
             before:content-[''] before:absolute before:w-full before:-top-[70%] before:h-[170%]
-            before:bg-[url('/assets/VoiceAgent/bg-element.webp')] before:bg-no-repeat before:bg-top before:bg-cover before:z-[-10]"
+            before:bg-[url('/assets/VoiceAgent/bg-element.webp')] before:bg-no-repeat before:bg-top before:bg-cover before:-z-10"
 		>
 			<div className="container ">
 				<div className="flex flex-col h-screen items-center justify-center">

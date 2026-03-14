@@ -54,8 +54,8 @@ export default function OurAIAgent() {
 								width={630}
 								className="w-full h-[300px] md:h-auto object-cover"
 							/>
-							<div className="absolute top-4 left-4 p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
-								<button className="bg-[#230B40] text-white px-8 py-[5px] rounded-full font-normal text-sm hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform  w-full">
+							<div className="absolute top-4 left-4 p-px rounded-full bg-linear-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
+								<button className="bg-[#230B40] text-white px-8 py-[5px] rounded-full font-normal text-sm hover:bg-linear-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform  w-full">
 									Reduces response time by 60%
 								</button>
 							</div>

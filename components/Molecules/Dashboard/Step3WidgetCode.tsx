@@ -24,7 +24,7 @@ export default function Step3WidgetCode({
 
 	if (isLoading || !widget) {
 		return (
-			<div className="flex items-center justify-center min-h-[400px]">
+			<div className="flex items-center justify-center min-h-100">
 				<div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600"></div>
 			</div>
 		);
@@ -46,7 +46,7 @@ export default function Step3WidgetCode({
 			{/* Installation Tabs */}
 
 			<div className="py-6 space-y-6 flex gap-2">
-				<div className=" border border-gray-medium rounded-[4px] p-4 copy-code font-mono text-sm overflow-hidden">
+				<div className=" border border-gray-medium rounded-lg p-4 copy-code font-mono text-sm overflow-hidden">
 					<pre
 						className="text-[#7DFF8B] px-1 overflow-x-auto"
 						style={{

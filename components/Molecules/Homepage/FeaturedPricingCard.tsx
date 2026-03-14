@@ -1,6 +1,6 @@
+import { Button } from "@/components/ui/button";
 import { CheckIcon, ChevronRightIcon } from "lucide-react";
 import { PricingCardProps } from "./Pricing_plan";
-import { Button } from "@/components/ui/button";
 
 export const FeaturedPricingCard = ({ plan }: PricingCardProps) => {
 	return (
@@ -8,7 +8,7 @@ export const FeaturedPricingCard = ({ plan }: PricingCardProps) => {
 			{/* Header */}
 			<div className="flex items-center gap-4 mb-2">
 				<h3 className="text-[20px] font-[700]">{plan.title}</h3>
-				<div className="inline-block text-[10px] font-bold bg-white text-black px-3 py-1 rounded-[4px]">POPULAR</div>
+				<div className="inline-block text-[10px] font-bold bg-white text-black px-3 py-1 rounded-lg">POPULAR</div>
 			</div>
 
 			{/* Price */}

@@ -1,5 +1,5 @@
-import React from "react";
 import Image from "next/image";
+import React from "react";
 
 // Base props that are common to both button and anchor elements
 interface BaseAnimatedButtonProps {
@@ -83,12 +83,12 @@ const AnimatedButton: React.FC<AnimatedButtonProps> = (props) => {
 	].join(" ");
 
 	const outlineStyles = [
-		"border-1 border-white text-white bg-transparent py-[23px] !px-8 rounded-full",
+		"border border-white text-white bg-transparent py-[23px] !px-8 rounded-full",
 		"hover:bg-white hover:text-black",
 	].join(" ");
 
 	const outlineStyles2 = [
-		"border-1 border-midnightBlue text-midnightBlue  bg-transparent py-[23px] !px-8 rounded-full",
+		"border border-midnightBlue text-midnightBlue  bg-transparent py-[23px] !px-8 rounded-full",
 		"hover:bg-midnightBlue hover:text-white",
 	].join(" ");
 

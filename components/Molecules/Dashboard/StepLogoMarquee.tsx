@@ -1,9 +1,8 @@
 "use client";
 
-import React from "react";
+import { IMAGE_URLS } from "@/constants/images.constants";
 import Image from "next/image";
 import Marquee from "react-fast-marquee";
-import { IMAGE_URLS } from "@/constants/images.constants";
 
 /* -------------------------------------------------------------------------- */
 /* Logo Config                                                                 */
@@ -55,7 +54,7 @@ type LogoItemProps = {
 };
 
 const LogoItem = ({ src, alt }: LogoItemProps) => (
-	<div className="mx-2 md:mx-3 h-[70px] md:h-[78px] w-[122px] md:w-[175px] flex items-center justify-center rounded-[30px] z-30 border shrink-0 bg-white/5 backdrop-blur-3xl">
+	<div className="mx-2 md:mx-3 h-17.5 md:h-[78px] w-[122px] md:w-[175px] flex items-center justify-center rounded-[30px] z-30 border shrink-0 bg-white/5 backdrop-blur-3xl">
 		<div className="relative w-[100px] md:w-[130px] h-[48px] md:h-[52px]">
 			<Image src={src} alt={alt} fill sizes="(max-width: 768px) 100px, 130px" className="object-contain" unoptimized />
 		</div>

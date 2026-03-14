@@ -1,6 +1,5 @@
 "use client";
 
-import ShinyText from "@/components/ShinyText";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -30,7 +29,7 @@ export default function EmbedCodeTab({ onBack, onComplete, mode = "wizard" }: St
 
 	if (isLoading || !widget) {
 		return (
-			<div className="flex items-center justify-center min-h-[400px]">
+			<div className="flex items-center justify-center min-h-100">
 				<div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600"></div>
 			</div>
 		);
@@ -326,7 +325,7 @@ ${singleScriptCode}
 								}
 							}}
 							size="lg"
-							className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white px-8"
+							className="bg-linear-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white px-8"
 						>
 							<CheckCircle2 className="mr-2 h-5 w-5" />
 							All Done!

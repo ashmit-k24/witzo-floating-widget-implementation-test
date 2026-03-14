@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import ShinyText from "@/components/ShinyText";
 import { buttonVariants } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
-import ShinyText from "@/components/ShinyText";
-import { useMediaQuery } from "react-responsive";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { useMediaQuery } from "react-responsive";
 
 const TAB_CONTENT = [
 	{ label: "Dashboard", image: IMAGE_URLS.DASHBOARD_IMG },
@@ -92,7 +92,7 @@ const DiscoverTheWitzo = () => {
 					{/* MOBILE TABS */}
 					{isMobile && (
 						<div className="absolute -top-[300px] left-1/2 -translate-x-1/2 z-40 w-full">
-							<div ref={containerRef} className="relative flex flex-col gap-2 p-2 rounded-[8px] bg-white shadow-lg">
+							<div ref={containerRef} className="relative flex flex-col gap-2 p-2 rounded-xl bg-white shadow-lg">
 								<span
 									className="absolute rounded-[6px] bg-black transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
 									style={pillStyle}

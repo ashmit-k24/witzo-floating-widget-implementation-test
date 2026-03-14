@@ -100,7 +100,7 @@ const PlatformGrid = ({ activePlatform }: { activePlatform: string | null }) => 
 							key={item.id}
 							className={`
                 group
-                w-[70px] h-[70px] sm:w-[100px] sm:h-[100px]
+                w-[70px] h-17.5 sm:w-[100px] sm:h-[100px]
                 rounded-2xl
                 ${item.bg ?? ""}
 

@@ -173,7 +173,7 @@ const PricingSection = () => {
 
 			<section className="border-t border-[#202026]">
 				<div className="container">
-					<div className="p-8 px-6 lg:px-10 border-l border-b border-r border-[#202026] bg-gradient-to-r from-transparent via-gray-900/50 to-transparent flex flex-col lg:flex-row justify-between items-center gap-8">
+					<div className="p-8 px-6 lg:px-10 border-l border-b border-r border-[#202026] bg-linear-to-r from-transparent via-gray-900/50 to-transparent flex flex-col lg:flex-row justify-between items-center gap-8">
 						<div className="flex flex-col lg:flex-row items-center justify-self-auto gap-4 relative">
 							<FadeInUp delay={0.3}>
 								<h3 className="section-title-h2 text-white !font-normal">

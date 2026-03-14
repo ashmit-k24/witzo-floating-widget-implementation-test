@@ -1,19 +1,18 @@
 "use client";
 
-import ShinyText from "@/components/ShinyText";
+import { Input } from "@/components/ui/input";
 import { useOverviewAnalytics } from "@/providers/overview";
 import { useWidget } from "@/providers/widget";
 import {
+	AlertTriangle,
 	BarChart3,
 	Blocks,
-	AlertTriangle,
 	ChartScatter,
 	Clock3,
 	Copy,
 	Database,
 	Loader2,
 	MessageCircle,
-	MessageSquareHeart,
 	Star,
 	ThumbsDown,
 	ThumbsUp,
@@ -21,12 +20,11 @@ import {
 	Users,
 	Zap,
 } from "lucide-react";
-import { ReactNode } from "react";
 import Link from "next/link";
+import { ReactNode } from "react";
 import { toast } from "sonner";
 import SidebarToggle from "../SidebarToggle";
 import AreaActivityChart from "../charts/AreaActivityChart";
-import { Input } from "@/components/ui/input";
 
 function formatDate(dateString: string) {
 	const date = new Date(dateString);
@@ -60,7 +58,7 @@ function MetricCard({
 						<p className="text-[14px] !mb-0 font-light text-base dark:text-[#FFFFFF]/60">{description}</p>
 					) : null}
 				</div>
-				<div className={`rounded-[8px] absolute top-4 right-4 p-1.5 xl:p-2.5 ${accentClass}`}>{icon}</div>
+				<div className={`rounded-xl absolute top-4 right-4 p-1.5 xl:p-2.5 ${accentClass}`}>{icon}</div>
 			</div>
 		</div>
 	);
@@ -89,7 +87,7 @@ export default function OverviewPanel() {
 
 	if (isError || !analytics) {
 		return (
-			<div className="px-10 space-y-6 pt-6 pb-10 bg-gradient-to-r from-[#F4F4FF] to-[#FFF1F9]">
+			<div className="px-10 space-y-6 pt-6 pb-10 bg-linear-to-r from-[#F4F4FF] to-[#FFF1F9]">
 				<div className="max-w-7xl mx-auto rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">
 					Failed to load overview analytics.
 				</div>
@@ -118,12 +116,12 @@ export default function OverviewPanel() {
 		? 100
 		: Math.min(100, (conversations.conversationsUsed / Math.max(1, conversations.conversationsLimit || 1)) * 100);
 	const usageProgressColorClass = isEnterprisePlan
-		? "bg-gradient-to-r from-[#6B0CDE] to-[#F74945]"
+		? "bg-linear-to-r from-[#6B0CDE] to-[#F74945]"
 		: conversations.isAtLimit
 			? "bg-red-500"
 			: conversations.isApproachingLimit
 				? "bg-amber-500"
-				: "bg-gradient-to-r from-[#6B0CDE] to-[#F74945]";
+				: "bg-linear-to-r from-[#6B0CDE] to-[#F74945]";
 	const hasKnowledgeSources = knowledgeBase.totalPages > 0 || knowledgeBase.totalDocuments > 0;
 
 	return (

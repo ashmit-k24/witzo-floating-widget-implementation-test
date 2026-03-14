@@ -1,7 +1,6 @@
 import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import Image from "next/image";
-import React from "react";
 
 export default function TrustedBy() {
 	return (
@@ -11,14 +10,14 @@ export default function TrustedBy() {
 					<div className="flex -mt-[36px] md:-mt-[56px]">
 						{/* Left decorative line */}
 						<div className="w-[50px] md:w-[130px] flex items-center">
-							<div className="w-full h-[1px] md:h-[1px] bg-gradient-to-r from-transparent via-midnightBlue to-midnightBlue"></div>
-							<div className="w-3 h-3 bg-midnightBlue rounded-full flex-shrink-0"></div>
+							<div className="w-full h-[1px] md:h-[1px] bg-linear-to-r from-transparent via-midnightBlue to-midnightBlue"></div>
+							<div className="w-3 h-3 bg-midnightBlue rounded-full shrink-0"></div>
 						</div>
 
 						{/* Central button */}
 						<div className="mx-3 md:mx-6">
-							<div className="p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
-								<button className="bg-[#230B40] text-white px-4 md:px-8 py-[6px] md:py-[10px] rounded-full font-normal text-[12px] md:text-base hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
+							<div className="p-px rounded-full bg-linear-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
+								<button className="bg-[#230B40] text-white px-4 md:px-8 py-[6px] md:py-[10px] rounded-full font-normal text-[12px] md:text-base hover:bg-linear-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
 									Explore our AI agents
 								</button>
 							</div>
@@ -26,8 +25,8 @@ export default function TrustedBy() {
 
 						{/* Right decorative line */}
 						<div className="flex-1 flex items-center">
-							<div className="w-3 h-3 bg-midnightBlue rounded-full flex-shrink-0"></div>
-							<div className="w-full h-[1px] md:h-[1px] bg-gradient-to-l from-transparent via-midnightBlue to-midnightBlue"></div>
+							<div className="w-3 h-3 bg-midnightBlue rounded-full shrink-0"></div>
+							<div className="w-full h-[1px] md:h-[1px] bg-linear-to-l from-transparent via-midnightBlue to-midnightBlue"></div>
 						</div>
 					</div>
 					<div className="flex flex-col md:flex-row gap-1 md:gap-14 md:justify-between md:py-10 md:px-6">

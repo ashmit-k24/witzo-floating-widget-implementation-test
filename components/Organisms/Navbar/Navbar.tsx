@@ -258,7 +258,7 @@ export default function Navbar() {
 											setIsAuthModalOpen(true);
 										}}
 										variant="link"
-										className={navTheme === "dark-text" ? "!text-black hover:bg-black/5" : "!text-white"}
+										className={navTheme === "dark-text" ? "!text-black hover:bg-black/5" : "text-white!"}
 									>
 										Login
 									</Button>
@@ -277,7 +277,7 @@ export default function Navbar() {
 									<Button onClick={() => router.push("/dashboard")} variant="default">
 										Dashboard
 									</Button>
-									<Button onClick={logout} variant="outline" className={isWhiteBg ? "!bg-black !text-white" : ""}>
+									<Button onClick={logout} variant="outline" className={isWhiteBg ? "!bg-black text-white!" : ""}>
 										Logout
 									</Button>
 								</>
@@ -365,7 +365,7 @@ export default function Navbar() {
 											)}
 											{idx !== navLinks.length - 1 && (
 												<div
-													className={`my-1 h-px w-[70%] ${isWhiteBg ? "bg-gradient-to-r from-black/30 to-transparent " : "bg-gradient-to-r from-white/50 to-transparent "}`}
+													className={`my-1 h-px w-[70%] ${isWhiteBg ? "bg-linear-to-r from-black/30 to-transparent " : "bg-linear-to-r from-white/50 to-transparent "}`}
 												/>
 											)}
 										</li>
@@ -395,7 +395,7 @@ export default function Navbar() {
 												}}
 												variant="outline"
 												className={
-													isWhiteBg ? "!bg-black !text-white w-[208px] justify-center" : "w-[208px] justify-center"
+													isWhiteBg ? "!bg-black text-white! w-[208px] justify-center" : "w-[208px] justify-center"
 												}
 											>
 												Login
@@ -413,7 +413,7 @@ export default function Navbar() {
 												}}
 												variant="outline"
 												className={
-													isWhiteBg ? "!bg-black !text-white w-[208px] justify-center" : "w-[208px] justify-center"
+													isWhiteBg ? "!bg-black text-white! w-[208px] justify-center" : "w-[208px] justify-center"
 												}
 											>
 												Logout

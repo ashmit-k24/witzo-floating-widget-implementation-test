@@ -19,11 +19,10 @@ import {
 	useWidget,
 	type WidgetConfig,
 } from "@/providers/widget";
-import { ArrowLeft, Loader2, Settings, Palette, Eye, Layout, Sliders, Save, Languages } from "lucide-react";
+import { ArrowLeft, Eye, Languages, Layout, Loader2, Palette, Save, Settings, Sliders } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import WidgetIconUploader from "./WidgetIconUploader";
-import { Select } from "@/components/ui/select";
 
 interface Step2WidgetCustomizationProps {
 	onBack?: () => void;
@@ -684,7 +683,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 
 	if (isLoadingWidget) {
 		return (
-			<div className="flex items-center justify-center min-h-[400px]">
+			<div className="flex items-center justify-center min-h-100">
 				<Loader2 className="h-8 w-8 animate-spin text-blue-600" />
 				<span className="ml-3 text-gray-600">Loading widget configuration...</span>
 			</div>
@@ -693,7 +692,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 
 	if (!widget && (isPreparingWidget || isCreating)) {
 		return (
-			<div className="flex items-center justify-center min-h-[400px]">
+			<div className="flex items-center justify-center min-h-100">
 				<Loader2 className="h-8 w-8 animate-spin text-blue-600" />
 				<span className="ml-3 text-gray-600">Preparing widget customization...</span>
 			</div>
@@ -702,7 +701,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 
 	if (!widget && autoCreateFailed) {
 		return (
-			<div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+			<div className="flex flex-col items-center justify-center min-h-100 gap-4">
 				<p className="text-gray-700">Unable to auto-create widget for customization.</p>
 				<Button
 					onClick={() => {
@@ -728,7 +727,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 							value="basic"
 							className="border border-gray-200 dark:border-[#2A2A2A] bg-[#F3F4F8] dark:bg-[#121212] rounded-xl overflow-hidden !shadow-[0px] !p-0"
 						>
-							<AccordionTrigger className="hover:no-underline px-5 pb-4 pt-2 !shadow-none [&_svg_path]:!stroke-black dark:[&_svg_path]:!stroke-white">
+							<AccordionTrigger className="hover:no-underline px-5 pb-4 pt-2 shadow-none! [&_svg_path]:!stroke-black dark:[&_svg_path]:!stroke-white">
 								<div className="flex items-center gap-3">
 									<div className="p-2 rounded-lg bg-[#8280FF]/10">
 										<Settings className="w-5 h-5 text-[#8280FF]" strokeWidth={1.5} />
@@ -761,7 +760,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 												id="allowedDomains"
 												value={allowedDomainsInput}
 												{...allowedDomainsField.inputProps}
-												className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] min-h-[110px]"
+												className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] min-h-27.5"
 												placeholder={"example.com\nsub.example.com\n*.example.com"}
 											/>
 											{allowedDomainsField.isWarning ? (
@@ -1112,7 +1111,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 							value="appearance"
 							className="border border-gray-200 dark:border-[#2A2A2A] bg-[#F3F4F8] dark:bg-[#121212] rounded-xl overflow-hidden !shadow-[0px] !p-0"
 						>
-							<AccordionTrigger className="hover:no-underline  px-5 pb-4 pt-2 !shadow-none [&_svg_path]:!stroke-black  dark:[&_svg_path]:!stroke-white">
+							<AccordionTrigger className="hover:no-underline  px-5 pb-4 pt-2 shadow-none! [&_svg_path]:!stroke-black  dark:[&_svg_path]:!stroke-white">
 								<div className="flex items-center gap-3">
 									<div className="p-2 rounded-lg bg-[#3F90FF]/10">
 										<Palette className="w-5 h-5 text-[#3F90FF]" strokeWidth={1.5} />

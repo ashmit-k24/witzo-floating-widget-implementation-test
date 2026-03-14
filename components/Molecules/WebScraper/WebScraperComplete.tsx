@@ -200,7 +200,7 @@ export default function WebScraperComplete() {
 			{/* Web Scraper Section */}
 			<div className="bg-white rounded-2xl shadow-lg p-8 border border-gray-200">
 				<div className="mb-6">
-					<h2 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
+					<h2 className="text-3xl font-bold bg-linear-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
 						Web Scraper
 					</h2>
 					<p className="text-gray-600">Enter a website URL to scrape its content</p>
@@ -229,7 +229,7 @@ export default function WebScraperComplete() {
 					<Button
 						type="submit"
 						disabled={isPending}
-						className="w-full h-12 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium transition-all duration-200 transform hover:scale-[1.02]"
+						className="w-full h-12 bg-linear-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium transition-all duration-200 transform hover:scale-[1.02]"
 					>
 						{isScrapingWeb ? (
 							<>
@@ -249,7 +249,7 @@ export default function WebScraperComplete() {
 			{/* Document Upload Section */}
 			<div className="bg-white rounded-2xl shadow-lg p-8 border border-gray-200">
 				<div className="mb-6">
-					<h2 className="text-3xl font-bold bg-gradient-to-r from-green-600 to-teal-600 bg-clip-text text-transparent mb-2">
+					<h2 className="text-3xl font-bold bg-linear-to-r from-green-600 to-teal-600 bg-clip-text text-transparent mb-2">
 						Upload Documents
 					</h2>
 					<p className="text-gray-600">Upload multiple documents (PDF, DOCX, TXT, XLSX, etc.)</p>
@@ -291,7 +291,7 @@ export default function WebScraperComplete() {
 							<Button
 								onClick={handleUploadDocuments}
 								disabled={isPending}
-								className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white"
+								className="bg-linear-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white"
 							>
 								{isUploading ? (
 									<>
@@ -318,13 +318,13 @@ export default function WebScraperComplete() {
 										className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-200"
 									>
 										<div className="flex items-center gap-3 flex-1 min-w-0">
-											<FileText className="h-4 w-4 text-gray-500 flex-shrink-0" />
+											<FileText className="h-4 w-4 text-gray-500 shrink-0" />
 											<span className="text-sm text-gray-700 truncate">{file.name}</span>
-											<span className="text-xs text-gray-500 flex-shrink-0">({(file.size / 1024).toFixed(1)} KB)</span>
+											<span className="text-xs text-gray-500 shrink-0">({(file.size / 1024).toFixed(1)} KB)</span>
 										</div>
 										<button
 											onClick={() => handleRemoveFile(index)}
-											className="ml-2 p-1 hover:bg-gray-100 rounded transition-colors flex-shrink-0"
+											className="ml-2 p-1 hover:bg-gray-100 rounded transition-colors shrink-0"
 											disabled={isPending}
 										>
 											<X className="h-4 w-4 text-gray-500" />
@@ -341,7 +341,7 @@ export default function WebScraperComplete() {
 			<div className="bg-white rounded-2xl shadow-lg p-8 border border-gray-200">
 				<div className="flex items-center justify-between mb-6">
 					<div>
-						<h2 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-2">
+						<h2 className="text-3xl font-bold bg-linear-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-2">
 							Scraped Sources
 						</h2>
 						<p className="text-gray-600">Manage your scraped websites and uploaded documents</p>
@@ -388,9 +388,9 @@ export default function WebScraperComplete() {
 							>
 								<div className="flex items-center gap-3 flex-1 min-w-0">
 									{source.type === "document" ? (
-										<FileText className="h-5 w-5 text-green-600 flex-shrink-0" />
+										<FileText className="h-5 w-5 text-green-600 shrink-0" />
 									) : (
-										<Globe className="h-5 w-5 text-blue-600 flex-shrink-0" />
+										<Globe className="h-5 w-5 text-blue-600 shrink-0" />
 									)}
 									<div className="flex-1 min-w-0">
 										<p className="text-sm font-medium text-gray-900 truncate">{source.title || source.url}</p>
@@ -402,7 +402,7 @@ export default function WebScraperComplete() {
 									disabled={isPending}
 									variant="ghost"
 									size="sm"
-									className="ml-2 text-red-600 hover:text-red-700 hover:bg-red-50 flex-shrink-0"
+									className="ml-2 text-red-600 hover:text-red-700 hover:bg-red-50 shrink-0"
 								>
 									<Trash2 className="h-4 w-4" />
 								</Button>
