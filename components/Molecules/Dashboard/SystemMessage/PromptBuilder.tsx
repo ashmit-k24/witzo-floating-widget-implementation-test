@@ -52,8 +52,7 @@ const DEFAULT_CONFIG: PromptConfig = {
 function SectionHeader({ label }: { label: string }) {
 	return (
 		<div className="flex items-center gap-3 mb-4">
-			<span className="text-xs font-semibold uppercase tracking-widest text-[#FFA664]">{label}</span>
-			<div className="flex-1 h-px bg-white/5" />
+			<span className="text-[16px] font-medium leading-6 text-[#202224] dark:text-white">{label}</span>
 		</div>
 	);
 }
@@ -74,20 +73,27 @@ function Toggle({
 			type="button"
 			onClick={() => onChange(!checked)}
 			className={cn(
-				"flex items-center justify-between w-full rounded-xl border px-4 py-3 text-left transition-all",
+				"flex items-center justify-between w-full rounded-[5px] border px-3 py-3 text-left transition-all",
 				checked
-					? "border-[#FFA66433] bg-[#FFA6641A]"
-					: "border-white/6 bg-white/2 hover:bg-white/4 hover:border-white/10",
+					? "border-[#ffa7649d] bg-[#FFA6641A] dark:bg-transparent"
+					: "border-[0.5px] border-gray-200 dark:border-[#484848] bg-white dark:bg-[#121212] hover:bg-[#F3F4F8]",
 			)}
 		>
-			<div className="flex flex-col gap-0.5">
-				<span className={cn("text-sm font-medium", checked ? "text-white" : "text-white/60")}>{label}</span>
-				{description && <span className="text-[11px] text-white/30">{description}</span>}
+			<div className="flex flex-col justify-start gap-1">
+				<span
+					className={cn(
+						"text-sm font-medium",
+						checked ? "text-[#202224] dark:text-white" : "text-[#202224] dark:text-white",
+					)}
+				>
+					{label}
+				</span>
+				{description && <span className="text-[12px] text-[#202224] dark:text-white/60">{description}</span>}
 			</div>
 			<div
 				className={cn(
 					"relative ml-4 flex-none h-5 w-9 rounded-full transition-colors duration-200",
-					checked ? "bg-[#FFA664]" : "bg-white/10",
+					checked ? "bg-[#FFA664]" : "bg-[#E5E7EB] dark:bg-white/10",
 				)}
 			>
 				<span
@@ -160,117 +166,125 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 	return (
 		<div className="flex flex-col gap-6">
 			{/* ── Configuration Panel ─────────────────────────────────── */}
-			<div className="rounded-2xl border border-border-gray bg-VariantBlack overflow-hidden">
+			<div className="rounded-[5px] border border-gray-200 dark:border-[#484848] bg-white dark:bg-[#0A0A0A] overflow-hidden">
 				{/* Header */}
-				<div className="flex items-center gap-4 px-5 py-4 border-b border-border-gray bg-white/2">
+				<div className="flex items-center gap-4 px-5 py-4 border-b border-gray-200 dark:border-[#484848] bg-[#F3F4F8] dark:bg-white/2">
 					<div className="flex gap-1.5 flex-none">
 						<div className="h-2.5 w-2.5 rounded-full bg-[#FF5F56] shadow-[0_0_10px_rgba(255,95,86,0.2)]" />
 						<div className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E] shadow-[0_0_10px_rgba(255,189,46,0.2)]" />
 						<div className="h-2.5 w-2.5 rounded-full bg-[#27C93F] shadow-[0_0_10px_rgba(39,201,63,0.2)]" />
 					</div>
-					<h3 className="text-base font-medium text-white">AI Prompt Builder</h3>
-					<Sparkles className="ml-auto h-3.5 w-3.5 text-[#FFA664]" />
+					<h3 className="text-base font-medium text-[#202224] dark:text-white">AI Prompt Builder</h3>
 				</div>
 
 				<div className="p-5 space-y-8">
-					{/* Business context */}
-					<div>
-						<SectionHeader label="Business Context (Optional)" />
-						<textarea
-							value={config.businessContext}
-							onChange={(e) => setConfig((c) => ({ ...c, businessContext: e.target.value }))}
-							rows={2}
-							placeholder="e.g. We sell handmade furniture. Our customers are homeowners looking for premium, custom pieces."
-							className="w-full resize-none rounded-xl border border-white/6 bg-white/2 px-4 py-3 text-sm text-white/80 placeholder:text-white/20 outline-none transition-colors focus:border-[#FFA66433] focus:bg-[#FFA6640A]"
-						/>
-						<p className="mt-1.5 text-[11px] text-white/25">
-							A brief description of your business helps the AI generate a more targeted prompt.
-						</p>
-					</div>
+					<div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+						{/* Business context */}
+						<div>
+							<SectionHeader label="Business Context (Optional)" />
+							<textarea
+								value={config.businessContext}
+								onChange={(e) => setConfig((c) => ({ ...c, businessContext: e.target.value }))}
+								rows={11}
+								placeholder="e.g. We sell handmade furniture. Our customers are homeowners looking for premium, custom pieces."
+								className="w-full resize-none rounded-[10px] border border-gray-200 dark:border-[#484848] px-4 py-3 text-sm text-[#202224] dark:text-white/80 placeholder:text-[#202224] dark:placeholder:text-white/60 outline-none transition-colors focus:border-[#FFA66433] focus:bg-[#FFA6640A] focus:ring-[#FFA6641A]"
+							/>
+							<p className="mt-1.5 text-[12px] text-[#202224] dark:text-white/60">
+								A brief description of your business helps the AI generate a more targeted prompt.
+							</p>
+						</div>
 
-					{/* Tone */}
-					<div>
-						<SectionHeader label="Tone / Personality" />
-						<div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-							{TONES.map(({ value, label, description, emoji }) => (
-								<button
-									key={value}
-									type="button"
-									onClick={() => setTone(value)}
-									className={cn(
-										"flex flex-col items-center gap-1.5 rounded-xl border px-3 py-3.5 text-center transition-all",
-										config.tone === value
-											? "border-[#FFA66466] bg-[#FFA6641A] text-white"
-											: "border-white/6 bg-white/2 text-white/40 hover:bg-white/4 hover:border-white/10 hover:text-white/60",
-									)}
-								>
-									<span className="text-base leading-none">{emoji}</span>
-									<span className="text-sm font-medium leading-none">{label}</span>
-									<span className="text-[10px] leading-tight text-white/30">{description}</span>
-								</button>
-							))}
+						{/* Tone */}
+						<div>
+							<SectionHeader label="Tone / Personality" />
+							<div className="grid grid-cols-3 gap-2">
+								{TONES.map(({ value, label, description, emoji }) => (
+									<button
+										key={value}
+										type="button"
+										onClick={() => setTone(value)}
+										className={cn(
+											"relative flex flex-col items-center gap-1.5 rounded-[10px] border px-2 py-3.5 text-center transition-all",
+											config.tone === value
+												? "border-[#FFA664] text-[#202224] dark:text-white"
+												: "border-transparent bg-[#F3F4F8] dark:bg-[#1b1b1b] text-[#202224] dark:text-white hover:bg-[#E5E7EB] dark:hover:bg-[#252525]",
+										)}
+									>
+										{config.tone === value && (
+											<div className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-[#FFA664] text-black">
+												<Check className="h-2.5 w-2.5" strokeWidth={4} />
+											</div>
+										)}
+										<span className="text-[26px] leading-none">{emoji}</span>
+										<span className="text-base font-medium leading-none">{label}</span>
+										<span className="text-[13px] opacity-80">{description}</span>
+									</button>
+								))}
+							</div>
 						</div>
 					</div>
 
-					{/* Lead Capture */}
-					<div>
-						<SectionHeader label="Lead Capture" />
-						<div className="grid gap-2 sm:grid-cols-3">
-							<Toggle
-								checked={config.leadCapture.name}
-								onChange={(v) => setLeadCapture("name", v)}
-								label="Capture Name"
-								description="Ask for visitor's name"
-							/>
-							<Toggle
-								checked={config.leadCapture.email}
-								onChange={(v) => setLeadCapture("email", v)}
-								label="Capture Email"
-								description="Ask for visitor's email"
-							/>
-							<Toggle
-								checked={config.leadCapture.phone}
-								onChange={(v) => setLeadCapture("phone", v)}
-								label="Capture Phone"
-								description="Ask for phone number"
-							/>
+					<div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+						{/* Lead Capture */}
+						<div>
+							<SectionHeader label="Lead Capture" />
+							<div className="grid gap-2 sm:grid-cols-2">
+								<Toggle
+									checked={config.leadCapture.name}
+									onChange={(v) => setLeadCapture("name", v)}
+									label="Capture Name"
+									description="Ask for visitor's name"
+								/>
+								<Toggle
+									checked={config.leadCapture.email}
+									onChange={(v) => setLeadCapture("email", v)}
+									label="Capture Email"
+									description="Ask for visitor's email"
+								/>
+								<Toggle
+									checked={config.leadCapture.phone}
+									onChange={(v) => setLeadCapture("phone", v)}
+									label="Capture Phone"
+									description="Ask for phone number"
+								/>
+							</div>
 						</div>
-					</div>
 
-					{/* Conversation Behavior */}
-					<div>
-						<SectionHeader label="Conversation Behavior" />
-						<div className="grid gap-2 sm:grid-cols-2">
-							<Toggle
-								checked={config.behavior.askClarifying}
-								onChange={(v) => setBehavior("askClarifying", v)}
-								label="Ask clarifying questions"
-								description="Confirm intent before answering"
-							/>
-							<Toggle
-								checked={config.behavior.keepConcise}
-								onChange={(v) => setBehavior("keepConcise", v)}
-								label="Keep responses concise"
-								description="Short, direct answers"
-							/>
-							<Toggle
-								checked={config.behavior.detailedExplanations}
-								onChange={(v) => setBehavior("detailedExplanations", v)}
-								label="Provide detailed explanations"
-								description="Thorough, in-depth answers"
-							/>
-							<Toggle
-								checked={config.behavior.stayOnTopic}
-								onChange={(v) => setBehavior("stayOnTopic", v)}
-								label="Stay strictly on topic"
-								description="Redirect off-topic messages"
-							/>
+						{/* Conversation Behavior */}
+						<div>
+							<SectionHeader label="Conversation Behavior" />
+							<div className="grid gap-2 sm:grid-cols-2">
+								<Toggle
+									checked={config.behavior.askClarifying}
+									onChange={(v) => setBehavior("askClarifying", v)}
+									label="Ask clarifying questions"
+									description="Confirm intent before answering"
+								/>
+								<Toggle
+									checked={config.behavior.keepConcise}
+									onChange={(v) => setBehavior("keepConcise", v)}
+									label="Keep responses concise"
+									description="Short, direct answers"
+								/>
+								<Toggle
+									checked={config.behavior.detailedExplanations}
+									onChange={(v) => setBehavior("detailedExplanations", v)}
+									label="Provide detailed explanations"
+									description="Thorough, in-depth answers"
+								/>
+								<Toggle
+									checked={config.behavior.stayOnTopic}
+									onChange={(v) => setBehavior("stayOnTopic", v)}
+									label="Stay strictly on topic"
+									description="Redirect off-topic messages"
+								/>
+							</div>
 						</div>
 					</div>
 				</div>
 
 				{/* Generate button row */}
-				<div className="flex justify-end px-5 py-4 border-t border-border-gray bg-black/20">
+				<div className="flex justify-center px-5 py-4 border-t border-gray-200 dark:border-[#484848] bg-[#F3F4F8] dark:bg-black/20">
 					<Button
 						onClick={handleGenerate}
 						disabled={isLoading}
@@ -282,10 +296,7 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 								Generating…
 							</>
 						) : (
-							<>
-								<Wand2 className="h-4 w-4" />
-								Create Prompt
-							</>
+							<>Create Prompt</>
 						)}
 					</Button>
 				</div>
@@ -293,12 +304,11 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 
 			{/* ── Generated Prompt ──────────────────────────────────── */}
 			{generatedPrompt ? (
-				<div className="rounded-2xl border border-[#FFA66422] bg-VariantBlack overflow-hidden">
-					<div className="flex items-center justify-between px-5 py-4 border-b border-[#FFA66422] bg-[#FFA6640A]">
+				<div className="rounded-[5px] border border-gray-200 dark:border-[#484848] bg-white dark:bg-[#0A0A0A] overflow-hidden">
+					<div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-[#484848]">
 						<div className="flex items-center gap-2">
-							<Sparkles className="h-4 w-4 text-[#FFA664]" />
-							<h3 className="text-sm font-semibold text-white">Generated System Prompt</h3>
-							<span className="ml-1 rounded-full bg-[#FFA6641A] border border-[#FFA66433] px-2 py-0.5 text-[10px] font-medium text-[#FFA664]">
+							<h3 className="text-base text-[#202224] dark:text-white">Generated System Prompt</h3>
+							<span className="ml-1 rounded-full bg-[#FFA6641A] border border-[#FFA66433] px-3 py-1 text-[12px] font-medium text-[#FFA664]">
 								AI Generated
 							</span>
 						</div>
@@ -306,7 +316,7 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 							<Button
 								variant="outline"
 								size="sm"
-								className="h-8 border-[#FFA66433] bg-white/5 text-white hover:bg-white/10 gap-1.5"
+								className="h-8 border-gray-200 dark:border-[#FFA66433] bg-white dark:bg-white/5 text-[#202224] dark:text-white hover:bg-[#F3F4F8] dark:hover:bg-white/10 gap-1.5"
 								onClick={handleCopy}
 							>
 								{copied ? <Check className="h-3.5 w-3.5 text-green-400" /> : <Copy className="h-3.5 w-3.5" />}
@@ -324,32 +334,24 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 						</div>
 					</div>
 					<div className="p-5">
-						<pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-white/70 rounded-xl border border-border-gray bg-black/40 p-5 max-h-72 overflow-y-auto custom-scrollbar">
+						<pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-[#202224]/80 dark:text-white/70 rounded[5px] bg-[#F3F4F8] dark:bg-black/40 max-h-80 overflow-y-auto custom-scrollbar">
 							{generatedPrompt}
 						</pre>
 					</div>
 				</div>
 			) : isLoading ? (
-				<div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#FFA66422] bg-[#FFA6640A] py-12 text-sm">
+				<div className="flex flex-col items-center justify-center gap-3 rounded-[5px] border border-[#FFA66422] bg-[#FFA6640A] py-12 text-sm">
 					<Loader2 className="h-6 w-6 animate-spin text-[#FFA664]" />
-					<span className="text-white/40">Crafting your system prompt with AI…</span>
+					<span className="text-[#202224]/50 dark:text-white/40">Crafting your system prompt with AI…</span>
 				</div>
 			) : (
-				<div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/10 bg-white/1 py-10 text-sm text-white/20">
-					<Wand2 className="h-5 w-5 text-white/10" />
+				<div className="flex flex-col items-center justify-center gap-2 rounded-[5px] border border-dashed border-gray-300 dark:border-white/10 bg-white dark:bg-white/1 py-10 text-sm text-[#202224]/50 dark:text-white/80">
+					<Wand2 className="h-5 w-5 text-[#202224]/40 dark:text-white/10" />
 					<span>
-						Configure your options above, then click <span className="text-[#FFA664]/60">Create Prompt</span> to
-						generate
+						Configure your options above, then click <span className="text-[#FFA664]">Create Prompt</span> to generate
 					</span>
 				</div>
 			)}
-
-			<style>{`
-				.custom-scrollbar::-webkit-scrollbar { width: 6px; }
-				.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-				.custom-scrollbar::-webkit-scrollbar-thumb { background: #202026; border-radius: 10px; }
-				.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #303036; }
-			`}</style>
 		</div>
 	);
 }
