@@ -1,8 +1,8 @@
 "use client";
-import React from "react";
-import Image from "next/image";
-import { IMAGE_URLS } from "@/constants/images.constants";
 import FadeInUp from "@/components/Animations/FadeInUp";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import Image from "next/image";
+import React from "react";
 
 interface BenefitCardProps {
 	title: string;

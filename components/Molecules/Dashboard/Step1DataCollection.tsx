@@ -1,12 +1,7 @@
 "use client";
 
 import UploadDropzone from "@/components/Atoms/UploadDropzone/UploadDropzone";
-import {
-	deriveScrapeProgress,
-	type ScrapeJobProgressSnapshot,
-	type ScrapePhase,
-	type ScrapeStatusSnapshot,
-} from "@/components/Molecules/Dashboard/scrapePhase";
+import { type ScrapePhase, type ScrapeStatusSnapshot } from "@/components/Molecules/Dashboard/scrapePhase";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -17,7 +12,6 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { frontendAxios } from "@/config/axios";
 import { getDocumentLimitCopy, getDocumentPlanLimit, normalizeDocumentPlanType } from "@/lib/documentPlanLimits";
 import {
 	DOCUMENT_UPLOAD_ACCEPT,
@@ -71,7 +65,6 @@ export default function Step1DataCollection({
 	const [scrapePhase, setScrapePhase] = useState<ScrapePhase>("idle");
 	const [isScrapeConfirmOpen, setIsScrapeConfirmOpen] = useState(false);
 	const [pendingScrapeUrl, setPendingScrapeUrl] = useState<string | null>(null);
-	const [activeScrapeUrl, setActiveScrapeUrl] = useState<string | null>(null);
 	const [activeScrapeJobId, setActiveScrapeJobId] = useState<string | null>(null);
 	const [scrapeStartedAt, setScrapeStartedAt] = useState<number | null>(null);
 	const [hasContinueDelayElapsed, setHasContinueDelayElapsed] = useState(false);
@@ -169,7 +162,6 @@ export default function Step1DataCollection({
 
 		if (latestScrapeJob.url) {
 			setPendingWebsiteUrl((prev) => prev ?? latestScrapeJob.url);
-			setActiveScrapeUrl((prev) => prev ?? latestScrapeJob.url);
 		}
 
 		if (latestScrapeJob.startedAt) {
@@ -212,77 +204,6 @@ export default function Step1DataCollection({
 	}, [scrapeProgress, scrapeProgressTarget]);
 
 	useEffect(() => {
-		if (!activeScrapeJobId) {
-			return;
-		}
-
-		let isCancelled = false;
-
-		const syncLatestScrapeStatus = async () => {
-			try {
-				const response = await frontendAxios.get("/scraper/latest-status", {
-					params: { _t: Date.now() },
-				});
-
-				if (isCancelled || response.status !== 200 || !response.data?.success) {
-					return;
-				}
-
-				const job = response.data.data as
-					| (ScrapeJobProgressSnapshot & {
-							url?: string;
-					  })
-					| null;
-
-				if (!job) {
-					return;
-				}
-
-				if (activeScrapeUrl && job.url && job.url !== activeScrapeUrl) {
-					return;
-				}
-
-				const nextStatus = deriveScrapeProgress(job);
-				setScrapeProgressTarget((prev) => Math.max(prev, nextStatus.progress));
-				setScrapePhase(nextStatus.phase);
-
-				if (job.status === "completed") {
-					setActiveScrapeJobId(null);
-					setActiveScrapeUrl(null);
-					setScrapePhase("finalizing");
-					setScrapeProgressTarget(100);
-					await refetch();
-					resetScrapeProgress();
-					return;
-				}
-
-				if (job.status === "failed") {
-					setActiveScrapeJobId(null);
-					setActiveScrapeUrl(null);
-					setPendingWebsiteUrl((current) => (websites.some((website) => website.rootUrl === current) ? current : null));
-					setScrapeStartedAt(null);
-					setHasContinueDelayElapsed(false);
-					setScrapeProgress(0);
-					setScrapeProgressTarget(0);
-					setScrapePhase("idle");
-				}
-			} catch {
-				// Ignore transient polling errors while background training is in progress.
-			}
-		};
-
-		void syncLatestScrapeStatus();
-		const intervalId = setInterval(() => {
-			void syncLatestScrapeStatus();
-		}, 2500);
-
-		return () => {
-			isCancelled = true;
-			clearInterval(intervalId);
-		};
-	}, [activeScrapeJobId, activeScrapeUrl, refetch, websites]);
-
-	useEffect(() => {
 		return () => {
 			if (progressResetTimeoutRef.current) {
 				clearTimeout(progressResetTimeoutRef.current);
@@ -315,17 +236,6 @@ export default function Step1DataCollection({
 		}
 	}, [documents.length, hasPendingDocumentTraining, mode, pendingWebsiteUrl, websites]);
 
-	const resetScrapeProgress = () => {
-		if (progressResetTimeoutRef.current) {
-			clearTimeout(progressResetTimeoutRef.current);
-		}
-		progressResetTimeoutRef.current = setTimeout(() => {
-			setScrapeProgress(0);
-			setScrapeProgressTarget(0);
-			setScrapePhase("idle");
-		}, 1600);
-	};
-
 	const getErrorStatus = (error: unknown): number | undefined => {
 		if (typeof error !== "object" || error === null || !("status" in error)) {
 			return undefined;
@@ -355,7 +265,6 @@ export default function Step1DataCollection({
 	const startScrape = (trainingUrl: string) => {
 		setIsScrapeConfirmOpen(false);
 		setPendingScrapeUrl(null);
-		setActiveScrapeUrl(trainingUrl);
 		setScrapeStartedAt(Date.now());
 		setScrapeProgress(1);
 		setScrapeProgressTarget(6);
@@ -379,7 +288,6 @@ export default function Step1DataCollection({
 				},
 				onError: (error) => {
 					toast.error(error.message || "Something went wrong while scraping");
-					setActiveScrapeUrl(null);
 					setActiveScrapeJobId(null);
 					setScrapeStartedAt(null);
 					setHasContinueDelayElapsed(false);
@@ -572,7 +480,7 @@ export default function Step1DataCollection({
 
 	if (isLoadingSources) {
 		return (
-			<div className="w-full flex-1 min-h-[200px] flex items-center justify-center">
+			<div className="w-full flex-1 min-h-50 flex items-center justify-center">
 				<Loader2 className="h-8 w-8 animate-spin text-blue-600" />
 			</div>
 		);

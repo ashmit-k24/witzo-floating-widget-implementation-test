@@ -1,24 +1,23 @@
 "use client";
 
-import React from "react";
 import { motion } from "framer-motion";
 import {
-	Layout,
+	Activity,
+	AlertCircle,
 	ArrowRight,
-	Search,
 	BarChart2,
 	CheckCircle2,
-	RefreshCcw,
-	AlertCircle,
+	Clock,
 	LineChart,
+	MessageSquare,
 	PieChart,
+	RefreshCcw,
+	Search,
 	ShieldAlert,
 	TrendingUp,
-	MessageSquare,
 	Zap,
-	Clock,
-	Activity,
 } from "lucide-react";
+import React from "react";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },

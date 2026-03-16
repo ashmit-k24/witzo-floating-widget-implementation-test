@@ -1,9 +1,9 @@
-import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
-import React, { useState } from "react";
-import { Plus, ArrowUp } from "lucide-react";
-import { AccordionV2, AccordionItemV2, AccordionTriggerV2, AccordionContentV2 } from "@/components/ui/accordionv2";
-import { cn } from "@/lib/utils";
 import FadeInUp from "@/components/Animations/FadeInUp";
+import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
+import { AccordionContentV2, AccordionItemV2, AccordionTriggerV2, AccordionV2 } from "@/components/ui/accordionv2";
+import { cn } from "@/lib/utils";
+import { ArrowUp, Plus } from "lucide-react";
+import { useState } from "react";
 
 const faqData = [
 	{

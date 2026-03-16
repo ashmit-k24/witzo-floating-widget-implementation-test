@@ -1,24 +1,20 @@
 "use client";
 
-import React from "react";
+import { IMAGE_URLS } from "@/constants/images.constants";
 import { motion } from "framer-motion";
 import {
-	MessageSquare,
-	MousePointer2,
-	CheckCircle2,
-	ArrowRight,
 	AlertCircle,
+	ArrowRight,
+	CheckCircle2,
+	Globe,
+	MousePointer2,
+	Search,
+	ShieldCheck,
+	Star,
 	TrendingUp,
 	Zap,
-	Layout,
-	Globe,
-	Search,
-	UserPlus,
-	Star,
-	ShieldCheck,
 } from "lucide-react";
 import Image from "next/image";
-import { IMAGE_URLS } from "@/constants/images.constants";
 import Link from "next/link";
 
 const fadeInUp = {

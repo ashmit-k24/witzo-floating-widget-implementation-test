@@ -1,23 +1,9 @@
 "use client";
 
-import React from "react";
 import { motion } from "framer-motion";
-import {
-	ThumbsUp,
-	ThumbsDown,
-	Activity,
-	Search,
-	Brain,
-	ShieldAlert,
-	Ban,
-	Clock,
-	CheckCircle2,
-	AlertCircle,
-	ArrowRight,
-	LineChart,
-	Database,
-} from "lucide-react";
+import { AlertCircle, ArrowRight, Database, LineChart, Search, ShieldAlert, ThumbsDown, ThumbsUp } from "lucide-react";
 import Link from "next/link";
+import React from "react";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },

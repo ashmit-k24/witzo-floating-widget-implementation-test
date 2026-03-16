@@ -1,9 +1,9 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { AlertTriangle } from "lucide-react";
 import DashboardMock from "@/components/Molecules/HelpPage/Overview/DashboardMock";
 import { fadeInUp } from "@/components/Molecules/HelpPage/Overview/fadeInUp";
+import { motion } from "framer-motion";
+import { AlertTriangle } from "lucide-react";
 
 const SignupDashboardSection = () => (
 	<section className="mb-20 grid lg:grid-cols-2 gap-20 items-center">

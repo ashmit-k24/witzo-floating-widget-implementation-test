@@ -1,21 +1,7 @@
 "use client";
 
-import React from "react";
-import {
-	Bot,
-	Globe,
-	FileText,
-	Zap,
-	Users,
-	Target,
-	ShieldCheck,
-	BarChart3,
-	AlertCircle,
-	MessageSquare,
-	ArrowRight,
-	CheckCircle2,
-} from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ArrowRight, Bot, CheckCircle2, FileText, Globe, MessageSquare, Target, Zap } from "lucide-react";
 
 const OverviewPage = () => {
 	return (

@@ -1,9 +1,7 @@
 import FadeInUp from "@/components/Animations/FadeInUp";
-import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import Image from "next/image";
-import React from "react";
 
 export default function BusinessCall() {
 	return (

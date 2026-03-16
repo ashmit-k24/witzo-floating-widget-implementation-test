@@ -71,13 +71,13 @@ export default function LeadWebhookPage() {
 	if (!hasWebhookAccess) {
 		return (
 			<div className="OverflowPanel px-2">
-				<div className="mx-auto bg-white dark:bg-[#0A0A0A] border dark:border-[#2A2A2A]  px-[30px] pb-[30px] rounded-[5px]">
+				<div className="mx-auto bg-white dark:bg-[#0A0A0A] border dark:border-[#2A2A2A]  pb-7.5 pb-7.5 px-5 rounded-[5px]">
 					<SidebarToggle />
 
-					<div className="mx-auto pt-[30px]">
+					<div className="mx-auto pt-7.5">
 						<div className="flex items-end justify-between gap-4 mb-6">
 							<div>
-								<h1 className="!text-[36px] !font-normal dark:text-white text-[#202224]">Lead Webhook</h1>
+								<h1 className="text-[36px]! !font-normal dark:text-white text-[#202224]">Lead Webhook</h1>
 								<p className="dark:text-white/60 text-base !mb-0 mt-4">
 									This feature is available on the Standard and Enterprise plans.
 								</p>
@@ -95,13 +95,13 @@ export default function LeadWebhookPage() {
 
 	return (
 		<div className="OverflowPanel px-2">
-			<div className="mx-auto bg-white dark:bg-[#0A0A0A] border dark:border-[#2A2A2A]  px-[30px] pb-[30px] rounded-[5px]">
+			<div className="mx-auto bg-white dark:bg-[#0A0A0A] border dark:border-[#2A2A2A]  pb-7.5 pb-7.5 px-5 rounded-[5px]">
 				<SidebarToggle />
 
-				<div className="mx-auto pt-[30px]">
+				<div className="mx-auto pt-7.5">
 					<div className="flex items-end justify-between gap-4 mb-6">
 						<div>
-							<h1 className="!text-[36px] !font-normal dark:text-white text-[#202224]">Lead Webhook</h1>
+							<h1 className="text-[36px]! !font-normal dark:text-white text-[#202224]">Lead Webhook</h1>
 							<p className="dark:text-white/60 text-base !mb-0">
 								Deliver all lead events to your CRM endpoint with signed payloads.
 							</p>

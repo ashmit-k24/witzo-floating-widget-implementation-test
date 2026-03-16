@@ -52,7 +52,7 @@ const TechLogoMarquee: React.FC = () => {
 	];
 
 	return (
-		<section className="tech-logo-marquee-section pt-[30px] overflow-hidden flex flex-col items-center">
+		<section className="tech-logo-marquee-section pt-7.5 overflow-hidden flex flex-col items-center">
 			<div className="flex flex-col gap-3 md:gap-4 w-full">
 				<FadeInUp delay={0.4}>
 					<Marquee speed={50} direction="left" gradient={false} autoFill>

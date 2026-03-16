@@ -1,22 +1,17 @@
 "use client";
 
-import React from "react";
 import { motion } from "framer-motion";
 import {
-	ShieldCheck,
-	Settings2,
-	Database,
-	ArrowRight,
 	AlertCircle,
-	UserPlus,
-	RefreshCcw,
+	ArrowRight,
+	CheckCircle2,
+	Database,
 	Layout,
 	Mail,
+	ShieldCheck,
 	Star,
-	CheckCircle2,
-	MousePointer2,
+	UserPlus,
 } from "lucide-react";
-import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import Link from "next/link";
 
 const fadeInUp = {

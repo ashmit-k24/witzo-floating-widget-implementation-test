@@ -1,8 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Search, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
+import { Check, Search } from "lucide-react";
 import BrowserFrame from "./BrowserFrame";
 
 const ScrapingResultsMock = () => (

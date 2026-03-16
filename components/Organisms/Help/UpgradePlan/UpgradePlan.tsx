@@ -1,26 +1,24 @@
 "use client";
 
-import React from "react";
 import { motion } from "framer-motion";
 import {
-	ArrowUpCircle,
+	AlertCircle,
+	ArrowRight,
 	CheckCircle2,
+	Clock,
 	CreditCard,
 	Database,
 	FileText,
 	Globe,
-	Layout,
 	Mail,
 	Phone,
 	RefreshCcw,
 	ShieldCheck,
 	TrendingUp,
 	Zap,
-	ArrowRight,
-	AlertCircle,
-	Clock,
 } from "lucide-react";
 import Link from "next/link";
+import React from "react";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },

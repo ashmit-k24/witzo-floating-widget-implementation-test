@@ -1,13 +1,12 @@
 "use client";
 
-import { Fragment, useRef, useState } from "react";
-import { useLeads, useUpdateLeadStatus, useDeleteLead, type Lead } from "@/providers/leads";
-import { Trash2, ChevronDown, ChevronUp, Users } from "lucide-react";
-import ShinyText from "@/components/ShinyText";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import SidebarToggle from "@/components/Organisms/Dashboard/SidebarToggle";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import SidebarToggle from "@/components/Organisms/Dashboard/SidebarToggle";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useDeleteLead, useLeads, useUpdateLeadStatus, type Lead } from "@/providers/leads";
+import { ChevronDown, ChevronUp, Trash2, Users } from "lucide-react";
+import { Fragment, useRef, useState } from "react";
 
 const STATUS_COLORS: Record<string, string> = {
 	new: "bg-blue-100 text-blue-700",
@@ -161,13 +160,13 @@ export default function LeadsTab() {
 
 	return (
 		<div className="OverflowPanel px-2">
-			<div className="mx-auto bg-white dark:bg-[#0A0A0A] border dark:border-[#2A2A2A] px-[20px] xl:px-[30px] pb-[30px] rounded-[5px]">
+			<div className="mx-auto bg-white dark:bg-[#0A0A0A] border dark:border-[#2A2A2A] px-[20px] xl:pb-7.5 pb-7.5 rounded-[5px]">
 				<SidebarToggle />
 
-				<div className="mx-auto pt-[30px]">
+				<div className="mx-auto pt-7.5">
 					<div className="flex items-end justify-between gap-4 mb-6">
 						<div>
-							<h1 className="!text-[24px] lg:!text-[36px] !font-normal dark:text-white text-[#202224]">Leads</h1>
+							<h1 className="!text-[24px] lg:text-[36px]! !font-normal dark:text-white text-[#202224]">Leads</h1>
 							<p className="dark:text-white/60 text-base !mb-0">
 								Visitor contact info and chat summaries auto-extracted from widget conversations
 							</p>
