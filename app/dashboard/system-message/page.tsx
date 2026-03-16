@@ -6,7 +6,7 @@ import SidebarToggle from "@/components/Organisms/Dashboard/SidebarToggle";
 export default function SystemMessagePage() {
 	return (
 		<div className="OverflowPanel px-2">
-			<div className="mx-auto rounded-[5px] border bg-white pb-7.5 pb-7.5 dark:border-[#2A2A2A] dark:bg-[#0A0A0A]">
+			<div className="mx-auto rounded-[5px] border bg-white pb-7.5 pb-7.5 px-5 dark:border-[#2A2A2A] dark:bg-[#0A0A0A]">
 				<SidebarToggle />
 
 				<div className="mx-auto pt-7.5">
