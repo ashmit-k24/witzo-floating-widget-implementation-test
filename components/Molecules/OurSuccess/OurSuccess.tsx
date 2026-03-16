@@ -35,14 +35,14 @@ export default function OurSuccess() {
 			<div className="container">
 				<div className="flex md:max-w-[500px] justify-center mx-auto">
 					<div className="w-[80px] md:w-[130px] flex items-center">
-						<div className="w-full h-[1px] md:h-[2px] bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB]"></div>
-						<div className="w-3 h-3 bg-midnightBlue rounded-full flex-shrink-0"></div>
+						<div className="w-full h-[1px] md:h-[2px] bg-linear-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB]"></div>
+						<div className="w-3 h-3 bg-midnightBlue rounded-full shrink-0"></div>
 					</div>
 
 					{/* Central button */}
 					<div className="mx-6">
-						<div className="p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
-							<button className="bg-white text-midnightBlue hover:text-white px-4 md:px-8 py-[6px] md:py-[10px] rounded-full font-normal text-[14px] md:text-base hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
+						<div className="p-px rounded-full bg-linear-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
+							<button className="bg-white text-midnightBlue hover:text-white px-4 md:px-8 py-[6px] md:py-[10px] rounded-full font-normal text-[14px] md:text-base hover:bg-linear-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
 								Our Success
 							</button>
 						</div>
@@ -50,8 +50,8 @@ export default function OurSuccess() {
 
 					{/* Right decorative line */}
 					<div className="w-[80px] md:w-[130px] flex items-center">
-						<div className="w-3 h-3 bg-midnightBlue rounded-full flex-shrink-0"></div>
-						<div className="w-full h-[1px] md:h-[2px] bg-gradient-to-l from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB]"></div>
+						<div className="w-3 h-3 bg-midnightBlue rounded-full shrink-0"></div>
+						<div className="w-full h-[1px] md:h-[2px] bg-linear-to-l from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB]"></div>
 					</div>
 				</div>
 

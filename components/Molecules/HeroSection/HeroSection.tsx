@@ -29,7 +29,7 @@ export default function HeroSection() {
 										alt="Hero Emoji"
 										width={70}
 										height={70}
-										className="mx-auto mb-5 lg:mb-2 w-[70px] h-[70px] md:w-[70px] md:h-[70px]"
+										className="mx-auto mb-5 lg:mb-2 w-[70px] h-17.5 md:w-[70px] md:h-17.5"
 									/>
 								</span>
 							</FadeInUp>
@@ -104,13 +104,13 @@ export default function HeroSection() {
 								initial={{ width: 0, opacity: 0 }}
 								animate={{ width: "40%", opacity: 0.9 }}
 								transition={{ duration: 1, delay: 1.2, ease: "circOut" }}
-								className="absolute top-0 left-1/2 -translate-x-1/2 h-[1px] bg-gradient-to-r from-transparent via-white to-transparent z-30"
+								className="absolute top-0 left-1/2 -translate-x-1/2 h-[1px] bg-linear-to-r from-transparent via-white to-transparent z-30"
 							></motion.div>
 							<motion.div
 								initial={{ width: 0, opacity: 0 }}
 								animate={{ width: "55%", opacity: 1 }}
 								transition={{ duration: 1, delay: 1.2, ease: "circOut" }}
-								className="absolute top-0 left-1/2 -translate-x-1/2 h-[1px] bg-gradient-to-r from-transparent via-[#D946EF] to-transparent shadow-[0_0_10px_rgba(217,70,239,1)] z-20"
+								className="absolute top-0 left-1/2 -translate-x-1/2 h-[1px] bg-linear-to-r from-transparent via-[#D946EF] to-transparent shadow-[0_0_10px_rgba(217,70,239,1)] z-20"
 							></motion.div>
 							<Image
 								src={IMAGE_URLS.HERO_SECTION}

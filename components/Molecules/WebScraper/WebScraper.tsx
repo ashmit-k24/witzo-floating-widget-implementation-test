@@ -65,7 +65,7 @@ export default function WebScraper() {
 		<div className="w-full max-w-4xl mx-auto p-6">
 			<div className="bg-white rounded-2xl shadow-lg p-8 border border-gray-200">
 				<div className="mb-6">
-					<h2 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
+					<h2 className="text-3xl font-bold bg-linear-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
 						Web Scraper
 					</h2>
 					<p className="text-gray-600">Enter a website URL to scrape its content</p>
@@ -94,7 +94,7 @@ export default function WebScraper() {
 					<Button
 						type="submit"
 						disabled={isPending}
-						className="w-full h-12 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium transition-all duration-200 transform hover:scale-[1.02]"
+						className="w-full h-12 bg-linear-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium transition-all duration-200 transform hover:scale-[1.02]"
 					>
 						{isPending ? (
 							<>

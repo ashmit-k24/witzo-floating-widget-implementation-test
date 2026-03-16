@@ -65,13 +65,13 @@ export default function ScrapedWebsitesSection({
 						<AccordionItem
 							key={website.rootUrl}
 							value={website.rootUrl}
-							className="!mt-0 !rounded-[5px] !bg-transparent border dark:border-[#484848] dark:text-white !px-4 !pb-3 !pt-1 !shadow-none hover:!shadow-none"
+							className="!mt-0 !rounded-[5px] !bg-transparent border dark:border-[#484848] dark:text-white !px-4 !pb-3 !pt-1 shadow-none! hover:shadow-none!"
 						>
-							<AccordionTrigger className="!text-base dark:text-white [&_div:nth-child(2)]:!shadow-none [&_div:nth-child(2)]:!bg-transparent dark:[&_svg_path]:!stroke-white">
+							<AccordionTrigger className="!text-base dark:text-white [&_div:nth-child(2)]:shadow-none! [&_div:nth-child(2)]:!bg-transparent dark:[&_svg_path]:!stroke-white">
 								<div className="w-full pr-2">
 									<div className="flex items-center justify-between gap-3">
 										<div className="flex min-w-0 items-center gap-3">
-											<Globe className="h-5 w-5 flex-shrink-0 text-blue-600" strokeWidth={1.5} />
+											<Globe className="h-5 w-5 shrink-0 text-blue-600" strokeWidth={1.5} />
 											<span className="truncate text-base font-normal">{website.rootUrl}</span>
 											{isSyncing && (
 												<span className="inline-flex items-center gap-1 rounded-full border border-[#FB9C87]/40 bg-[#FB9C87]/10 px-2 py-1 text-xs text-[#FB9C87]">

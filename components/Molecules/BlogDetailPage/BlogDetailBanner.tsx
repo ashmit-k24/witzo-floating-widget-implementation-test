@@ -20,7 +20,7 @@ const BlogDetailBanner: React.FC<BlogDetailBannerProps> = ({ data }) => {
 		<section
 			className="BlogDetailBanner sec-padding relative z-10 bg-black
       before:content-[''] before:absolute before:w-full before:-top-[70%] before:h-[170%]
-      before:bg-[url('/assets/VoiceAgent/bg-element.webp')] before:bg-no-repeat before:bg-top before:bg-cover before:z-[-10]"
+      before:bg-[url('/assets/VoiceAgent/bg-element.webp')] before:bg-no-repeat before:bg-top before:bg-cover before:-z-10"
 		>
 			<div className="container">
 				<div className="content pt-10 max-w-4xl">

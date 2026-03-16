@@ -193,14 +193,14 @@ export default function AuthModal({
 
 	return (
 		<Dialog open={isOpen} onOpenChange={handleOpenChange}>
-			<DialogContent className="sm:max-w-[600px] bg-[#161616] border-1 border-[#585858] [&>button]:text-white [&>button]:hover:text-white">
+			<DialogContent className="sm:max-w-150 bg-[#161616] border border-[#585858] [&>button]:text-white [&>button]:hover:text-white">
 				<DialogHeader>
 					<Image
 						src={IMAGE_URLS.WITZO_WHITE_EYES}
 						width={70}
 						height={70}
 						alt="Witzo Logo"
-						className="w-[70px] h-[70px] mx-auto object-contain mb-2"
+						className="w-17.5 h-17.5 mx-auto object-contain mb-2"
 					/>
 					<DialogTitle className="md:text-[32px] text-[24px] text-center font-bold">
 						<ShinyText
@@ -228,7 +228,7 @@ export default function AuthModal({
 										placeholder="name@work-email.com"
 										value={email}
 										onChange={(e) => setEmail(e.target.value)}
-										className="mt-1 mb-4 text-center border border-[#7D7D89] h-12 rounded-[4px] focus:shadow-[0px] text-white"
+										className="mt-1 mb-4 text-center border border-[#7D7D89] h-12 rounded-lg focus:shadow-[0px] text-white"
 										disabled={isPending || isCSRFLoading}
 									/>
 								</div>
@@ -238,7 +238,7 @@ export default function AuthModal({
 								<Button
 									type="submit"
 									// disabled={isPending || isCSRFLoading || !csrfToken}
-									className="w-[60%] mx-auto rounded-[4px] bg-[#FFFFFF] hover:bg-white text-base text-VariantBlack font-normal transition-all duration-200"
+									className="w-[60%] mx-auto rounded-lg bg-[#FFFFFF] hover:bg-white text-base text-VariantBlack font-normal transition-all duration-200"
 								>
 									{isRequestingCode ? (
 										<>
@@ -263,7 +263,7 @@ export default function AuthModal({
 								type="button"
 								onClick={handleGoogleLogin}
 								variant="outline"
-								className="w-[60%] mx-auto py-3 !border-[1px] !border-[#7D7D89] bg-transparent rounded-[4px] text-white text-base font-normal transition-all duration-200"
+								className="w-[60%] mx-auto py-3 border! border-[#7D7D89]! bg-transparent rounded-lg text-white text-base font-normal transition-all duration-200"
 							>
 								<div className="google-icon flex justify-center items-center ">
 									<svg className="mr-2 h-5 w-5 translate-x-1 scale-135" viewBox="0 0 24 24">
@@ -306,7 +306,7 @@ export default function AuthModal({
 								)}
 							</p>
 
-							<div className="flex justify-center text-[13px] !text-white items-center mt-4">
+							<div className="flex justify-center text-[13px] text-white! items-center mt-4">
 								By signing up, you accept our &nbsp;
 								<Link href="/terms-and-conditions" target="_blank" className="text-[#FB9C87]">
 									Terms & Conditions
@@ -322,7 +322,7 @@ export default function AuthModal({
 					<form onSubmit={handleVerifyOtp}>
 						<div className="grid gap-6 pb-2">
 							<div className="space-y-2 w-full md:w-[60%] mx-auto">
-								<label htmlFor="otp" className="text-sm font-medium text-[#fff]/80">
+								<label htmlFor="otp" className="text-sm font-medium text-white/80">
 									Verification Code
 								</label>
 								<div className="mt-1 flex items-center gap-3">
@@ -341,27 +341,27 @@ export default function AuthModal({
 										<InputOTPGroup className="w-full justify-between gap-2">
 											<InputOTPSlot
 												index={0}
-												className="h-12 w-12 rounded-[4px] border border-[#7D7D89] text-white shadow-none first:rounded-[4px] first:border-l last:rounded-[4px]"
+												className="h-12 w-12 rounded-lg border border-[#7D7D89] text-white shadow-none first:rounded-lg first:border-l last:rounded-lg"
 											/>
 											<InputOTPSlot
 												index={1}
-												className="h-12 w-12 rounded-[4px] border border-[#E1E1E1]/50 text-white shadow-none first:rounded-[4px] first:border-l last:rounded-[4px]"
+												className="h-12 w-12 rounded-lg border border-[#E1E1E1]/50 text-white shadow-none first:rounded-lg first:border-l last:rounded-lg"
 											/>
 											<InputOTPSlot
 												index={2}
-												className="h-12 w-12 rounded-[4px] border border-[#E1E1E1]/50 text-white shadow-none first:rounded-[4px] first:border-l last:rounded-[4px]"
+												className="h-12 w-12 rounded-lg border border-[#E1E1E1]/50 text-white shadow-none first:rounded-lg first:border-l last:rounded-lg"
 											/>
 											<InputOTPSlot
 												index={3}
-												className="h-12 w-12 rounded-[4px] border border-[#E1E1E1]/50 text-white shadow-none first:rounded-[4px] first:border-l last:rounded-[4px]"
+												className="h-12 w-12 rounded-lg border border-[#E1E1E1]/50 text-white shadow-none first:rounded-lg first:border-l last:rounded-lg"
 											/>
 											<InputOTPSlot
 												index={4}
-												className="h-12 w-12 rounded-[4px] border border-[#E1E1E1]/50 text-white shadow-none first:rounded-[4px] first:border-l last:rounded-[4px]"
+												className="h-12 w-12 rounded-lg border border-[#E1E1E1]/50 text-white shadow-none first:rounded-lg first:border-l last:rounded-lg"
 											/>
 											<InputOTPSlot
 												index={5}
-												className="h-12 w-12 rounded-[4px] border border-[#E1E1E1]/50 text-white shadow-none first:rounded-[4px] first:border-l last:rounded-[4px]"
+												className="h-12 w-12 rounded-lg border border-[#E1E1E1]/50 text-white shadow-none first:rounded-lg first:border-l last:rounded-lg"
 											/>
 										</InputOTPGroup>
 									</InputOTP>
@@ -384,7 +384,7 @@ export default function AuthModal({
 								type="submit"
 								disabled={isPending}
 								variant="default"
-								className="w-[60%] mx-auto rounded-[4px] bg-[#FFFFFF] hover:bg-white text-base text-VariantBlack font-normal transition-all duration-200"
+								className="w-[60%] mx-auto rounded-lg bg-[#FFFFFF] hover:bg-white text-base text-VariantBlack font-normal transition-all duration-200"
 							>
 								{isVerifyingOtp ? (
 									<>

@@ -10,7 +10,7 @@ const LogoPill = ({ src, alt }: { src: string; alt: string }) => (
 		<div className="absolute inset-0 bg-gradient-to-tr from-[#ffffff05] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
 		{/* Top Edge Highlight */}
-		<div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-60" />
+		<div className="absolute inset-x-0 top-0 h-[1px] bg-linear-to-r from-transparent via-white/10 to-transparent opacity-60" />
 
 		<Image
 			src={src}

@@ -363,7 +363,7 @@ export default function PricingPage() {
 											{plan.detailHighlights.map((feature, i) => (
 												<FadeInUp key={i} delay={0.5}>
 													<li className="flex gap-2 lg:gap-3 items-start text-[#D5D5D5]">
-														<CheckIcon size={18} className="mt-1 flex-shrink-0 text-white" />
+														<CheckIcon size={18} className="mt-1 shrink-0 text-white" />
 														<span className="text-[14px] lg:text-[15px] ">{feature}</span>
 													</li>
 												</FadeInUp>
@@ -379,7 +379,7 @@ export default function PricingPage() {
 
 			<section className="border-t border-[#202026]">
 				<div className="container">
-					<div className="p-8 px-4 lg:px-10 border-l border-b border-r border-[#202026] bg-gradient-to-r from-transparent via-gray-900/50 to-transparent flex flex-col lg:flex-row justify-between items-center gap-8">
+					<div className="p-8 px-4 lg:px-10 border-l border-b border-r border-[#202026] bg-linear-to-r from-transparent via-gray-900/50 to-transparent flex flex-col lg:flex-row justify-between items-center gap-8">
 						<div className="flex flex-col lg:flex-row items-center justify-self-auto gap-4 relative">
 							<FadeInUp delay={0.3}>
 								<h3 className="section-title-h2 text-white !font-normal">

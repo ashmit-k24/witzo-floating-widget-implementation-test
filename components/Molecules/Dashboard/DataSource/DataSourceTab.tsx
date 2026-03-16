@@ -674,7 +674,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 								</div>
 								<div className="h-2 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-900">
 									<div
-										className="h-full rounded-full bg-gradient-to-r from-[#6B0CDE] to-[#F74945] transition-all duration-500 ease-out"
+										className="h-full rounded-full bg-linear-to-r from-[#6B0CDE] to-[#F74945] transition-all duration-500 ease-out"
 										style={{ width: `${scrapeProgress}%` }}
 									/>
 								</div>
@@ -759,15 +759,13 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 												className="flex items-center justify-between bg-[#F3F4F8] dark:bg-[#121212] p-3 rounded-lg border border-[#202224]"
 											>
 												<div className="flex items-center gap-3 flex-1 min-w-0">
-													<FileText className="h-4 w-4 text-pink-400 flex-shrink-0" />
+													<FileText className="h-4 w-4 text-pink-400 shrink-0" />
 													<span className="text-sm text-pink-400 truncate">{file.name}</span>
-													<span className="text-xs text-pink-400 flex-shrink-0">
-														({(file.size / 1024).toFixed(1)} KB)
-													</span>
+													<span className="text-xs text-pink-400 shrink-0">({(file.size / 1024).toFixed(1)} KB)</span>
 												</div>
 												<button
 													onClick={() => handleRemoveFile(index)}
-													className="ml-2 p-1 hover:bg-gray-100 rounded transition-colors flex-shrink-0"
+													className="ml-2 p-1 hover:bg-gray-100 rounded transition-colors shrink-0"
 													disabled={isPending}
 												>
 													<X className="h-4 w-4 text-gray-500" />
@@ -816,7 +814,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 											className="flex items-center justify-between !rounded-[5px] !bg-transparent border dark:border-[#484848] dark:text-white p-3"
 										>
 											<div className="flex min-w-0 items-start gap-3">
-												<FileText className="h-4 w-4 flex-shrink-0 text-green-600" />
+												<FileText className="h-4 w-4 shrink-0 text-green-600" />
 												<div className="min-w-0">
 													<p className="truncate text-sm font-medium dark:text-white !mb-2">
 														{doc.title || doc.url?.replace("document://", "")}

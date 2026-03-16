@@ -46,23 +46,23 @@ const StrugglingWithSlowSupport: React.FC<StrugglingWithSlowSupportProps> = ({ d
 					</FadeInUp>
 					{button.label && (
 						<FadeInUp delay={0.5}>
-							<div className="flex items-center justify-center max-w-[893px] mx-auto mb-8 md:mb-15">
+							<div className="flex items-center justify-center max-w-223.25 mx-auto mb-8 md:mb-15">
 								<div className="flex-1 flex items-center">
-									<div className="w-full h-px bg-gradient-to-r from-transparent via-white to-white"></div>
-									<div className="w-2 h-2 bg-white rounded-full flex-shrink-0"></div>
+									<div className="w-full h-px bg-linear-to-r from-transparent via-white to-white"></div>
+									<div className="w-2 h-2 bg-white rounded-full shrink-0"></div>
 								</div>
 
-								<div className="mx-[16px]">
-									<div className="p-[1px] rounded-full bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
-										<button className="bg-black text-white px-[32px] py-[12.5px] rounded-full font-normal text-sm md:text-base hover:bg-gradient-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
+								<div className="mx-4">
+									<div className="p-px rounded-full bg-linear-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] hover:shadow-lg transition-all duration-300">
+										<button className="bg-black text-white px-8 py-[12.5px] rounded-full font-normal text-sm md:text-base hover:bg-linear-to-r from-[#F9DAC3] via-[#FE4D3A] to-[#7908FB] transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none w-full">
 											{button.label}
 										</button>
 									</div>
 								</div>
 
 								<div className="flex-1 flex items-center">
-									<div className="w-2 h-2 bg-white rounded-full flex-shrink-0"></div>
-									<div className="w-full h-px bg-gradient-to-l from-transparent via-white to-white"></div>
+									<div className="w-2 h-2 bg-white rounded-full shrink-0"></div>
+									<div className="w-full h-px bg-linear-to-l from-transparent via-white to-white"></div>
 								</div>
 							</div>
 						</FadeInUp>

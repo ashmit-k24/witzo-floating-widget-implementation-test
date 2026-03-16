@@ -310,7 +310,7 @@ export default function SubscriptionDashboardPage() {
 						<div className="lg:col-span-2 rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] p-6">
 							<div className="flex items-center justify-between mb-6">
 								<div className="flex items-center gap-3">
-									<div className="rounded-[8px] p-2 bg-[#8280FF]/11">
+									<div className="rounded-xl p-2 bg-[#8280FF]/11">
 										<ShieldCheck strokeWidth={1} className="h-6 w-6 text-[#8280FF]" />
 									</div>
 									<h2 className="text-[20px] dark:text-white">Active Subscription</h2>
@@ -398,7 +398,7 @@ export default function SubscriptionDashboardPage() {
 							<h3 className="text-[20px] dark:text-white mb-6">Billing Info</h3>
 							<div className="space-y-6">
 								<div className="flex items-start gap-3">
-									<div className="rounded-[8px] p-2 bg-[#4AD991]/11">
+									<div className="rounded-xl p-2 bg-[#4AD991]/11">
 										<CreditCard strokeWidth={1} className="h-5 w-5 text-[#4AD991]" />
 									</div>
 									<div>
@@ -408,7 +408,7 @@ export default function SubscriptionDashboardPage() {
 								</div>
 
 								<div className="flex items-start gap-3">
-									<div className="rounded-[8px] p-2 bg-[#3F90FF]/11">
+									<div className="rounded-xl p-2 bg-[#3F90FF]/11">
 										<Calendar strokeWidth={1} className="h-5 w-5 text-[#3F90FF]" />
 									</div>
 									<div>
@@ -431,7 +431,7 @@ export default function SubscriptionDashboardPage() {
 								</div>
 
 								<div className="mt-4 p-4 rounded-md border border-amber-200/50 bg-amber-50/20 dark:border-amber-500/20 dark:bg-amber-500/5 flex gap-3">
-									<Clock className="h-5 w-5 text-amber-500 flex-shrink-0 mt-1" />
+									<Clock className="h-5 w-5 text-amber-500 shrink-0 mt-1" />
 									<p className="!mb-0 text-xs text-amber-700 dark:text-amber-500/80 leading-relaxed">
 										Annual plans save up to 20% on the total subscription cost.
 									</p>
@@ -504,7 +504,7 @@ export default function SubscriptionDashboardPage() {
 										<div className="space-y-4 mb-8">
 											{features.slice(0, 5).map((feature, idx: number) => (
 												<div key={idx} className="flex items-start gap-3">
-													<div className="mt-1 flex-shrink-0 h-4 w-4 rounded-full bg-emerald-500/10 flex items-center justify-center">
+													<div className="mt-1 shrink-0 h-4 w-4 rounded-full bg-emerald-500/10 flex items-center justify-center">
 														<CheckCircle2 className="h-3 w-3 text-emerald-500" />
 													</div>
 													<span className="text-sm dark:text-white/70">{feature}</span>

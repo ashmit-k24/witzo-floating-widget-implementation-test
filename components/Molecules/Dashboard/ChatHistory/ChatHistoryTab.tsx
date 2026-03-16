@@ -89,7 +89,7 @@ export default function ChatHistoryTab() {
 
 	if (isLoading) {
 		return (
-			<div className="w-full min-h-[400px] flex items-center justify-center bg-[#050505]">
+			<div className="w-full min-h-100 flex items-center justify-center bg-[#050505]">
 				<Loader2 className="h-8 w-8 animate-spin text-[#A960FF]" />
 			</div>
 		);
@@ -215,9 +215,9 @@ export default function ChatHistoryTab() {
 								<div className="absolute inset-0 dark:bg-[#0A0A0A]/40 backdrop-blur-[1px] dark:backdrop-blur-[1px] flex items-center justify-center z-20 rounded-[5px] px-10">
 									<Link
 										href="/dashboard/subscription"
-										className="relative p-[1px] w-full block overflow-hidden rounded-[5px] bg-[linear-gradient(242.44deg,rgba(107,12,222,0.8)_7.02%,rgba(247,73,69,0.8)_87.34%)] group transition-all hover:opacity-90"
+										className="relative p-px w-full block overflow-hidden rounded-[5px] bg-[linear-gradient(242.44deg,rgba(107,12,222,0.8)_7.02%,rgba(247,73,69,0.8)_87.34%)] group transition-all hover:opacity-90"
 									>
-										<div className="relative text-center z-10 bg-[#121212] rounded-[4px] px-2 py-3">
+										<div className="relative text-center z-10 bg-[#121212] rounded-lg px-2 py-3">
 											<h3 className="text-white flex items-center justify-center gap-2 text-xs 2xl:text-sm">
 												<CircleArrowUp strokeWidth={1} size={18} />
 												Upgrade Plan to Unlock More Chats

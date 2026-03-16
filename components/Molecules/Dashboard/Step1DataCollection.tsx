@@ -3,12 +3,10 @@
 import UploadDropzone from "@/components/Atoms/UploadDropzone/UploadDropzone";
 import {
 	deriveScrapeProgress,
-	getScrapePhaseLabel,
-	type ScrapePhase,
 	type ScrapeJobProgressSnapshot,
+	type ScrapePhase,
 	type ScrapeStatusSnapshot,
 } from "@/components/Molecules/Dashboard/scrapePhase";
-import { frontendAxios } from "@/config/axios";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -19,6 +17,7 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { frontendAxios } from "@/config/axios";
 import { getDocumentLimitCopy, getDocumentPlanLimit, normalizeDocumentPlanType } from "@/lib/documentPlanLimits";
 import {
 	DOCUMENT_UPLOAD_ACCEPT,
@@ -669,7 +668,7 @@ export default function Step1DataCollection({
 					</div>
 					<div className="h-2 w-full overflow-hidden rounded-full bg-black">
 						<div
-							className="h-full rounded-full bg-gradient-to-r from-[#6B0CDE] to-[#F74945] transition-all duration-500 ease-out"
+							className="h-full rounded-full bg-linear-to-r from-[#6B0CDE] to-[#F74945] transition-all duration-500 ease-out"
 							style={{ width: `${scrapeProgress}%` }}
 						/>
 					</div>
@@ -697,15 +696,15 @@ export default function Step1DataCollection({
 										className="flex items-center gap-2 flex-1 min-w-0 text-left"
 									>
 										{isExpanded ? (
-											<ChevronDown className="h-4 w-4 text-gray-400 flex-shrink-0" />
+											<ChevronDown className="h-4 w-4 text-gray-400 shrink-0" />
 										) : (
-											<ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
+											<ChevronRight className="h-4 w-4 text-gray-400 shrink-0" />
 										)}
-										<Globe className="h-4 w-4 text-blue-500 flex-shrink-0" />
+										<Globe className="h-4 w-4 text-blue-500 shrink-0" />
 										<span className="text-sm font-medium text-gray-800 truncate">{website.rootUrl}</span>
 									</button>
 
-									<span className="text-xs text-gray-500 flex-shrink-0 ml-2">
+									<span className="text-xs text-gray-500 shrink-0 ml-2">
 										{website.pages.length} page{website.pages.length !== 1 ? "s" : ""}
 									</span>
 
@@ -713,7 +712,7 @@ export default function Step1DataCollection({
 									<Button
 										variant="outline"
 										size="sm"
-										className="h-8 text-xs flex-shrink-0"
+										className="h-8 text-xs shrink-0"
 										disabled={isPending}
 										onClick={() => handleRetrain(website.rootUrl)}
 									>
@@ -729,7 +728,7 @@ export default function Step1DataCollection({
 									<Button
 										variant="ghost"
 										size="sm"
-										className="h-8 text-xs text-red-500 hover:text-red-600 hover:bg-red-50 flex-shrink-0"
+										className="h-8 text-xs text-red-500 hover:text-red-600 hover:bg-red-50 shrink-0"
 										disabled={isPending}
 										onClick={() => handleDeleteWebsite(website.rootUrl)}
 									>
@@ -754,14 +753,14 @@ export default function Step1DataCollection({
 													className="flex items-center gap-3 px-4 py-2.5 bg-gray-50 hover:bg-gray-100 transition-colors"
 												>
 													<span className="w-4" />
-													<Globe className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
+													<Globe className="h-3.5 w-3.5 text-gray-400 shrink-0" />
 													<span className="text-xs text-gray-600 truncate flex-1 min-w-0" title={page.url}>
 														{page.url}
 													</span>
 													<button
 														onClick={() => handleDeletePage(page.url)}
 														disabled={isPending}
-														className="p-1 rounded hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors flex-shrink-0 disabled:opacity-50"
+														className="p-1 rounded hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors shrink-0 disabled:opacity-50"
 														title="Delete this page"
 													>
 														{isThisPageDeleting ? (
@@ -848,13 +847,13 @@ export default function Step1DataCollection({
 									className="flex items-center justify-between bg-black/5 p-3 rounded-lg border border-gray-medium/70"
 								>
 									<div className="flex items-center gap-3 flex-1 min-w-0">
-										<FileText className="h-4 w-4 text-white flex-shrink-0" />
+										<FileText className="h-4 w-4 text-white shrink-0" />
 										<span className="text-sm text-white truncate">{file.name}</span>
-										<span className="text-xs text-white flex-shrink-0">({(file.size / 1024).toFixed(1)} KB)</span>
+										<span className="text-xs text-white shrink-0">({(file.size / 1024).toFixed(1)} KB)</span>
 									</div>
 									<button
 										onClick={() => handleRemoveFile(index)}
-										className="ml-2 p-1 hover:bg-gray-100 rounded transition-colors flex-shrink-0"
+										className="ml-2 p-1 hover:bg-gray-100 rounded transition-colors shrink-0"
 										disabled={isPending}
 									>
 										<X className="h-4 w-4 text-white hover:text-black cursor-pointer" />
@@ -877,13 +876,13 @@ export default function Step1DataCollection({
 								className="flex items-center justify-between bg-white p-3 rounded-xl border border-gray-200 shadow-sm"
 							>
 								<div className="flex items-center gap-3 flex-1 min-w-0">
-									<FileText className="h-4 w-4 text-blue-500 flex-shrink-0" />
+									<FileText className="h-4 w-4 text-blue-500 shrink-0" />
 									<span className="text-sm text-gray-700 truncate">{doc.title}</span>
 								</div>
 								<button
 									onClick={() => handleDeleteDocument(doc.url)}
 									disabled={isPending}
-									className="ml-3 p-1.5 rounded hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors flex-shrink-0 disabled:opacity-50"
+									className="ml-3 p-1.5 rounded hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors shrink-0 disabled:opacity-50"
 									title="Delete document"
 								>
 									<Trash2 className="h-4 w-4" />

@@ -1,8 +1,8 @@
+import FadeInUp from "@/components/Animations/FadeInUp";
 import { Button } from "@/components/ui/button";
 import { CheckIcon, MoveUpRight } from "lucide-react";
-import { PricingCardProps } from "./Pricing_plan";
-import FadeInUp from "@/components/Animations/FadeInUp";
 import Link from "next/link";
+import { PricingCardProps } from "./Pricing_plan";
 
 export const PricingCard = ({ plan }: PricingCardProps) => {
 	const isEnterprise = plan.id === "enterprise";
@@ -72,7 +72,7 @@ export const PricingCard = ({ plan }: PricingCardProps) => {
 					{plan.features.map((feature, i) => (
 						<FadeInUp key={i} delay={0.9}>
 							<li className="flex gap-2 lg:gap-3 items-start text-[#D5D5D5]">
-								<CheckIcon size={18} className="mt-1 flex-shrink-0 text-white" />
+								<CheckIcon size={18} className="mt-1 shrink-0 text-white" />
 								<span className="text-[14px] lg:text-[15px] ">{feature}</span>
 							</li>
 						</FadeInUp>
