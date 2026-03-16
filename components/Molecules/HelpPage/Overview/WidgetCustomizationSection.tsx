@@ -1,9 +1,9 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Check } from "lucide-react";
 import CustomizerMock from "@/components/Molecules/HelpPage/Overview/CustomizerMock";
 import { fadeInUp } from "@/components/Molecules/HelpPage/Overview/fadeInUp";
+import { motion } from "framer-motion";
+import { Check } from "lucide-react";
 
 const WidgetCustomizationSection = () => (
 	<section className="mb-20 grid lg:grid-cols-2 gap-20 items-center">

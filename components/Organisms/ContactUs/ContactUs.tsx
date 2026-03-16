@@ -2,7 +2,7 @@
 
 import ContactForm from "@/components/Molecules/ContactForm/ContactForm";
 import ShinyText from "@/components/ShinyText";
-import { ArrowUpRight, Clock3, Mail, Phone, Sparkles, WandSparkles } from "lucide-react";
+import { ArrowUpRight, Mail, Phone, Sparkles } from "lucide-react";
 import Link from "next/link";
 
 const contactChannels = [

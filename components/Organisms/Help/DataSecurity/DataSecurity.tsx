@@ -1,26 +1,26 @@
 "use client";
 
-import React from "react";
 import { motion } from "framer-motion";
 import {
-	ShieldCheck,
-	ShieldAlert,
-	Lock,
-	Globe,
-	FileSearch,
-	Database,
-	Shield,
-	CheckCircle2,
 	AlertCircle,
 	ArrowRight,
-	Server,
-	Key,
-	UserCheck,
-	Terminal,
 	Ban,
+	CheckCircle2,
+	Database,
+	FileSearch,
+	Globe,
+	Key,
+	Lock,
 	RefreshCcw,
+	Server,
+	Shield,
+	ShieldAlert,
+	ShieldCheck,
+	Terminal,
+	UserCheck,
 } from "lucide-react";
 import Link from "next/link";
+import React from "react";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },

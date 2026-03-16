@@ -1,20 +1,19 @@
 "use client";
 
-import React from "react";
 import { motion } from "framer-motion";
 import {
-	Clock,
-	Calendar,
-	Search,
-	ArrowRight,
 	AlertCircle,
-	Layout,
-	ShieldCheck,
-	Settings2,
+	ArrowRight,
+	Calendar,
 	CheckCircle2,
-	Zap,
-	TrendingUp,
+	Clock,
+	Layout,
 	MessageSquare,
+	Search,
+	Settings2,
+	ShieldCheck,
+	TrendingUp,
+	Zap,
 } from "lucide-react";
 import Link from "next/link";
 

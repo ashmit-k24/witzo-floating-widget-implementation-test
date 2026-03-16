@@ -1,8 +1,8 @@
 "use client";
-import React, { useRef, useState, useEffect } from "react";
+import ShinyText from "@/components/ShinyText";
+import { useEffect, useRef, useState } from "react";
 import Lottie from "react-lottie-player";
 import lottieJson from "../../../public/assets/json/Benefits.json";
-import ShinyText from "@/components/ShinyText";
 
 export default function Benefits() {
 	const containerRef = useRef<HTMLDivElement>(null);

@@ -1,9 +1,8 @@
 "use client";
 
-import React from "react";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { motion } from "framer-motion";
-import { Crown, Eraser, Scan, Scale, CheckSquare, XCircle, ShieldCheck, ArrowRight, AlertCircle } from "lucide-react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ArrowRight, CheckSquare, Crown, Eraser, Scale, Scan, ShieldCheck, XCircle } from "lucide-react";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },

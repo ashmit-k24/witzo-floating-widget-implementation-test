@@ -1,31 +1,29 @@
 "use client";
 
-import React from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { IMAGE_URLS } from "@/constants/images.constants";
 import { motion } from "framer-motion";
 import {
-	Code2,
-	MousePointer2,
-	ArrowRight,
-	CheckCircle2,
-	Plug,
-	Settings,
-	Trash2,
-	RefreshCcw,
 	AlertCircle,
-	Globe,
-	Zap,
-	Layout,
-	Shield,
-	MonitorCheck,
-	MessageSquare,
+	ArrowRight,
 	BarChart2,
+	CheckCircle2,
 	CloudOff,
+	Code2,
+	Globe,
+	Layout,
+	MessageSquare,
+	Plug,
+	RefreshCcw,
+	Settings,
+	Shield,
 	Terminal,
+	Trash2,
+	Zap,
 } from "lucide-react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Image from "next/image";
-import { IMAGE_URLS } from "@/constants/images.constants";
 import Link from "next/link";
+import React from "react";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },

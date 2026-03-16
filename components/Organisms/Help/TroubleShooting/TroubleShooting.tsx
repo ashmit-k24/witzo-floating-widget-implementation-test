@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
-import { ArrowRight, AlertCircle, EyeOff, KeyRound, Globe, ShieldX, CloudOff, Zap, CheckCircle2 } from "lucide-react";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { motion } from "framer-motion";
+import { AlertCircle, CheckCircle2, CloudOff, EyeOff, Globe, KeyRound, ShieldX, Zap } from "lucide-react";
+import React from "react";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },

@@ -1,25 +1,11 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
-import {
-	Search,
-	Smartphone,
-	CheckSquare,
-	Zap,
-	Layout,
-	User,
-	ImageIcon,
-	MessageSquare,
-	ArrowRight,
-	HelpCircle,
-	AlertCircle,
-	ShieldCheck,
-	CheckCircle2,
-} from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import Image from "next/image";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import { motion } from "framer-motion";
+import { ArrowRight, CheckCircle2, ImageIcon, Layout, MessageSquare, User } from "lucide-react";
+import Image from "next/image";
+import React from "react";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },

@@ -1,6 +1,5 @@
 "use client";
 
-import ShinyText from "@/components/ShinyText";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -12,8 +11,8 @@ import {
 	useSystemMessage,
 	useUseDefaultSystemMessage,
 } from "@/providers/systemMessage";
-import { AlertTriangle, ArrowLeft, Loader2, PencilLine, RotateCcw, Save, Sparkles, Wand2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { AlertTriangle, Loader2, PencilLine, RotateCcw, Save } from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import PromptBuilder from "./PromptBuilder";
 
@@ -319,7 +318,7 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 											maxLength={SYSTEM_MESSAGE_MAX_LENGTH}
 											className={cn(
 												"flex-1 resize-none border-gray-200 dark:border-[#202026] bg-[#F3F4F8] dark:bg-black/40 p-5 text-sm leading-relaxed text-[#202224] dark:text-white placeholder:text-[#202224]/40 dark:placeholder:text-white/20 focus:border-[#FFA66433] focus:ring-[#FFA6641A] transition-all custom-scrollbar",
-												isOnboarding ? "min-h-[300px]" : "min-h-[200px]",
+												isOnboarding ? "min-h-[300px]" : "min-h-50",
 											)}
 											placeholder="Describe how your AI should behave..."
 										/>

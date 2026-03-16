@@ -39,6 +39,7 @@ export async function POST(req: NextRequest) {
 		// Forward to backend scraper endpoint with default maxDepth and maxPages
 		const response = await fetch(`${backendUrl}/auth/scraper/scrape`, {
 			method: "POST",
+			signal: AbortSignal.timeout(110000),
 			headers: {
 				"Content-Type": "application/json",
 				Cookie: cookies,
@@ -57,7 +58,7 @@ export async function POST(req: NextRequest) {
 			return NextResponse.json(data, { status: response.status });
 		}
 
-		return NextResponse.json(data, { status: 200 });
+		return NextResponse.json(data, { status: response.status });
 	} catch (error) {
 		console.error("[Scraper] Error:", error);
 		return NextResponse.json(

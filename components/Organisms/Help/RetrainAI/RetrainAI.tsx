@@ -1,23 +1,9 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
-import {
-	RefreshCcw,
-	ArrowRight,
-	Layout,
-	History,
-	FileWarning,
-	FileCheck,
-	CheckCircle2,
-	AlertCircle,
-	Search,
-	Globe,
-	Trash2,
-	Target,
-	Zap,
-} from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { motion } from "framer-motion";
+import { AlertCircle, ArrowRight, CheckCircle2, Globe, Layout, RefreshCcw, Target } from "lucide-react";
+import React from "react";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },

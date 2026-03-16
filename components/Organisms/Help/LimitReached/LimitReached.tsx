@@ -1,20 +1,20 @@
 "use client";
 
-import React from "react";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { motion } from "framer-motion";
 import {
-	ArrowRight,
 	AlertCircle,
-	ShieldOff,
-	BellOff,
-	FileText,
-	UserRound,
-	Database,
-	Zap,
+	ArrowRight,
 	ArrowUpCircle,
+	BellOff,
+	Database,
+	FileText,
+	ShieldOff,
+	UserRound,
+	Zap,
 } from "lucide-react";
-import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import Link from "next/link";
+import React from "react";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },

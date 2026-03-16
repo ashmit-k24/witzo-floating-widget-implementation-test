@@ -1,26 +1,24 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion } from "framer-motion";
-import {
-	ArrowRight,
-	Copy,
-	Check,
-	AlertCircle,
-	Code2,
-	FileCode2,
-	Layout,
-	Blocks,
-	Globe,
-	Shield,
-	Repeat2,
-	MoveRight,
-	Package,
-} from "lucide-react";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import { motion } from "framer-motion";
+import {
+	AlertCircle,
+	ArrowRight,
+	Blocks,
+	Check,
+	Code2,
+	Copy,
+	FileCode2,
+	Globe,
+	Layout,
+	MoveRight,
+	Repeat2,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import React, { useState } from "react";
 
 const fadeInUp = {
 	initial: { opacity: 0, y: 10 },
