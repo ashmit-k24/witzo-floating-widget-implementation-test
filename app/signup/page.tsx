@@ -1,6 +1,6 @@
 "use client";
 
-import ShinyText from "@/components/ShinyText";
+import AuthSplitShell from "@/components/Organisms/Auth/AuthSplitShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
@@ -8,13 +8,16 @@ import { useAuth } from "@/providers/AuthProvider";
 import { getCurrentUser } from "@/providers/getCurrentUser";
 import { useRegister } from "@/providers/register";
 import { useVerifyOtp } from "@/providers/verifyOtp";
-import { Eye, EyeOff, Loader2, Lock } from "lucide-react";
+import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 type Step = "FORM" | "OTP";
+
+const INPUT_CLASSNAME =
+	"!h-11 !rounded-[14px] !border-white/12 !bg-white/[0.03] !px-4 !text-sm !text-white !shadow-none placeholder:!text-white/32 focus-visible:!border-[#b975ff] focus-visible:!ring-2 focus-visible:!ring-[#a43a7f]/20";
 
 export default function SignupPage() {
 	const [step, setStep] = useState<Step>("FORM");
@@ -29,7 +32,6 @@ export default function SignupPage() {
 	const { mutate: register, isPending: isRegistering } = useRegister();
 	const { mutate: verifyOtp, isPending: isVerifyingOtp } = useVerifyOtp();
 
-	// Redirect already-authenticated users away from signup
 	useEffect(() => {
 		if (!isAuthLoading && isAuthenticated) {
 			router.replace("/dashboard");
@@ -42,8 +44,8 @@ export default function SignupPage() {
 		window.location.href = "/api/auth/google";
 	};
 
-	const handleSubmit = async (e: React.FormEvent) => {
-		e.preventDefault();
+	const handleSubmit = async (event: React.FormEvent) => {
+		event.preventDefault();
 
 		if (!email || !password || !confirmPassword) {
 			toast.error("Please fill in all fields");
@@ -74,7 +76,7 @@ export default function SignupPage() {
 						toast.error(data?.message || "Failed to create account");
 						return;
 					}
-					toast.success("Verification code sent to your email!");
+					toast.success("Verification code sent to your email");
 					setStep("OTP");
 				},
 				onError: (error: Error) => {
@@ -84,8 +86,8 @@ export default function SignupPage() {
 		);
 	};
 
-	const handleVerifyOtp = (e: React.FormEvent) => {
-		e.preventDefault();
+	const handleVerifyOtp = (event: React.FormEvent) => {
+		event.preventDefault();
 
 		if (!/^\d{6}$/.test(otp.trim())) {
 			toast.error("Please enter a valid 6-digit verification code");
@@ -100,13 +102,15 @@ export default function SignupPage() {
 						toast.error(data?.message || "Invalid verification code");
 						return;
 					}
+
 					try {
 						const currentUser = await getCurrentUser();
 						if (!currentUser) {
 							toast.error("Unable to load user profile");
 							return;
 						}
-						toast.success("Account created successfully!");
+
+						toast.success("Account created successfully");
 						login(currentUser, data.expiresIn);
 						router.push("/dashboard");
 					} catch {
@@ -120,202 +124,242 @@ export default function SignupPage() {
 		);
 	};
 
+	const isOtpStep = step === "OTP";
+
 	return (
-		<div className="min-h-screen bg-[#0d0d0d] flex items-center justify-center p-4">
-			<div className="w-full mt-28 max-w-[35rem] mb-16 bg-[#161616] border border-[#585858] rounded-2xl p-8">
-				{/* Logo */}
-				<div className="flex flex-col items-center mb-6">
-					<h1 className="text-[28px] font-bold text-center">
-						<ShinyText
-							text={step === "FORM" ? "Sign up for Free" : "Verify Your Email"}
-							className="font-bold"
-							color="#fff"
-							shineColor="#878787ff"
-						/>
-					</h1>
-					<p className="text-white/80 text-center text-sm mt-1">
-						{step === "FORM"
-							? "No training. No scripts. Just one line of code and real conversations begin."
-							: `Enter the verification code sent to ${email}`}
-					</p>
-				</div>
+		<AuthSplitShell
+			sideEyebrow={isOtpStep ? "Final step" : "Create your workspace"}
+			sideTitle={
+				isOtpStep
+					? "Verify your email and step into the dashboard."
+					: "Build an AI agent experience that looks ready from day one."
+			}
+			sideDescription={
+				isOtpStep
+					? "We sent a verification code to your inbox. Confirm the code to unlock your workspace, start training on your website content, and move into launch without friction."
+					: "Create your Witzo account to train on your website, capture leads, and launch a polished AI assistant that feels like part of your brand."
+			}
+			cardTitle={isOtpStep ? "Enter your verification code" : "Create your free account"}
+			cardDescription={
+				isOtpStep
+					? `Use the 6-digit code sent to ${email}. Once verified, your account will be ready immediately.`
+					: undefined
+			}
+			stats={
+				isOtpStep
+					? [
+							{ value: "6-digit", label: "secure verification" },
+							{ value: "1 step", label: "left to finish" },
+							{ value: "Instant", label: "dashboard access" },
+						]
+					: [
+							{ value: "24/7", label: "visitor coverage" },
+							{ value: "Minutes", label: "to first launch" },
+							{ value: "1 line", label: "to embed on site" },
+						]
+			}
+		>
+			{isOtpStep ? (
+				<form onSubmit={handleVerifyOtp} className="space-y-4">
+					<div className="space-y-2">
+						<label className="text-[13px] font-medium text-white/84">Verification code</label>
+						<InputOTP
+							value={otp}
+							onChange={(value) => setOtp(value.replace(/\D/g, ""))}
+							maxLength={6}
+							disabled={isVerifyingOtp}
+							autoFocus
+							containerClassName="w-full"
+						>
+							<InputOTPGroup className="w-full justify-between gap-2">
+								{[0, 1, 2, 3, 4, 5].map((index) => (
+									<InputOTPSlot
+										key={index}
+										index={index}
+										className="!h-11 !w-10 rounded-[12px] !border !border-white/12 !bg-white/[0.03] !text-sm !text-white !shadow-none first:!rounded-[12px] first:!border-l last:!rounded-[12px] data-[active=true]:!border-[#b975ff] data-[active=true]:!ring-2 data-[active=true]:!ring-[#a43a7f]/20 sm:!w-12"
+									/>
+								))}
+							</InputOTPGroup>
+						</InputOTP>
+						<p className="text-[11px] leading-5 text-white/46">
+							Didn&apos;t get it? Check spam or go back and update your email address.
+						</p>
+					</div>
 
-				{step === "FORM" ? (
-					<>
-						{/* Signup Form */}
-						<form onSubmit={handleSubmit} className="space-y-4">
-							<div>
-								<Input
-									type="email"
-									placeholder="name@work-email.com"
-									value={email}
-									onChange={(e) => setEmail(e.target.value)}
-									className="w-full text-start border border-[#7D7D89] h-12 rounded-lg text-white bg-transparent"
-									disabled={isRegistering}
-								/>
-							</div>
-
-							<div className="relative">
-								<Input
-									type={showPassword ? "text" : "password"}
-									placeholder="Password (min. 8 characters)"
-									value={password}
-									onChange={(e) => setPassword(e.target.value)}
-									className="w-full text-start border border-[#7D7D89] h-12 rounded-lg text-white bg-transparent pr-10"
-									disabled={isRegistering}
-								/>
-								<button
-									type="button"
-									onClick={() => setShowPassword((v) => !v)}
-									className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 hover:text-white/80"
-									tabIndex={-1}
-								>
-									{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-								</button>
-							</div>
-
-							<div className="relative">
-								<Input
-									type={showConfirmPassword ? "text" : "password"}
-									placeholder="Confirm password"
-									value={confirmPassword}
-									onChange={(e) => setConfirmPassword(e.target.value)}
-									className="w-full text-start border border-[#7D7D89] h-12 rounded-lg text-white bg-transparent pr-10"
-									disabled={isRegistering}
-								/>
-								<button
-									type="button"
-									onClick={() => setShowConfirmPassword((v) => !v)}
-									className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 hover:text-white/80"
-									tabIndex={-1}
-								>
-									{showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-								</button>
-							</div>
-
-							<Button
-								type="submit"
-								disabled={isRegistering}
-								className="w-full h-12 rounded-lg bg-white hover:bg-white/90 text-base text-black font-normal transition-all duration-200"
-							>
-								{isRegistering ? (
-									<>
-										<Loader2 className="mr-2 h-4 w-4 animate-spin" />
-										Creating account...
-									</>
-								) : (
-									"Create Free Account"
-								)}
-							</Button>
-						</form>
-
-						<hr className="border-[#585858] my-6" />
-
-						{/* Google */}
+					<div className="flex flex-col gap-2.5 sm:flex-row">
 						<Button
 							type="button"
-							onClick={handleGoogleLogin}
 							variant="outline"
-							className="w-full h-12 border border-[#7D7D89] bg-transparent rounded-lg text-white text-base font-normal transition-all duration-200"
+							className="h-11 flex-1 rounded-[14px] !border-white/12 !bg-white/[0.03] !text-white hover:!bg-white/[0.06]"
+							onClick={() => {
+								setStep("FORM");
+								setOtp("");
+							}}
 						>
-							<svg className="mr-2 h-5 w-5" viewBox="0 0 24 24">
-								<path
-									fill="#4285F4"
-									d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-								/>
-								<path
-									fill="#34A853"
-									d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-								/>
-								<path
-									fill="#FBBC05"
-									d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-								/>
-								<path
-									fill="#EA4335"
-									d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-								/>
-							</svg>
-							Continue with Google
+							Change email
 						</Button>
+						<Button
+							type="submit"
+							disabled={isVerifyingOtp}
+							className="h-11 flex-1 rounded-[14px] !border-white !bg-white !text-black hover:!bg-white/92"
+						>
+							{isVerifyingOtp ? (
+								<>
+									<Loader2 className="h-4 w-4 animate-spin" />
+									Verifying...
+								</>
+							) : (
+								<>
+									<ShieldCheck className="h-4 w-4" />
+									Verify and continue
+								</>
+							)}
+						</Button>
+					</div>
 
-						{/* Toggle */}
-						<p className="text-center text-white/80 text-sm mt-6">
-							Already have an account?{" "}
-							<Link href="/login" className="text-[#FB9C87] font-bold">
-								Login
-							</Link>
-						</p>
+					<p className="text-center text-[11px] leading-5 text-white/44">
+						By continuing, you confirm ownership of <span className="text-white/76">{email}</span>.
+					</p>
+				</form>
+			) : (
+				<>
+					<form onSubmit={handleSubmit} className="space-y-3">
+						<div className="space-y-1.5">
+							<label htmlFor="signup-email" className="text-[13px] font-medium text-white/84">
+								Work email
+							</label>
+							<Input
+								id="signup-email"
+								type="email"
+								placeholder="name@company.com"
+								value={email}
+								onChange={(event) => setEmail(event.target.value)}
+								className={INPUT_CLASSNAME}
+								disabled={isRegistering}
+							/>
+						</div>
 
-						<p className="text-center text-[13px] text-white/60 mt-4">
-							By signing up, you accept our{" "}
-							<Link href="/terms-and-conditions" target="_blank" className="text-[#FB9C87]">
-								Terms & Conditions
-							</Link>{" "}
-							and{" "}
-							<Link href="/privacy-policy" target="_blank" className="text-[#FB9C87]">
-								Privacy Policy
-							</Link>
-							.
-						</p>
-					</>
-				) : (
-					/* OTP Step */
-					<form onSubmit={handleVerifyOtp} className="space-y-6">
-						<div>
-							<label className="text-sm font-medium text-white/80 block mb-3">Verification Code</label>
-							<InputOTP
-								value={otp}
-								onChange={(value) => setOtp(value.replace(/\D/g, ""))}
-								maxLength={6}
-								disabled={isVerifyingOtp}
-								autoFocus
-								containerClassName="w-full"
-							>
-								<InputOTPGroup className="w-full justify-around gap-2">
-									{[0, 1, 2, 3, 4, 5].map((i) => (
-										<InputOTPSlot
-											key={i}
-											index={i}
-											className="h-12 w-12 rounded-lg border border-[#7D7D89] text-white shadow-none first:rounded-lg first:border-l last:rounded-lg"
-										/>
-									))}
-								</InputOTPGroup>
-							</InputOTP>
-							<div className="text-right mt-2">
+						<div className="space-y-1.5">
+							<label htmlFor="signup-password" className="text-[13px] font-medium text-white/84">
+								Password <span className="text-[11px] font-normal text-white/36">min. 8 characters</span>
+							</label>
+							<div className="relative">
+								<Input
+									id="signup-password"
+									type={showPassword ? "text" : "password"}
+									placeholder="At least 8 characters"
+									value={password}
+									onChange={(event) => setPassword(event.target.value)}
+									className={`${INPUT_CLASSNAME} !pr-12`}
+									disabled={isRegistering}
+								/>
 								<button
 									type="button"
-									onClick={() => {
-										setStep("FORM");
-										setOtp("");
-									}}
-									className="text-sm text-white/60 hover:text-white/80 underline"
+									onClick={() => setShowPassword((value) => !value)}
+									className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 transition hover:text-white/80"
+									tabIndex={-1}
 								>
-									Change Email
+									{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+								</button>
+							</div>
+						</div>
+
+						<div className="space-y-1.5">
+							<label htmlFor="signup-confirm-password" className="text-[13px] font-medium text-white/84">
+								Confirm password
+							</label>
+							<div className="relative">
+								<Input
+									id="signup-confirm-password"
+									type={showConfirmPassword ? "text" : "password"}
+									placeholder="Re-enter your password"
+									value={confirmPassword}
+									onChange={(event) => setConfirmPassword(event.target.value)}
+									className={`${INPUT_CLASSNAME} !pr-12`}
+									disabled={isRegistering}
+								/>
+								<button
+									type="button"
+									onClick={() => setShowConfirmPassword((value) => !value)}
+									className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 transition hover:text-white/80"
+									tabIndex={-1}
+								>
+									{showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
 								</button>
 							</div>
 						</div>
 
 						<Button
 							type="submit"
-							disabled={isVerifyingOtp}
-							className="w-full h-12 rounded-lg bg-white hover:bg-white/90 text-base text-black font-normal transition-all duration-200"
+							disabled={isRegistering}
+							className="h-11 w-full rounded-[14px] !border-white !bg-white !text-black hover:!bg-white/92"
 						>
-							{isVerifyingOtp ? (
+							{isRegistering ? (
 								<>
-									<Loader2 className="mr-2 h-4 w-4 animate-spin" />
-									Verifying...
+									<Loader2 className="h-4 w-4 animate-spin" />
+									Creating account...
 								</>
 							) : (
-								<>
-									<Lock className="mr-2 h-4 w-4" />
-									Verify & Create Account
-								</>
+								"Create free account"
 							)}
 						</Button>
 					</form>
-				)}
-			</div>
-		</div>
+
+					<div className="my-3 flex items-center gap-3">
+						<div className="h-px flex-1 bg-white/10" />
+						<span className="text-[10px] uppercase tracking-[0.2em] text-white/36">or</span>
+						<div className="h-px flex-1 bg-white/10" />
+					</div>
+
+					<Button
+						type="button"
+						onClick={handleGoogleLogin}
+						variant="outline"
+						className="h-11 w-full rounded-[14px] !border-white/12 !bg-white/[0.03] !text-white hover:!bg-white/[0.06]"
+					>
+						<svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+							<path
+								fill="#4285F4"
+								d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+							/>
+							<path
+								fill="#34A853"
+								d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+							/>
+							<path
+								fill="#FBBC05"
+								d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+							/>
+							<path
+								fill="#EA4335"
+								d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+							/>
+						</svg>
+						Continue with Google
+					</Button>
+
+					<div className="mt-3.5 space-y-2">
+						<p className="text-center text-sm text-white/56">
+							Already have an account?{" "}
+							<Link href="/login" className="font-semibold text-white hover:text-[#d8c0ff]">
+								Log in
+							</Link>
+						</p>
+
+						<p className="text-center text-[10px] leading-5 text-white/40">
+							By signing up, you agree to our{" "}
+							<Link href="/terms-and-conditions" target="_blank" className="text-white/72 hover:text-white">
+								Terms & Conditions
+							</Link>{" "}
+							and{" "}
+							<Link href="/privacy-policy" target="_blank" className="text-white/72 hover:text-white">
+								Privacy Policy
+							</Link>
+							.
+						</p>
+					</div>
+				</>
+			)}
+		</AuthSplitShell>
 	);
 }
