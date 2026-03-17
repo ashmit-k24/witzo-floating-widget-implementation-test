@@ -1,5 +1,5 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const blogPosts: BlogPost[] = [
 	{
@@ -326,13 +326,13 @@ export const blogPosts: BlogPost[] = [
 			<>
 				<section>
 					<p>
-						Artificial Intelligence is no longer just a concept from sci-fi movies; it's now shaping our way of life,
-						work, and daily interactions. From personal assistants like Siri and Alexa to complex decision-making
+						Artificial Intelligence is no longer just a concept from sci-fi movies; it&lsquo;s now shaping our way of
+						life, work, and daily interactions. From personal assistants like Siri and Alexa to complex decision-making
 						systems in finance, healthcare, and robotics, AI agents are present everywhere quietly working behind the
 						scenes to make our digital experiences smoother and quicker.
 					</p>
 					<p>
-						But what exactly are AI agents? And what sets them apart? Whether you're a curious learner, a tech
+						But what exactly are AI agents? And what sets them apart? Whether you&lsquo;re a curious learner, a tech
 						enthusiast, or a business leader looking to leverage AI, this blog will give you a clear and detailed look
 						at the brains behind machine intelligence.
 					</p>
@@ -1088,9 +1088,9 @@ export const blogPosts: BlogPost[] = [
 					</p>
 					<h3>3. Handling Cart Abandonment</h3>
 					<p>
-						When a customer adds items to their cart but doesn't check out, AI chat agents can instantly detect it. This
-						encourages active engagement mostly with a kind reminder, a coupon code, or simple questions like, “Need
-						help checking out?” These live reminders help users to overcome common challenges like pricing doubts,
+						When a customer adds items to their cart but doesn&lsquo;t check out, AI chat agents can instantly detect
+						it. This encourages active engagement mostly with a kind reminder, a coupon code, or simple questions like,
+						“Need help checking out?” These live reminders help users to overcome common challenges like pricing doubts,
 						missing information, or distraction. Bots may also address user concerns (e.g., “Is COD available?”) right
 						within the chat interface. By re-engaging users at the right moment, AI agents reduce lost sales and improve
 						recovery from cart abandonment.
@@ -1163,13 +1163,13 @@ export const blogPosts: BlogPost[] = [
 				<section>
 					<h2>Conclusion</h2>
 					<p>
-						The success of E-Commerce today isn’t driven by flashy campaigns alone, it's shaped by speed, accuracy, and
-						how effortlessly you serve each customer. AI chat agents for e-commerce aren’t just support tools, they are
-						quietly transforming how online stores operate. They handle repetitive tasks, predicting customer needs, and
-						keeping journeys smooth from start to finish. They do more than reduce the load for your team; they enhance
-						your brand’s responsiveness, consistency, and ability to engage at any hour. Start automating your customer
-						conversations with Witzo.ai — faster support, better conversions, zero extra effort. Automate. Convert.
-						Grow.
+						The success of E-Commerce today isn&lsquo;t driven by flashy campaigns alone, it&lsquo;s shaped by speed,
+						accuracy, and how effortlessly you serve each customer. AI chat agents for e-commerce aren’t just support
+						tools, they are quietly transforming how online stores operate. They handle repetitive tasks, predicting
+						customer needs, and keeping journeys smooth from start to finish. They do more than reduce the load for your
+						team; they enhance your brand’s responsiveness, consistency, and ability to engage at any hour. Start
+						automating your customer conversations with Witzo.ai — faster support, better conversions, zero extra
+						effort. Automate. Convert. Grow.
 					</p>
 				</section>
 
@@ -1422,11 +1422,12 @@ export const blogPosts: BlogPost[] = [
 			<>
 				<section>
 					<p>
-						If you’re working behind the front desk in a hotel, you know that guest inquiries don’t stop, whether it is
-						early mornings or late nights. Long lines at the reception or slow response can ruin the experience for your
-						guests. Between answering thousands of calls in a day, making sure that your guests have a smooth check-in,
-						and replying to email queries, if your hotel staff’s service doesn’t meet your guests' expectations, it can
-						lead to low ratings and reviews on public platforms, which can harm your hotel’s reputation.
+						If you&lsquo;re working behind the front desk in a hotel, you know that guest inquiries don’t stop, whether
+						it is early mornings or late nights. Long lines at the reception or slow response can ruin the experience
+						for your guests. Between answering thousands of calls in a day, making sure that your guests have a smooth
+						check-in, and replying to email queries, if your hotel staff&lsquo;s service doesn&lsquo;t meet your
+						guests&lsquo; expectations, it can lead to low ratings and reviews on public platforms, which can harm your
+						hotel’s reputation.
 					</p>
 					<p>
 						The good news is, you can handle all of these issues with a single solution, an AI chatbot. These smart
@@ -1599,7 +1600,7 @@ export const blogPosts: BlogPost[] = [
 			<>
 				<section>
 					<p>
-						Online shopping is no longer just about browsing, it's about speed, personalization, and making quick,
+						Online shopping is no longer just about browsing, it&lsquo;s about speed, personalization, and making quick,
 						confident buying decisions. Customers expect quick replies, personal conversations, and smooth experiences
 						whether they’re browsing or ready to buy. In fact, 78% of buyers go with the vendor that responds first,
 						meaning speed is what matters the most.
@@ -1654,8 +1655,8 @@ export const blogPosts: BlogPost[] = [
 					<p>
 						These agents modify themselves rather than just following a script. Supported by natural language processing
 						(NLP), they can understand user generated responses, pick up on small hints, and adjust the conversation
-						accordingly. Whether someone types “I’m just browsing” or “We need a solution this month,” the AI knows how
-						to respond and qualify.
+						accordingly. Whether someone types “I&lsquo;m just browsing” or “We need a solution this month,” the AI
+						knows how to respond and qualify.
 					</p>
 					<p>
 						Once the conversation develops, the AI instantly classifies leads into hot, warm, or cold categories,
@@ -1752,9 +1753,9 @@ export const blogPosts: BlogPost[] = [
 				<section>
 					<h2>Conclusion</h2>
 					<p>
-						AI chat agents aren't just support tools, they're a true multiplier for your sales team. By instantly
-						qualifying leads, delivering personalized conversations, and accelerating deal cycles, they help you convert
-						more opportunities with less manual effort.
+						AI chat agents aren&lsquo;t just support tools, they&lsquo;re a true multiplier for your sales team. By
+						instantly qualifying leads, delivering personalized conversations, and accelerating deal cycles, they help
+						you convert more opportunities with less manual effort.
 					</p>
 					<p>
 						When competition is tough, being fast, accurate, and responsive can make all the difference. AI chat agents
@@ -2080,8 +2081,8 @@ export const blogPosts: BlogPost[] = [
 				<section>
 					<h2>3. Decision Stage: Driving Conversions & Reducing Friction</h2>
 					<p>
-						This is the stage where the shopper's interest turns into purchase but even small obstacles can lead to
-						drop-offs. AI chat agents take the responsibility to make the checkout process smooth, relaxing, and
+						This is the stage where the shopper&lsquo;s interest turns into purchase but even small obstacles can lead
+						to drop-offs. AI chat agents take the responsibility to make the checkout process smooth, relaxing, and
 						conversion-friendly.
 					</p>
 					<p>
@@ -2129,8 +2130,8 @@ export const blogPosts: BlogPost[] = [
 				<section>
 					<h2>5. Loyalty Stage: Nurturing Long-Term Relationships</h2>
 					<p>
-						Loyalty isn't built by chance, it is developed through ongoing, personalized engagement. AI chat agents help
-						brands stay connected with existing customers in ways that feel relevant, timely, and rewarding.
+						Loyalty isn&lsquo;t built by chance, it is developed through ongoing, personalized engagement. AI chat
+						agents help brands stay connected with existing customers in ways that feel relevant, timely, and rewarding.
 					</p>
 					<p>
 						They manage loyalty programs by reminding users of reward points, expiring perks, or tier benefits keeping

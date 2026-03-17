@@ -71,7 +71,6 @@ export default function EmbedCodeTab({ onBack, onComplete, mode = "wizard" }: St
 		`  intro-help-option-two-text="${encodeAttr(cfg.introHelpOptionTwoText || "Explore AI features")}"`,
 		`  intro-help-option-two-url="${encodeAttr(cfg.introHelpOptionTwoUrl || "")}"`,
 		`  intro-primary-button-text="${encodeAttr(cfg.introPrimaryButtonText || "Let's Chat!")}"`,
-		`  intro-secondary-button-text="${encodeAttr(cfg.introSecondaryButtonText || "Just browsing")}"`,
 		`  intro-primary-button-background-color="${encodeAttr(cfg.introPrimaryButtonBackgroundColor || cfg.introPrimaryButtonColor || "#121212")}"`,
 		`  intro-secondary-button-background-color="${encodeAttr(cfg.introSecondaryButtonBackgroundColor || cfg.introSecondaryButtonColor || "#f3f4f6")}"`,
 		`  default-language="${encodeAttr(cfg.defaultLanguage || "en")}"`,

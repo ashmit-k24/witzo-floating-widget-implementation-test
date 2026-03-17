@@ -147,7 +147,6 @@ const DEFAULT_DASHBOARD_WIDGET_CONFIG: WidgetConfig = {
 	introHelpOptionTwoText: "Explore AI features",
 	introHelpOptionTwoUrl: "",
 	introPrimaryButtonText: "Let's Chat!",
-	introSecondaryButtonText: "Just browsing",
 	introPrimaryButtonColor: "#121212",
 	introSecondaryButtonColor: "#f3f4f6",
 	introPrimaryButtonBackgroundColor: "#121212",
@@ -276,14 +275,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		showHelperOnlyOnFocus: true,
 	});
 
-	const introSecondaryButtonTextField = useCharacterLimitField<HTMLInputElement>({
-		fieldLabel: "Just Browsing Button Text",
-		maxLength: INTRO_ACTION_TEXT_MAX_LENGTH,
-		value: String(config.introSecondaryButtonText || ""),
-		onValueChange: (value) => handleConfigChange("introSecondaryButtonText", value),
-		showHelperOnlyOnFocus: true,
-	});
-
 	const introHelpOptionOneTextField = useCharacterLimitField<HTMLInputElement>({
 		fieldLabel: "Quick Option 1 Text",
 		maxLength: INTRO_ACTION_TEXT_MAX_LENGTH,
@@ -343,7 +334,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			introHelpOptionTwoText: config.introHelpOptionTwoText || "Explore AI features",
 			introHelpOptionTwoUrl: config.introHelpOptionTwoUrl || "",
 			introPrimaryButtonText: config.introPrimaryButtonText || "Let's Chat!",
-			introSecondaryButtonText: config.introSecondaryButtonText || "Just browsing",
 			introPrimaryButtonBackgroundColor:
 				config.introPrimaryButtonBackgroundColor || config.introPrimaryButtonColor || "#121212",
 			introSecondaryButtonBackgroundColor:
@@ -952,32 +942,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 													) : (
 														<p className="text-xs text-[#202224]/60 dark:text-white/55">
 															{introPrimaryButtonTextField.helperText}
-														</p>
-													)
-												) : null}
-											</div>
-											<div className="space-y-2">
-												<Label
-													htmlFor="introSecondaryButtonText"
-													className="dark:text-white/70 text-[#202224]/70 font-medium"
-												>
-													Browse Button
-												</Label>
-												<Input
-													id="introSecondaryButtonText"
-													value={config.introSecondaryButtonText || ""}
-													{...introSecondaryButtonTextField.inputProps}
-													className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
-													placeholder="Just browsing"
-												/>
-												{introSecondaryButtonTextField.showHelper ? (
-													introSecondaryButtonTextField.isWarning ? (
-														<p className="text-xs text-amber-600 dark:text-amber-400">
-															{introSecondaryButtonTextField.helperText}
-														</p>
-													) : (
-														<p className="text-xs text-[#202224]/60 dark:text-white/55">
-															{introSecondaryButtonTextField.helperText}
 														</p>
 													)
 												) : null}

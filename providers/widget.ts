@@ -52,6 +52,8 @@ export interface WidgetConfig {
 	introSecondaryButtonColor?: string;
 	introPrimaryButtonBackgroundColor?: string;
 	introSecondaryButtonBackgroundColor?: string;
+	showQuickOptions?: boolean;
+	showIntroScreen?: boolean;
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	[key: string]: any;

@@ -40,6 +40,16 @@ interface Step1DataCollectionProps {
 
 const MIN_WIZARD_SCRAPE_WAIT_MS = 4000;
 
+const ANIMATION_DURATION_MS = 9500;
+
+const TRAINING_MESSAGES = [
+	{ label: "Starting scraper...", sub: "Connecting to your website" },
+	{ label: "Crawling website pages...", sub: "Discovering and reading all your content" },
+	{ label: "Training and indexing content...", sub: "Building your AI knowledge base" },
+	{ label: "Almost there...", sub: "Optimizing your agent for best results" },
+	{ label: "Finalizing...", sub: "Your AI agent is almost ready!" },
+];
+
 const WEBSITE_PAGE_LIMITS = {
 	free: 15,
 	basic: 30,
@@ -70,6 +80,9 @@ export default function Step1DataCollection({
 	const [hasContinueDelayElapsed, setHasContinueDelayElapsed] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const progressResetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const [isAnimating, setIsAnimating] = useState(false);
+	const [animationProgress, setAnimationProgress] = useState(0);
+	const [animationMessageIndex, setAnimationMessageIndex] = useState(0);
 
 	const { user } = useAuth();
 	const { mutate: scrapeWebsite, isPending: isScrapingWeb } = useScrapeWebsite();
@@ -236,6 +249,27 @@ export default function Step1DataCollection({
 		}
 	}, [documents.length, hasPendingDocumentTraining, mode, pendingWebsiteUrl, websites]);
 
+	useEffect(() => {
+		if (!isAnimating) return;
+		const startTime = Date.now();
+		const interval = setInterval(() => {
+			const elapsed = Date.now() - startTime;
+			const progress = Math.min((elapsed / ANIMATION_DURATION_MS) * 100, 100);
+			setAnimationProgress(progress);
+			setAnimationMessageIndex(
+				Math.min(
+					Math.floor((elapsed / ANIMATION_DURATION_MS) * TRAINING_MESSAGES.length),
+					TRAINING_MESSAGES.length - 1,
+				),
+			);
+			if (elapsed >= ANIMATION_DURATION_MS) {
+				clearInterval(interval);
+				onNext?.();
+			}
+		}, 50);
+		return () => clearInterval(interval);
+	}, [isAnimating, onNext]);
+
 	const getErrorStatus = (error: unknown): number | undefined => {
 		if (typeof error !== "object" || error === null || !("status" in error)) {
 			return undefined;
@@ -279,7 +313,6 @@ export default function Step1DataCollection({
 					setPendingWebsiteUrl(normalizedUrl);
 					setActiveScrapeJobId(response.data?.job?.jobId ?? null);
 					setScrapeStartedAt(Number.isFinite(startedAt) ? startedAt : Date.now());
-					toast.success("Website training started. You can continue while it runs.");
 					if (mode === "wizard") {
 						setUrl(normalizedUrl);
 					} else {
@@ -309,6 +342,15 @@ export default function Step1DataCollection({
 		}
 		if (!validateUrl(normalizedUrl)) {
 			toast.error("Please enter a valid URL (e.g., https://example.com)");
+			return;
+		}
+
+		if (mode === "wizard") {
+			// Fire scraping in background immediately, then show animation
+			startScrape(normalizedUrl);
+			setAnimationProgress(0);
+			setAnimationMessageIndex(0);
+			setIsAnimating(true);
 			return;
 		}
 
@@ -482,6 +524,108 @@ export default function Step1DataCollection({
 		return (
 			<div className="w-full flex-1 min-h-50 flex items-center justify-center">
 				<Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+			</div>
+		);
+	}
+
+	// ── Wizard mode: simplified focused UI ────────────────────────────────────
+	if (mode === "wizard") {
+		const currentMessage = TRAINING_MESSAGES[animationMessageIndex];
+
+		if (isAnimating) {
+			return (
+				<div className="fixed inset-0 z-50 flex flex-col bg-[#08070E] overflow-hidden">
+					{/* Background glow blobs */}
+					<div className="absolute inset-0 overflow-hidden pointer-events-none">
+						<div
+							className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full opacity-15"
+							style={{ background: "radial-gradient(circle, #7908fb 0%, transparent 65%)" }}
+						/>
+						<div
+							className="absolute bottom-0 right-0 w-96 h-96 rounded-full opacity-10"
+							style={{ background: "radial-gradient(circle, #fe4d3a 0%, transparent 70%)" }}
+						/>
+					</div>
+
+					<style
+						dangerouslySetInnerHTML={{
+							__html: `
+					@keyframes msgFadeUp {
+						0%   { opacity: 0; transform: translateY(32px); }
+						100% { opacity: 1; transform: translateY(0); }
+					}
+					.msg-fade-up {
+						animation: msgFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+					}
+				`,
+						}}
+					/>
+
+					{/* Content */}
+					<div className="relative z-10 flex flex-col items-center justify-center flex-1 px-8">
+						{/* Static label */}
+						<p className="text-white/30 text-sm tracking-[0.2em] uppercase mb-16 text-center">Training your AI agent</p>
+
+						{/* Single big cycling message */}
+						<div className="h-28 flex items-center justify-center mb-16 overflow-hidden">
+							<h2
+								key={animationMessageIndex}
+								className="msg-fade-up text-white text-5xl md:text-6xl font-bold text-center leading-tight"
+							>
+								{currentMessage.label}
+							</h2>
+						</div>
+
+						{/* Progress bar */}
+						<div className="w-full max-w-md">
+							<div className="h-[2px] bg-white/10 rounded-full overflow-hidden">
+								<div
+									className="h-full rounded-full transition-all duration-150"
+									style={{
+										width: `${animationProgress}%`,
+										background: "linear-gradient(90deg, #7908fb, #bd23a1, #fe4d3a)",
+									}}
+								/>
+							</div>
+							<p className="text-white/25 text-xs mt-5 text-center tracking-wide">{currentMessage.sub}</p>
+						</div>
+					</div>
+				</div>
+			);
+		}
+
+		// Simple URL form (wizard, pre-submit)
+		return (
+			<div className="w-full flex-1 min-h-full flex flex-col gap-4 pb-6">
+				<form onSubmit={handleScrape} className="w-full">
+					<div className="flex md:flex-row flex-col items-start w-full gap-2 justify-between">
+						<div className="w-full">
+							<Input
+								type="url"
+								placeholder="https://www.yourwebsite.com"
+								value={url}
+								onChange={(e) => setUrl(e.target.value)}
+								disabled={isScrapingWeb}
+								className="h-11 border border-gray-medium placeholder:text-gray-medium/40 text-white"
+							/>
+						</div>
+						<Button type="submit" variant="step_button" disabled={isScrapingWeb} className="h-11 md:min-w-[194px]">
+							{isScrapingWeb ? (
+								<>
+									<Loader2 className="mr-2 h-5 w-5 animate-spin" />
+									Starting...
+								</>
+							) : (
+								<>Train your Agent</>
+							)}
+						</Button>
+					</div>
+					<p className="mt-2 text-xs text-gray-medium">
+						{websitePagesRemaining === null
+							? `${planLabel} plan: unlimited website pages`
+							: `${websitePagesUsed}/${websitePageLimit} pages trained, ${websitePagesRemaining} remaining on ${planType} plan`}
+					</p>
+				</form>
 			</div>
 		);
 	}

@@ -50,22 +50,23 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 		},
 		{
 			number: 3,
+			title: "System Message Setup",
+			description: "Define your chatbot's personality and behavior with a custom system prompt.",
+			completed: currentStep > 3,
+		},
+		{
+			number: 4,
 			title: "Get Your Embed Code",
 			description: (
 				<>
 					Paste the embed code into your website, and Witzo will appear as a <br /> chatbot on your site.
 				</>
 			),
-			completed: currentStep > 3,
-		},
-		{
-			number: 4,
-			title: "System Message Setup",
 			completed: false,
 		},
 	];
 	const activeStep = steps.find((step) => step.number === currentStep);
-	const isSystemMessageStep = currentStep === 4;
+	const isSystemMessageStep = currentStep === 3;
 
 	const handleNext = () => {
 		if (currentStep < 4) {
@@ -83,22 +84,22 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 	};
 
 	const handleEmbedComplete = () => {
-		markStep(3, {
+		markStep(4, {
 			onSuccess: (updatedUser) => {
 				if (updatedUser) {
-					updateUser({ onboardingStep: 3 });
+					updateUser({ onboardingStep: 4 });
 				}
 				queryClient.invalidateQueries({ queryKey: ["widget"] });
-				setCurrentStep(4);
-				window.scrollTo({ top: 0, behavior: "smooth" });
+				onSetupComplete?.();
 			},
 			onError: () => {
 				queryClient.invalidateQueries({ queryKey: ["widget"] });
-				setCurrentStep(4);
-				window.scrollTo({ top: 0, behavior: "smooth" });
+				onSetupComplete?.();
 			},
 		});
 	};
+
+	const isStep1 = currentStep === 1;
 
 	return (
 		<div className={`${currentStep === 2 ? "h-screen overflow-auto" : "min-h-screen"} bg-black sm:px-13 sm:py-6`}>
@@ -109,60 +110,79 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 					className={cn(
 						"relative z-30 w-full px-6 py-6 md:px-10",
 						currentStep === 2 ? "md:min-h-screen" : "md:min-h-[91vh]",
-						isSystemMessageStep ? "lg:w-full flex flex-col" : "lg:w-6/12 flex-none",
+						isSystemMessageStep || isStep1 ? "lg:w-full flex flex-col" : "lg:w-6/12 flex-none",
+						isStep1 && "flex items-center justify-center",
 					)}
 				>
-					<Image
-						src={IMAGE_URLS.WITZO_WHITE_LOGO_V2}
-						alt="Witzo"
-						width={162}
-						height={57}
-						className="mb-6 -translate-x-4"
-					/>
+					{/* Logo — pinned top-left on step 1 */}
+					<div className={cn(isStep1 ? "absolute top-6 left-6 md:left-10" : "")}>
+						<Image
+							src={IMAGE_URLS.WITZO_WHITE_LOGO_V2}
+							alt="Witzo"
+							width={162}
+							height={57}
+							className={cn("mb-6 -translate-x-4", isStep1 && "mb-0 translate-x-0")}
+						/>
+					</div>
 
-					<div className="mb-6">
-						{activeStep ? (
-							<div className="mt-4">
+					{isStep1 ? (
+						/* Step 1: centered URL input, no right panel */
+						<div className="w-full max-w-2xl flex flex-col gap-6">
+							<div>
 								<ShinyText
-									text={activeStep.title}
+									text={activeStep?.title ?? ""}
 									className="section-title-h2 mb-1 font-bold"
 									color="#ffffff"
 									shineColor="#8F8F8F"
 									speed={3}
 								/>
-								<p className="mt-1 text-white-60-opacity">{activeStep.description}</p>
+								<p className="mt-1 text-white-60-opacity">{activeStep?.description}</p>
 							</div>
-						) : null}
-					</div>
-
-					<div className={cn("bg-transparent", isSystemMessageStep && "flex-1 flex flex-col min-h-0")}>
-						{currentStep === 1 ? (
 							<Step1DataCollection onNext={handleNext} mode="wizard" onScrapeStatusChange={setScrapeStatus} />
-						) : null}
-						{currentStep === 2 ? (
-							<Step2WidgetCustomization onBack={handleBack} onNext={handleNext} mode="wizard" />
-						) : null}
-						{currentStep === 3 ? (
-							<Step3WidgetCode
-								onBack={handleBack}
-								onComplete={handleEmbedComplete}
-								mode="wizard"
-								completeLabel="Continue to System Message"
-							/>
-						) : null}
-						{currentStep === 4 ? (
-							<SystemMessagePanel mode="onboarding" onBack={handleBack} onContinue={onSetupComplete} />
-						) : null}
-					</div>
+						</div>
+					) : (
+						<>
+							<div className="mb-6">
+								{activeStep ? (
+									<div className="mt-4">
+										<ShinyText
+											text={activeStep.title}
+											className="section-title-h2 mb-1 font-bold"
+											color="#ffffff"
+											shineColor="#8F8F8F"
+											speed={3}
+										/>
+										<p className="mt-1 text-white-60-opacity">{activeStep.description}</p>
+									</div>
+								) : null}
+							</div>
+
+							<div className={cn("bg-transparent", isSystemMessageStep && "flex-1 flex flex-col min-h-0")}>
+								{currentStep === 2 ? (
+									<Step2WidgetCustomization onBack={handleBack} onNext={handleNext} mode="wizard" />
+								) : null}
+								{currentStep === 3 ? (
+									<SystemMessagePanel mode="onboarding" onBack={handleBack} onContinue={handleNext} />
+								) : null}
+								{currentStep === 4 ? (
+									<Step3WidgetCode
+										onBack={handleBack}
+										onComplete={handleEmbedComplete}
+										mode="wizard"
+										completeLabel="Complete Setup"
+									/>
+								) : null}
+							</div>
+						</>
+					)}
 				</div>
 
-				{!isSystemMessageStep ? (
+				{!isSystemMessageStep && !isStep1 ? (
 					<div
 						className={`w-full xl:w-6/12 ${currentStep === 2 ? "sticky top-0 h-full" : ""} ${
-							currentStep === 1 || currentStep >= 3 ? "min-h-[80vh] overflow-hidden md:min-h-[91vh]" : ""
+							currentStep >= 3 ? "min-h-[80vh] overflow-hidden md:min-h-[91vh]" : ""
 						}`}
 					>
-						{currentStep === 1 ? <DashboardImage1 scrapeStatus={scrapeStatus} /> : null}
 						{currentStep === 2 ? <DashboardImage2 /> : null}
 						{currentStep >= 3 ? <DashboardImage3 /> : null}
 					</div>
