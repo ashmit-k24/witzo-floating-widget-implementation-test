@@ -71,7 +71,7 @@ export default function HeroSection() {
 									>
 										Start Free
 									</Button>
-									<Button variant="link" className="text-white/60 font-normal">
+									<Button variant="link" className="text-white/60 font-normal cursor-default">
 										<span className="pr-2">
 											<Image src={IMAGE_URLS.CREDIT_CARD_LOGO} alt="Hero Section Image" width={22} height={19} />
 										</span>
