@@ -246,7 +246,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 							)}
 						>
 							{activeGroupId === "ai-agent" ? (
-								<span className="text-[15px] font-semibold text-gray-900 dark:text-white">Hey!, {getGreeting()}😊</span>
+								<span className="text-[15px] font-semibold text-gray-900 dark:text-white">Hey!, {getGreeting()}</span>
 							) : (
 								<span
 									className={cn(
