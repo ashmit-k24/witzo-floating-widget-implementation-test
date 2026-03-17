@@ -1,11 +1,12 @@
-import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
+"use client";
 import { ArrowUp } from "lucide-react";
-import React, { useState } from "react";
+import React from "react";
 import TechLogoMarquee from "./TechLogoMarquee";
 import FadeInUp from "@/components/Animations/FadeInUp";
+import { useRouter } from "next/navigation";
 
 const LogoCustomer: React.FC = () => {
-	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+	const router = useRouter();
 
 	return (
 		<>
@@ -27,7 +28,7 @@ const LogoCustomer: React.FC = () => {
 									<FadeInUp delay={0.7}>
 										<button
 											type="button"
-											onClick={() => setIsAuthModalOpen(true)}
+											onClick={() => router.push("/signup")}
 											className="group flex items-center gap-3 text-[#FFA664] text-[18px] font-medium hover:text-[#FFA664] transition-colors"
 										>
 											Create account now
@@ -48,7 +49,6 @@ const LogoCustomer: React.FC = () => {
 					<div className="border-x h-[100px] lg:h-[160px] border-[#202026]"></div>
 				</div>
 			</section>
-			<AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} mode="signup" />
 		</>
 	);
 };

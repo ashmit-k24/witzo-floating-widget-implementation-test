@@ -45,7 +45,7 @@ export default async function DashboardLayout({
 	const isAuthenticated = await isDashboardUserAuthenticated();
 
 	if (!isAuthenticated) {
-		redirect("/");
+		redirect("/login");
 	}
 
 	return <DashboardLayoutClient>{children}</DashboardLayoutClient>;

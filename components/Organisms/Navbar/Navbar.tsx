@@ -1,7 +1,6 @@
 "use client";
 
 import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
-import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
 import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { useAuth } from "@/providers/AuthProvider";
@@ -33,10 +32,6 @@ export default function Navbar() {
 	const [showMenu, setShowMenu] = useState(false);
 	const [isWhiteBg, setIsWhiteBg] = useState(false);
 	const [navTheme, setNavTheme] = useState<"light" | "dark" | "dark-text">("light");
-	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-	const [authMode, setAuthMode] = useState<"login" | "signup">("login");
-	const [initialAuthEmail, setInitialAuthEmail] = useState("");
-	const [initialAuthStep, setInitialAuthStep] = useState<"EMAIL" | "OTP">("EMAIL");
 	const { isAuthenticated, logout, isLoading: isAuthLoading } = useAuth();
 	const router = useRouter();
 	const pathname = usePathname();
@@ -130,8 +125,7 @@ export default function Navbar() {
 		};
 
 		toast.error(errorMessages[error] || "Login failed. Please try again.");
-		setAuthMode("login");
-		setIsAuthModalOpen(true);
+		router.push("/login");
 
 		const params = new URLSearchParams(searchParams.toString());
 		params.delete("error");
@@ -253,22 +247,13 @@ export default function Navbar() {
 							(!isAuthenticated ? (
 								<>
 									<Button
-										onClick={() => {
-											setAuthMode("login");
-											setIsAuthModalOpen(true);
-										}}
+										onClick={() => router.push("/login")}
 										variant="link"
 										className={navTheme === "dark-text" ? "!text-black hover:bg-black/5" : "text-white!"}
 									>
 										Login
 									</Button>
-									<Button
-										onClick={() => {
-											setAuthMode("signup");
-											setIsAuthModalOpen(true);
-										}}
-										variant="premium"
-									>
+									<Button onClick={() => router.push("/signup")} variant="premium">
 										Sign Up for free
 									</Button>
 								</>
@@ -379,8 +364,7 @@ export default function Navbar() {
 										<>
 											<AnimatedButton
 												onClick={() => {
-													setAuthMode("signup");
-													setIsAuthModalOpen(true);
+													router.push("/signup");
 													closeMenu();
 												}}
 												variant="filled"
@@ -389,8 +373,7 @@ export default function Navbar() {
 											</AnimatedButton>
 											<AnimatedButton
 												onClick={() => {
-													setAuthMode("login");
-													setIsAuthModalOpen(true);
+													router.push("/login");
 													closeMenu();
 												}}
 												variant="outline"
@@ -425,19 +408,6 @@ export default function Navbar() {
 					</>
 				</div>
 			</div>
-
-			{/* Auth Modal */}
-			<AuthModal
-				isOpen={isAuthModalOpen}
-				onClose={() => {
-					setIsAuthModalOpen(false);
-					setInitialAuthEmail("");
-					setInitialAuthStep("EMAIL");
-				}}
-				mode={authMode}
-				initialEmail={initialAuthEmail}
-				initialStep={initialAuthStep}
-			/>
 		</>
 	);
 }

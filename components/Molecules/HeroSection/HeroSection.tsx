@@ -1,18 +1,17 @@
 "use client";
 
 import FadeInUp from "@/components/Animations/FadeInUp";
-import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
 import ShinyText from "@/components/ShinyText";
 import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { useMediaQuery } from "react-responsive";
 export default function HeroSection() {
 	const isMobile = useMediaQuery({ query: "(max-width: 768px)" });
-	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+	const router = useRouter();
 
 	const shiny_text = `AI Chatbot for Websites \n That Learns From Your Content`;
 	const shiny_text_mobile = `AI Chatbot for Websites That Learns From Your Content`;
@@ -68,7 +67,7 @@ export default function HeroSection() {
 										variant="premium"
 										size="premium"
 										className="font-medium text-base py-2 px-8"
-										onClick={() => setIsAuthModalOpen(true)}
+										onClick={() => router.push("/signup")}
 									>
 										Start Free
 									</Button>
@@ -125,8 +124,6 @@ export default function HeroSection() {
 					</div>
 				</div>
 			</section>
-
-			<AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} mode="signup" />
 		</>
 	);
 }
