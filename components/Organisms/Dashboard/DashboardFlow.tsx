@@ -5,7 +5,6 @@ import Step1DataCollection from "@/components/Molecules/Dashboard/Step1DataColle
 import Step2WidgetCustomization from "@/components/Molecules/Dashboard/Step2WidgetCustomization";
 import Step3WidgetCode from "@/components/Molecules/Dashboard/Step3WidgetCode";
 import SystemMessagePanel from "@/components/Molecules/Dashboard/SystemMessage/SystemMessagePanel";
-import DashboardImage1 from "@/components/Molecules/DashBoardImageSection/DashboardImage1";
 import DashboardImage2 from "@/components/Molecules/DashBoardImageSection/DashboardImage2";
 import DashboardImage3 from "@/components/Molecules/DashBoardImageSection/DashboardImage3";
 import ShinyText from "@/components/ShinyText";
@@ -37,9 +36,8 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 	const steps = [
 		{
 			number: 1,
-			title: "Let's train your Witzo",
-			description:
-				"Add your website link so Witzo can learn from your public pages, or upload your own FAQs and documents to train it manually.",
+			title: "Let's train your AI Agent",
+			description: "Add your website link so your AI Agent can learn from your public pages.",
 			completed: currentStep > 1,
 		},
 		{

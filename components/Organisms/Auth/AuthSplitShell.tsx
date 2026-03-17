@@ -37,54 +37,8 @@ export default function AuthSplitShell({
 			<div className="pointer-events-none fixed left-[6%] top-[8%] h-64 w-64 rounded-full bg-[#7908fb]/14 blur-[120px]" />
 			<div className="pointer-events-none fixed bottom-[6%] right-[8%] h-72 w-72 rounded-full bg-[#a43a7f]/12 blur-[130px]" />
 
-			<div className="relative mx-auto flex max-w-[1500px] lg:h-[100dvh]">
+			<div className="relative flex items-center justify-center">
 				{/* ── Left panel — sticky on desktop ── */}
-				<div className="hidden lg:sticky lg:top-0 lg:flex lg:h-[100dvh] lg:w-[46%] lg:flex-none xl:w-1/2">
-					<section className="flex h-full w-full flex-col px-10 py-7 xl:px-14">
-						{/* Logo row */}
-						<div className="flex items-center justify-between">
-							<Link href="/" className="inline-flex">
-								<Image
-									src={IMAGE_URLS.HEADER_LOGO}
-									alt="Witzo"
-									width={156}
-									height={52}
-									className="h-auto w-[130px] xl:w-[144px]"
-								/>
-							</Link>
-							<div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] text-white/60 backdrop-blur-sm">
-								Secure workspace
-							</div>
-						</div>
-
-						{/* Main copy — centered vertically */}
-						<div className="flex flex-1 items-center">
-							<div className="w-full max-w-[500px]">
-								<div className="inline-flex items-center gap-2 rounded-full border border-[#d3b1ff]/18 bg-white/[0.04] px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#d8c0ff]">
-									{sideEyebrow}
-								</div>
-								<h1 className="mt-4 max-w-[14ch] text-[clamp(2rem,3.2vw,3rem)] font-semibold leading-[1.03] tracking-[-0.045em] text-white">
-									{sideTitle}
-								</h1>
-								<p className="mt-3.5 max-w-[46ch] text-[14px] leading-6 text-white/64 xl:text-[15px] xl:leading-7">
-									{sideDescription}
-								</p>
-
-								<div className="mt-6 grid grid-cols-3 gap-2">
-									{stats.map((stat) => (
-										<div
-											key={stat.label}
-											className="rounded-[14px] border border-white/10 bg-white/[0.04] p-3 backdrop-blur-sm"
-										>
-											<div className="text-[17px] font-semibold tracking-[-0.03em] text-white">{stat.value}</div>
-											<div className="mt-0.5 text-[11px] text-white/52">{stat.label}</div>
-										</div>
-									))}
-								</div>
-							</div>
-						</div>
-					</section>
-				</div>
 
 				{/* ── Right panel — scrollable on desktop ── */}
 				<div className="flex min-h-[100dvh] w-full flex-col lg:h-[100dvh] lg:w-[54%] lg:flex-none lg:overflow-y-auto xl:w-1/2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
