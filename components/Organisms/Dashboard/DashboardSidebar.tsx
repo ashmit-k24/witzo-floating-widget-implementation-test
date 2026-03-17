@@ -127,6 +127,13 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 		return pathname.startsWith(href);
 	};
 
+	const getGreeting = () => {
+		const hour = new Date().getHours();
+		if (hour < 12) return "Good morning";
+		if (hour < 17) return "Good afternoon";
+		return "Good evening";
+	};
+
 	return (
 		<>
 			{/* Mobile overlay */}
@@ -231,15 +238,25 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 				{!isCollapsed && (
 					<div className={cn("flex h-full flex-1 flex-col overflow-hidden", "bg-white", "dark:bg-DashboardBlack")}>
 						{/* Panel header */}
-						<div className={cn("flex h-14 shrink-0 items-center px-4 border-b", "border-gray-100 dark:border-white/8")}>
-							<span
-								className={cn(
-									"text-[11px] font-semibold uppercase tracking-[0.1em]",
-									"text-gray-400 dark:text-white/40",
-								)}
-							>
-								{activeGroup.label}
-							</span>
+						<div
+							className={cn(
+								"flex h-14 shrink-0 items-center border-b",
+								"border-gray-100 dark:border-white/8",
+								activeGroupId === "ai-agent" ? "justify-center px-2" : "px-4",
+							)}
+						>
+							{activeGroupId === "ai-agent" ? (
+								<span className="text-[15px] font-semibold text-gray-900 dark:text-white">Hey!, {getGreeting()}😊</span>
+							) : (
+								<span
+									className={cn(
+										"text-[11px] font-semibold uppercase tracking-[0.1em]",
+										"text-gray-400 dark:text-white/40",
+									)}
+								>
+									{activeGroup.label}
+								</span>
+							)}
 						</div>
 
 						{/* Nav items */}

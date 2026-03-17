@@ -83,6 +83,8 @@ export default function Step1DataCollection({
 	const [isAnimating, setIsAnimating] = useState(false);
 	const [animationProgress, setAnimationProgress] = useState(0);
 	const [animationMessageIndex, setAnimationMessageIndex] = useState(0);
+	const [displayedMessageIndex, setDisplayedMessageIndex] = useState(0);
+	const [isTextVisible, setIsTextVisible] = useState(true);
 
 	const { user } = useAuth();
 	const { mutate: scrapeWebsite, isPending: isScrapingWeb } = useScrapeWebsite();
@@ -270,6 +272,16 @@ export default function Step1DataCollection({
 		}, 50);
 		return () => clearInterval(interval);
 	}, [isAnimating, onNext]);
+
+	useEffect(() => {
+		if (animationMessageIndex === displayedMessageIndex) return;
+		setIsTextVisible(false);
+		const t = setTimeout(() => {
+			setDisplayedMessageIndex(animationMessageIndex);
+			setIsTextVisible(true);
+		}, 350);
+		return () => clearTimeout(t);
+	}, [animationMessageIndex, displayedMessageIndex]);
 
 	const getErrorStatus = (error: unknown): number | undefined => {
 		if (typeof error !== "object" || error === null || !("status" in error)) {
@@ -531,8 +543,6 @@ export default function Step1DataCollection({
 
 	// ── Wizard mode: simplified focused UI ────────────────────────────────────
 	if (mode === "wizard") {
-		const currentMessage = TRAINING_MESSAGES[animationMessageIndex];
-
 		if (isAnimating) {
 			return (
 				<div className="fixed inset-0 z-50 flex flex-col bg-[#08070E] overflow-hidden">
@@ -548,32 +558,18 @@ export default function Step1DataCollection({
 						/>
 					</div>
 
-					<style
-						dangerouslySetInnerHTML={{
-							__html: `
-					@keyframes msgFadeUp {
-						0%   { opacity: 0; transform: translateY(32px); }
-						100% { opacity: 1; transform: translateY(0); }
-					}
-					.msg-fade-up {
-						animation: msgFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-					}
-				`,
-						}}
-					/>
-
 					{/* Content */}
 					<div className="relative z-10 flex flex-col items-center justify-center flex-1 px-8">
 						{/* Static label */}
 						<p className="text-white/30 text-sm tracking-[0.2em] uppercase mb-16 text-center">Training your AI agent</p>
 
 						{/* Single big cycling message */}
-						<div className="h-28 flex items-center justify-center mb-16 overflow-hidden">
+						<div className="h-28 flex items-center justify-center mb-16">
 							<h2
-								key={animationMessageIndex}
-								className="msg-fade-up text-white text-5xl md:text-6xl font-bold text-center leading-tight"
+								className="text-white text-5xl md:text-6xl font-bold text-center leading-tight"
+								style={{ opacity: isTextVisible ? 1 : 0, transition: "opacity 0.35s ease" }}
 							>
-								{currentMessage.label}
+								{TRAINING_MESSAGES[displayedMessageIndex].label}
 							</h2>
 						</div>
 
@@ -581,14 +577,20 @@ export default function Step1DataCollection({
 						<div className="w-full max-w-md">
 							<div className="h-[2px] bg-white/10 rounded-full overflow-hidden">
 								<div
-									className="h-full rounded-full transition-all duration-150"
+									className="h-full rounded-full"
 									style={{
 										width: `${animationProgress}%`,
 										background: "linear-gradient(90deg, #7908fb, #bd23a1, #fe4d3a)",
+										transition: "width 0.5s ease-out",
 									}}
 								/>
 							</div>
-							<p className="text-white/25 text-xs mt-5 text-center tracking-wide">{currentMessage.sub}</p>
+							<p
+								className="text-white/25 text-xs mt-5 text-center tracking-wide"
+								style={{ opacity: isTextVisible ? 1 : 0, transition: "opacity 0.35s ease" }}
+							>
+								{TRAINING_MESSAGES[displayedMessageIndex].sub}
+							</p>
 						</div>
 					</div>
 				</div>
