@@ -9,7 +9,7 @@ import { useLoginPassword } from "@/providers/loginPassword";
 import { Eye, EyeOff, Loader2, Lock } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 export default function LoginPage() {
@@ -17,8 +17,17 @@ export default function LoginPage() {
 	const [password, setPassword] = useState("");
 	const [showPassword, setShowPassword] = useState(false);
 	const router = useRouter();
-	const { login } = useAuth();
+	const { login, isAuthenticated, isLoading: isAuthLoading } = useAuth();
 	const { mutate: loginWithPassword, isPending } = useLoginPassword();
+
+	// Redirect already-authenticated users away from login
+	useEffect(() => {
+		if (!isAuthLoading && isAuthenticated) {
+			router.replace("/dashboard");
+		}
+	}, [isAuthLoading, isAuthenticated, router]);
+
+	if (!isAuthLoading && isAuthenticated) return null;
 
 	const handleGoogleLogin = () => {
 		window.location.href = "/api/auth/google";

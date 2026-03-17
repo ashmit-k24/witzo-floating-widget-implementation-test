@@ -11,7 +11,7 @@ import { useVerifyOtp } from "@/providers/verifyOtp";
 import { Eye, EyeOff, Loader2, Lock } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 type Step = "FORM" | "OTP";
@@ -25,9 +25,18 @@ export default function SignupPage() {
 	const [showPassword, setShowPassword] = useState(false);
 	const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 	const router = useRouter();
-	const { login } = useAuth();
+	const { login, isAuthenticated, isLoading: isAuthLoading } = useAuth();
 	const { mutate: register, isPending: isRegistering } = useRegister();
 	const { mutate: verifyOtp, isPending: isVerifyingOtp } = useVerifyOtp();
+
+	// Redirect already-authenticated users away from signup
+	useEffect(() => {
+		if (!isAuthLoading && isAuthenticated) {
+			router.replace("/dashboard");
+		}
+	}, [isAuthLoading, isAuthenticated, router]);
+
+	if (!isAuthLoading && isAuthenticated) return null;
 
 	const handleGoogleLogin = () => {
 		window.location.href = "/api/auth/google";

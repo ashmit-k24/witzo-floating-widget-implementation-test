@@ -17,6 +17,7 @@ interface PreviewEventDetail {
 
 interface WitzoChatElement extends HTMLElement {
 	config?: {
+		showIntroScreen: boolean;
 		logoIcon?: string | null;
 		bubbleIcon?: string | null;
 		floatingType?: string;

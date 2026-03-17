@@ -32,7 +32,7 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 	});
 	const queryClient = useQueryClient();
 	const { updateUser } = useAuth();
-	const { mutate: markStep } = useUpdateOnboarding();
+	const { mutate: markStep, mutateAsync: markStepAsync } = useUpdateOnboarding();
 
 	const steps = [
 		{
@@ -83,20 +83,18 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 		}
 	};
 
-	const handleEmbedComplete = () => {
-		markStep(4, {
-			onSuccess: (updatedUser) => {
-				if (updatedUser) {
-					updateUser({ onboardingStep: 4 });
-				}
-				queryClient.invalidateQueries({ queryKey: ["widget"] });
-				onSetupComplete?.();
-			},
-			onError: () => {
-				queryClient.invalidateQueries({ queryKey: ["widget"] });
-				onSetupComplete?.();
-			},
-		});
+	const handleEmbedComplete = async () => {
+		try {
+			const updatedUser = await markStepAsync(4);
+			if (updatedUser) {
+				updateUser({ onboardingStep: 4 });
+			}
+		} catch {
+			// proceed to completion even if the API call fails
+		} finally {
+			queryClient.invalidateQueries({ queryKey: ["widget"] });
+			onSetupComplete?.();
+		}
 	};
 
 	const isStep1 = currentStep === 1;

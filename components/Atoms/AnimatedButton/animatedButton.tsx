@@ -1,4 +1,3 @@
-import Image from "next/image";
 import React from "react";
 
 // Base props that are common to both button and anchor elements
@@ -59,45 +58,36 @@ const AnimatedButton: React.FC<AnimatedButtonProps> = (props) => {
 	const { children, variant = "gradient", className = "", ...restProps } = props;
 
 	const base = [
-		"relative inline-flex items-center",
-		"px-[25px] pt-[11px] pb-[12px]",
+		"relative isolate inline-flex items-center justify-center",
 		"overflow-hidden leading-[150%]",
-		"transition-colors duration-[400ms] ease-[cubic-bezier(0.4,0,0.2,1)]",
+		"transition-[transform,box-shadow,border-color,background-color] duration-300 ease-out",
+		"hover:-translate-y-0.5",
+		"disabled:hover:translate-y-0",
 		"group",
-		"rounded-full",
+		"rounded-[16px]",
 		"z-10",
 		"cursor-pointer",
 		"text-decoration-none",
 		"font-nunito",
+		"border border-white/90",
+		"bg-black text-white",
+		"shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_18px_48px_rgba(121,8,251,0.18),0_10px_28px_rgba(189,35,161,0.12)]",
+		"hover:border-white hover:shadow-[0_0_0_1px_rgba(255,255,255,0.14),0_24px_60px_rgba(121,8,251,0.24),0_12px_32px_rgba(189,35,161,0.16)]",
+		"before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.01))] before:content-['']",
+		"[&>*]:relative [&>*]:z-10",
 	];
 
-	const gradientStyles = [
-		"text-current hover:text-white",
-		"z-10",
-		"before:content-[''] before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2",
-		"before:h-[43px] before:w-[43px] before:rounded-full before:z-[1]",
-		"before:bg-[linear-gradient(0deg,#f9dac3_-5.59%,#fe4d3a_28.89%,#bd23a1_62.71%,#7908fb_100.44%,#471791_129.71%)]",
-		"before:transition-[width,background] before:duration-[400ms] before:ease-[cubic-bezier(0.4,0,0.2,1)]",
-		"hover:before:w-full",
-		"hover:before:bg-[linear-gradient(274.1deg,#f9dac3_-0.23%,#fe4d3a_25.31%,#bd23a1_50.37%,#7908fb_78.32%,#471791_100%)]",
-	].join(" ");
-
 	const outlineStyles = [
-		"border border-white text-white bg-transparent py-[23px] !px-8 rounded-full",
-		"hover:bg-white hover:text-black",
+		"bg-black/88 border-white/75 text-white",
+		"shadow-[0_0_0_1px_rgba(255,255,255,0.06),0_14px_40px_rgba(121,8,251,0.12)]",
+		"hover:bg-black hover:border-white",
 	].join(" ");
 
-	const outlineStyles2 = [
-		"border border-midnightBlue text-midnightBlue  bg-transparent py-[23px] !px-8 rounded-full",
-		"hover:bg-midnightBlue hover:text-white",
-	].join(" ");
+	const outlineStyles2 = ["bg-black border-white/90 text-white"].join(" ");
 
-	const filledStyles = [
-		"text-white ",
-		"py-[24px] h-[48px] px-4 xl:px-8",
-		"rounded-full",
-		"bg-[linear-gradient(270.6deg,_#f9dac3_0.12%,_#fe4d3a_15.57%,_#bd23a1_30.54%,_#7908fb_58.39%)]",
-	].join(" ");
+	const filledStyles = ["bg-black text-white"].join(" ");
+
+	const spacingStyles = "min-h-[48px] px-6 py-3";
 
 	const variantClasses: string =
 		variant === "outline"
@@ -105,33 +95,11 @@ const AnimatedButton: React.FC<AnimatedButtonProps> = (props) => {
 			: variant === "filled"
 				? filledStyles
 				: variant === "gradient"
-					? gradientStyles
+					? filledStyles
 					: outlineStyles2;
-	const finalClassName = [...base, variantClasses, className].join(" ");
+	const finalClassName = [...base, spacingStyles, variantClasses, className].join(" ");
 
-	const content = (
-		<span className="inline-flex items-center gap-x-3 z-10">
-			{children}
-			{variant === "gradient" && (
-				<Image
-					src="/assets/arrow-right.svg"
-					height={16}
-					width={16}
-					alt=""
-					className="mt-1 transition-all duration-[400ms] ease-[cubic-bezier(0.4,0,0.2,1)] transform group-hover:rotate-[60deg] group-hover:brightness-0 group-hover:invert"
-				/>
-			)}
-			{variant === "filled" && (
-				<Image
-					src="/assets/arrow-right.svg"
-					height={16}
-					width={16}
-					alt=""
-					className="mt-1 transition-all duration-[400ms] ease-[cubic-bezier(0.4,0,0.2,1)] transform group-hover:rotate-[60deg] invert"
-				/>
-			)}
-		</span>
-	);
+	const content = <span className="inline-flex items-center gap-x-3">{children}</span>;
 
 	// Render as anchor tag if href is provided
 	if (isLinkProps(props)) {
