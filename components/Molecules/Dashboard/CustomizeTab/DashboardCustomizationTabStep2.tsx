@@ -20,7 +20,7 @@ import {
 	useWidget,
 	type WidgetConfig,
 } from "@/providers/widget";
-import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -827,15 +827,11 @@ export default function DashboardCustomizationTabStep2({
 
 					<div className="absolute bottom-0 right-0 w-full border border-border-gray">
 						{mode === "wizard" ? (
-							<div className="w-full flex justify-between">
-								<Button onClick={onBack} className="w-6/12  border-none" variant={"step_button"}>
-									<ArrowLeft className="mr-2 h-5 w-5" />
-									Back
-								</Button>
+							<div className="w-full flex">
 								<Button
 									onClick={handleSaveAndNext}
 									disabled={isPending}
-									className="w-6/12"
+									className="w-full rounded-none border-none"
 									variant={"next_step_button"}
 								>
 									<span className="z-20 relative flex">

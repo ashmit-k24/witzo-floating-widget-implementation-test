@@ -137,7 +137,11 @@ frontendAxios.interceptors.response.use(
 			return response;
 		}
 
-		if (response.data?.code === "NO_REFRESH_TOKEN" || response.data?.message === "Refresh token not found") {
+		if (
+			response.data?.code === "NO_REFRESH_TOKEN" ||
+			response.data?.message === "Refresh token not found" ||
+			response.data?.message === "Not authenticated"
+		) {
 			return response;
 		}
 

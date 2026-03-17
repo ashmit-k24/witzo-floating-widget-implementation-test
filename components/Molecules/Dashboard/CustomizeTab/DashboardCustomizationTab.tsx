@@ -1210,7 +1210,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 									onClick={handleSaveAndNext}
 									disabled={isPending}
 									size="lg"
-									className="bg-[#8280FF] hover:bg-[#706fee] text-white px-10 rounded-md font-bold transition-all active:scale-[0.98]"
+									className="bg-[#8280FF] hover:bg-[#706fee] text-white px-10  font-bold transition-all active:scale-[0.98]"
 								>
 									{isPending ? (
 										<>

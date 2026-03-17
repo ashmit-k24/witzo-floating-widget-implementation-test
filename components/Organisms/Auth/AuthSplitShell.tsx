@@ -96,7 +96,7 @@ export default function AuthSplitShell({
 					</div>
 
 					<section className="flex flex-1 items-center justify-center px-4 py-6 sm:px-6 lg:px-10 lg:py-7 xl:px-14">
-						<div className="w-full max-w-[480px]">
+						<div className="w-full max-w-[480px] mt-[40px]">
 							{/* Card */}
 							<div className="rounded-[24px] border border-white/[0.09] bg-[linear-gradient(180deg,rgba(22,22,30,0.94),rgba(13,13,18,0.92))] p-5 shadow-[0_24px_72px_rgba(0,0,0,0.38)] backdrop-blur-xl sm:p-6">
 								<div className="mb-4">

@@ -54,7 +54,7 @@ export default function LoginPage() {
 			{
 				onSuccess: async (data) => {
 					if (!data?.success) {
-						toast.error(data?.message || "Invalid email or password");
+						toast.error("Incorrect email or password. Please try again.");
 						return;
 					}
 
@@ -72,8 +72,8 @@ export default function LoginPage() {
 						toast.error("Unable to load user profile after login");
 					}
 				},
-				onError: (error: Error) => {
-					toast.error(error.message || "Something went wrong. Please try again.");
+				onError: () => {
+					toast.error("Incorrect email or password. Please try again.");
 				},
 			},
 		);
