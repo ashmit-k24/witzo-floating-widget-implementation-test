@@ -107,7 +107,7 @@ export default function ChatHistoryTab() {
 
 	return (
 		<div className="flex flex-col h-[85.5vh] bg-white dark:bg-[#050505] ">
-			<div className="flex justify-start gap-4 p-3 !overflow-hidden bg-white dark:bg-[#0A0A0A] border dark:border-[#2A2A2A] rounded-[5px]">
+			<div className="flex justify-start gap-4 p-3 !overflow-hidden bg-white dark:bg-[#0A0A0A]  dark:border-[#2A2A2A] rounded-[5px]">
 				{/* Left Sidebar: Session History */}
 				<div className="flex-1 max-w-[350px] 2xl:max-w-[400px] overflow-x-scroll xl:overflow-x-hidden flex flex-col justify-start">
 					<div className="px-3 mb-5">

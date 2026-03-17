@@ -71,7 +71,7 @@ export default function LeadWebhookPage() {
 	if (!hasWebhookAccess) {
 		return (
 			<div className="OverflowPanel px-2">
-				<div className="mx-auto bg-white dark:bg-[#0A0A0A] border dark:border-[#2A2A2A]  pb-7.5 pb-7.5 px-5 rounded-[5px]">
+				<div className="mx-auto bg-white dark:bg-[#0A0A0A] dark:border-[#2A2A2A] pb-7.5 px-5 rounded-[5px]">
 					<SidebarToggle />
 
 					<div className="mx-auto pt-7.5">
@@ -90,12 +90,19 @@ export default function LeadWebhookPage() {
 	}
 
 	if (isLoading) {
-		return <div className="rounded-2xl border border-gray-200 bg-white p-6">Loading webhook settings...</div>;
+		return (
+			<div className="OverflowPanel px-2">
+				<div className="mx-auto bg-white dark:bg-[#0A0A0A] dark:border-[#2A2A2A] pb-7.5 px-5 rounded-[5px]">
+					<SidebarToggle />
+					<div className="pt-7.5 text-gray-500 dark:text-white/50">Loading webhook settings...</div>
+				</div>
+			</div>
+		);
 	}
 
 	return (
 		<div className="OverflowPanel px-2">
-			<div className="mx-auto bg-white dark:bg-[#0A0A0A] border dark:border-[#2A2A2A]  pb-7.5 pb-7.5 px-5 rounded-[5px]">
+			<div className="mx-auto bg-white dark:bg-[#0A0A0A]  dark:border-[#2A2A2A]  pb-7.5 pb-7.5 px-5 rounded-[5px]">
 				<SidebarToggle />
 
 				<div className="mx-auto pt-7.5">
