@@ -1,6 +1,5 @@
 "use client";
 
-import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -9,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import FadeInUp from "@/components/Animations/FadeInUp";
+import { useRouter } from "next/navigation";
 
 interface Product {
 	name: string;
@@ -65,8 +65,8 @@ const TABS: TabData[] = [
 const FeatureTabs = () => {
 	const TAB_DURATION = 5000;
 	const [activeTab, setActiveTab] = useState(TABS[0]);
-	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 	const [isPaused, setIsPaused] = useState(false);
+	const router = useRouter();
 
 	useEffect(() => {
 		// No longer using setTimeout here to avoid sync issues with CSS animation
@@ -176,7 +176,7 @@ const FeatureTabs = () => {
 																		variant="premium"
 																		size="premium"
 																		className="w-full justify-between mt-4"
-																		onClick={() => setIsAuthModalOpen(true)}
+																		onClick={() => router.push("/signup")}
 																	>
 																		<span>Try For Free</span>
 																		<MoveUpRight className="w-5 h-5 ml-2" />
@@ -256,7 +256,7 @@ const FeatureTabs = () => {
 													variant="premium"
 													size="premium"
 													className="w-full justify-between"
-													onClick={() => setIsAuthModalOpen(true)}
+													onClick={() => router.push("/signup")}
 												>
 													<span>Try For Free</span>
 													<MoveUpRight className="w-5 h-5 ml-2" />
@@ -276,8 +276,6 @@ const FeatureTabs = () => {
 					<div className="border-x h-[100px] lg:h-[160px] border-[#202026]"></div>
 				</div>
 			</section>
-
-			<AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} mode="signup" />
 		</>
 	);
 };

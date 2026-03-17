@@ -17,6 +17,7 @@ interface PreviewEventDetail {
 
 interface WitzoChatElement extends HTMLElement {
 	config?: {
+		showIntroScreen: boolean;
 		logoIcon?: string | null;
 		bubbleIcon?: string | null;
 		floatingType?: string;
@@ -100,13 +101,13 @@ export default function DashboardImage2() {
 			widgetKey: widget?.widgetKey || "",
 			headerTitle,
 			welcomeMessage,
-			placeholderText: liveConfig.placeholderText || "Type your message...",
+			placeholderText: "Type your message...",
 			bannerTextColor: liveConfig.bannerTextColor || "#ffffff",
 			bannerColor: primaryColor,
 			sendColor: primaryColor,
 			userChatColor: primaryColor,
 			closeButtonColor: "#ffffff",
-			botColor: liveConfig.botColor || "#ff6699",
+			botColor: "#ff6699",
 			floatingBtn: primaryColor,
 			floatingType: normalizeFloatingType(liveConfig.floatingType),
 			bubbleIcon: sharedIconUrl,
@@ -121,12 +122,13 @@ export default function DashboardImage2() {
 			introHelpOptionOneUrl: liveConfig.introHelpOptionOneUrl || "",
 			introHelpOptionTwoText: liveConfig.introHelpOptionTwoText || "Explore AI features",
 			introHelpOptionTwoUrl: liveConfig.introHelpOptionTwoUrl || "",
-			introPrimaryButtonText: liveConfig.introPrimaryButtonText || "Let's Chat!",
-			introSecondaryButtonText: liveConfig.introSecondaryButtonText || "Just browsing",
+			introPrimaryButtonText: "Let's Chat!",
 			introPrimaryButtonBackgroundColor:
 				liveConfig.introPrimaryButtonBackgroundColor || liveConfig.introPrimaryButtonColor || "#121212",
 			introSecondaryButtonBackgroundColor:
 				liveConfig.introSecondaryButtonBackgroundColor || liveConfig.introSecondaryButtonColor || "#f3f4f6",
+			showQuickOptions: liveConfig.showQuickOptions !== false,
+			showIntroScreen: liveConfig.showIntroScreen !== false,
 		};
 	}, [liveConfig, widget]);
 
@@ -169,6 +171,8 @@ export default function DashboardImage2() {
 				introSecondaryButtonText: "intro-secondary-button-text",
 				introPrimaryButtonBackgroundColor: "intro-primary-button-background-color",
 				introSecondaryButtonBackgroundColor: "intro-secondary-button-background-color",
+				showQuickOptions: "show-quick-options",
+				showIntroScreen: "show-intro-screen",
 			};
 
 			Object.entries(patch).forEach(([key, value]) => {
@@ -298,6 +302,17 @@ export default function DashboardImage2() {
 				const shouldOpen = Boolean(patch.autoOpen);
 				if (shouldOpen && !widgetEl.isOpen) widgetEl.toggleChat();
 				if (!shouldOpen && widgetEl.isOpen) widgetEl.toggleChat();
+			}
+			if (patch.showQuickOptions != null) {
+				const show = patch.showQuickOptions !== false && patch.showQuickOptions !== "false";
+				const helpLinks = shadow.querySelector(".help-links-list") as HTMLElement | null;
+				if (helpLinks) helpLinks.style.display = show ? "" : "none";
+			}
+			if (patch.showIntroScreen != null) {
+				const show = patch.showIntroScreen !== false && patch.showIntroScreen !== "false";
+				if (widgetEl.config) widgetEl.config.showIntroScreen = show;
+				widgetEl.hasStartedChat = !show;
+				if (typeof widgetEl.showIntroScreen === "function") widgetEl.showIntroScreen(show);
 			}
 			if (patch.logoIcon != null) {
 				const logoUrl = String(patch.logoIcon || "").trim();

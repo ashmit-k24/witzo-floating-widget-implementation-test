@@ -7,7 +7,6 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import FadeInUp from "@/components/Animations/FadeInUp";
-import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
 import PaymentStatusModal from "@/components/Molecules/Payments/PaymentStatusModal";
 import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
@@ -102,7 +101,6 @@ export default function PricingPage() {
 	const [actionPlanId, setActionPlanId] = useState<number | null>(null);
 	const [paymentUi, setPaymentUi] = useState<PaymentUiState>(INITIAL_PAYMENT_UI_STATE);
 	const [latestPaymentStatus, setLatestPaymentStatus] = useState<LatestPaymentStatus | null>(null);
-	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 	const [isTableExpanded, setIsTableExpanded] = useState(false);
 
 	useEffect(() => {
@@ -170,7 +168,7 @@ export default function PricingPage() {
 			return;
 		}
 		if (!user) {
-			setIsAuthModalOpen(true);
+			router.push("/signup");
 			return;
 		}
 
@@ -235,7 +233,7 @@ export default function PricingPage() {
 
 		if (planId === "free") {
 			if (!user) {
-				setIsAuthModalOpen(true);
+				router.push("/signup");
 				return;
 			}
 
@@ -520,8 +518,6 @@ export default function PricingPage() {
 					</div>
 				</div>
 			</section>
-
-			<AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} mode="signup" />
 
 			<PaymentStatusModal
 				open={paymentUi.open}

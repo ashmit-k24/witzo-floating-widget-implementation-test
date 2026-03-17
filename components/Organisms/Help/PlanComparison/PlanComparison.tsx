@@ -16,7 +16,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
 import PaymentStatusModal from "@/components/Molecules/Payments/PaymentStatusModal";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -168,8 +167,6 @@ const PlanComparison = () => {
 	const [actionPlanId, setActionPlanId] = useState<number | null>(null);
 	const [paymentUi, setPaymentUi] = useState<PaymentUiState>(INITIAL_PAYMENT_UI_STATE);
 	const [latestPaymentStatus, setLatestPaymentStatus] = useState<LatestPaymentStatus | null>(null);
-	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-
 	useEffect(() => {
 		const load = async () => {
 			try {
@@ -232,7 +229,7 @@ const PlanComparison = () => {
 			return;
 		}
 		if (!user) {
-			setIsAuthModalOpen(true);
+			router.push("/signup");
 			return;
 		}
 
@@ -297,7 +294,7 @@ const PlanComparison = () => {
 
 		if (planId === "free") {
 			if (!user) {
-				setIsAuthModalOpen(true);
+				router.push("/signup");
 				return;
 			}
 
@@ -546,8 +543,6 @@ const PlanComparison = () => {
 					))}
 				</div>
 			</motion.section>
-
-			<AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} mode="signup" />
 
 			<PaymentStatusModal
 				open={paymentUi.open}

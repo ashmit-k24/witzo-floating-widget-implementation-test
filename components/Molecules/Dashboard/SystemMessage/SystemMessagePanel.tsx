@@ -248,19 +248,6 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 			<div className="flex gap-1 rounded-lg border border-gray-200 dark:border-[#484848] bg-[#F3F4F8] dark:bg-white/[0.02] p-1 w-fit">
 				<button
 					type="button"
-					onClick={() => setActiveTab("builder")}
-					className={cn(
-						"flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-all",
-						activeTab === "builder"
-							? "bg-[#FFA664] text-black"
-							: "text-[#202224]/60 dark:text-white/60 hover:text-[#202224] dark:hover:text-white cursor-pointer",
-					)}
-				>
-					{/* <Wand2 className="h-3.5 w-3.5" /> */}
-					Prompt Builder
-				</button>
-				<button
-					type="button"
 					onClick={() => setActiveTab("manual")}
 					className={cn(
 						"flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-all",
@@ -269,8 +256,19 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 							: "text-[#202224]/60 dark:text-white/60 hover:text-[#202224] dark:hover:text-white cursor-pointer",
 					)}
 				>
-					{/* <PencilLine className="h-3.5 w-3.5" /> */}
 					Manual Editor
+				</button>
+				<button
+					type="button"
+					onClick={() => setActiveTab("builder")}
+					className={cn(
+						"flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-all",
+						activeTab === "builder"
+							? "bg-[#FFA664] text-black"
+							: "text-[#202224]/60 dark:text-white/60 hover:text-[#202224] dark:hover:text-white cursor-pointer",
+					)}
+				>
+					Prompt Builder
 				</button>
 			</div>
 

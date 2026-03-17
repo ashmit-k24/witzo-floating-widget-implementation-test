@@ -11,8 +11,9 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
 	const pathname = usePathname();
 	const isDashboard = pathname.startsWith("/dashboard");
 	const isHelp = pathname.startsWith("/help");
+	const isAuthPage = pathname === "/login" || pathname === "/signup";
 
-	if (isDashboard || isHelp) {
+	if (isDashboard || isHelp || isAuthPage) {
 		return <>{children}</>;
 	}
 

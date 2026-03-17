@@ -1,11 +1,10 @@
 "use client";
-import AuthModal from "@/components/Molecules/AuthModal/AuthModal";
 import React from "react";
 import Image from "next/image";
 import { ArrowUp } from "lucide-react";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import FadeInUp from "@/components/Animations/FadeInUp";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 interface StepCardProps {
 	number: number;
@@ -58,7 +57,7 @@ const StepCard: React.FC<StepCardProps> = ({ number, title, description, image, 
 };
 
 const HowItWorks: React.FC = () => {
-	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+	const router = useRouter();
 	const steps = [
 		{
 			number: 1,
@@ -111,7 +110,7 @@ const HowItWorks: React.FC = () => {
 									<FadeInUp delay={0.7}>
 										<button
 											type="button"
-											onClick={() => setIsAuthModalOpen(true)}
+											onClick={() => router.push("/signup")}
 											className="group flex justify-end items-center gap-3 text-[#FFA664] text-[18px] font-medium hover:text-[#FFA664] transition-colors"
 										>
 											Create account now
@@ -143,7 +142,6 @@ const HowItWorks: React.FC = () => {
 					<div className="border-x h-[100px] lg:h-[160px] border-[#202026]"></div>
 				</div>
 			</section>
-			<AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} mode="signup" />
 		</>
 	);
 };
