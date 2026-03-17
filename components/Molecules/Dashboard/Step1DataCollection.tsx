@@ -217,9 +217,10 @@ export default function Step1DataCollection({
 	}, [scrapeProgress, scrapeProgressTarget]);
 
 	useEffect(() => {
+		const timeout = progressResetTimeoutRef.current;
 		return () => {
-			if (progressResetTimeoutRef.current) {
-				clearTimeout(progressResetTimeoutRef.current);
+			if (timeout) {
+				clearTimeout(timeout);
 			}
 		};
 	}, []);
@@ -676,7 +677,7 @@ export default function Step1DataCollection({
 							type="url"
 							variant="auth"
 							placeholder="https://www.yourwebsite.com"
-							value={mode === "wizard" && isUrlLocked ? lockedUrl! : url}
+							value={url}
 							onChange={(e) => setUrl(e.target.value)}
 							disabled={isPending || isUrlLocked}
 							className="h-11 border border-gray-medium placeholder:text-gray-medium/40 text-white"
@@ -705,11 +706,6 @@ export default function Step1DataCollection({
 						? `${planLabel} plan: unlimited website pages`
 						: `${websitePagesUsed}/${websitePageLimit} pages trained, ${websitePagesRemaining} remaining on ${planType} plan`}
 				</p>
-				{mode === "wizard" && pendingWebsiteUrl && (
-					<p className="mt-2 text-xs text-[#FB9C87]">
-						Website training continues in the background. You can move to the next step after a few seconds.
-					</p>
-				)}
 			</form>
 
 			{/* {(!isScrapingWeb || scrapeProgress > 0) && (
@@ -944,24 +940,6 @@ export default function Step1DataCollection({
 					</div>
 				</div>
 			)}
-			<div className="flex justify-end border-t border-border-gray pt-4">
-				{/* Next Button — wizard only */}
-				{mode === "wizard" && onNext && (
-					<div className="flex w-full justify-end">
-						<Button onClick={onNext} disabled={!canProceed} className="w-full md:w-[50%]" variant={"next_step_button"}>
-							<span className="z-30 relative">
-								{canProceed ? (
-									<>Next: Customize Widget</>
-								) : pendingWebsiteUrl ? (
-									"Preparing training..."
-								) : (
-									"Complete training to continue"
-								)}
-							</span>
-						</Button>
-					</div>
-				)}
-			</div>
 		</div>
 	);
 }

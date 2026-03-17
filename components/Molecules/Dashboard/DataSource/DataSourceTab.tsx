@@ -181,9 +181,10 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	}, [scrapeProgress, scrapeProgressTarget]);
 
 	useEffect(() => {
+		const timeout = progressResetTimeoutRef.current;
 		return () => {
-			if (progressResetTimeoutRef.current) {
-				clearTimeout(progressResetTimeoutRef.current);
+			if (timeout) {
+				clearTimeout(timeout);
 			}
 		};
 	}, []);

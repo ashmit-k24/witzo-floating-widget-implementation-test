@@ -39,11 +39,11 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 	const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
 
 	const planLabel =
-		user?.planType === "enterprise"
+		user?.plan_type === "enterprise"
 			? "Enterprise"
-			: user?.planType === "standard"
+			: user?.plan_type === "standard"
 				? "Standard"
-				: user?.planType === "basic"
+				: user?.plan_type === "basic"
 					? "Basic"
 					: "Free";
 

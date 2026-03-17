@@ -24,6 +24,7 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
+	metadataBase: new URL("https://www.witzo.ai"),
 	title: "Witzo AI",
 	icons: {
 		icon: "/favicon.png",
