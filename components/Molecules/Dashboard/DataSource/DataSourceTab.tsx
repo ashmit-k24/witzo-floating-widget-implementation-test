@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { getDocumentPlanLimit, normalizeDocumentPlanType } from "@/lib/documentPlanLimits";
+import { isValidHttpUrl, normalizeHttpUrl } from "@/lib/inputSecurity";
 import {
 	DOCUMENT_UPLOAD_ACCEPT,
 	splitSupportedDocumentFiles,
@@ -221,18 +222,8 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const hasWaitingPeriodElapsed = websites.length > 0 || hasContinueDelayElapsed;
 
 	const validateUrl = (urlString: string): boolean => {
-		try {
-			const urlObj = new URL(urlString);
-			if (!["http:", "https:"].includes(urlObj.protocol)) {
-				return false;
-			}
-			if (!urlObj.hostname) {
-				return false;
-			}
-			return true;
-		} catch {
-			return false;
-		}
+		const normalized = normalizeHttpUrl(urlString.trim());
+		return isValidHttpUrl(normalized);
 	};
 
 	const handleScrape = async (e: React.FormEvent) => {
@@ -539,7 +530,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 
 				<div className="w-full  min-h-full flex flex-col gap-6  ">
 					<div className="w-full mx-auto bg-white dark:bg-[#0A0A0A] rounded-2xl">
-						<form onSubmit={handleScrape} className=" flex items-end w-full gap-2 justify-between">
+						<form onSubmit={handleScrape} noValidate className=" flex items-end w-full gap-2 justify-between">
 							<div className="w-full">
 								<div className="space-y-2 mt-3">
 									<label htmlFor="scrape-url" className="text-[16px] font-medium leading-6 mb-2 inline-block">
@@ -548,7 +539,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 									<div className="relative">
 										<Input
 											id="scrape-url"
-											type="url"
+											type="text"
 											variant="auth"
 											placeholder="www.yourwebsite.com"
 											value={mode === "wizard" && wizardLockedUrl ? wizardLockedUrl : url}

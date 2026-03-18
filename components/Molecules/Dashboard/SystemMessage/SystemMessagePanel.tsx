@@ -71,7 +71,7 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 	const [savedDraft, setSavedDraft] = useState("");
 	const [isEditing, setIsEditing] = useState(mode === "onboarding");
 	const [canContinue, setCanContinue] = useState(false);
-	const [activeTab, setActiveTab] = useState<"builder" | "manual">(mode === "onboarding" ? "builder" : "manual");
+	const [activeTab, setActiveTab] = useState<"builder" | "manual">("manual");
 
 	useEffect(() => {
 		if (!settings) {
@@ -97,7 +97,6 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 		isCustomDraft &&
 		hasUnsavedChanges &&
 		!isBusy;
-	const currentModeLabel = settings?.mode === "custom" ? "Custom" : "Default";
 	const isOnboarding = mode === "onboarding";
 	// const helperText = useMemo(() => {
 	// 	if (!settings) return "";
@@ -256,7 +255,7 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 							: "text-[#202224]/60 dark:text-white/60 hover:text-[#202224] dark:hover:text-white cursor-pointer",
 					)}
 				>
-					Manual Editor
+					Default
 				</button>
 				<button
 					type="button"
@@ -268,7 +267,7 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 							: "text-[#202224]/60 dark:text-white/60 hover:text-[#202224] dark:hover:text-white cursor-pointer",
 					)}
 				>
-					Prompt Builder
+					Custom
 				</button>
 			</div>
 

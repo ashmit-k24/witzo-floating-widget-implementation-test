@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { getDocumentLimitCopy, getDocumentPlanLimit, normalizeDocumentPlanType } from "@/lib/documentPlanLimits";
+import { isValidHttpUrl, normalizeHttpUrl } from "@/lib/inputSecurity";
 import {
 	DOCUMENT_UPLOAD_ACCEPT,
 	splitSupportedDocumentFiles,
@@ -80,6 +81,10 @@ export default function Step1DataCollection({
 	const [hasContinueDelayElapsed, setHasContinueDelayElapsed] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const progressResetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const onNextRef = useRef(onNext);
+	useEffect(() => {
+		onNextRef.current = onNext;
+	}, [onNext]);
 	const [isAnimating, setIsAnimating] = useState(false);
 	const [animationProgress, setAnimationProgress] = useState(0);
 	const [animationMessageIndex, setAnimationMessageIndex] = useState(0);
@@ -133,8 +138,8 @@ export default function Step1DataCollection({
 
 	const validateUrl = (urlString: string): boolean => {
 		try {
-			const urlObj = new URL(urlString);
-			return ["http:", "https:"].includes(urlObj.protocol) && !!urlObj.hostname;
+			const normalized = normalizeHttpUrl(urlString.trim());
+			return isValidHttpUrl(normalized);
 		} catch {
 			return false;
 		}
@@ -267,11 +272,11 @@ export default function Step1DataCollection({
 			);
 			if (elapsed >= ANIMATION_DURATION_MS) {
 				clearInterval(interval);
-				onNext?.();
+				onNextRef.current?.();
 			}
 		}, 50);
 		return () => clearInterval(interval);
-	}, [isAnimating, onNext]);
+	}, [isAnimating]); // onNext is accessed via ref — prevents progress reset on parent re-renders
 
 	useEffect(() => {
 		if (animationMessageIndex === displayedMessageIndex) return;
@@ -348,15 +353,16 @@ export default function Step1DataCollection({
 	const handleScrape = async (e: React.FormEvent) => {
 		e.preventDefault();
 
-		const normalizedUrl = url.trim();
-		if (!normalizedUrl) {
+		const trimmed = url.trim();
+		if (!trimmed) {
 			toast.error("Please enter a URL");
 			return;
 		}
-		if (!validateUrl(normalizedUrl)) {
+		if (!validateUrl(trimmed)) {
 			toast.error("Please enter a valid URL (e.g., https://example.com)");
 			return;
 		}
+		const normalizedUrl = normalizeHttpUrl(trimmed);
 
 		if (mode === "wizard") {
 			// Fire scraping in background immediately, then show animation
@@ -581,7 +587,7 @@ export default function Step1DataCollection({
 									style={{
 										width: `${animationProgress}%`,
 										background: "linear-gradient(90deg, #7908fb, #bd23a1, #fe4d3a)",
-										transition: "width 0.5s ease-out",
+										transition: "width 0.08s linear",
 									}}
 								/>
 							</div>
@@ -600,11 +606,11 @@ export default function Step1DataCollection({
 		// Simple URL form (wizard, pre-submit)
 		return (
 			<div className="w-full flex-1 min-h-full flex flex-col gap-4 pb-6">
-				<form onSubmit={handleScrape} className="w-full">
+				<form onSubmit={handleScrape} noValidate className="w-full">
 					<div className="flex md:flex-row flex-col items-start w-full gap-2 justify-between">
 						<div className="w-full">
 							<Input
-								type="url"
+								type="text"
 								placeholder="https://www.yourwebsite.com"
 								value={url}
 								onChange={(e) => setUrl(e.target.value)}
@@ -671,12 +677,12 @@ export default function Step1DataCollection({
 			</Dialog>
 
 			{/* Web Scraper Input */}
-			<form onSubmit={handleScrape} className="w-full">
+			<form onSubmit={handleScrape} noValidate className="w-full">
 				<div className="flex md:flex-row flex-col items-start w-full gap-2 justify-between">
 					<div className="w-full">
 						<Input
 							id="scrape-url"
-							type="url"
+							type="text"
 							variant="auth"
 							placeholder="https://www.yourwebsite.com"
 							value={url}

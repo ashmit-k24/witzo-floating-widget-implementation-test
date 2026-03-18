@@ -20,7 +20,7 @@ import {
 	useWidget,
 	type WidgetConfig,
 } from "@/providers/widget";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2, SlidersHorizontal } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -142,11 +142,11 @@ const DEFAULT_DASHBOARD_WIDGET_CONFIG: WidgetConfig = {
 	bubbleIcon: "",
 	bannerTextColor: "#ffffff",
 	botColor: "#ff6699",
-	autoOpen: true,
+	autoOpen: false,
 	introTitle: "Witzo AI",
 	introMessage: "We're ready to help. Ask anything, from quick questions to complex topics.",
-	showQuickOptions: true,
-	showIntroScreen: true,
+	showQuickOptions: false,
+	showIntroScreen: false,
 	introHelpOptionOneText: "How Witzo works",
 	introHelpOptionOneUrl: "",
 	introHelpOptionTwoText: "Explore AI features",
@@ -535,188 +535,6 @@ export default function DashboardCustomizationTabStep2({
 											/>
 										</div>
 									</div>
-
-									<div className="rounded-xl border border-[#484848] bg-black/20 p-4">
-										<p className="text-sm font-medium text-white">Intro Screen Actions</p>
-										<p className="mt-1 text-xs text-gray-medium">
-											These settings control the first screen visitors see before chat starts.
-										</p>
-
-										<div className={getFieldCardClass("showQuickOptions")}>
-											<div className="flex items-center justify-between pt-1">
-												<div>
-													<Label htmlFor="showQuickOptions" variant="auth" className="text-white/90 font-normal">
-														Show quick options
-													</Label>
-													<p className="mt-1 text-xs text-gray-medium">
-														Display help link buttons on the intro screen.
-													</p>
-												</div>
-												<button
-													id="showQuickOptions"
-													role="switch"
-													aria-checked={config.showQuickOptions !== false ? "true" : "false"}
-													onClick={() =>
-														handleConfigChange(
-															"showQuickOptions",
-															config.showQuickOptions === false ? true : false,
-															"showQuickOptions",
-															"intro",
-														)
-													}
-													className={`relative cursor-pointer inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${config.showQuickOptions !== false ? "bg-linear-to-r from-[#490899] to-[#d32522]" : "bg-gray-medium/50"}`}
-												>
-													<span
-														className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${config.showQuickOptions !== false ? "translate-x-6" : "translate-x-1"}`}
-													/>
-												</button>
-											</div>
-										</div>
-
-										{config.showQuickOptions !== false && (
-											<>
-												<div className="grid gap-4 md:grid-cols-2">
-													<div className={getFieldCardClass("introHelpOptionOneText")}>
-														<Label
-															htmlFor="introHelpOptionOneText"
-															variant="auth"
-															className="text-white/90 font-normal"
-														>
-															Quick Option 1 Text
-														</Label>
-														<Input
-															id="introHelpOptionOneText"
-															value={config.introHelpOptionOneText || ""}
-															{...introHelpOptionOneTextField.inputProps}
-															className="mt-1 border border-[#484848] h-10"
-															placeholder="How Witzo works"
-														/>
-														{introHelpOptionOneTextField.showHelper ? (
-															introHelpOptionOneTextField.isWarning ? (
-																<p className="mt-2 text-xs text-amber-400">{introHelpOptionOneTextField.helperText}</p>
-															) : (
-																<p className="mt-2 text-xs text-gray-medium">
-																	{introHelpOptionOneTextField.helperText}
-																</p>
-															)
-														) : null}
-													</div>
-
-													<div className={getFieldCardClass("introHelpOptionOneUrl")}>
-														<Label htmlFor="introHelpOptionOneUrl" variant="auth" className="text-white/90 font-normal">
-															Quick Option 1 Link
-														</Label>
-														<Input
-															id="introHelpOptionOneUrl"
-															type="url"
-															value={config.introHelpOptionOneUrl || ""}
-															onFocus={() => activateField("introHelpOptionOneUrl", "intro")}
-															onChange={(e) => handleUrlConfigChange("introHelpOptionOneUrl", e.target.value)}
-															className="mt-1 border border-[#484848] h-10"
-															placeholder="https://example.com/how-it-works"
-														/>
-													</div>
-												</div>
-
-												<div className="grid gap-4 md:grid-cols-2">
-													<div className={getFieldCardClass("introHelpOptionTwoText")}>
-														<Label
-															htmlFor="introHelpOptionTwoText"
-															variant="auth"
-															className="text-white/90 font-normal"
-														>
-															Quick Option 2 Text
-														</Label>
-														<Input
-															id="introHelpOptionTwoText"
-															value={config.introHelpOptionTwoText || ""}
-															{...introHelpOptionTwoTextField.inputProps}
-															className="mt-1 border border-[#484848] h-10"
-															placeholder="Explore AI features"
-														/>
-														{introHelpOptionTwoTextField.showHelper ? (
-															introHelpOptionTwoTextField.isWarning ? (
-																<p className="mt-2 text-xs text-amber-400">{introHelpOptionTwoTextField.helperText}</p>
-															) : (
-																<p className="mt-2 text-xs text-gray-medium">
-																	{introHelpOptionTwoTextField.helperText}
-																</p>
-															)
-														) : null}
-													</div>
-
-													<div className={getFieldCardClass("introHelpOptionTwoUrl")}>
-														<Label htmlFor="introHelpOptionTwoUrl" variant="auth" className="text-white/90 font-normal">
-															Quick Option 2 Link
-														</Label>
-														<Input
-															id="introHelpOptionTwoUrl"
-															type="url"
-															value={config.introHelpOptionTwoUrl || ""}
-															onFocus={() => activateField("introHelpOptionTwoUrl", "intro")}
-															onChange={(e) => handleUrlConfigChange("introHelpOptionTwoUrl", e.target.value)}
-															className="mt-1 border border-[#484848] h-10"
-															placeholder="https://example.com/features"
-														/>
-													</div>
-												</div>
-											</>
-										)}
-
-										<div className={getFieldCardClass("autoOpen")}>
-											<div className="flex items-center justify-between pt-1">
-												<div>
-													<Label htmlFor="autoOpen" variant="auth" className="text-white/90 font-normal">
-														Auto-open widget on load
-													</Label>
-													<p className="mt-1 text-xs text-gray-medium">
-														Keep the intro screen visible automatically when the widget opens.
-													</p>
-												</div>
-												<button
-													id="autoOpen"
-													role="switch"
-													aria-checked={config.autoOpen ? "true" : "false"}
-													onClick={() => handleConfigChange("autoOpen", !config.autoOpen, "autoOpen", "intro")}
-													className={`relative cursor-pointer inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${config.autoOpen ? "bg-linear-to-r from-[#490899] to-[#d32522]" : "bg-gray-medium/50"}`}
-												>
-													<span
-														className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${config.autoOpen ? "translate-x-6" : "translate-x-1"}`}
-													/>
-												</button>
-											</div>
-										</div>
-										<div className={getFieldCardClass("showIntroScreen")}>
-											<div className="flex items-center justify-between pt-1">
-												<div>
-													<Label htmlFor="showIntroScreen" variant="auth" className="text-white/90 font-normal">
-														Show intro screen
-													</Label>
-													<p className="mt-1 text-xs text-gray-medium">
-														When off, widget opens directly to the chat view.
-													</p>
-												</div>
-												<button
-													id="showIntroScreen"
-													role="switch"
-													aria-checked={config.showIntroScreen !== false ? "true" : "false"}
-													onClick={() =>
-														handleConfigChange(
-															"showIntroScreen",
-															config.showIntroScreen === false ? true : false,
-															"showIntroScreen",
-															"intro",
-														)
-													}
-													className={`relative cursor-pointer inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${config.showIntroScreen !== false ? "bg-linear-to-r from-[#490899] to-[#d32522]" : "bg-gray-medium/50"}`}
-												>
-													<span
-														className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${config.showIntroScreen !== false ? "translate-x-6" : "translate-x-1"}`}
-													/>
-												</button>
-											</div>
-										</div>
-									</div>
 								</div>
 							</AccordionContent>
 						</AccordionItem>
@@ -816,6 +634,200 @@ export default function DashboardCustomizationTabStep2({
 													)
 												}
 											/>
+										</div>
+									</div>
+								</div>
+							</AccordionContent>
+						</AccordionItem>
+
+						{/* ---------------- Advanced Options ---------------- */}
+						<AccordionItem value="advanced" className="border border-[#484848] text-gray-medium hover:shadow-white/20">
+							<AccordionTrigger className="hover:no-underline shadow-none!">
+								<div className="flex items-center gap-3">
+									<SlidersHorizontal className="w-5 h-5 text-white/80" />
+									<span className="text-lg font-normal text-white">Advanced Options</span>
+								</div>
+							</AccordionTrigger>
+
+							<AccordionContent className="px-0 pb-6">
+								<div className="space-y-4">
+									<div className="rounded-xl border border-[#484848] bg-black/20 p-4">
+										<p className="text-sm font-medium text-white">Intro Screen Actions</p>
+										<p className="mt-1 text-xs text-gray-medium">
+											These settings control the first screen visitors see before chat starts.
+										</p>
+
+										<div className={getFieldCardClass("showQuickOptions")}>
+											<div className="flex items-center justify-between pt-1">
+												<div>
+													<Label htmlFor="showQuickOptions" variant="auth" className="text-white/90 font-normal">
+														Show quick options
+													</Label>
+													<p className="mt-1 text-xs text-gray-medium">
+														Display help link buttons on the intro screen.
+													</p>
+												</div>
+												<button
+													id="showQuickOptions"
+													role="switch"
+													aria-checked={config.showQuickOptions !== false ? "true" : "false"}
+													onClick={() =>
+														handleConfigChange(
+															"showQuickOptions",
+															config.showQuickOptions === false ? true : false,
+															"showQuickOptions",
+															"intro",
+														)
+													}
+													className={`relative cursor-pointer inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${config.showQuickOptions !== false ? "bg-linear-to-r from-[#490899] to-[#d32522]" : "bg-gray-medium/50"}`}
+												>
+													<span
+														className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${config.showQuickOptions !== false ? "translate-x-6" : "translate-x-1"}`}
+													/>
+												</button>
+											</div>
+										</div>
+
+										{config.showQuickOptions !== false && (
+											<>
+												<div className="grid gap-4 md:grid-cols-2">
+													<div className={getFieldCardClass("introHelpOptionOneText")}>
+														<Label
+															htmlFor="introHelpOptionOneText"
+															variant="auth"
+															className="text-white/90 font-normal"
+														>
+															Quick Option 1 Text
+														</Label>
+														<Input
+															id="introHelpOptionOneText"
+															value={config.introHelpOptionOneText || ""}
+															{...introHelpOptionOneTextField.inputProps}
+															className="mt-1 border border-[#484848] h-10"
+															placeholder="How Witzo works"
+														/>
+														{introHelpOptionOneTextField.showHelper ? (
+															introHelpOptionOneTextField.isWarning ? (
+																<p className="mt-2 text-xs text-amber-400">{introHelpOptionOneTextField.helperText}</p>
+															) : (
+																<p className="mt-2 text-xs text-gray-medium">
+																	{introHelpOptionOneTextField.helperText}
+																</p>
+															)
+														) : null}
+													</div>
+													<div className={getFieldCardClass("introHelpOptionOneUrl")}>
+														<Label htmlFor="introHelpOptionOneUrl" variant="auth" className="text-white/90 font-normal">
+															Quick Option 1 Link
+														</Label>
+														<Input
+															id="introHelpOptionOneUrl"
+															type="text"
+															value={config.introHelpOptionOneUrl || ""}
+															onFocus={() => activateField("introHelpOptionOneUrl", "intro")}
+															onChange={(e) => handleUrlConfigChange("introHelpOptionOneUrl", e.target.value)}
+															className="mt-1 border border-[#484848] h-10"
+															placeholder="https://example.com/how-it-works"
+														/>
+													</div>
+												</div>
+												<div className="grid gap-4 md:grid-cols-2">
+													<div className={getFieldCardClass("introHelpOptionTwoText")}>
+														<Label
+															htmlFor="introHelpOptionTwoText"
+															variant="auth"
+															className="text-white/90 font-normal"
+														>
+															Quick Option 2 Text
+														</Label>
+														<Input
+															id="introHelpOptionTwoText"
+															value={config.introHelpOptionTwoText || ""}
+															{...introHelpOptionTwoTextField.inputProps}
+															className="mt-1 border border-[#484848] h-10"
+															placeholder="Explore AI features"
+														/>
+														{introHelpOptionTwoTextField.showHelper ? (
+															introHelpOptionTwoTextField.isWarning ? (
+																<p className="mt-2 text-xs text-amber-400">{introHelpOptionTwoTextField.helperText}</p>
+															) : (
+																<p className="mt-2 text-xs text-gray-medium">
+																	{introHelpOptionTwoTextField.helperText}
+																</p>
+															)
+														) : null}
+													</div>
+													<div className={getFieldCardClass("introHelpOptionTwoUrl")}>
+														<Label htmlFor="introHelpOptionTwoUrl" variant="auth" className="text-white/90 font-normal">
+															Quick Option 2 Link
+														</Label>
+														<Input
+															id="introHelpOptionTwoUrl"
+															type="text"
+															value={config.introHelpOptionTwoUrl || ""}
+															onFocus={() => activateField("introHelpOptionTwoUrl", "intro")}
+															onChange={(e) => handleUrlConfigChange("introHelpOptionTwoUrl", e.target.value)}
+															className="mt-1 border border-[#484848] h-10"
+															placeholder="https://example.com/features"
+														/>
+													</div>
+												</div>
+											</>
+										)}
+
+										<div className={getFieldCardClass("autoOpen")}>
+											<div className="flex items-center justify-between pt-1">
+												<div>
+													<Label htmlFor="autoOpen" variant="auth" className="text-white/90 font-normal">
+														Auto-open widget on load
+													</Label>
+													<p className="mt-1 text-xs text-gray-medium">
+														Keep the intro screen visible automatically when the widget opens.
+													</p>
+												</div>
+												<button
+													id="autoOpen"
+													role="switch"
+													aria-checked={config.autoOpen ? "true" : "false"}
+													onClick={() => handleConfigChange("autoOpen", !config.autoOpen, "autoOpen", "intro")}
+													className={`relative cursor-pointer inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${config.autoOpen ? "bg-linear-to-r from-[#490899] to-[#d32522]" : "bg-gray-medium/50"}`}
+												>
+													<span
+														className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${config.autoOpen ? "translate-x-6" : "translate-x-1"}`}
+													/>
+												</button>
+											</div>
+										</div>
+
+										<div className={getFieldCardClass("showIntroScreen")}>
+											<div className="flex items-center justify-between pt-1">
+												<div>
+													<Label htmlFor="showIntroScreen" variant="auth" className="text-white/90 font-normal">
+														Show intro screen
+													</Label>
+													<p className="mt-1 text-xs text-gray-medium">
+														When off, widget opens directly to the chat view.
+													</p>
+												</div>
+												<button
+													id="showIntroScreen"
+													role="switch"
+													aria-checked={config.showIntroScreen !== false ? "true" : "false"}
+													onClick={() =>
+														handleConfigChange(
+															"showIntroScreen",
+															config.showIntroScreen === false ? true : false,
+															"showIntroScreen",
+															"intro",
+														)
+													}
+													className={`relative cursor-pointer inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${config.showIntroScreen !== false ? "bg-linear-to-r from-[#490899] to-[#d32522]" : "bg-gray-medium/50"}`}
+												>
+													<span
+														className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${config.showIntroScreen !== false ? "translate-x-6" : "translate-x-1"}`}
+													/>
+												</button>
+											</div>
 										</div>
 									</div>
 								</div>

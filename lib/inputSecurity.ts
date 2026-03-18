@@ -41,5 +41,7 @@ export function normalizeHttpUrl(url: string): string {
 	const sanitized = sanitizeString(url);
 	if (!sanitized) return sanitized;
 	if (/^https?:\/\//i.test(sanitized)) return sanitized;
-	return `https://${sanitized}`;
+	// Strip leading // (protocol-relative) before adding https
+	const stripped = sanitized.replace(/^\/\//, "");
+	return `https://${stripped}`;
 }
