@@ -19,7 +19,18 @@ import {
 	useWidget,
 	type WidgetConfig,
 } from "@/providers/widget";
-import { ArrowLeft, Eye, Languages, Layout, Loader2, Palette, Save, Settings, Sliders } from "lucide-react";
+import {
+	ArrowLeft,
+	Eye,
+	Languages,
+	Layout,
+	Loader2,
+	Palette,
+	Save,
+	Settings,
+	Sliders,
+	SlidersHorizontal,
+} from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import WidgetIconUploader from "./WidgetIconUploader";
@@ -139,7 +150,9 @@ const DEFAULT_DASHBOARD_WIDGET_CONFIG: WidgetConfig = {
 	bubbleIcon: "",
 	bannerTextColor: "#ffffff",
 	botColor: "#ff6699",
-	autoOpen: true,
+	autoOpen: false,
+	showQuickOptions: false,
+	showIntroScreen: false,
 	introTitle: "Witzo AI",
 	introMessage: "We're ready to help. Ask anything, from quick questions to complex topics.",
 	introHelpOptionOneText: "How Witzo works",
@@ -327,6 +340,8 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			defaultLanguage: config.defaultLanguage || "en",
 			originToken: widget?.previewOriginToken || "",
 			autoOpen: Boolean(config.autoOpen),
+			showQuickOptions: Boolean(config.showQuickOptions),
+			showIntroScreen: Boolean(config.showIntroScreen),
 			introTitle: config.introTitle || "Witzo AI",
 			introMessage: config.introMessage || "We're ready to help. Ask anything, from quick questions to complex topics.",
 			introHelpOptionOneText: config.introHelpOptionOneText || "How Witzo works",
@@ -364,6 +379,8 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 				defaultLanguage: "default-language",
 				originToken: "origin-token",
 				autoOpen: "auto-open",
+				showQuickOptions: "show-quick-options",
+				showIntroScreen: "show-intro-screen",
 				introTitle: "intro-title",
 				introMessage: "intro-message",
 				introHelpOptionOneText: "intro-help-option-one-text",
@@ -532,10 +549,43 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		const el = document.createElement("witzo-chat") as WitzoChatElement;
 		el.setAttribute("preview-mode", "embedded");
 		const initialPreviewConfig = getPreviewConfig();
-		// Set welcome-message attribute BEFORE appending so connectedCallback reads it correctly
-		if (initialPreviewConfig.welcomeMessage) {
-			el.setAttribute("welcome-message", String(initialPreviewConfig.welcomeMessage));
-		}
+		// Set ALL attributes BEFORE appending so connectedCallback reads them all correctly
+		const preInitAttrMap: Record<string, string> = {
+			apiUrl: "api-url",
+			apiBaseUrl: "api-base-url",
+			widgetKey: "widget-key",
+			headerTitle: "header-title",
+			welcomeMessage: "welcome-message",
+			placeholderText: "input-placeholder",
+			bannerTextColor: "header-title-color",
+			bannerColor: "header-background-color",
+			sendColor: "send-button-color",
+			userChatColor: "user-message-color",
+			botColor: "bot-color",
+			floatingBtn: "launcher-color",
+			floatingType: "launcher-type",
+			bubbleIcon: "launcher-icon-url",
+			logoIcon: "header-logo-url",
+			defaultLanguage: "default-language",
+			originToken: "origin-token",
+			autoOpen: "auto-open",
+			showQuickOptions: "show-quick-options",
+			showIntroScreen: "show-intro-screen",
+			introTitle: "intro-title",
+			introMessage: "intro-message",
+			introHelpOptionOneText: "intro-help-option-one-text",
+			introHelpOptionOneUrl: "intro-help-option-one-url",
+			introHelpOptionTwoText: "intro-help-option-two-text",
+			introHelpOptionTwoUrl: "intro-help-option-two-url",
+			introPrimaryButtonText: "intro-primary-button-text",
+			introPrimaryButtonBackgroundColor: "intro-primary-button-background-color",
+			introSecondaryButtonBackgroundColor: "intro-secondary-button-background-color",
+		};
+		Object.entries(initialPreviewConfig).forEach(([key, value]) => {
+			const attr = preInitAttrMap[key];
+			if (!attr || value === undefined || value === null) return;
+			el.setAttribute(attr, String(value));
+		});
 		host.appendChild(el);
 		previewWidgetRef.current = el;
 		previewConfigRef.current = {};
@@ -592,9 +642,14 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			}
 		});
 		if (Object.keys(patch).length === 0) return;
+		// Re-mount for fields that require full widget re-initialization
+		if (patch.showQuickOptions !== undefined || patch.showIntroScreen !== undefined) {
+			mountPreviewWidget();
+			return;
+		}
 		applyPreviewPatch(el, patch);
 		previewConfigRef.current = { ...previousConfig, ...patch };
-	}, [config, widget, getPreviewConfig, applyPreviewPatch]);
+	}, [config, widget, getPreviewConfig, applyPreviewPatch, mountPreviewWidget]);
 
 	const handleSave = () => {
 		if (allowedDomainsField.error) {
@@ -947,124 +1002,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 												) : null}
 											</div>
 										</div>
-
-										<div className="grid grid-cols-1 gap-4 mt-6 border-t border-gray-200 dark:border-[#2A2A2A] pt-4">
-											<h5 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-white/30">
-												Quick Options (Help Links)
-											</h5>
-
-											<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-												<div className="space-y-2">
-													<Label
-														htmlFor="introHelpOptionOneText"
-														className="dark:text-white/70 text-[#202224]/70 font-medium"
-													>
-														Option 1 Text
-													</Label>
-													<Input
-														id="introHelpOptionOneText"
-														value={config.introHelpOptionOneText || ""}
-														{...introHelpOptionOneTextField.inputProps}
-														className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
-														placeholder="How Witzo works"
-													/>
-													{introHelpOptionOneTextField.showHelper ? (
-														introHelpOptionOneTextField.isWarning ? (
-															<p className="text-xs text-amber-600 dark:text-amber-400">
-																{introHelpOptionOneTextField.helperText}
-															</p>
-														) : (
-															<p className="text-xs text-[#202224]/60 dark:text-white/55">
-																{introHelpOptionOneTextField.helperText}
-															</p>
-														)
-													) : null}
-												</div>
-												<div className="space-y-2">
-													<Label
-														htmlFor="introHelpOptionOneUrl"
-														className="dark:text-white/70 text-[#202224]/70 font-medium"
-													>
-														Option 1 Link
-													</Label>
-													<Input
-														id="introHelpOptionOneUrl"
-														type="url"
-														value={config.introHelpOptionOneUrl || ""}
-														onChange={(e) => handleUrlConfigChange("introHelpOptionOneUrl", e.target.value)}
-														className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
-														placeholder="https://..."
-													/>
-												</div>
-											</div>
-
-											<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-												<div className="space-y-2">
-													<Label
-														htmlFor="introHelpOptionTwoText"
-														className="dark:text-white/70 text-[#202224]/70 font-medium"
-													>
-														Option 2 Text
-													</Label>
-													<Input
-														id="introHelpOptionTwoText"
-														value={config.introHelpOptionTwoText || ""}
-														{...introHelpOptionTwoTextField.inputProps}
-														className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
-														placeholder="Explore AI features"
-													/>
-													{introHelpOptionTwoTextField.showHelper ? (
-														introHelpOptionTwoTextField.isWarning ? (
-															<p className="text-xs text-amber-600 dark:text-amber-400">
-																{introHelpOptionTwoTextField.helperText}
-															</p>
-														) : (
-															<p className="text-xs text-[#202224]/60 dark:text-white/55">
-																{introHelpOptionTwoTextField.helperText}
-															</p>
-														)
-													) : null}
-												</div>
-												<div className="space-y-2">
-													<Label
-														htmlFor="introHelpOptionTwoUrl"
-														className="dark:text-white/70 text-[#202224]/70 font-medium"
-													>
-														Option 2 Link
-													</Label>
-													<Input
-														id="introHelpOptionTwoUrl"
-														type="url"
-														value={config.introHelpOptionTwoUrl || ""}
-														onChange={(e) => handleUrlConfigChange("introHelpOptionTwoUrl", e.target.value)}
-														className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
-														placeholder="https://..."
-													/>
-												</div>
-											</div>
-										</div>
-
-										<div className="flex items-center justify-between bg-white dark:bg-[#0A0A0A] border border-gray-200 dark:border-[#2A2A2A] rounded-lg p-4 mt-6">
-											<div className="space-y-0.5">
-												<Label htmlFor="autoOpen" className="dark:text-white text-[#202224] font-medium">
-													Auto-open Widget
-												</Label>
-												<p className="text-xs text-gray-500 dark:text-white/40">
-													Toggle if the widget should open automatically
-												</p>
-											</div>
-											<button
-												id="autoOpen"
-												role="switch"
-												aria-checked={config.autoOpen ? "true" : "false"}
-												onClick={() => handleConfigChange("autoOpen", !config.autoOpen)}
-												className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all focus:outline-none ${config.autoOpen ? "bg-[#8280FF]" : "bg-gray-300 dark:bg-[#2A2A2A]"}`}
-											>
-												<span
-													className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-md transition-transform duration-200 ${config.autoOpen ? "translate-x-6" : "translate-x-1"}`}
-												/>
-											</button>
-										</div>
 									</div>
 								</div>
 							</AccordionContent>
@@ -1187,6 +1124,191 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 												/>
 											</div>
 										</div>
+									</div>
+								</div>
+							</AccordionContent>
+						</AccordionItem>
+						{/* ---------------- Advanced Options ---------------- */}
+						<AccordionItem
+							value="advanced"
+							className="border border-gray-200 dark:border-[#2A2A2A] bg-[#F3F4F8] dark:bg-[#121212] rounded-xl overflow-hidden !shadow-[0px] !p-0"
+						>
+							<AccordionTrigger className="hover:no-underline px-5 pb-4 pt-2 shadow-none! [&_svg_path]:!stroke-black dark:[&_svg_path]:!stroke-white">
+								<div className="flex items-center gap-3">
+									<div className="p-2 rounded-lg bg-[#FF8C42]/10">
+										<SlidersHorizontal className="w-5 h-5 text-[#FF8C42]" strokeWidth={1.5} />
+									</div>
+									<span className="text-lg font-medium dark:text-white text-[#202224]">Advanced Options</span>
+								</div>
+							</AccordionTrigger>
+
+							<AccordionContent className="px-5 pb-6">
+								<div className="space-y-3 pt-2">
+									<p className="text-xs text-gray-500 dark:text-white/40">
+										These settings control the first screen visitors see before chat starts.
+									</p>
+
+									{/* Show Quick Options */}
+									<div className="flex items-center justify-between bg-white dark:bg-[#0A0A0A] border border-gray-200 dark:border-[#2A2A2A] rounded-lg p-4">
+										<div className="space-y-0.5">
+											<Label htmlFor="showQuickOptions" className="dark:text-white text-[#202224] font-medium">
+												Show quick options
+											</Label>
+											<p className="text-xs text-gray-500 dark:text-white/40">
+												Display help link buttons on the intro screen.
+											</p>
+										</div>
+										<button
+											id="showQuickOptions"
+											role="switch"
+											aria-checked={config.showQuickOptions ? "true" : "false"}
+											onClick={() => handleConfigChange("showQuickOptions", !config.showQuickOptions)}
+											className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all focus:outline-none ${config.showQuickOptions ? "bg-[#8280FF]" : "bg-gray-300 dark:bg-[#2A2A2A]"}`}
+										>
+											<span
+												className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-md transition-transform duration-200 ${config.showQuickOptions ? "translate-x-6" : "translate-x-1"}`}
+											/>
+										</button>
+									</div>
+
+									{/* Quick Option Fields (conditional) */}
+									{config.showQuickOptions && (
+										<div className="space-y-3 pl-2">
+											<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+												<div className="space-y-2">
+													<Label
+														htmlFor="introHelpOptionOneText"
+														className="dark:text-white/70 text-[#202224]/70 font-medium"
+													>
+														Option 1 Text
+													</Label>
+													<Input
+														id="introHelpOptionOneText"
+														value={config.introHelpOptionOneText || ""}
+														{...introHelpOptionOneTextField.inputProps}
+														className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+														placeholder="How Witzo works"
+													/>
+													{introHelpOptionOneTextField.showHelper ? (
+														introHelpOptionOneTextField.isWarning ? (
+															<p className="text-xs text-amber-600 dark:text-amber-400">
+																{introHelpOptionOneTextField.helperText}
+															</p>
+														) : (
+															<p className="text-xs text-[#202224]/60 dark:text-white/55">
+																{introHelpOptionOneTextField.helperText}
+															</p>
+														)
+													) : null}
+												</div>
+												<div className="space-y-2">
+													<Label
+														htmlFor="introHelpOptionOneUrl"
+														className="dark:text-white/70 text-[#202224]/70 font-medium"
+													>
+														Option 1 Link
+													</Label>
+													<Input
+														id="introHelpOptionOneUrl"
+														type="text"
+														value={config.introHelpOptionOneUrl || ""}
+														onChange={(e) => handleUrlConfigChange("introHelpOptionOneUrl", e.target.value)}
+														className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+														placeholder="https://example.com/how-it-works"
+													/>
+												</div>
+											</div>
+											<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+												<div className="space-y-2">
+													<Label
+														htmlFor="introHelpOptionTwoText"
+														className="dark:text-white/70 text-[#202224]/70 font-medium"
+													>
+														Option 2 Text
+													</Label>
+													<Input
+														id="introHelpOptionTwoText"
+														value={config.introHelpOptionTwoText || ""}
+														{...introHelpOptionTwoTextField.inputProps}
+														className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+														placeholder="Explore AI features"
+													/>
+													{introHelpOptionTwoTextField.showHelper ? (
+														introHelpOptionTwoTextField.isWarning ? (
+															<p className="text-xs text-amber-600 dark:text-amber-400">
+																{introHelpOptionTwoTextField.helperText}
+															</p>
+														) : (
+															<p className="text-xs text-[#202224]/60 dark:text-white/55">
+																{introHelpOptionTwoTextField.helperText}
+															</p>
+														)
+													) : null}
+												</div>
+												<div className="space-y-2">
+													<Label
+														htmlFor="introHelpOptionTwoUrl"
+														className="dark:text-white/70 text-[#202224]/70 font-medium"
+													>
+														Option 2 Link
+													</Label>
+													<Input
+														id="introHelpOptionTwoUrl"
+														type="text"
+														value={config.introHelpOptionTwoUrl || ""}
+														onChange={(e) => handleUrlConfigChange("introHelpOptionTwoUrl", e.target.value)}
+														className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+														placeholder="https://example.com/features"
+													/>
+												</div>
+											</div>
+										</div>
+									)}
+
+									{/* Auto-open Widget */}
+									<div className="flex items-center justify-between bg-white dark:bg-[#0A0A0A] border border-gray-200 dark:border-[#2A2A2A] rounded-lg p-4">
+										<div className="space-y-0.5">
+											<Label htmlFor="autoOpen" className="dark:text-white text-[#202224] font-medium">
+												Auto-open widget on load
+											</Label>
+											<p className="text-xs text-gray-500 dark:text-white/40">
+												Keep the intro screen visible automatically when the widget opens.
+											</p>
+										</div>
+										<button
+											id="autoOpen"
+											role="switch"
+											aria-checked={config.autoOpen ? "true" : "false"}
+											onClick={() => handleConfigChange("autoOpen", !config.autoOpen)}
+											className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all focus:outline-none ${config.autoOpen ? "bg-[#8280FF]" : "bg-gray-300 dark:bg-[#2A2A2A]"}`}
+										>
+											<span
+												className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-md transition-transform duration-200 ${config.autoOpen ? "translate-x-6" : "translate-x-1"}`}
+											/>
+										</button>
+									</div>
+
+									{/* Show Intro Screen */}
+									<div className="flex items-center justify-between bg-white dark:bg-[#0A0A0A] border border-gray-200 dark:border-[#2A2A2A] rounded-lg p-4">
+										<div className="space-y-0.5">
+											<Label htmlFor="showIntroScreen" className="dark:text-white text-[#202224] font-medium">
+												Show intro screen
+											</Label>
+											<p className="text-xs text-gray-500 dark:text-white/40">
+												When off, widget opens directly to the chat view.
+											</p>
+										</div>
+										<button
+											id="showIntroScreen"
+											role="switch"
+											aria-checked={config.showIntroScreen ? "true" : "false"}
+											onClick={() => handleConfigChange("showIntroScreen", !config.showIntroScreen)}
+											className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all focus:outline-none ${config.showIntroScreen ? "bg-[#8280FF]" : "bg-gray-300 dark:bg-[#2A2A2A]"}`}
+										>
+											<span
+												className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-md transition-transform duration-200 ${config.showIntroScreen ? "translate-x-6" : "translate-x-1"}`}
+											/>
+										</button>
 									</div>
 								</div>
 							</AccordionContent>

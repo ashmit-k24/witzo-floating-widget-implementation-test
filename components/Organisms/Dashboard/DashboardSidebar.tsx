@@ -250,7 +250,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 							) : (
 								<span
 									className={cn(
-										"text-[16px] font-semibold uppercase tracking-[0.1em]",
+										"text-[14px] font-semibold uppercase tracking-[0.1em]",
 										"text-gray-400 dark:text-white/40",
 									)}
 								>
@@ -287,7 +287,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 										>
 											{item.icon}
 										</span>
-										<span className={cn("text-[16px]", active ? "font-semibold" : "font-medium")}>{item.label}</span>
+										<span className={cn("text-[14px]", active ? "font-semibold" : "font-medium")}>{item.label}</span>
 										{active && <ChevronRight size={13} className="ml-auto text-gray-400 dark:text-white/30" />}
 									</Link>
 								);
