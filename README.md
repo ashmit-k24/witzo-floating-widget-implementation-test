@@ -22,8 +22,6 @@ Ensure the `Dockerfile` is present in the root of the `Backend` directory, then 
 ```bash
 docker build -t witzo .
 ```
-
-
 ### 2. Create the `.env` File
 
 1. Copy the `.env.example` file to `.env`:
