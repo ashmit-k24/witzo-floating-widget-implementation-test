@@ -112,7 +112,9 @@ export default function LoginPage() {
 						<label htmlFor="login-password" className="text-[13px] font-medium text-white/84">
 							Password
 						</label>
-						<span className="text-[11px] text-white/38">Minimum 8 characters</span>
+						<Link href="/forgot-password" className="text-[11px] font-medium text-white/58 hover:text-white">
+							Forgot password?
+						</Link>
 					</div>
 					<div className="relative">
 						<Input
@@ -133,6 +135,7 @@ export default function LoginPage() {
 							{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
 						</button>
 					</div>
+					<p className="text-[11px] text-white/38">Minimum 8 characters</p>
 				</div>
 
 				<Button
