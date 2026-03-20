@@ -894,24 +894,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 												</select>
 											</div>
 										</div>
-
-										<div className="space-y-2">
-											<Label htmlFor="floatingType" className="dark:text-white/70 text-[#202224]/70 font-medium">
-												Button Style
-											</Label>
-											<div className="relative">
-												<Layout className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-												<select
-													id="floatingType"
-													value={normalizeFloatingType(config.floatingType)}
-													onChange={(e) => handleConfigChange("floatingType", e.target.value)}
-													className="pl-9 h-11 border border-gray-200 dark:border-[#2A2A2A] w-full rounded-md bg-white dark:bg-[#0A0A0A] text-sm focus:outline-none dark:text-white appearance-none"
-												>
-													<option value="small">Small (Icon only)</option>
-													<option value="compact">Compact (Icon + Label)</option>
-												</select>
-											</div>
-										</div>
 									</div>
 
 									<div className="space-y-2 pt-2">
@@ -1103,6 +1085,24 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 									<p className="text-xs text-gray-500 dark:text-white/40">
 										These settings control the first screen visitors see before chat starts.
 									</p>
+
+									<div className="space-y-2">
+										<Label htmlFor="floatingType" className="dark:text-white/70 text-[#202224]/70 font-medium">
+											Floating Button Style
+										</Label>
+										<div className="relative">
+											<Layout className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+											<select
+												id="floatingType"
+												value={normalizeFloatingType(config.floatingType)}
+												onChange={(e) => handleConfigChange("floatingType", e.target.value)}
+												className="pl-9 h-11 border border-gray-200 dark:border-[#2A2A2A] w-full rounded-md bg-white dark:bg-[#0A0A0A] text-sm focus:outline-none dark:text-white appearance-none"
+											>
+												<option value="small">Small (Icon only)</option>
+												<option value="compact">Compact (Icon + Label)</option>
+											</select>
+										</div>
+									</div>
 
 									<div className="space-y-2">
 										<Label htmlFor="introTitle" className="dark:text-white/70 text-[#202224]/70 font-medium">
