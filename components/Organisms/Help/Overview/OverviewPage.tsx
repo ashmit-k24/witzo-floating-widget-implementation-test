@@ -417,7 +417,7 @@ const OverviewPage = () => {
 			{/* High-Level Architecture */}
 			<section className="section-space" id="architecture">
 				<h2 className="text-xl font-semibold mb-6 border-b border-gray-100 pb-2">High-Level Architecture Overview</h2>
-				<p className="text-gray-700 mb-8 font-bold">Witzo follows a structured pipeline:</p>
+				<p className="text-gray-700 mb-8">Witzo follows a structured pipeline:</p>
 
 				<div className="border border-gray-200 overflow-hidden rounded-md text-sm">
 					<div className="overflow-x-auto">
