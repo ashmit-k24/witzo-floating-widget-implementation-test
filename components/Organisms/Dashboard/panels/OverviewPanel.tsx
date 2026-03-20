@@ -234,7 +234,7 @@ export default function OverviewPanel() {
 				{widget && embedScriptSnippet ? (
 					<div className="mx-auto  grid grid-cols-1 gap-4 mt-5">
 						{embedScriptSnippet ? (
-							<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] backdrop-blur-sm p-6">
+							<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] p-6">
 								<div className="flex items-center justify-between gap-2">
 									<p className="text-base font-medium dark:text-white !mb-0">Embed Script</p>
 								</div>

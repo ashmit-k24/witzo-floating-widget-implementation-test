@@ -131,19 +131,49 @@ export default function PricingPage() {
 	const displayPlans = useMemo(() => {
 		return MARKETING_PRICING_PLANS.map((marketingPlan) => {
 			const livePlan = plansByName.get(marketingPlan.id);
+			const isFree = marketingPlan.id === "free";
+			const isEnterprise = marketingPlan.id === "enterprise";
+
 			const fallbackPrice =
-				marketingPlan.id === "enterprise" ? null : FALLBACK_PLAN_PRICES[marketingPlan.id][billingCycle];
+				marketingPlan.id === "enterprise"
+					? null
+					: FALLBACK_PLAN_PRICES[marketingPlan.id as keyof typeof FALLBACK_PLAN_PRICES][billingCycle];
 			const resolvedPrice = livePlan
 				? billingCycle === "monthly"
 					? livePlan.monthlyPrice
 					: livePlan.yearlyPrice
 				: fallbackPrice;
-			const price = getHardcodedPlanPrice(livePlan?.name ?? marketingPlan.id, billingCycle, resolvedPrice);
-			const isFree = marketingPlan.id === "free";
-			const isEnterprise = marketingPlan.id === "enterprise";
+			const amount = getHardcodedPlanPrice(livePlan?.name ?? marketingPlan.id, billingCycle, resolvedPrice);
+
+			const displayAmount =
+				amount !== null && billingCycle === "yearly" && !isFree && !isEnterprise ? amount / 12 : amount;
+
+			const baseMonthly = livePlan
+				? livePlan.monthlyPrice
+				: !isEnterprise
+					? FALLBACK_PLAN_PRICES[marketingPlan.id as keyof typeof FALLBACK_PLAN_PRICES]["monthly"]
+					: null;
+
+			const originalMonthlyAmount =
+				baseMonthly !== null ? getHardcodedPlanPrice(livePlan?.name ?? marketingPlan.id, "monthly", baseMonthly) : null;
+
+			const showDiscount =
+				billingCycle === "yearly" &&
+				!isFree &&
+				!isEnterprise &&
+				originalMonthlyAmount !== null &&
+				displayAmount !== null &&
+				originalMonthlyAmount > displayAmount;
+			const discountPercent = showDiscount
+				? Math.round(((originalMonthlyAmount! - displayAmount!) / originalMonthlyAmount!) * 100)
+				: 0;
 
 			return {
 				...marketingPlan,
+				detailSummary:
+					billingCycle === "yearly" && !isFree && !isEnterprise
+						? `Billed annually. ${marketingPlan.detailSummary}`
+						: marketingPlan.detailSummary,
 				livePlan,
 				isCurrent: currentPlanName === marketingPlan.id,
 				isEnterprise,
@@ -151,11 +181,12 @@ export default function PricingPage() {
 					? "Free"
 					: isEnterprise
 						? "Custom"
-						: price !== null
-							? formatCurrency(price)
+						: displayAmount !== null
+							? formatCurrency(displayAmount)
 							: "Pricing unavailable",
-				durationLabel:
-					!isFree && !isEnterprise && price !== null ? `/${billingCycle === "monthly" ? "month" : "year"}` : "",
+				originalPrice: showDiscount ? formatCurrency(originalMonthlyAmount!) : undefined,
+				discountBadge: showDiscount ? `Save ${discountPercent}%` : undefined,
+				durationLabel: !isFree && !isEnterprise && displayAmount !== null ? `/month` : "",
 				actionLabel: isEnterprise ? "Contact Sales" : isFree ? "Start Free" : "Get Started",
 				checkoutAvailable: livePlan ? hasProviderPlanForCycle(livePlan, billingCycle) : false,
 			};
@@ -293,12 +324,14 @@ export default function PricingPage() {
 						</div>
 						<div className="flex items-center gap-2">
 							<span className={`text-lg ${billingCycle === "yearly" ? "text-white" : "text-gray-500"}`}>Yearly</span>
-							<span className="bg-gray-800 text-gray-400 text-xs px-2 py-1 rounded-full border border-gray-700">
+							<span
+								className={`text-xs px-2 py-1 rounded-full border transition-all duration-300 ${billingCycle === "yearly" ? "bg-[#AA08FB] text-white border-[#AA08FB]/50" : "bg-gray-800 text-gray-400 border-gray-700"}`}
+							>
 								20% OFF
 							</span>
 						</div>
 					</div>
-					<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
+					<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2">
 						{displayPlans.map((plan) => {
 							const isBusy = plan.livePlan ? actionPlanId === plan.livePlan.id : false;
 							const isDisabled = plan.isCurrent || isBusy || loading;
@@ -306,10 +339,14 @@ export default function PricingPage() {
 							return (
 								<div
 									key={plan.id}
-									className="relative group p-4 lg:p-8 border border-b-0 border-[#202026] flex flex-col h-full transition-all duration-300"
+									className={`relative group p-4 lg:p-5 flex flex-col h-full transition-all duration-300 ${
+										plan.isPopular
+											? "border border-[#673EE6] bg-[radial-gradient(100%_60%_at_17%_5%,#2d1b54_0%,#0c0b14_100%)] z-10 rounded-[16px]"
+											: "border border-b-0 border-[#202026] bg-transparent rounded-[16px]"
+									}`}
 								>
 									{plan.isPopular && (
-										<div className="absolute top-4 right-4 bg-VariantBlack text-VariantGray text-xs px-3 py-1 rounded-full border border-[#202026]">
+										<div className="absolute top-4 right-4 bg-white text-VariantBlack text-xs px-4 font-medium py-1 rounded-full border border-[#202026]">
 											Popular
 										</div>
 									)}
@@ -319,6 +356,16 @@ export default function PricingPage() {
 											<h3 className="text-[#F5F5F5] text-lg mb-6">{plan.title}</h3>
 										</FadeInUp>
 										<FadeInUp delay={0.3}>
+											{plan.originalPrice && plan.discountBadge && (
+												<div className="flex items-center gap-2 mb-1">
+													<span className="text-white/40 font-extralight line-through text-sm lg:text-base">
+														{plan.originalPrice}
+													</span>
+													<span className="bg-[#AA08FB]/20 text-white text-[10px] lg:text-xs px-2 py-0.5 rounded-full border border-[#AA08FB]/30 font-medium">
+														{plan.discountBadge}
+													</span>
+												</div>
+											)}
 											<div className="flex items-baseline gap-2 mb-2">
 												<span className={`text-[32px] ${plan.isEnterprise ? "text-[#AA08FB]" : "text-white"}`}>
 													{plan.priceLabel}
@@ -338,7 +385,13 @@ export default function PricingPage() {
 													type="button"
 													variant="premium"
 													size="premium"
-													className={`w-full justify-between px-6 text-base font-normal ${isDisabled && "!pointer-events-auto !cursor-not-allowed !bg-VariantBlack !opacity-100"} `}
+													className={`w-full justify-between px-6 text-base font-normal ${
+														isDisabled
+															? "pointer-events-auto! cursor-not-allowed! bg-VariantBlack! opacity-100!"
+															: plan.isPopular
+																? "bg-[#673EE6]! hover:bg-[#5229C8]! border-[#673EE6]! hover:border-[#5229C8]! shadow-none! before:hidden!"
+																: ""
+													} `}
 													onClick={() => void handlePlanAction(plan.id)}
 													disabled={isDisabled}
 												>
@@ -350,9 +403,9 @@ export default function PricingPage() {
 
 										<div className="relative flex items-center justify-center mb-8">
 											<div className="absolute inset-0 flex items-center">
-												<div className="w-full border-t border-[#202026]"></div>
+												<div className="w-full border-t border-white/40"></div>
 											</div>
-											<span className="relative px-4 bg-[#0C0B14] text-[14px] text-[#D5D5D5]">
+											<span className="relative px-4 bg-[#0C0B14] rounded-[50px] mx-2 text-[14px] text-[#D5D5D5]">
 												{plan.includedLabel}
 											</span>
 										</div>

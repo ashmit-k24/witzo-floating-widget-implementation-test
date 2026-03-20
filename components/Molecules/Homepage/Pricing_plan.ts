@@ -2,6 +2,8 @@ export type PricingPlan = {
 	id: string;
 	title: string;
 	price: string;
+	originalPrice?: string;
+	discountBadge?: string;
 	duration: string;
 	description?: string;
 	cta: string;
