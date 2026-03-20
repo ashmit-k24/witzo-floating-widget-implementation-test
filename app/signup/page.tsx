@@ -1,6 +1,5 @@
 "use client";
 
-import PasswordRequirementList from "@/components/Molecules/Auth/PasswordRequirementList";
 import AuthSplitShell from "@/components/Organisms/Auth/AuthSplitShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +8,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { getCurrentUser } from "@/providers/getCurrentUser";
 import { useRegister } from "@/providers/register";
 import { useVerifyOtp } from "@/providers/verifyOtp";
-import { getStrongPasswordValidationError, PASSWORD_POLICY_SUMMARY } from "@/validations/password.validation";
+import { getStrongPasswordValidationError } from "@/validations/password.validation";
 import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -57,13 +56,15 @@ export default function SignupPage() {
 	const hasSpecialCharacter = SPECIAL_CHARACTER_REGEX.test(password);
 	const passwordStrengthScore = [hasMinLength, hasUppercase, hasLowercase, hasSpecialCharacter].filter(Boolean).length;
 	const strengthFillColor =
-		passwordStrengthScore === 1
-			? "bg-red-500/80"
-			: passwordStrengthScore === 2
-				? "bg-orange-500/80"
-				: passwordStrengthScore === 3
-					? "bg-yellow-400/80"
-					: "bg-green-500/80";
+		passwordStrengthScore <= 0
+			? "bg-white/15"
+			: passwordStrengthScore === 1
+				? "bg-red-500/80"
+				: passwordStrengthScore === 2
+					? "bg-orange-500/80"
+					: passwordStrengthScore === 3
+						? "bg-yellow-400/80"
+						: "bg-green-500/80";
 
 	useEffect(() => {
 		if (!isAuthLoading && isAuthenticated) {
@@ -296,8 +297,29 @@ export default function SignupPage() {
 									{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
 								</button>
 							</div>
-							<p className="text-[11px] leading-5 text-white/42">{PASSWORD_POLICY_SUMMARY}</p>
-							<PasswordRequirementList password={password} />
+							{password.length > 0 ? (
+								<div className="space-y-2 pt-1.5">
+									<div className="space-y-1">
+										<div className="flex items-center justify-between">
+											<p className="text-[11px] text-white/70 mb-0!">Password strength</p>
+											<p className="text-[11px] text-white/50 mb-0!">{passwordStrengthScore}/4</p>
+										</div>
+										<div className="grid grid-cols-4 gap-1.5">
+											{[0, 1, 2, 3].map((index) => (
+												<div
+													key={index}
+													className={`h-1.5 rounded-full transition-colors ${
+														index < passwordStrengthScore ? strengthFillColor : "bg-white/15"
+													}`}
+												/>
+											))}
+										</div>
+									</div>
+									<p className="mb-0! text-[11px] text-white/50">
+										Use uppercase, lowercase, special character, and at least 8 characters.
+									</p>
+								</div>
+							) : null}
 						</div>
 
 						<div className="space-y-1.5">
