@@ -84,6 +84,28 @@ const PricingSection = () => {
 			const isFree = marketingPlan.id === "free";
 			const isEnterprise = marketingPlan.id === "enterprise";
 
+			const displayAmount = amount !== null && isYearly && !isFree && !isEnterprise ? amount / 12 : amount;
+
+			const baseMonthly = livePlan
+				? livePlan.monthlyPrice
+				: !isEnterprise
+					? FALLBACK_PLAN_PRICES[marketingPlan.id as keyof typeof FALLBACK_PLAN_PRICES]["monthly"]
+					: null;
+
+			const originalMonthlyAmount =
+				baseMonthly !== null ? getHardcodedPlanPrice(livePlan?.name ?? marketingPlan.id, "monthly", baseMonthly) : null;
+
+			const showDiscount =
+				isYearly &&
+				!isFree &&
+				!isEnterprise &&
+				originalMonthlyAmount !== null &&
+				displayAmount !== null &&
+				originalMonthlyAmount > displayAmount;
+			const discountPercent = showDiscount
+				? Math.round(((originalMonthlyAmount! - displayAmount!) / originalMonthlyAmount!) * 100)
+				: 0;
+
 			return {
 				id: marketingPlan.id,
 				title: marketingPlan.title,
@@ -91,11 +113,16 @@ const PricingSection = () => {
 					? "Free"
 					: isEnterprise
 						? "Custom"
-						: amount !== null
-							? formatPrice(amount)
+						: displayAmount !== null
+							? formatPrice(displayAmount)
 							: "Pricing unavailable",
-				duration: !isFree && !isEnterprise && amount !== null ? `/${isYearly ? "year" : "month"}` : "",
-				description: marketingPlan.homeSummary,
+				originalPrice: showDiscount ? formatPrice(originalMonthlyAmount!) : undefined,
+				discountBadge: showDiscount ? `Save ${discountPercent}%` : undefined,
+				duration: !isFree && !isEnterprise && displayAmount !== null ? `/month` : "",
+				description:
+					isYearly && !isFree && !isEnterprise
+						? `Billed annually. ${marketingPlan.homeSummary}`
+						: marketingPlan.homeSummary,
 				cta: isEnterprise ? "Contact Sales" : "Get Started",
 				isPopular: marketingPlan.isPopular,
 				features: marketingPlan.homeHighlights,
@@ -143,14 +170,16 @@ const PricingSection = () => {
 							</div>
 							<div className="flex items-center gap-2">
 								<span className={`text-lg ${isYearly ? "text-white" : "text-gray-500"}`}>Yearly</span>
-								<span className="bg-gray-800 text-gray-400 text-xs px-2 py-1 rounded-full border border-gray-700">
+								<span
+									className={`text-xs px-2 py-1 rounded-full border transition-all duration-300 ${isYearly ? "bg-[#AA08FB] text-white border-[#AA08FB]/50" : "bg-gray-800 text-gray-400 border-gray-700"}`}
+								>
 									20% OFF
 								</span>
 							</div>
 						</div>
 					</FadeInUp>
 					{/* Pricing Cards Grid */}
-					<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
+					<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2">
 						{pricingPlans.map((plan) => (
 							<PricingCard key={plan.id} plan={plan} />
 						))}

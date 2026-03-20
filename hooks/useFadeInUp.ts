@@ -12,7 +12,7 @@ export function useFadeInUp(threshold = 0.1, delay = 0) {
 			y: 0,
 			filter: "blur(0px)",
 			transition: {
-				duration: 0.7,
+				duration: 0.4,
 				ease: [0.46, 1, 0.6, 1], // expo-out feel
 				delay: delay,
 			},
