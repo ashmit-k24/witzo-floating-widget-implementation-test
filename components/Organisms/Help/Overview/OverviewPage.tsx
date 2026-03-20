@@ -285,7 +285,7 @@ const OverviewPage = () => {
 					</div>
 
 					{/* Right Column: Teams */}
-					<div className="bg-white border border-gray-100 rounded-2xl p-8 relative overflow-hidden group">
+					<div className="bg-whitep-8 relative overflow-hidden group">
 						<p className="font-bold text-gray-400 text-[10px] uppercase tracking-widest mb-8">Optimal for Teams that</p>
 						<ul className="space-y-4 relative z-10">
 							{[
