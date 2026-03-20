@@ -301,8 +301,8 @@ export default function SignupPage() {
 								<div className="space-y-2 pt-1.5">
 									<div className="space-y-1">
 										<div className="flex items-center justify-between">
-											<p className="text-[11px] text-white/70 mb-0!">Password strength</p>
-											<p className="text-[11px] text-white/50 mb-0!">{passwordStrengthScore}/4</p>
+											<p className="text-[11px] text-purple-400/70 mb-0!">Password strength</p>
+											<p className="text-[11px] text-purple-400 mb-0!">{passwordStrengthScore}/4</p>
 										</div>
 										<div className="grid grid-cols-4 gap-1.5">
 											{[0, 1, 2, 3].map((index) => (
