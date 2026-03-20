@@ -15,12 +15,29 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import * as yup from "yup";
 
 type Step = "FORM" | "OTP";
 
 const INPUT_CLASSNAME =
 	"!h-11 !rounded-[14px] !border-white/12 !bg-white/[0.03] !px-4 !text-sm !text-white !shadow-none placeholder:!text-white/32 focus-visible:!border-[#b975ff] focus-visible:!ring-2 focus-visible:!ring-[#a43a7f]/20";
 const SPECIAL_CHARACTER_REGEX = /[^A-Za-z0-9]/;
+const PASSWORD_VALIDATION_MESSAGE =
+	"Password must include 8+ characters, uppercase, lowercase, and a special character.";
+const signupValidationSchema = yup.object({
+	email: yup.string().required("Please fill in all fields").email("Please enter a valid email address"),
+	password: yup
+		.string()
+		.required("Please fill in all fields")
+		.min(8, PASSWORD_VALIDATION_MESSAGE)
+		.matches(/[A-Z]/, PASSWORD_VALIDATION_MESSAGE)
+		.matches(/[a-z]/, PASSWORD_VALIDATION_MESSAGE)
+		.matches(SPECIAL_CHARACTER_REGEX, PASSWORD_VALIDATION_MESSAGE),
+	confirmPassword: yup
+		.string()
+		.required("Please fill in all fields")
+		.oneOf([yup.ref("password")], "Passwords do not match"),
+});
 
 export default function SignupPage() {
 	const [step, setStep] = useState<Step>("FORM");
@@ -38,7 +55,6 @@ export default function SignupPage() {
 	const hasUppercase = /[A-Z]/.test(password);
 	const hasLowercase = /[a-z]/.test(password);
 	const hasSpecialCharacter = SPECIAL_CHARACTER_REGEX.test(password);
-	const isStrongPassword = hasMinLength && hasUppercase && hasLowercase && hasSpecialCharacter;
 	const passwordStrengthScore = [hasMinLength, hasUppercase, hasLowercase, hasSpecialCharacter].filter(Boolean).length;
 	const strengthFillColor =
 		passwordStrengthScore === 1
