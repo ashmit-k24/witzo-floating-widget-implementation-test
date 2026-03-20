@@ -304,7 +304,9 @@ const OverviewPage = () => {
 						</ul>
 						<div className="mt-8 pt-6 border-t border-gray-50 relative z-10 font-medium">
 							<p className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Requirements</p>
-							<p className="text-xs text-gray-400 mt-2 italic">Minimal technical setup. Deploy instantly via script.</p>
+							<p className="text-xs text-gray-400! mt-2 italic">
+								Minimal technical setup. Deploy instantly via script.
+							</p>
 						</div>
 					</div>
 				</div>
