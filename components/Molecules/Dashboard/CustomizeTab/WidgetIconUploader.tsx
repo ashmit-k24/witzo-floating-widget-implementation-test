@@ -310,8 +310,9 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 							<p className="text-sm text-[#202224] dark:text-white pt-3">
 								Upload one image. It will be used for the launcher, header, intro card, and bot avatar.
 							</p>
-							<p className="text-sm text-[#202224] dark:text-white pt-1">
-								Recommended: 1:1 aspect ratio image up to 1MB.
+							<p className="text-sm text-[#202224] dark:text-white/60 pt-1">
+								<span className="text-purple-300/80">Recommended:</span> Use 40px x 40px & 1:1 aspect ratio image up to
+								1MB.
 							</p>
 						</div>
 						<div className="flex flex-wrap gap-2">
@@ -470,7 +471,8 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 							<div className="rounded-2xl dark:bg-black border border-black/50 dark:border-white dark:text-white p-4 text-xs text-VariantBlack">
 								<span className="font-bold mb-1 inline-block">Best results:</span>
 								<br />
-								Use a 1:1 aspect ratio image and keep file size within 1MB. PNG with transparent background works well.
+								Use a 1:1 (square) image, ideally 40 × 40 px, under 1 MB. PNG with a transparent background is
+								recommended.
 							</div>
 						</div>
 					</div>
