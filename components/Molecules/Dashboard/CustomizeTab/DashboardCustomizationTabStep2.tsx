@@ -428,46 +428,6 @@ export default function DashboardCustomizationTabStep2({
 										) : null}
 									</div>
 
-									<div className={getFieldCardClass("introTitle")}>
-										<Label htmlFor="introTitle" variant="auth" className="text-white/90 font-normal">
-											Intro Title
-										</Label>
-										<Input
-											id="introTitle"
-											value={config.introTitle || ""}
-											{...introTitleField.inputProps}
-											className="mt-1 border border-[#484848] h-10"
-											placeholder="Witzo AI"
-										/>
-										{introTitleField.showHelper ? (
-											introTitleField.isWarning ? (
-												<p className="mt-2 text-xs text-amber-400">{introTitleField.helperText}</p>
-											) : (
-												<p className="mt-2 text-xs text-gray-medium">{introTitleField.helperText}</p>
-											)
-										) : null}
-									</div>
-
-									<div className={getFieldCardClass("introMessage")}>
-										<Label htmlFor="introMessage" variant="auth" className="text-white/90 font-normal">
-											Intro Message
-										</Label>
-										<Input
-											id="introMessage"
-											value={config.introMessage || ""}
-											{...introMessageField.inputProps}
-											className="mt-1 border border-[#484848] h-10"
-											placeholder="We're ready to help. Ask anything..."
-										/>
-										{introMessageField.showHelper ? (
-											introMessageField.isWarning ? (
-												<p className="mt-2 text-xs text-amber-400">{introMessageField.helperText}</p>
-											) : (
-												<p className="mt-2 text-xs text-gray-medium">{introMessageField.helperText}</p>
-											)
-										) : null}
-									</div>
-
 									<div className={getFieldCardClass("welcomeMessage")}>
 										<Label htmlFor="welcomeMessage" variant="auth" className="text-white/90 font-normal">
 											First Chat Message
@@ -481,7 +441,7 @@ export default function DashboardCustomizationTabStep2({
 											className="mt-1 min-h-30 resize-y border border-[#484848] bg-transparent text-white"
 										/>
 									</div>
-									<div className="grid gap-4 md:grid-cols-2">
+									<div className="grid gap-4">
 										<div className={getFieldCardClass("defaultLanguage")}>
 											<Label htmlFor="defaultLanguage" variant="auth" className="text-white/90 font-normal">
 												Default Language
@@ -500,22 +460,6 @@ export default function DashboardCustomizationTabStep2({
 														{language.label}
 													</option>
 												))}
-											</select>
-										</div>
-
-										<div className={getFieldCardClass("floatingType")}>
-											<Label htmlFor="floatingType" variant="auth" className="text-white/90 font-normal">
-												Floating Button Style
-											</Label>
-											<select
-												id="floatingType"
-												value={normalizeFloatingType(config.floatingType)}
-												onFocus={() => activateField("floatingType", "intro")}
-												onChange={(e) => handleConfigChange("floatingType", e.target.value, "floatingType", "intro")}
-												className="mt-1 border border-[#484848] h-10 w-full rounded-md px-3 text-sm focus:outline-none"
-											>
-												<option value="small">Small (icon only)</option>
-												<option value="compact">Compact (icon + label)</option>
 											</select>
 										</div>
 									</div>
@@ -651,6 +595,60 @@ export default function DashboardCustomizationTabStep2({
 
 							<AccordionContent className="px-0 pb-6">
 								<div className="space-y-4">
+									<div className={getFieldCardClass("floatingType")}>
+										<Label htmlFor="floatingType" variant="auth" className="text-white/90 font-normal">
+											Floating Button Style
+										</Label>
+										<select
+											id="floatingType"
+											value={normalizeFloatingType(config.floatingType)}
+											onFocus={() => activateField("floatingType", "intro")}
+											onChange={(e) => handleConfigChange("floatingType", e.target.value, "floatingType", "intro")}
+											className="mt-1 border border-[#484848] h-10 w-full rounded-md px-3 text-sm focus:outline-none"
+										>
+											<option value="small">Small (icon only)</option>
+											<option value="compact">Compact (icon + label)</option>
+										</select>
+									</div>
+									<div className={getFieldCardClass("introTitle")}>
+										<Label htmlFor="introTitle" variant="auth" className="text-white/90 font-normal">
+											Intro Title
+										</Label>
+										<Input
+											id="introTitle"
+											value={config.introTitle || ""}
+											{...introTitleField.inputProps}
+											className="mt-1 border border-[#484848] h-10"
+											placeholder="Witzo AI"
+										/>
+										{introTitleField.showHelper ? (
+											introTitleField.isWarning ? (
+												<p className="mt-2 text-xs text-amber-400">{introTitleField.helperText}</p>
+											) : (
+												<p className="mt-2 text-xs text-gray-medium">{introTitleField.helperText}</p>
+											)
+										) : null}
+									</div>
+
+									<div className={getFieldCardClass("introMessage")}>
+										<Label htmlFor="introMessage" variant="auth" className="text-white/90 font-normal">
+											Intro Message
+										</Label>
+										<Input
+											id="introMessage"
+											value={config.introMessage || ""}
+											{...introMessageField.inputProps}
+											className="mt-1 border border-[#484848] h-10"
+											placeholder="We're ready to help. Ask anything..."
+										/>
+										{introMessageField.showHelper ? (
+											introMessageField.isWarning ? (
+												<p className="mt-2 text-xs text-amber-400">{introMessageField.helperText}</p>
+											) : (
+												<p className="mt-2 text-xs text-gray-medium">{introMessageField.helperText}</p>
+											)
+										) : null}
+									</div>
 									<div className="rounded-xl border border-[#484848] bg-black/20 p-4">
 										<p className="text-sm font-medium text-white">Intro Screen Actions</p>
 										<p className="mt-1 text-xs text-gray-medium">

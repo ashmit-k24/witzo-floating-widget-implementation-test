@@ -12,7 +12,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useUploadWidgetIcon } from "@/providers/widget";
-import { Loader2, RotateCcw, RotateCw, Upload, X } from "lucide-react";
+import { Loader2, RotateCcw, RotateCw, Trash, Upload, X } from "lucide-react";
 import { type ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -34,6 +34,7 @@ const ZOOM_MIN = 1;
 const ZOOM_MAX = 3;
 const ZOOM_STEP = 0.05;
 const DEFAULT_ZOOM = 1.12;
+const MAX_UPLOAD_SIZE_BYTES = 1024 * 1024;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -89,6 +90,7 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 	const [rotation, setRotation] = useState(0);
 	const [offsetX, setOffsetX] = useState(0);
 	const [offsetY, setOffsetY] = useState(0);
+	const [uploadError, setUploadError] = useState("");
 
 	useEffect(() => {
 		return () => {
@@ -141,8 +143,16 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 		const file = event.target.files?.[0];
 		if (!file) return;
 
+		setUploadError("");
+
 		if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
 			toast.error("Upload a PNG, JPG, or WEBP image.");
+			event.target.value = "";
+			return;
+		}
+
+		if (file.size > MAX_UPLOAD_SIZE_BYTES) {
+			setUploadError("Image size must be 1MB or less.");
 			event.target.value = "";
 			return;
 		}
@@ -300,6 +310,10 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 							<p className="text-sm text-[#202224] dark:text-white pt-3">
 								Upload one image. It will be used for the launcher, header, intro card, and bot avatar.
 							</p>
+							<p className="text-sm text-[#202224] dark:text-white/60 pt-1">
+								<span className="text-purple-300/80">Recommended:</span> Use 40px x 40px & 1:1 aspect ratio image up to
+								1MB.
+							</p>
 						</div>
 						<div className="flex flex-wrap gap-2">
 							<Button
@@ -307,7 +321,7 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 								variant="outline"
 								onClick={openFilePicker}
 								disabled={disabled || isUploading}
-								className="border-slate-300 text-white/60 hover:text-black hover:bg-slate-100"
+								className="border-slate-300 shadow-none! hover:shadow! hover:border-slate-300 dark:bg-black bg-white text-black dark:text-white dark:hover:text-white hover:bg-white-50/5"
 							>
 								<Upload className="mr-2 h-4 w-4" />
 								{value ? "Replace Image" : "Upload Image"}
@@ -318,13 +332,14 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 									variant="outline"
 									onClick={handleRemove}
 									disabled={disabled || isUploading}
-									className="border-slate-300 text-red-600 hover:bg-red-50"
+									className="border-slate-300 shadow-none! hover:shadow! hover:border-slate-300 dark:bg-black bg-white text-red-600 hover:bg-red-50  hover:text-red-500 hover:bg-white-50/5"
 								>
-									<X className="mr-2 h-4 w-4" />
+									<Trash className="mr-1 h-4 w-4" />
 									Remove
 								</Button>
 							) : null}
 						</div>
+						{uploadError ? <p className="text-xs text-amber-400">{uploadError}</p> : null}
 					</div>
 				</div>
 			</div>
@@ -435,7 +450,7 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 										variant="outline"
 										onClick={() => handleRotate(-90)}
 										disabled={isUploading}
-										className="border-slate-300 text-VariantBlack dark:text-white"
+										className="border-slate-300 bg-white dark:bg-black hover:bg-gray-50 text-VariantBlack dark:text-white"
 									>
 										<RotateCcw className="mr-2 h-4 w-4" />
 										Left
@@ -445,7 +460,7 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 										variant="outline"
 										onClick={() => handleRotate(90)}
 										disabled={isUploading}
-										className="border-slate-300 text-VariantBlack dark:text-white"
+										className="border-slate-300 bg-white dark:bg-black hover:bg-gray-50 text-VariantBlack dark:text-white"
 									>
 										<RotateCw className="mr-2 h-4 w-4" />
 										Right
@@ -453,10 +468,11 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 								</div>
 							</div>
 
-							<div className="rounded-2xl bg-slate-100 p-4 text-xs text-VariantBlack">
-								Best results:
+							<div className="rounded-2xl dark:bg-black border border-black/50 dark:border-white dark:text-white p-4 text-xs text-VariantBlack">
+								<span className="font-bold mb-1 inline-block">Best results:</span>
 								<br />
-								Use a square logo or avatar style image. PNG with transparent background works well.
+								Use a 1:1 (square) image, ideally 40 × 40 px, under 1 MB. PNG with a transparent background is
+								recommended.
 							</div>
 						</div>
 					</div>
@@ -467,13 +483,13 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 							variant="outline"
 							onClick={() => setIsDialogOpen(false)}
 							disabled={isUploading}
-							className="border-slate-300 text-VariantBlack dark:text-white"
+							className="border-slate-300 bg-white dark:bg-black hover:bg-gray-50 text-VariantBlack dark:text-white"
 						>
 							Cancel
 						</Button>
 						<Button type="button" onClick={handleCropAndUpload} disabled={!sourceImage || isUploading}>
-							{isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
-							Crop And Upload
+							{isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-1 h-4 w-4" />}
+							Submit
 						</Button>
 					</DialogFooter>
 				</DialogContent>

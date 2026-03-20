@@ -13,6 +13,7 @@ Before proceeding, ensure you have the following:
    git clone <repository-url>
    cd witzo/Backend
    ```
+
 ## Steps to Run the Application
 
 ### 1. Build the Docker Image
@@ -22,6 +23,7 @@ Ensure the `Dockerfile` is present in the root of the `Backend` directory, then 
 ```bash
 docker build -t witzo .
 ```
+
 ### 2. Create the `.env` File
 
 1. Copy the `.env.example` file to `.env`:
@@ -31,7 +33,6 @@ docker build -t witzo .
 2. Update the `.env` file with the appropriate environment variables for your server.
 
 ### 3. Run the Docker Container
-
 
 Start the container using the built image:
 

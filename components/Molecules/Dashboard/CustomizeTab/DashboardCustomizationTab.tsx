@@ -894,24 +894,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 												</select>
 											</div>
 										</div>
-
-										<div className="space-y-2">
-											<Label htmlFor="floatingType" className="dark:text-white/70 text-[#202224]/70 font-medium">
-												Button Style
-											</Label>
-											<div className="relative">
-												<Layout className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-												<select
-													id="floatingType"
-													value={normalizeFloatingType(config.floatingType)}
-													onChange={(e) => handleConfigChange("floatingType", e.target.value)}
-													className="pl-9 h-11 border border-gray-200 dark:border-[#2A2A2A] w-full rounded-md bg-white dark:bg-[#0A0A0A] text-sm focus:outline-none dark:text-white appearance-none"
-												>
-													<option value="small">Small (Icon only)</option>
-													<option value="compact">Compact (Icon + Label)</option>
-												</select>
-											</div>
-										</div>
 									</div>
 
 									<div className="space-y-2 pt-2">
@@ -929,50 +911,6 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 										<h4 className="text-sm font-semibold dark:text-white/90 mb-4 flex items-center gap-2">
 											<Sliders className="w-4 h-4 text-[#8280FF]" /> Intro Screen Settings
 										</h4>
-
-										<div className="grid grid-cols-1 gap-4">
-											<div className="space-y-2">
-												<Label htmlFor="introTitle" className="dark:text-white/70 text-[#202224]/70 font-medium">
-													Intro Title
-												</Label>
-												<Input
-													id="introTitle"
-													value={config.introTitle || ""}
-													{...introTitleField.inputProps}
-													className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
-													placeholder="Witzo AI"
-												/>
-												{introTitleField.showHelper ? (
-													introTitleField.isWarning ? (
-														<p className="text-xs text-amber-600 dark:text-amber-400">{introTitleField.helperText}</p>
-													) : (
-														<p className="text-xs text-[#202224]/60 dark:text-white/55">{introTitleField.helperText}</p>
-													)
-												) : null}
-											</div>
-
-											<div className="space-y-2">
-												<Label htmlFor="introMessage" className="dark:text-white/70 text-[#202224]/70 font-medium">
-													Intro Message
-												</Label>
-												<Input
-													id="introMessage"
-													value={config.introMessage || ""}
-													{...introMessageField.inputProps}
-													className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
-													placeholder="We're ready to help..."
-												/>
-												{introMessageField.showHelper ? (
-													introMessageField.isWarning ? (
-														<p className="text-xs text-amber-600 dark:text-amber-400">{introMessageField.helperText}</p>
-													) : (
-														<p className="text-xs text-[#202224]/60 dark:text-white/55">
-															{introMessageField.helperText}
-														</p>
-													)
-												) : null}
-											</div>
-										</div>
 
 										<div className="grid grid-cols-2 gap-4 mt-4">
 											<div className="space-y-2">
@@ -1147,6 +1085,64 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 									<p className="text-xs text-gray-500 dark:text-white/40">
 										These settings control the first screen visitors see before chat starts.
 									</p>
+
+									<div className="space-y-2">
+										<Label htmlFor="floatingType" className="dark:text-white/70 text-[#202224]/70 font-medium">
+											Floating Button Style
+										</Label>
+										<div className="relative">
+											<Layout className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+											<select
+												id="floatingType"
+												value={normalizeFloatingType(config.floatingType)}
+												onChange={(e) => handleConfigChange("floatingType", e.target.value)}
+												className="pl-9 h-11 border border-gray-200 dark:border-[#2A2A2A] w-full rounded-md bg-white dark:bg-[#0A0A0A] text-sm focus:outline-none dark:text-white appearance-none"
+											>
+												<option value="small">Small (Icon only)</option>
+												<option value="compact">Compact (Icon + Label)</option>
+											</select>
+										</div>
+									</div>
+
+									<div className="space-y-2">
+										<Label htmlFor="introTitle" className="dark:text-white/70 text-[#202224]/70 font-medium">
+											Intro Title
+										</Label>
+										<Input
+											id="introTitle"
+											value={config.introTitle || ""}
+											{...introTitleField.inputProps}
+											className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+											placeholder="Witzo AI"
+										/>
+										{introTitleField.showHelper ? (
+											introTitleField.isWarning ? (
+												<p className="text-xs text-amber-600 dark:text-amber-400">{introTitleField.helperText}</p>
+											) : (
+												<p className="text-xs text-[#202224]/60 dark:text-white/55">{introTitleField.helperText}</p>
+											)
+										) : null}
+									</div>
+
+									<div className="space-y-2">
+										<Label htmlFor="introMessage" className="dark:text-white/70 text-[#202224]/70 font-medium">
+											Intro Message
+										</Label>
+										<Input
+											id="introMessage"
+											value={config.introMessage || ""}
+											{...introMessageField.inputProps}
+											className="bg-white focus:shadow-[0px] dark:bg-[#0A0A0A] border-gray-200 dark:border-[#2A2A2A] h-11"
+											placeholder="We're ready to help..."
+										/>
+										{introMessageField.showHelper ? (
+											introMessageField.isWarning ? (
+												<p className="text-xs text-amber-600 dark:text-amber-400">{introMessageField.helperText}</p>
+											) : (
+												<p className="text-xs text-[#202224]/60 dark:text-white/55">{introMessageField.helperText}</p>
+											)
+										) : null}
+									</div>
 
 									{/* Show Quick Options */}
 									<div className="flex items-center justify-between bg-white dark:bg-[#0A0A0A] border border-gray-200 dark:border-[#2A2A2A] rounded-lg p-4">

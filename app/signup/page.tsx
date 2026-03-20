@@ -1,7 +1,7 @@
 "use client";
 
-import AuthSplitShell from "@/components/Organisms/Auth/AuthSplitShell";
 import PasswordRequirementList from "@/components/Molecules/Auth/PasswordRequirementList";
+import AuthSplitShell from "@/components/Organisms/Auth/AuthSplitShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
@@ -20,6 +20,7 @@ type Step = "FORM" | "OTP";
 
 const INPUT_CLASSNAME =
 	"!h-11 !rounded-[14px] !border-white/12 !bg-white/[0.03] !px-4 !text-sm !text-white !shadow-none placeholder:!text-white/32 focus-visible:!border-[#b975ff] focus-visible:!ring-2 focus-visible:!ring-[#a43a7f]/20";
+const SPECIAL_CHARACTER_REGEX = /[^A-Za-z0-9]/;
 
 export default function SignupPage() {
 	const [step, setStep] = useState<Step>("FORM");
@@ -33,6 +34,20 @@ export default function SignupPage() {
 	const { login, isAuthenticated, isLoading: isAuthLoading } = useAuth();
 	const { mutate: register, isPending: isRegistering } = useRegister();
 	const { mutate: verifyOtp, isPending: isVerifyingOtp } = useVerifyOtp();
+	const hasMinLength = password.length >= 8;
+	const hasUppercase = /[A-Z]/.test(password);
+	const hasLowercase = /[a-z]/.test(password);
+	const hasSpecialCharacter = SPECIAL_CHARACTER_REGEX.test(password);
+	const isStrongPassword = hasMinLength && hasUppercase && hasLowercase && hasSpecialCharacter;
+	const passwordStrengthScore = [hasMinLength, hasUppercase, hasLowercase, hasSpecialCharacter].filter(Boolean).length;
+	const strengthFillColor =
+		passwordStrengthScore === 1
+			? "bg-red-500/80"
+			: passwordStrengthScore === 2
+				? "bg-orange-500/80"
+				: passwordStrengthScore === 3
+					? "bg-yellow-400/80"
+					: "bg-green-500/80";
 
 	useEffect(() => {
 		if (!isAuthLoading && isAuthenticated) {
@@ -142,7 +157,7 @@ export default function SignupPage() {
 					? "We sent a verification code to your inbox. Confirm the code to unlock your workspace, start training on your website content, and move into launch without friction."
 					: "Create your Witzo account to train on your website, capture leads, and launch a polished AI assistant that feels like part of your brand."
 			}
-			cardTitle={isOtpStep ? "Enter your verification code" : "Create your free account"}
+			cardTitle={isOtpStep ? "Enter your verification code" : "Create your account"}
 			cardDescription={
 				isOtpStep
 					? `Use the 6-digit code sent to ${email}. Once verified, your account will be ready immediately.`
@@ -179,7 +194,7 @@ export default function SignupPage() {
 									<InputOTPSlot
 										key={index}
 										index={index}
-										className="!h-11 !w-10 rounded-[12px] !border !border-white/12 !bg-white/[0.03] !text-sm !text-white !shadow-none first:!rounded-[12px] first:!border-l last:!rounded-[12px] data-[active=true]:!border-[#b975ff] data-[active=true]:!ring-2 data-[active=true]:!ring-[#a43a7f]/20 sm:!w-12"
+										className="h-11! w-10! rounded-[12px] border! border-white/12! bg-white/3! text-sm! text-white! shadow-none! first:!rounded-[12px] first:!border-l last:!rounded-[12px] data-[active=true]:!border-[#b975ff] data-[active=true]:!ring-2 data-[active=true]:!ring-[#a43a7f]/20 sm:!w-12"
 									/>
 								))}
 							</InputOTPGroup>
@@ -253,7 +268,7 @@ export default function SignupPage() {
 									placeholder="At least 8 characters"
 									value={password}
 									onChange={(event) => setPassword(event.target.value)}
-									className={`${INPUT_CLASSNAME} !pr-12`}
+									className={`${INPUT_CLASSNAME} pr-12!`}
 									disabled={isRegistering}
 								/>
 								<button
@@ -280,7 +295,7 @@ export default function SignupPage() {
 									placeholder="Re-enter your password"
 									value={confirmPassword}
 									onChange={(event) => setConfirmPassword(event.target.value)}
-									className={`${INPUT_CLASSNAME} !pr-12`}
+									className={`${INPUT_CLASSNAME} pr-12!`}
 									disabled={isRegistering}
 								/>
 								<button
@@ -305,7 +320,7 @@ export default function SignupPage() {
 									Creating account...
 								</>
 							) : (
-								"Create free account"
+								"Register"
 							)}
 						</Button>
 					</form>
