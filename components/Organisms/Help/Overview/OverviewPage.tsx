@@ -27,6 +27,9 @@ import {
 	ThumbsUp,
 	History,
 	ChevronRight,
+	Camera,
+	ChartColumn,
+	HeartHandshake,
 } from "lucide-react";
 
 const OverviewPage = () => {
@@ -286,13 +289,15 @@ const OverviewPage = () => {
 
 					{/* Right Column: Teams */}
 					<div className="bg-whitep-8 relative overflow-hidden group">
-						<p className="font-bold text-gray-400 text-[10px] uppercase tracking-widest mb-8">Optimal for Teams that</p>
+						<p className="font-bold text-gray-400 text-[10px] uppercase tracking-widest mb-8">
+							Suitable for teams that:
+						</p>
 						<ul className="space-y-4 relative z-10">
 							{[
 								"Receive repetitive customer questions",
 								"Want to automate first-level support",
 								"Need better lead qualification",
-								"Want an AI trained on real business data",
+								"Want an AI assistant trained on real business data",
 							].map((item, i) => (
 								<li key={i} className="flex gap-4 items-center">
 									<div className="w-5 h-5 rounded-full bg-emerald-50 flex items-center justify-center shrink-0 border border-emerald-100">
@@ -319,18 +324,19 @@ const OverviewPage = () => {
 					{/* Lead Capture */}
 					<div className="bg-white rounded-xl p-8  transition-all duration-300 group shadow hover:shadow-md">
 						<div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center mb-6 text-blue-600 group-hover:bg-blue-600 group-hover:text-white duration-300 transition-colors">
-							<Target size={20} />
+							<ChartColumn size={20} />
 						</div>
 						<h3 className="text-base font-bold text-gray-900 mb-3">Lead Capture</h3>
 						<p className="text-gray-500 text-xs leading-relaxed mb-8">
-							Collect visitor contact information automatically during AI-led conversations.
+							Witzo can collect visitor contact information during conversations.
 						</p>
 
 						<div className="space-y-3 mb-8">
 							{[
-								"Fallback lead form activates on limits",
-								"Leads stored in central dashboard",
-								"Automated follow-up triggers",
+								"Plan Restriction: Available on Basic and Enterprise only.",
+								"Fallback lead form activates when limits are reached.",
+								"Leads are stored inside the Leads dashboard.",
+								"Auto follow-up email can be triggered.",
 							].map((item, i) => (
 								<div key={i} className="flex items-center gap-3">
 									<CheckCircle2 size={16} className="text-blue-400" />
@@ -340,33 +346,37 @@ const OverviewPage = () => {
 						</div>
 
 						<div className="p-3! bg-amber-50/50 rounded-lg border border-amber-100 mb-1!">
-							<p className="text-[12px]! font-semibold text-amber-800! uppercase mb-2!">Availability</p>
-							<p className="text-[14px]! text-amber-800! font-medium! mb-0!">* Basic and Enterprise plans only.</p>
+							<p className="text-[14px]! text-amber-800! font-medium! mb-0!">
+								This turns conversations into actionable opportunities.
+							</p>
 						</div>
 					</div>
 
 					{/* Support Automation */}
 					<div className="bg-white rounded-xl p-8  transition-all duration-300 group shadow hover:shadow-md">
 						<div className="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center mb-6 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors  duration-300">
-							<MessageSquare size={20} />
+							<HeartHandshake size={20} />
 						</div>
 						<h3 className="text-base font-bold text-gray-900 mb-3">Support Automation</h3>
-						<p className="text-gray-500 text-xs leading-relaxed mb-6">
-							Instantly resolve 80% of recurring questions without human intervention.
-						</p>
+						<p className="text-gray-500 text-xs leading-relaxed mb-2">Witzo answers:</p>
 
-						<div className="flex flex-wrap gap-2 mb-8">
-							{["Pricing", "FAQs", "Technical", "Shipment", "Policies"].map((tag, i) => (
-								<span
-									key={i}
-									className="px-2 py-1 bg-emerald-50/50 text-emerald-600 rounded text-[9px] font-bold uppercase tracking-wider group-hover:bg-emerald-100 transition-colors  duration-300 "
-								>
-									{tag}
-								</span>
-							))}
+						<div className="flex flex-wrap gap-2 mb-6">
+							{["Product questions", "Pricing questions", "Policy questions", "Technical FAQs", "Service details"].map(
+								(tag, i) => (
+									<span
+										key={i}
+										className="px-2 py-1 bg-emerald-50/50 text-emerald-600 rounded text-[9px] font-bold uppercase tracking-wider group-hover:bg-emerald-100 transition-colors  duration-300 "
+									>
+										{tag}
+									</span>
+								),
+							)}
 						</div>
 
-						<p className="text-[11px] text-emerald-600! italic mb-0">Reduces support overhead and ticket volume.</p>
+						<p className="text-[11px] text-emerald-600! italic mb-1">This reduces manual support workload.</p>
+						<p className="text-[11px] mb-0">
+							Instead of sending users to static FAQ pages, the AI provides direct answers.
+						</p>
 					</div>
 
 					{/* FAQ Automation */}
@@ -374,13 +384,11 @@ const OverviewPage = () => {
 						<div className="w-10 h-10 bg-purple-50 rounded-lg flex items-center justify-center mb-6 text-purple-600 group-hover:bg-purple-600 group-hover:text-white transition-colors  duration-300">
 							<Bot size={20} />
 						</div>
-						<h3 className="text-base font-bold text-gray-900 mb-3">24/7 Knowledge Base</h3>
-						<p className="text-gray-500 text-xs leading-relaxed mb-8">
-							Witzo learns directly from your website and documentation URL scraping.
-						</p>
+						<h3 className="text-base font-bold text-gray-900 mb-3">FAQ Automation</h3>
+						<p className="text-gray-500 text-xs leading-relaxed mb-8">Instead of building a large FAQ page manually:</p>
 
 						<div className="space-y-2">
-							{["Connect Content Sources", "Upload Knowledge Assets", "Instant AI Training"].map((step, i) => (
+							{["Add your website to Data Sources.", "Upload your documentation.", "Retrain the AI."].map((step, i) => (
 								<div
 									key={i}
 									className="flex items-center gap-3 bg-purple-50/50 p-3 rounded-lg border border-purple-50 group-hover:border-purple-100 transition-colors  duration-300"
@@ -390,6 +398,10 @@ const OverviewPage = () => {
 								</div>
 							))}
 						</div>
+						<p className="text-[11px] text-purple-700 mt-4 mb-0! italic">
+							Witzo automatically uses this information to respond to common queries. No manual Q&A configuration is
+							required.
+						</p>
 					</div>
 
 					{/* Sales Assistance */}
@@ -397,19 +409,25 @@ const OverviewPage = () => {
 						<div className="w-10 h-10 bg-amber-50 rounded-lg flex items-center justify-center mb-6 text-amber-600 group-hover:bg-amber-600 group-hover:text-white transition-colors  duration-300">
 							<Zap size={20} />
 						</div>
-						<h3 className="text-base font-bold text-gray-900 mb-3">Pre-Sales Concierge</h3>
-						<p className="text-gray-500 text-xs leading-relaxed mb-8">
-							Guide users to checkout and compare offerings in real-time.
-						</p>
+						<h3 className="text-base font-bold text-gray-900 mb-3">Sales Assistance</h3>
+						<p className="text-gray-500 text-xs leading-relaxed mb-8">Witzo can:</p>
 
 						<ul className="space-y-4">
-							{["Explain service benefits", "Compare pricing plans", "Encourage lead submission"].map((item, i) => (
+							{[
+								"Explain services",
+								"Compare offerings",
+								"Guide users to relevant pages",
+								"Encourage contact form submissions",
+							].map((item, i) => (
 								<li key={i} className="flex items-center gap-3">
 									<ArrowRight size={16} className="text-amber-600 shrink-0" />
 									<span className="text-sm font-medium text-gray-800">{item}</span>
 								</li>
 							))}
 						</ul>
+						<p className="text-[11px] text-amber-700 mt-4 mb-0! italic">
+							It acts as a 24/7 pre-sales assistant embedded in your website.
+						</p>
 					</div>
 				</div>
 			</section>
