@@ -1,6 +1,8 @@
 import { frontendAxios } from "@/config/axios";
+import { getApiErrorMessage } from "@/lib/apiError";
 import { fetchCSRFToken } from "@/lib/csrf";
 import { sanitizeString } from "@/lib/inputSecurity";
+import { getStrongPasswordValidationError } from "@/validations/password.validation";
 import { useMutation } from "@tanstack/react-query";
 
 export interface ResetPasswordRequest {
@@ -19,25 +21,30 @@ export const resetPassword = async (requestData: ResetPasswordRequest): Promise<
 		throw new Error("Reset link is invalid");
 	}
 
-	if (requestData.password.length < 8) {
-		throw new Error("Password must be at least 8 characters");
+	const passwordError = getStrongPasswordValidationError(requestData.password);
+	if (passwordError) {
+		throw new Error(passwordError);
 	}
 
-	const { csrfToken } = await fetchCSRFToken();
-	const response = await frontendAxios.post(
-		"/auth/reset-password",
-		{
-			token,
-			password: requestData.password,
-		},
-		{
-			headers: {
-				"x-csrf-token": csrfToken,
+	try {
+		const { csrfToken } = await fetchCSRFToken();
+		const response = await frontendAxios.post(
+			"/auth/reset-password",
+			{
+				token,
+				password: requestData.password,
 			},
-		},
-	);
+			{
+				headers: {
+					"x-csrf-token": csrfToken,
+				},
+			},
+		);
 
-	return response.data;
+		return response.data;
+	} catch (error) {
+		throw new Error(getApiErrorMessage(error, "Unable to reset password"));
+	}
 };
 
 export const useResetPassword = () => {

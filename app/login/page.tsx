@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { useAuth } from "@/providers/AuthProvider";
 import { getCurrentUser } from "@/providers/getCurrentUser";
 import { useLoginPassword } from "@/providers/loginPassword";
+import { getExistingPasswordValidationError, LOGIN_PASSWORD_HELPER_TEXT } from "@/validations/password.validation";
 import { Eye, EyeOff, Loader2, Lock } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -49,6 +50,12 @@ export default function LoginPage() {
 			return;
 		}
 
+		const passwordError = getExistingPasswordValidationError(password);
+		if (passwordError) {
+			toast.error(passwordError);
+			return;
+		}
+
 		loginWithPassword(
 			{ email, password },
 			{
@@ -72,8 +79,8 @@ export default function LoginPage() {
 						toast.error("Unable to load user profile after login");
 					}
 				},
-				onError: () => {
-					toast.error("Incorrect email or password. Please try again.");
+				onError: (error: Error) => {
+					toast.error(error.message || "Incorrect email or password. Please try again.");
 				},
 			},
 		);
@@ -135,7 +142,7 @@ export default function LoginPage() {
 							{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
 						</button>
 					</div>
-					<p className="text-[11px] text-white/38">Minimum 8 characters</p>
+					<p className="text-[11px] leading-5 text-white/38">{LOGIN_PASSWORD_HELPER_TEXT}</p>
 				</div>
 
 				<Button

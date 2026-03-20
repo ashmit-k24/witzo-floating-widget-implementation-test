@@ -2,6 +2,7 @@ export interface User {
 	id: string;
 	email: string;
 	isVerified: boolean;
+	hasPassword?: boolean;
 	plan_type?: "free" | "basic" | "standard" | "enterprise";
 	sessionId?: number;
 	loginCount?: number;

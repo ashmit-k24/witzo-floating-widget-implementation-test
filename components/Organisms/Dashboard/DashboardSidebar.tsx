@@ -13,8 +13,6 @@ import {
 	Lightbulb,
 	MessageSquare,
 	MessageSquareText,
-	PanelLeftClose,
-	PanelLeftOpen,
 	Settings,
 	Settings2,
 	SlidersHorizontal,
@@ -33,6 +31,7 @@ const navGroups = [
 	{
 		id: "ai-agent",
 		label: "AI Agent",
+		railLabel: "Agent",
 		icon: <Bot size={18} strokeWidth={1.5} />,
 		items: [
 			{ label: "Overview", href: "/dashboard", icon: <House size={15} strokeWidth={1.5} /> },
@@ -42,6 +41,7 @@ const navGroups = [
 	{
 		id: "conversations",
 		label: "Conversations",
+		railLabel: "Chats",
 		icon: <MessageSquare size={18} strokeWidth={1.5} />,
 		items: [
 			{
@@ -56,6 +56,7 @@ const navGroups = [
 	{
 		id: "configuration",
 		label: "Configuration",
+		railLabel: "Setup",
 		icon: <Settings2 size={18} strokeWidth={1.5} />,
 		items: [
 			{ label: "Data Sources", href: "/dashboard/data-sources", icon: <Database size={15} strokeWidth={1.5} /> },
@@ -71,6 +72,7 @@ const navGroups = [
 	{
 		id: "billing",
 		label: "Billing",
+		railLabel: "Billing",
 		icon: <Wallet size={18} strokeWidth={1.5} />,
 		items: [
 			{ label: "Subscription", href: "/dashboard/subscription", icon: <CreditCard size={15} strokeWidth={1.5} /> },
@@ -100,6 +102,9 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 	const { data: usage } = useUsage();
 	const { isCollapsed, setIsCollapsed } = useDashboard();
 	const [activeGroupId, setActiveGroupId] = useState(() => getGroupForPath(pathname));
+	const isSettingsRoute = pathname.startsWith("/dashboard/settings");
+	const showItemPanel = !isCollapsed && !isSettingsRoute;
+	const sidebarWidthClass = showItemPanel ? "w-[324px]" : "w-[88px]";
 
 	useEffect(() => {
 		setActiveGroupId(getGroupForPath(pathname));
@@ -146,14 +151,15 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 					"md:relative md:h-full",
 					isOpen ? "translate-x-0" : "-translate-x-full",
 					"md:translate-x-0",
-					isCollapsed ? "w-12" : "w-[260px]",
+					sidebarWidthClass,
 					"border-r border-gray-200 dark:border-white/8",
 				)}
 			>
 				{/* ── Icon strip ── */}
 				<div
 					className={cn(
-						"flex w-12 h-full shrink-0 flex-col border-r",
+						"flex h-full shrink-0 flex-col border-r transition-all duration-300",
+						isCollapsed ? "w-15" : "w-[88px]",
 						"bg-gray-100 border-gray-200",
 						"dark:bg-DashboardBlack dark:border-white/8",
 					)}
@@ -177,9 +183,14 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 					</div>
 
 					{/* Group icons */}
-					<nav className="flex flex-1 flex-col items-center gap-0.5 px-1.5 py-3 overflow-hidden">
+					<nav
+						className={cn(
+							"flex flex-1 flex-col overflow-hidden py-3",
+							isCollapsed ? "items-center gap-0.5 px-1.5" : "items-stretch gap-1.5 px-2.5",
+						)}
+					>
 						{navGroups.map((group) => {
-							const isActiveGroup = activeGroupId === group.id;
+							const isActiveGroup = !isSettingsRoute && activeGroupId === group.id;
 							return (
 								<button
 									key={group.id}
@@ -188,15 +199,28 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 										if (isCollapsed) setIsCollapsed(false);
 										router.push(group.items[0].href);
 									}}
-									title={group.label}
+									title={isCollapsed ? group.label : undefined}
 									className={cn(
-										"flex h-9 w-9 items-center justify-center rounded-lg transition-colors duration-100",
+										"transition-all duration-150",
+										isCollapsed
+											? "flex h-9 w-9 items-center justify-center rounded-lg"
+											: "flex min-h-[64px] w-full flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-3 text-center",
 										isActiveGroup
-											? "bg-gray-900 text-white dark:bg-[#2A2A2A] dark:text-white"
+											? "bg-gray-900 text-white shadow-[0_10px_24px_rgba(17,24,39,0.18)] dark:bg-[#2A2A2A] dark:text-white"
 											: "text-gray-400 hover:bg-gray-200 hover:text-gray-700 dark:text-white/45 dark:hover:bg-[#1a1a1a] dark:hover:text-white/80",
 									)}
 								>
-									{group.icon}
+									<span>{group.icon}</span>
+									{!isCollapsed && (
+										<span
+											className={cn(
+												"max-w-[56px] text-[11px] font-medium leading-[1.05]",
+												isActiveGroup ? "text-white" : "text-inherit",
+											)}
+										>
+											{group.railLabel}
+										</span>
+									)}
 								</button>
 							);
 						})}
@@ -205,37 +229,34 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 					{/* Strip footer */}
 					<div
 						className={cn(
-							"flex shrink-0 flex-col items-center gap-0.5 px-1.5 pb-4 pt-3 border-t",
+							"flex min-h-[132px] shrink-0 flex-col border-t pt-3",
+							isCollapsed ? "items-center gap-0.5 px-1.5 pb-4" : "items-stretch gap-1.5 px-2.5 pb-5",
 							"border-gray-200 dark:border-white/8 !pb-8",
 						)}
 					>
 						<button
 							onClick={onOpenSettings}
-							title="Settings"
+							title={isCollapsed ? "Settings" : undefined}
 							className={cn(
-								"flex h-9 w-9  items-center justify-center rounded-lg transition-colors ",
-								"text-gray-400 hover:bg-gray-200  hover:text-gray-700 ",
-								"dark:text-white/45 dark:hover:bg-[#1a1a1a] dark:hover:text-white/80 ",
+								"transition-all duration-150",
+								isCollapsed
+									? "flex h-9 w-9 items-center justify-center rounded-lg"
+									: "flex min-h-[64px] w-full flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-3 text-center",
+								isSettingsRoute
+									? "bg-gray-900 text-white shadow-[0_10px_24px_rgba(17,24,39,0.18)] dark:bg-[#2A2A2A] dark:text-white"
+									: "text-gray-400 hover:bg-gray-200 hover:text-gray-700 dark:text-white/45 dark:hover:bg-[#1a1a1a] dark:hover:text-white/80",
 							)}
 						>
-							<Settings size={17} />
-						</button>
-						<button
-							onClick={() => setIsCollapsed(!isCollapsed)}
-							title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-							className={cn(
-								"hidden md:flex h-9 w-9 items-center justify-center rounded-lg transition-colors",
-								"text-gray-400 hover:bg-gray-200 hover:text-gray-700",
-								"dark:text-white/45 dark:hover:bg-[#1a1a1a] dark:hover:text-white/80",
-							)}
-						>
-							{isCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+							<span>
+								<Settings size={17} />
+							</span>
+							{!isCollapsed && <span className="max-w-[56px] text-[11px] font-medium leading-[1.05]">Settings</span>}
 						</button>
 					</div>
 				</div>
 
 				{/* ── Item panel ── */}
-				{!isCollapsed && (
+				{showItemPanel && (
 					<div className={cn("flex h-full flex-1 flex-col overflow-hidden", "bg-white", "dark:bg-DashboardBlack")}>
 						{/* Panel header */}
 						<div
@@ -295,7 +316,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 						</nav>
 
 						{/* Usage card */}
-						<div className={cn("shrink-0 border-t p-3", "border-gray-100 dark:border-white/8")}>
+						<div className={cn("min-h-[132px] shrink-0 border-t p-3", "border-gray-100 dark:border-white/8")}>
 							<div
 								className={cn(
 									"rounded-lg border p-3",

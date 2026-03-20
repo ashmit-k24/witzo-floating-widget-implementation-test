@@ -1,6 +1,8 @@
 import { frontendAxios } from "@/config/axios";
+import { getApiErrorMessage } from "@/lib/apiError";
 import { fetchCSRFToken } from "@/lib/csrf";
 import { sanitizeString } from "@/lib/inputSecurity";
+import { getExistingPasswordValidationError } from "@/validations/password.validation";
 import { useMutation } from "@tanstack/react-query";
 import { AxiosInstance } from "axios";
 
@@ -23,13 +25,23 @@ export const loginWithPassword = async (
 	if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
 		throw new Error("Invalid email format");
 	}
-	const { csrfToken } = await fetchCSRFToken();
-	const response = await axiosInstance.post(
-		"/auth/login-password",
-		{ email, password: requestData.password },
-		{ headers: { "x-csrf-token": csrfToken } },
-	);
-	return response.data;
+
+	const passwordError = getExistingPasswordValidationError(requestData.password);
+	if (passwordError) {
+		throw new Error(passwordError);
+	}
+
+	try {
+		const { csrfToken } = await fetchCSRFToken();
+		const response = await axiosInstance.post(
+			"/auth/login-password",
+			{ email, password: requestData.password },
+			{ headers: { "x-csrf-token": csrfToken } },
+		);
+		return response.data;
+	} catch (error) {
+		throw new Error(getApiErrorMessage(error, "Unable to log in"));
+	}
 };
 
 export const useLoginPassword = () => {

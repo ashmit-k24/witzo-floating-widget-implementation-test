@@ -1,10 +1,12 @@
 "use client";
 
 import AuthSplitShell from "@/components/Organisms/Auth/AuthSplitShell";
+import PasswordRequirementList from "@/components/Molecules/Auth/PasswordRequirementList";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/providers/AuthProvider";
 import { useResetPassword } from "@/providers/resetPassword";
+import { getStrongPasswordValidationError, PASSWORD_POLICY_SUMMARY } from "@/validations/password.validation";
 import { ArrowLeft, Eye, EyeOff, Loader2, Lock, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -46,8 +48,9 @@ export default function ResetPasswordPage() {
 			return;
 		}
 
-		if (password.length < 8) {
-			toast.error("Password must be at least 8 characters");
+		const passwordError = getStrongPasswordValidationError(password);
+		if (passwordError) {
+			toast.error(passwordError);
 			return;
 		}
 
@@ -94,7 +97,7 @@ export default function ResetPasswordPage() {
 				step === "SUCCESS"
 					? "Use your new password the next time you sign in."
 					: hasValidToken
-						? "Choose a strong password with at least 8 characters."
+						? PASSWORD_POLICY_SUMMARY
 						: "This reset link is missing or invalid. Request a fresh one to continue."
 			}
 			stats={[
@@ -160,6 +163,7 @@ export default function ResetPasswordPage() {
 								{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
 							</button>
 						</div>
+						<PasswordRequirementList password={password} />
 					</div>
 
 					<div className="space-y-2">

@@ -1,6 +1,7 @@
 "use client";
 
 import AuthSplitShell from "@/components/Organisms/Auth/AuthSplitShell";
+import PasswordRequirementList from "@/components/Molecules/Auth/PasswordRequirementList";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
@@ -8,6 +9,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { getCurrentUser } from "@/providers/getCurrentUser";
 import { useRegister } from "@/providers/register";
 import { useVerifyOtp } from "@/providers/verifyOtp";
+import { getStrongPasswordValidationError, PASSWORD_POLICY_SUMMARY } from "@/validations/password.validation";
 import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -58,8 +60,9 @@ export default function SignupPage() {
 			return;
 		}
 
-		if (password.length < 8) {
-			toast.error("Password must be at least 8 characters");
+		const passwordError = getStrongPasswordValidationError(password);
+		if (passwordError) {
+			toast.error(passwordError);
 			return;
 		}
 
@@ -241,7 +244,7 @@ export default function SignupPage() {
 
 						<div className="space-y-1.5">
 							<label htmlFor="signup-password" className="text-[13px] font-medium text-white/84">
-								Password <span className="text-[11px] font-normal text-white/36">min. 8 characters</span>
+								Password <span className="text-[11px] font-normal text-white/36">strong password required</span>
 							</label>
 							<div className="relative">
 								<Input
@@ -262,6 +265,8 @@ export default function SignupPage() {
 									{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
 								</button>
 							</div>
+							<p className="text-[11px] leading-5 text-white/42">{PASSWORD_POLICY_SUMMARY}</p>
+							<PasswordRequirementList password={password} />
 						</div>
 
 						<div className="space-y-1.5">

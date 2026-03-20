@@ -36,7 +36,6 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 	const router = useRouter();
 	const shouldRequireProfileCompletion = Boolean(user?.requiresProfileCompletion) && !user?.profileCompleted;
 	const [isProfileOpen, setIsProfileOpen] = useState(false);
-	const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
 
 	const planLabel =
 		user?.plan_type === "enterprise"
@@ -72,7 +71,6 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 				if (updatedUser) {
 					updateUser(updatedUser);
 				}
-				setIsEditProfileOpen(false);
 				toast.success("Profile updated successfully");
 			} catch (error: unknown) {
 				const message = axios.isAxiosError<{ message?: string }>(error)
@@ -248,169 +246,6 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 		</div>
 	) : null;
 
-	const editProfileModal = isEditProfileOpen ? (
-		<div className="fixed inset-0 z-[100] bg-black/55 backdrop-blur-[5px] flex items-center justify-center p-4">
-			<div className="w-full max-w-2xl rounded-2xl bg-[#161616] p-6 text-white">
-				<div className="flex items-start justify-between gap-4">
-					<div>
-						<h2 className="text-2xl font-semibold text-white">Update Profile</h2>
-						<p className="mt-1 text-sm text-gray-400">You can edit profile details here.</p>
-					</div>
-					<button
-						type="button"
-						onClick={() => setIsEditProfileOpen(false)}
-						className="text-sm cursor-pointer text-gray-400 hover:text-white"
-					>
-						Close
-					</button>
-				</div>
-
-				<form className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3" onSubmit={handleProfileSubmit}>
-					<div className="space-y-1">
-						<Input
-							className="h-12 w-full rounded-lg border border-[#7D7D89] bg-gray-800 px-3 text-sm text-gray-400 shadow-none cursor-not-allowed"
-							value={user?.email || ""}
-							disabled
-							placeholder="Email"
-						/>
-					</div>
-					<div className="space-y-1">
-						<Input
-							name="full_name"
-							className={profileInputClassName}
-							placeholder="Full Name"
-							value={profileFormik.values.full_name}
-							onChange={(e) => {
-								const value = e.target.value.replace(/[0-9]/g, "");
-								profileFormik.setFieldValue("full_name", value);
-							}}
-							onBlur={profileFormik.handleBlur}
-						/>
-						{profileFormik.touched.full_name && profileFormik.errors.full_name ? (
-							<p className="text-sm text-red-400 !mb-0">{profileFormik.errors.full_name}</p>
-						) : null}
-					</div>
-					<div className="space-y-1">
-						<Input
-							name="company_name"
-							className={profileInputClassName}
-							placeholder="Company Name"
-							value={profileFormik.values.company_name}
-							onChange={(e) => {
-								const value = e.target.value.replace(/[0-9]/g, "");
-								profileFormik.setFieldValue("company_name", value);
-							}}
-							onBlur={profileFormik.handleBlur}
-						/>
-						{profileFormik.touched.company_name && profileFormik.errors.company_name ? (
-							<p className="text-sm text-red-400 !mb-0">{profileFormik.errors.company_name}</p>
-						) : null}
-					</div>
-					<div className="space-y-1">
-						<Input
-							name="phone_number"
-							className={profileInputClassName}
-							placeholder="Phone Number"
-							value={profileFormik.values.phone_number}
-							onChange={(e) => {
-								const value = e.target.value.replace(/[^0-9+]/g, "");
-								profileFormik.setFieldValue("phone_number", value);
-							}}
-							onBlur={profileFormik.handleBlur}
-						/>
-						{profileFormik.touched.phone_number && profileFormik.errors.phone_number ? (
-							<p className="text-sm text-red-400 !mb-0">{profileFormik.errors.phone_number}</p>
-						) : null}
-					</div>
-					<div className="space-y-1">
-						<Select
-							value={profileFormik.values.country}
-							onValueChange={(value) => {
-								profileFormik.setFieldValue("country", value);
-								profileFormik.setFieldTouched("country", true, false);
-							}}
-						>
-							<SelectTrigger className={profileSelectTriggerClassName}>
-								<SelectValue placeholder="Country" />
-							</SelectTrigger>
-							<SelectContent className={profileSelectContentClassName}>
-								{countryOptions.map((country) => (
-									<SelectItem key={country.value} value={country.label}>
-										{country.label}
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
-						{profileFormik.touched.country && profileFormik.errors.country ? (
-							<p className="text-sm text-red-400 !mb-0">{profileFormik.errors.country}</p>
-						) : null}
-					</div>
-					<div className="space-y-1">
-						<Input
-							name="job_title"
-							className={profileInputClassName}
-							placeholder="Job Title"
-							value={profileFormik.values.job_title}
-							onChange={profileFormik.handleChange}
-							onBlur={profileFormik.handleBlur}
-						/>
-						{profileFormik.touched.job_title && profileFormik.errors.job_title ? (
-							<p className="text-sm text-red-400 !mb-0">{profileFormik.errors.job_title}</p>
-						) : null}
-					</div>
-					<div className="space-y-1">
-						<Input
-							name="industry"
-							className={profileInputClassName}
-							placeholder="Industry"
-							value={profileFormik.values.industry}
-							onChange={(e) => {
-								const value = e.target.value.replace(/[0-9]/g, "");
-								profileFormik.setFieldValue("industry", value);
-							}}
-							onBlur={profileFormik.handleBlur}
-						/>
-						{profileFormik.touched.industry && profileFormik.errors.industry ? (
-							<p className="text-sm text-red-400 !mb-0">{profileFormik.errors.industry}</p>
-						) : null}
-					</div>
-					<div className="space-y-1 md:col-span-2">
-						<Input
-							name="company_website"
-							className={profileInputClassName}
-							placeholder="Company Website"
-							value={profileFormik.values.company_website}
-							onChange={(e) => {
-								const value = e.target.value.replace(/\s/g, "");
-								profileFormik.setFieldValue("company_website", value);
-							}}
-							onBlur={profileFormik.handleBlur}
-						/>
-						{profileFormik.touched.company_website && profileFormik.errors.company_website ? (
-							<p className="text-sm text-red-400 !mb-0">{profileFormik.errors.company_website}</p>
-						) : null}
-					</div>
-					<div className="md:col-span-2 flex items-center justify-end gap-2 mt-5">
-						<button
-							type="button"
-							onClick={() => setIsEditProfileOpen(false)}
-							className="h-12 px-7 rounded-lg border border-[#7D7D89] text-sm cursor-pointer text-white/70 hover:text-white"
-						>
-							Cancel
-						</button>
-						<button
-							type="submit"
-							disabled={profileFormik.isSubmitting}
-							className="h-12 px-7 rounded-lg bg-white text-black disabled:opacity-60 cursor-pointer font-semibold hover:bg-white/90"
-						>
-							{profileFormik.isSubmitting ? "Saving..." : "Save"}
-						</button>
-					</div>
-				</form>
-			</div>
-		</div>
-	) : null;
-
 	useEffect(() => {
 		if (!isLoading && user && !user.onboardingCompleted && pathname !== "/dashboard") {
 			router.replace("/dashboard");
@@ -451,8 +286,8 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 				isOpen={isMobileOpen}
 				onClose={() => setIsMobileOpen(false)}
 				onOpenSettings={() => {
-					profileFormik.resetForm();
-					setIsEditProfileOpen(true);
+					setIsMobileOpen(false);
+					router.push("/dashboard/settings");
 				}}
 			/>
 
@@ -508,9 +343,8 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 										<div className="p-1.5">
 											<button
 												onClick={() => {
-													profileFormik.resetForm();
-													setIsEditProfileOpen(true);
 													setIsProfileOpen(false);
+													router.push("/dashboard/settings?section=profile");
 												}}
 												className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium text-gray-700 hover:bg-gray-100 dark:text-white/70 dark:hover:bg-white/8 dark:hover:text-white transition-colors"
 											>
@@ -551,7 +385,6 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 			</div>
 
 			{profileCompletionModal}
-			{editProfileModal}
 		</div>
 	);
 }
