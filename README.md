@@ -14,6 +14,7 @@ Before proceeding, ensure you have the following:
    cd witzo/Backend
    ```
 
+
 ## Steps to Run the Application
 
 ### 1. Build the Docker Image

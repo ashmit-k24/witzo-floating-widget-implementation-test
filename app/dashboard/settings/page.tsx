@@ -219,18 +219,16 @@ export default function SettingsPage() {
 			<div className="mx-auto rounded-[5px] bg-white px-5 pb-8 dark:bg-[#0A0A0A]">
 				<div className="mx-auto pt-6">
 					<div className="mb-6">
-						<h1 className="text-[36px]! !font-normal text-[#202224] dark:text-white">Settings</h1>
+						<h1 className="text-[36px]! font-normal! text-[#202224] dark:text-white">Settings</h1>
 						<p className="!mb-0 text-base text-[#202224]/62 dark:text-white/60">
 							Manage workspace details, contact info, and password access from one place.
 						</p>
 					</div>
 
 					<div className="grid gap-6 xl:grid-cols-[240px_minmax(0,1fr)]">
-						<aside className="h-fit rounded-[22px] border border-[#e6ebf2] bg-[#fbfcff] p-3 dark:border-white/8 dark:bg-[#0e0e14]">
+						<aside className="h-fit rounded-[5px] border border-[#e6ebf2] bg-white p-3 dark:border-white/8 dark:bg-[#0e0e14]">
 							<div className="mb-2 px-3 pt-2">
-								<p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#6b7280] dark:text-white/38">
-									Settings
-								</p>
+								<p className="text-sm font-semibold text-[#202224] dark:text-white/38">Settings</p>
 							</div>
 
 							<nav className="space-y-1">
@@ -241,21 +239,26 @@ export default function SettingsPage() {
 											key={section.id}
 											href={`/dashboard/settings${section.id === "overview" ? "" : `?section=${section.id}`}`}
 											className={cn(
-												"flex items-center gap-3 rounded-[16px] px-4 py-3 transition-colors",
+												"flex items-start gap-3 rounded-[5px] px-4 py-3 transition-colors",
 												active
-													? "bg-[#153e75] text-white shadow-[0_12px_30px_rgba(21,62,117,0.22)] dark:bg-[#24242b]"
+													? "bg-[#F3F4F8] text-white dark:bg-[#24242b]"
 													: "text-[#4b5563] hover:bg-[#eef2f7] hover:text-[#111827] dark:text-white/62 dark:hover:bg-white/[0.04] dark:hover:text-white",
 											)}
 										>
-											<span>{section.icon}</span>
+											<span className="mt-0.5 text-[#24242b] dark:text-white">{section.icon}</span>
 											<div className="min-w-0">
-												<p className={cn("text-[15px] font-semibold", active ? "text-white" : "text-inherit")}>
+												<p
+													className={cn(
+														"text-[15px] font-semibold",
+														active ? "text-[#24242b] dark:text-white" : "text-inherit",
+													)}
+												>
 													{section.label}
 												</p>
 												<p
 													className={cn(
 														"text-[12px] leading-5",
-														active ? "text-white/72" : "text-[#7c8798] dark:text-white/35",
+														active ? "text-[#24242b] dark:text-white" : "text-[#7c8798] dark:text-white/35",
 													)}
 												>
 													{section.description}

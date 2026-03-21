@@ -160,6 +160,7 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 	const [isSaving, setIsSaving] = useState(false);
 	const [activeSection, setActiveSection] = useState<BuilderSection>("business");
 	const [generateCount, setGenerateCount] = useState(0);
+	const [isSaved, setIsSaved] = useState(false);
 	const MAX_GENERATES = 5;
 
 	const setTone = (tone: Tone) => setConfig((c) => ({ ...c, tone }));
@@ -440,8 +441,14 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 									</span>
 								)}
 								<Button
-									onClick={handleGenerate}
-									disabled={isLoading || !canGenerate}
+									onClick={() => {
+										if (generatedPrompt) {
+											handleGenerate();
+										} else {
+											setIsSaved(true);
+										}
+									}}
+									disabled={isLoading || !canGenerate || (isSaved && !generatedPrompt)}
 									className="gap-2 rounded-xl bg-[#FFA664] px-6 text-black hover:bg-[#FFB87A] disabled:opacity-50 disabled:cursor-not-allowed"
 								>
 									{isLoading ? (
@@ -452,7 +459,7 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 									) : (
 										<>
 											<Sparkles className="h-4 w-4" />
-											{generatedPrompt ? "Regenerate" : "Generate Prompt"}
+											{generatedPrompt ? "Regenerate" : isSaved ? "Saved" : "Save & Continue"}
 										</>
 									)}
 								</Button>
@@ -631,8 +638,8 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 
 								<Button
 									onClick={handleGenerate}
-									disabled={isLoading || !canGenerate}
-									className="w-full gap-2 rounded-xl bg-[#FFA664] text-black hover:bg-[#FFB87A] disabled:opacity-50 disabled:cursor-not-allowed"
+									disabled={isLoading || !canGenerate || !isSaved}
+									className={`w-full gap-2 rounded-xl bg-[#FFA664] text-black hover:bg-[#FFB87A] disabled:opacity-50 disabled:cursor-not-allowed ${isSaved && !generatedPrompt ? "" : "pointer-events-auto! cursor-not-allowed!"}`}
 								>
 									<Sparkles className="h-4 w-4" />
 									Generate Prompt

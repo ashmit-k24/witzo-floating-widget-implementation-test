@@ -11,7 +11,7 @@ interface FadeInUpProps {
 	threshold?: number;
 }
 
-const FadeInUp: React.FC<FadeInUpProps> = ({ children, className, delay = 0.3, threshold = 0.3 }) => {
+const FadeInUp: React.FC<FadeInUpProps> = ({ children, className, delay = 0.3, threshold = 0.1 }) => {
 	const animation = useFadeInUp(threshold, delay);
 
 	return (

@@ -204,7 +204,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 										"transition-all duration-150",
 										isCollapsed
 											? "flex h-9 w-9 items-center justify-center rounded-lg"
-											: "flex min-h-[64px] w-full flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-3 text-center",
+											: "flex min-h-[60px] w-full flex-col items-center justify-center gap-1.5 rounded-[5px] px-2 py-2 text-center",
 										isActiveGroup
 											? "bg-gray-900 text-white shadow-[0_10px_24px_rgba(17,24,39,0.18)] dark:bg-[#2A2A2A] dark:text-white"
 											: "text-gray-400 hover:bg-gray-200 hover:text-gray-700 dark:text-white/45 dark:hover:bg-[#1a1a1a] dark:hover:text-white/80",
