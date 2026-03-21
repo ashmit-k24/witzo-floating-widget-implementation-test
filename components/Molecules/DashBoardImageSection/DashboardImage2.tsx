@@ -91,10 +91,7 @@ export default function DashboardImage2() {
 			liveConfig.floatingBtn ||
 			"#121212";
 		const headerTitle = liveConfig.headerTitle || liveConfig.bannerText || "Text Support";
-		const welcomeMessage =
-			liveConfig.welcomeMessage ||
-			liveConfig.primaryText ||
-			"**Hello! To assist you better**, may i have your full name ?";
+		const welcomeMessage = liveConfig.welcomeMessage || liveConfig.primaryText || "Hi! What can I help you with today?";
 		return {
 			apiUrl: widget?.apiBaseUrl || "",
 			apiBaseUrl: widget?.apiBaseUrl || "",

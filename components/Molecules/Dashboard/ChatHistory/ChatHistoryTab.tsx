@@ -10,6 +10,64 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
+function escapeHtml(value: string) {
+	return value.replace(/[&<>"']/g, (char) => {
+		switch (char) {
+			case "&":
+				return "&amp;";
+			case "<":
+				return "&lt;";
+			case ">":
+				return "&gt;";
+			case '"':
+				return "&quot;";
+			case "'":
+				return "&#039;";
+			default:
+				return char;
+		}
+	});
+}
+
+function sanitizeUrl(value: string) {
+	return /^(https?:|mailto:|tel:)/i.test(value) ? value : "#";
+}
+
+function renderChatMarkdown(text: string) {
+	const escaped = escapeHtml(text || "")
+		.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+		.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_match, label, href) => {
+			return `<a href="${sanitizeUrl(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+		});
+
+	return escaped
+		.replace(/\r\n/g, "\n")
+		.split(/\n\s*\n/)
+		.map((block) => block.trim())
+		.filter(Boolean)
+		.map((block) => {
+			const lines = block
+				.split("\n")
+				.map((line) => line.trim())
+				.filter(Boolean);
+
+			if (lines.length > 0 && lines.every((line) => /^[-*]\s+/.test(line))) {
+				return `<ul class="list-disc pl-5 space-y-1">${lines
+					.map((line) => `<li>${line.replace(/^[-*]\s+/, "")}</li>`)
+					.join("")}</ul>`;
+			}
+
+			if (lines.length > 0 && lines.every((line) => /^\d+\.\s+/.test(line))) {
+				return `<ol class="list-decimal pl-5 space-y-1">${lines
+					.map((line) => `<li>${line.replace(/^\d+\.\s+/, "")}</li>`)
+					.join("")}</ol>`;
+			}
+
+			return `<p>${lines.join("<br />")}</p>`;
+		})
+		.join("");
+}
+
 function formatDate(value: string) {
 	const date = new Date(value);
 	if (Number.isNaN(date.getTime())) {
@@ -281,7 +339,12 @@ export default function ChatHistoryTab() {
 														: "bg-transparent  break-words border border-[#282828] dark:text-white rounded-[12px] rounded-tl-none"
 												}`}
 											>
-												{message.content}
+												<div
+													className="space-y-2 [&_a]:text-[#A960FF] [&_a]:underline [&_p]:m-0"
+													dangerouslySetInnerHTML={{
+														__html: renderChatMarkdown(message.content),
+													}}
+												/>
 											</div>
 										</motion.div>
 									);

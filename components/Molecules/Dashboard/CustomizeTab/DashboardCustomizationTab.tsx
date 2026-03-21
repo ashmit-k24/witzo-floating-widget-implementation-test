@@ -138,7 +138,7 @@ const DEFAULT_DASHBOARD_WIDGET_CONFIG: WidgetConfig = {
 	fontFamily: "system-ui, -apple-system, sans-serif",
 	fontSize: "14px",
 	borderRadius: "12px",
-	welcomeMessage: "**Hello! To assist you better**, may i have your full name ?",
+	welcomeMessage: "Hi! What can I help you with today?",
 	placeholderText: "Type your message...",
 	headerTitle: "Text Support",
 	showBranding: true,
@@ -318,8 +318,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 			config.floatingBtn ||
 			"#121212";
 		const headerTitle = config.headerTitle || config.bannerText || "Text Support";
-		const welcomeMessage =
-			config.welcomeMessage || config.primaryText || "**Hello! To assist you better**, may i have your full name ?";
+		const welcomeMessage = config.welcomeMessage || config.primaryText || "Hi! What can I help you with today?";
 		return {
 			apiUrl: widget?.apiBaseUrl || "",
 			apiBaseUrl: widget?.apiBaseUrl || "",

@@ -130,7 +130,7 @@ const DEFAULT_DASHBOARD_WIDGET_CONFIG: WidgetConfig = {
 	fontFamily: "system-ui, -apple-system, sans-serif",
 	fontSize: "14px",
 	borderRadius: "12px",
-	welcomeMessage: "**Hello! To assist you better**, may i have your full name ?",
+	welcomeMessage: "Hi! What can I help you with today?",
 	placeholderText: "Type your message...",
 	headerTitle: "Text Support",
 	showBranding: true,
