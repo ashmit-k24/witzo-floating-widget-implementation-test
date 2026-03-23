@@ -1,6 +1,7 @@
 "use client";
 
 import DashboardSidebar from "@/components/Organisms/Dashboard/DashboardSidebar";
+import SidebarToggle from "@/components/Organisms/Dashboard/SidebarToggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -10,11 +11,10 @@ import { useAuth } from "@/providers/AuthProvider";
 import { DashboardProvider, useDashboard } from "@/providers/DashboardContext";
 import { DashboardThemeProvider, useDashboardTheme } from "@/providers/DashboardThemeProvider";
 import NavLogo from "@/public/assets/witzo-logo.svg";
-import { getUsernameFromEmail } from "@/utils/getUsernameFromEmail";
 import { ProfileFormValues, profileValidationSchema } from "@/validations/profile.validation";
 import axios from "axios";
 import { useFormik } from "formik";
-import { LogOut as LogOutIcon, Menu, Moon, SunMedium } from "lucide-react";
+import { Menu, Moon, SunMedium } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -29,22 +29,12 @@ const profileSelectTriggerClassName =
 const profileSelectContentClassName = "border border-[#7D7D89] bg-[#161616] text-white z-[9999]";
 
 function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
-	const { user, isLoading, updateUser, logout } = useAuth();
+	const { user, isLoading, updateUser } = useAuth();
 	const { showSidebar, setShowSidebar, isMobileOpen, setIsMobileOpen } = useDashboard();
 	const { isDarkMode, toggleTheme } = useDashboardTheme();
 	const pathname = usePathname();
 	const router = useRouter();
 	const shouldRequireProfileCompletion = Boolean(user?.requiresProfileCompletion) && !user?.profileCompleted;
-	const [isProfileOpen, setIsProfileOpen] = useState(false);
-
-	const planLabel =
-		user?.plan_type === "enterprise"
-			? "Enterprise"
-			: user?.plan_type === "standard"
-				? "Standard"
-				: user?.plan_type === "basic"
-					? "Basic"
-					: "Free";
 
 	const initialProfileValues = useMemo<ProfileFormValues>(
 		() => ({
@@ -294,7 +284,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 			<div className="flex flex-1 flex-col overflow-hidden">
 				{/* ── Desktop top navbar ── */}
 				<header className="hidden md:flex h-14 shrink-0 items-center justify-between border-b border-gray-100 bg-white px-5 shadow-[0_1px_0_0_#f0f0f0] dark:border-white/10 dark:bg-black dark:shadow-none">
-					<div />
+					<SidebarToggle />
 					<div className="flex items-center gap-2">
 						{/* Theme toggle */}
 						<button
@@ -302,69 +292,21 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 							aria-label={`Switch to ${isDarkMode ? "light" : "dark"} mode`}
 							onClick={toggleTheme}
 							className={cn(
-								"relative flex items-center rounded-full border px-1 transition-all duration-300 h-7 w-[52px]",
+								"relative flex items-center rounded-full border px-1 transition-all duration-300 h-8 w-[60px]",
 								isDarkMode ? "border-white/20 bg-white/10" : "border-black/15 bg-gray-100",
 							)}
 						>
 							<span
 								className={cn(
-									"absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full transition-all duration-300",
-									isDarkMode ? "left-[4px] bg-white/80" : "left-[26px] bg-black",
+									"absolute top-1/2 h-6 w-6 -translate-y-1/2 rounded-full transition-all duration-300",
+									isDarkMode ? "left-[4px] bg-white/80" : "left-[32px] bg-black",
 								)}
 							/>
-							<span className="relative z-10 flex w-full items-center justify-between px-0.5">
-								<Moon className={cn("h-3 w-3", isDarkMode ? "text-black" : "text-gray-400")} />
-								<SunMedium className={cn("h-3 w-3", isDarkMode ? "text-white/60" : "text-white")} />
+							<span className="relative z-10 flex w-full items-center justify-between px-1 cursor-pointer">
+								<Moon className={cn("h-3 w-3", isDarkMode ? "text-black" : "text-black")} />
+								<SunMedium className={cn("h-3 w-3", isDarkMode ? "text-white" : "text-white")} />
 							</span>
 						</button>
-
-						{/* User avatar + dropdown */}
-						<div className="relative">
-							<button
-								onClick={() => setIsProfileOpen(!isProfileOpen)}
-								className="flex h-8 w-8 items-center justify-center rounded-full bg-black text-[12px] font-bold text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-100 transition-colors"
-							>
-								{user?.email?.[0].toUpperCase()}
-							</button>
-
-							{isProfileOpen && (
-								<>
-									<div className="fixed inset-0 z-10" onClick={() => setIsProfileOpen(false)} />
-									<div className="absolute right-0 top-full mt-2 z-20 w-56 origin-top-right animate-in overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg fade-in zoom-in duration-200 dark:border-white/10 dark:bg-[#111]">
-										<div className="border-b border-gray-100 px-4 py-3 dark:border-white/10">
-											<p className="text-[11px] text-gray-400 dark:text-white/40">Signed in as</p>
-											<p className="truncate text-[13px] font-semibold text-gray-900 dark:text-white">
-												{getUsernameFromEmail(user?.email)}
-											</p>
-											<span className="mt-1 inline-block rounded-full border border-gray-300 bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-700 dark:border-white/15 dark:bg-white/8 dark:text-white/70">
-												{planLabel}
-											</span>
-										</div>
-										<div className="p-1.5">
-											<button
-												onClick={() => {
-													setIsProfileOpen(false);
-													router.push("/dashboard/settings?section=profile");
-												}}
-												className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium text-gray-700 hover:bg-gray-100 dark:text-white/70 dark:hover:bg-white/8 dark:hover:text-white transition-colors"
-											>
-												Update Profile
-											</button>
-											<button
-												onClick={() => {
-													logout();
-													setIsProfileOpen(false);
-												}}
-												className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium text-gray-700 hover:bg-gray-100 dark:text-white/70 dark:hover:bg-white/8 dark:hover:text-white transition-colors"
-											>
-												<LogOutIcon className="h-4 w-4 text-gray-400 dark:text-white/35" />
-												Log out
-											</button>
-										</div>
-									</div>
-								</>
-							)}
-						</div>
 					</div>
 				</header>
 

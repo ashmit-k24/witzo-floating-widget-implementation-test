@@ -130,7 +130,7 @@ export default function LoginPage() {
 							placeholder="Enter your password"
 							value={password}
 							onChange={(event) => setPassword(event.target.value)}
-							className={`${INPUT_CLASSNAME} !pr-12`}
+							className={`${INPUT_CLASSNAME} pr-12!`}
 							disabled={isPending}
 						/>
 						<button
@@ -148,7 +148,7 @@ export default function LoginPage() {
 				<Button
 					type="submit"
 					disabled={isPending}
-					className="h-12 w-full rounded-[16px] !border-white !bg-white !text-black hover:!bg-white/92"
+					className="h-12 w-full rounded-[16px] border-white! bg-white! text-black! hover:bg-white/92!"
 				>
 					{isPending ? (
 						<>
@@ -174,7 +174,7 @@ export default function LoginPage() {
 				type="button"
 				onClick={handleGoogleLogin}
 				variant="outline"
-				className="h-12 w-full rounded-[16px] !border-white/12 !bg-white/[0.03] !text-white hover:!bg-white/[0.06]"
+				className="h-12 w-full rounded-[16px] border-white/12! bg-white/3! text-white! hover:bg-white/6!"
 			>
 				<svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
 					<path

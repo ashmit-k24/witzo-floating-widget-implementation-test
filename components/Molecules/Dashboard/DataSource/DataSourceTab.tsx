@@ -7,7 +7,6 @@ import {
 	getScrapePhaseLabel,
 	type ScrapePhase,
 } from "@/components/Molecules/Dashboard/scrapePhase";
-import SidebarToggle from "@/components/Organisms/Dashboard/SidebarToggle";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -517,9 +516,8 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 
 	return (
 		<div className="OverflowPanel px-2">
-			<div className="mx-auto bg-white dark:bg-[#0A0A0A]  dark:border-[#2A2A2A]  pb-7.5 pb-7.5 px-5 rounded-[5px]">
-				<SidebarToggle />
-				<div className="mx-auto pt-7.5">
+			<div className="mx-auto bg-white dark:bg-[#0A0A0A]  dark:border-[#2A2A2A]  pb-7.5 px-5 rounded-[5px]">
+				<div className="mx-auto pt-3">
 					<div className="flex items-end justify-between gap-4 mb-6">
 						<div>
 							<h1 className="text-[36px]! !font-normal dark:text-white text-[#202224]">Data Sources</h1>
@@ -590,10 +588,12 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 									<div className="min-w-0">
 										<div className="flex items-center gap-2">
 											<Loader2 className="h-4 w-4 animate-spin text-[#FB9C87]" />
-											<p className="mb-0 text-sm font-medium text-white">Website syncing in progress</p>
+											<p className="mb-0 text-sm font-medium dark:text-white">Website syncing in progress</p>
 										</div>
-										<p className="mt-2 mb-0 break-all text-sm text-white/75">{activeSyncJob.url}</p>
-										<p className="mt-2 mb-0 text-xs text-white/65">{getScrapePhaseLabel(activeSyncStatus.phase)}</p>
+										<p className="mt-2 mb-0 break-all text-sm dark:text-white/75">{activeSyncJob.url}</p>
+										<p className="mt-2 mb-0 text-xs dark:text-white/65">
+											{getScrapePhaseLabel(activeSyncStatus.phase)}
+										</p>
 									</div>
 								</div>
 							</div>

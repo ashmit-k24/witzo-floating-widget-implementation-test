@@ -57,17 +57,17 @@ const sectionItems: Array<{
 ];
 
 const panelClassName =
-	"rounded-[24px] border border-[#e9edf5] bg-white p-6 shadow-[0_22px_70px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-[#0d0d12] dark:shadow-none";
+	"rounded-[5px] border border-[#e9edf5] bg-white p-6 shadow-[0_22px_70px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-[#0d0d12] dark:shadow-none";
 const softPanelClassName =
-	"rounded-[20px] border border-[#e9edf5] bg-[#fbfcff] p-5 dark:border-white/8 dark:bg-white/[0.03]";
+	"rounded-[5px] border border-[#e9edf5] bg-[#fbfcff] p-5 dark:border-white/8 dark:bg-white/[0.03]";
 const inputClassName =
-	"!h-12 !rounded-[14px] !border-[#d8deea] !bg-white !px-4 !text-[15px] !text-[#1f2937] !shadow-none focus-visible:!border-[#153e75] focus-visible:!ring-2 focus-visible:!ring-[#153e75]/10 dark:!border-white/12 dark:!bg-white/[0.03] dark:!text-white";
+	"!h-12 !rounded-[14px] !border-[#d8deea] !bg-white !px-4 !text-[15px] !text-black !shadow-none focus-visible:!border-[#153e75] focus-visible:!ring-2 focus-visible:!ring-[#153e75]/10 dark:!border-white/12 dark:!bg-white/[0.03] dark:!text-white";
 const readonlyInputClassName =
 	"!h-12 !rounded-[14px] !border-[#d8deea] !bg-[#f5f7fb] !px-4 !text-[15px] !text-[#667085] !shadow-none dark:!border-white/10 dark:!bg-white/[0.04] dark:!text-white/55";
 const selectTriggerClassName =
-	"!h-12 !w-full !rounded-[14px] !border-[#d8deea] !bg-white !px-4 !text-[15px] !text-[#1f2937] !shadow-none dark:!border-white/12 dark:!bg-white/[0.03] dark:!text-white";
+	"!h-12 !w-full !rounded-[14px] !border-[#d8deea] !bg-white !px-4 !text-[15px] !text-black !shadow-none dark:!border-white/12 dark:!bg-white/[0.03] dark:!text-white";
 const selectContentClassName =
-	"border border-[#d8deea] bg-white text-[#1f2937] dark:border-white/12 dark:bg-[#111] dark:text-white";
+	"border border-[#d8deea] bg-white text-black dark:border-white/12 dark:bg-[#111] dark:text-white";
 
 function getWorkspaceName(options: { companyName?: string | null; fullName?: string | null; email?: string | null }) {
 	if (options.companyName?.trim()) return options.companyName.trim();
@@ -217,18 +217,18 @@ export default function SettingsPage() {
 	return (
 		<div className="OverflowPanel px-2">
 			<div className="mx-auto rounded-[5px] bg-white px-5 pb-8 dark:bg-[#0A0A0A]">
-				<div className="mx-auto pt-6">
+				<div className="mx-auto pt-7">
 					<div className="mb-6">
 						<h1 className="text-[36px]! font-normal! text-[#202224] dark:text-white">Settings</h1>
-						<p className="!mb-0 text-base text-[#202224]/62 dark:text-white/60">
+						<p className="mb-0! text-base text-black/80 mt-2 dark:text-white/60">
 							Manage workspace details, contact info, and password access from one place.
 						</p>
 					</div>
 
 					<div className="grid gap-6 xl:grid-cols-[240px_minmax(0,1fr)]">
 						<aside className="h-fit rounded-[5px] border border-[#e6ebf2] bg-white p-3 dark:border-white/8 dark:bg-[#0e0e14]">
-							<div className="mb-2 px-3 pt-2">
-								<p className="text-sm font-semibold text-[#202224] dark:text-white/38">Settings</p>
+							<div className="mb-2">
+								<p className="text-base font-medium text-black dark:text-white/38">Settings</p>
 							</div>
 
 							<nav className="space-y-1">
@@ -242,14 +242,14 @@ export default function SettingsPage() {
 												"flex items-start gap-3 rounded-[5px] px-4 py-3 transition-colors",
 												active
 													? "bg-[#F3F4F8] text-white dark:bg-[#24242b]"
-													: "text-[#4b5563] hover:bg-[#eef2f7] hover:text-[#111827] dark:text-white/62 dark:hover:bg-white/[0.04] dark:hover:text-white",
+													: "text-[#4b5563] hover:bg-[#eef2f7] hover:text-[#111827] dark:text-white/62 dark:hover:bg-white/4 dark:hover:text-white",
 											)}
 										>
 											<span className="mt-0.5 text-[#24242b] dark:text-white">{section.icon}</span>
 											<div className="min-w-0">
 												<p
 													className={cn(
-														"text-[15px] font-semibold",
+														"text-[15px] mb-0! font-semibold",
 														active ? "text-[#24242b] dark:text-white" : "text-inherit",
 													)}
 												>
@@ -257,7 +257,7 @@ export default function SettingsPage() {
 												</p>
 												<p
 													className={cn(
-														"text-[12px] leading-5",
+														"text-[12px] leading-5 mb-0!",
 														active ? "text-[#24242b] dark:text-white" : "text-[#7c8798] dark:text-white/35",
 													)}
 												>
@@ -275,29 +275,29 @@ export default function SettingsPage() {
 								<>
 									<section className={panelClassName}>
 										<div className="mb-6">
-											<p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#8090a7] dark:text-white/35">
+											<p className="text-base font-semibold uppercase border-b border-VariantGray/50 dark:border-gray-800 pb-3 text-black dark:text-white/35">
 												Basic Info
 											</p>
 										</div>
 
-										<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_220px] lg:items-center">
+										<div className="grid gap-6 lg:items-center">
 											<div className="space-y-4">
 												<div>
 													<h3 className="text-[20px] font-semibold text-[#111827] dark:text-white">{workspaceName}</h3>
-													<p className="mt-1 text-[15px] text-[#5b6473] dark:text-white/55">
+													<p className="mt-1 text-[15px] text-black dark:text-white/70">
 														Keep your account details up to date so billing, onboarding, and chatbot setup stay in sync.
 													</p>
 												</div>
 
 												<div className="grid gap-3 sm:grid-cols-2">
 													<div className={softPanelClassName}>
-														<div className="flex items-center gap-3">
+														<div className="flex items-start gap-3">
 															<Mail className="h-5 w-5 text-[#153e75] dark:text-white/70" />
 															<div>
-																<p className="text-[12px] uppercase tracking-[0.14em] text-[#8090a7] dark:text-white/35">
+																<p className="text-sm mb-1! uppercase text-black font-semibold dark:text-white/35">
 																	Email
 																</p>
-																<p className="text-sm font-medium text-[#111827] dark:text-white">
+																<p className="text-sm font-normal mb-0! text-black/80 dark:text-white">
 																	{settingsUser?.email || "—"}
 																</p>
 															</div>
@@ -305,25 +305,25 @@ export default function SettingsPage() {
 													</div>
 
 													<div className={softPanelClassName}>
-														<div className="flex items-center gap-3">
+														<div className="flex items-start gap-3">
 															<BadgeCheck className="h-5 w-5 text-[#153e75] dark:text-white/70" />
 															<div>
-																<p className="text-[12px] uppercase tracking-[0.14em] text-[#8090a7] dark:text-white/35">
+																<p className="text-sm mb-1! uppercase text-black font-semibold dark:text-white/35">
 																	Plan
 																</p>
-																<p className="text-sm font-medium text-[#111827] dark:text-white">{planLabel}</p>
+																<p className="text-sm font-normal mb-0! text-black/80 dark:text-white">{planLabel}</p>
 															</div>
 														</div>
 													</div>
 
 													<div className={softPanelClassName}>
-														<div className="flex items-center gap-3">
+														<div className="flex items-start gap-3">
 															<Building2 className="h-5 w-5 text-[#153e75] dark:text-white/70" />
 															<div>
-																<p className="text-[12px] uppercase tracking-[0.14em] text-[#8090a7] dark:text-white/35">
+																<p className="text-sm mb-1! uppercase text-black font-semibold dark:text-white/35">
 																	Workspace
 																</p>
-																<p className="text-sm font-medium text-[#111827] dark:text-white">
+																<p className="text-sm font-normal mb-0! text-black/80 dark:text-white">
 																	{settingsUser?.companyName || "Not set yet"}
 																</p>
 															</div>
@@ -331,13 +331,13 @@ export default function SettingsPage() {
 													</div>
 
 													<div className={softPanelClassName}>
-														<div className="flex items-center gap-3">
+														<div className="flex items-start gap-3">
 															<Globe className="h-5 w-5 text-[#153e75] dark:text-white/70" />
 															<div>
-																<p className="text-[12px] uppercase tracking-[0.14em] text-[#8090a7] dark:text-white/35">
+																<p className="text-sm mb-1! uppercase text-black font-semibold dark:text-white/35">
 																	Website
 																</p>
-																<p className="text-sm font-medium text-[#111827] dark:text-white">
+																<p className="text-sm font-normal mb-0! text-black/80 dark:text-white">
 																	{settingsUser?.companyWebsite || "Not set yet"}
 																</p>
 															</div>
@@ -348,11 +348,11 @@ export default function SettingsPage() {
 										</div>
 									</section>
 
-									<section className="rounded-[24px] bg-[linear-gradient(135deg,#0b2b61_0%,#2457b8_58%,#7db8ef_100%)] px-7 py-7 text-white shadow-[0_24px_80px_rgba(27,74,163,0.22)]">
+									<section className="rounded-[10px] bg-[linear-gradient(135deg,#0b2b61_0%,#2457b8_58%,#7db8ef_100%)] px-7 py-7 text-white shadow-[0_24px_80px_rgba(27,74,163,0.22)]">
 										<div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
 											<div>
 												<h3 className="text-[28px] font-semibold tracking-[-0.03em]">Upgrade your workspace</h3>
-												<p className="mt-2 text-[15px] text-white/80">
+												<p className="mt-2 text-[15px] text-white w-[80%] mb-0!">
 													Unlock more chatbot capacity, premium controls, and a stronger support setup as your traffic
 													grows.
 												</p>
@@ -372,17 +372,17 @@ export default function SettingsPage() {
 							{activeSection === "profile" && (
 								<section className={panelClassName}>
 									<div className="mb-6">
-										<p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#8090a7] dark:text-white/35">
+										<p className="text-base font-semibold uppercase border-b border-VariantGray/50 dark:border-gray-800 pb-3 text-black dark:text-white/35">
 											Profile Settings
 										</p>
-										<h2 className="mt-2 text-[28px] font-semibold tracking-[-0.03em] text-[#153e75] dark:text-white">
+										<h2 className="mt-3 text-[24px] font-semibold tracking-[-0.03em] text-black dark:text-white">
 											Update your account details
 										</h2>
 									</div>
 
 									<form className="grid grid-cols-1 gap-4 md:grid-cols-2" onSubmit={handleProfileSubmit}>
 										<div className="space-y-1.5">
-											<label className="text-[13px] font-medium text-[#1f2937] dark:text-white/84">Full name</label>
+											<label className="text-[13px] font-medium text-black dark:text-white/84">Full name</label>
 											<Input
 												name="full_name"
 												className={inputClassName}
@@ -400,9 +400,7 @@ export default function SettingsPage() {
 										</div>
 
 										<div className="space-y-1.5">
-											<label className="text-[13px] font-medium text-[#1f2937] dark:text-white/84">
-												Workspace name
-											</label>
+											<label className="text-[13px] font-medium text-black dark:text-white/84">Workspace name</label>
 											<Input
 												name="company_name"
 												className={inputClassName}
@@ -420,12 +418,12 @@ export default function SettingsPage() {
 										</div>
 
 										<div className="space-y-1.5">
-											<label className="text-[13px] font-medium text-[#1f2937] dark:text-white/84">Email address</label>
+											<label className="text-[13px] font-medium text-black dark:text-white/84">Email address</label>
 											<Input value={settingsUser?.email || ""} className={readonlyInputClassName} disabled />
 										</div>
 
 										<div className="space-y-1.5">
-											<label className="text-[13px] font-medium text-[#1f2937] dark:text-white/84">Phone number</label>
+											<label className="text-[13px] font-medium text-black dark:text-white/84">Phone number</label>
 											<Input
 												name="phone_number"
 												className={inputClassName}
@@ -443,7 +441,7 @@ export default function SettingsPage() {
 										</div>
 
 										<div className="space-y-1.5">
-											<label className="text-[13px] font-medium text-[#1f2937] dark:text-white/84">Country</label>
+											<label className="text-[13px] font-medium text-black dark:text-white/84">Country</label>
 											<Select
 												value={profileFormik.values.country}
 												onValueChange={(value) => {
@@ -468,7 +466,7 @@ export default function SettingsPage() {
 										</div>
 
 										<div className="space-y-1.5">
-											<label className="text-[13px] font-medium text-[#1f2937] dark:text-white/84">Job title</label>
+											<label className="text-[13px] font-medium text-black dark:text-white/84">Job title</label>
 											<Input
 												name="job_title"
 												className={inputClassName}
@@ -483,7 +481,7 @@ export default function SettingsPage() {
 										</div>
 
 										<div className="space-y-1.5">
-											<label className="text-[13px] font-medium text-[#1f2937] dark:text-white/84">Industry</label>
+											<label className="text-[13px] font-medium text-black dark:text-white/84">Industry</label>
 											<Input
 												name="industry"
 												className={inputClassName}
@@ -501,9 +499,7 @@ export default function SettingsPage() {
 										</div>
 
 										<div className="space-y-1.5 md:col-span-2">
-											<label className="text-[13px] font-medium text-[#1f2937] dark:text-white/84">
-												Company website
-											</label>
+											<label className="text-[13px] font-medium text-black dark:text-white/84">Company website</label>
 											<Input
 												name="company_website"
 												className={inputClassName}
@@ -543,18 +539,18 @@ export default function SettingsPage() {
 							{activeSection === "security" && (
 								<section className={panelClassName}>
 									<div className="mb-6">
-										<p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#8090a7] dark:text-white/35">
+										<p className="text-base font-semibold uppercase border-b border-VariantGray/50 dark:border-gray-800 pb-3 text-black dark:text-white/35">
 											Security
 										</p>
-										<h2 className="mt-2 text-[28px] font-semibold tracking-[-0.03em] text-[#153e75] dark:text-white">
+										<h2 className="mt-2 text-[28px] font-semibold tracking-[-0.03em] text-black dark:text-white">
 											{hasPassword ? "Change your password" : "Set a password"}
 										</h2>
-										<p className="mt-2 text-[15px] text-[#5b6473] dark:text-white/55">
+										<p className="mt-4	 text-sm text-black/90 mb-0! dark:text-white/55">
 											{hasPassword
 												? "Update your login password. Other active sessions will be signed out automatically."
 												: "Add a password so you can sign in directly with your email as well."}
 										</p>
-										<p className="mt-2 text-[13px] leading-6 text-[#5b6473] dark:text-white/45">
+										<p className="text-sm leading-6 text-black/90 mb-0! dark:text-white/45">
 											{PASSWORD_POLICY_SUMMARY}
 										</p>
 									</div>
@@ -562,7 +558,7 @@ export default function SettingsPage() {
 									<form className="grid grid-cols-1 gap-4 md:grid-cols-2" onSubmit={handlePasswordSubmit}>
 										{hasPassword && (
 											<div className="space-y-1.5 md:col-span-2">
-												<label className="text-[13px] font-medium text-[#1f2937] dark:text-white/84">
+												<label className="text-[13px] font-medium text-black dark:text-white/84">
 													Current password
 												</label>
 												<Input
@@ -576,7 +572,7 @@ export default function SettingsPage() {
 										)}
 
 										<div className="space-y-1.5">
-											<label className="text-[13px] font-medium text-[#1f2937] dark:text-white/84">New password</label>
+											<label className="text-[13px] font-medium text-black dark:text-white/84">New password</label>
 											<Input
 												type="password"
 												className={inputClassName}
@@ -588,7 +584,7 @@ export default function SettingsPage() {
 										</div>
 
 										<div className="space-y-1.5">
-											<label className="text-[13px] font-medium text-[#1f2937] dark:text-white/84">
+											<label className="text-[13px] font-medium text-black dark:text-white/84">
 												Confirm new password
 											</label>
 											<Input
@@ -603,7 +599,7 @@ export default function SettingsPage() {
 										<div className={cn(softPanelClassName, "md:col-span-2")}>
 											<div className="flex items-start gap-3">
 												<ShieldCheck className="mt-0.5 h-5 w-5 text-[#153e75] dark:text-white/70" />
-												<p className="mb-0 text-sm leading-6 text-[#5b6473] dark:text-white/55">
+												<p className="mb-0 text-sm leading-6 text-black mb-0! dark:text-white/55">
 													Use a strong password. When you save a new password, your other active sessions are revoked
 													for security.
 												</p>
