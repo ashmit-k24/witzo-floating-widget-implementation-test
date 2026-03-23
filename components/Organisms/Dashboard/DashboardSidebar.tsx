@@ -23,12 +23,15 @@ import {
 	Wallet,
 	Webhook,
 	LogOut as LogOutIcon,
+	UserPlus,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getUsernameFromEmail } from "@/utils/getUsernameFromEmail";
+import { Tooltip } from "react-tooltip";
+import "react-tooltip/dist/react-tooltip.css";
 
 const navGroups = [
 	{
@@ -44,7 +47,6 @@ const navGroups = [
 				icon: <MessageSquareText size={15} strokeWidth={1.5} />,
 			},
 			{ label: "Leads", href: "/dashboard/leads", icon: <Users size={15} strokeWidth={1.5} /> },
-			{ label: "Feedback", href: "/dashboard/feedback", icon: <ThumbsUp size={15} strokeWidth={1.5} /> },
 		],
 	},
 	{
@@ -85,8 +87,23 @@ const navGroups = [
 	},
 ];
 
+const bottomGroups = [
+	{
+		id: "feedback-support",
+		label: "Feedback & Support",
+		railLabel: "Support",
+		icon: <MessageSquareText size={18} strokeWidth={1.5} />,
+		items: [
+			{ label: "Feedback", href: "/dashboard/feedback", icon: <ThumbsUp size={15} strokeWidth={1.5} /> },
+			{ label: "Help Center", href: "/dashboard/#", icon: <Lightbulb size={15} strokeWidth={1.5} /> },
+		],
+	},
+];
+
+const allGroups = [...navGroups, ...bottomGroups];
+
 function getGroupForPath(path: string): string {
-	for (const group of navGroups) {
+	for (const group of allGroups) {
 		for (const item of group.items) {
 			const match = item.href === "/dashboard" ? path === "/dashboard" : path.startsWith(item.href);
 			if (match) return group.id;
@@ -117,7 +134,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 		setActiveGroupId(getGroupForPath(pathname));
 	}, [pathname]);
 
-	const activeGroup = navGroups.find((g) => g.id === activeGroupId) ?? navGroups[0];
+	const activeGroup = allGroups.find((g) => g.id === activeGroupId) ?? navGroups[0];
 
 	const isEnterprisePlan = usage?.planType === "enterprise";
 	const planLabel =
@@ -223,7 +240,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 											: "flex  w-full flex-col items-center justify-center  gap-1.5 rounded-[5px]  text-center px-2 py-3",
 										isActiveGroup
 											? "bg-gray-900 text-white dark:bg-[#2A2A2A] dark:text-white"
-											: "text-black hover:bg-gray-200 hover:text-gray-700 dark:text-white/45 dark:hover:bg-[#1a1a1a] dark:hover:text-white/80",
+											: "text-black hover:bg-gray-200 dark:text-white/80 dark:hover:bg-[#1a1a1a] dark:hover:text-white/80",
 									)}
 								>
 									<span>{group.icon}</span>
@@ -242,27 +259,50 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 						})}
 					</nav>
 
-					{/* Strip footer */}
-					{/* <div className="px-1.5">
+					<div className="flex flex-col gap-6 px-3">
 						<button
 							onClick={onOpenSettings}
-							title={isCollapsed ? "Settings" : undefined}
+							data-tooltip-id={!isCollapsed ? "sidebar-tooltip" : "sidebar-tooltip"}
+							data-tooltip-content={!isCollapsed ? "Invite-members" : "Invite-members"}
 							className={cn(
-								"transition-all duration-150",
+								"transition-all duration-150 cursor-pointer",
 								isCollapsed
-									? "flex h-9 w-9 items-center justify-center rounded-[5px]"
-									: "flex min-h-[64px] w-full flex-col items-center justify-center gap-1.5 rounded-[5px] px-2 py-3 text-center",
-								isSettingsRoute
-									? "bg-gray-900 text-white dark:bg-[#2A2A2A] dark:text-white"
-									: "text-black hover:bg-gray-200 hover:text-gray-700 dark:text-white/45 dark:hover:bg-[#1a1a1a] dark:hover:text-white/80",
+									? "flex items-center justify-center rounded-[5px] mx-auto"
+									: "flex w-full flex-col items-center justify-center gap-1.5 rounded-[5px]  text-center",
+								isSettingsRoute ? " dark:text-white" : "text-black dark:text-white/45 dark:hover:text-white/80",
 							)}
 						>
 							<span>
-								<Settings size={17} />
+								<UserPlus strokeWidth={1.25} size={20} />
 							</span>
-							{!isCollapsed && <span className="max-w-[56px] text-[11px] font-medium leading-[1.05]">Settings</span>}
 						</button>
-					</div> */}
+						<button
+							onClick={() => {
+								setActiveGroupId("feedback-support");
+								if (isCollapsed) setIsCollapsed(false);
+								router.push(bottomGroups[0].items[0].href);
+							}}
+							data-tooltip-id={isCollapsed ? "sidebar-tooltip" : ""}
+							data-tooltip-content={isCollapsed ? "Feedback-support" : ""}
+							className={cn(
+								"transition-all duration-150 cursor-pointer",
+								isCollapsed
+									? "flex items-center justify-center rounded-[5px] mx-auto"
+									: "flex w-full flex-col items-center justify-center gap-1.5 rounded-[5px]  text-center",
+								activeGroupId === "feedback-support"
+									? "dark:text-white bg-black px-3 py-3"
+									: "text-black dark:text-white/45 dark:hover:text-white/80",
+							)}
+						>
+							<span>
+								{activeGroupId === "feedback-support" ? (
+									<MessageSquareText size={20} strokeWidth={1.25} className="text-white" />
+								) : (
+									<MessageSquareText size={20} strokeWidth={1.25} />
+								)}
+							</span>
+						</button>
+					</div>
 
 					<div
 						className={cn(
@@ -334,7 +374,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 						>
 							{activeGroupId === "ai-agent" ? (
 								<div className="text-sm text-gray-900 font-semibold dark:text-white">
-									{getUsernameFromEmail(user?.email)} Workspace <br />
+									{getUsernameFromEmail(user?.email)}'s Workspace <br />
 									<span className="text-black/70 font-light! dark:text-white/70">{planLabel}</span>
 								</div>
 							) : (
@@ -342,7 +382,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 								// 	{activeGroup.label}
 								// </span>
 								<div className="text-sm text-gray-900 font-semibold dark:text-white">
-									{getUsernameFromEmail(user?.email)} Workspace <br />
+									{getUsernameFromEmail(user?.email)}'s Workspace <br />
 									<span className="text-black/70 font-light! dark:text-white/70">{planLabel}</span>
 								</div>
 							)}
@@ -363,7 +403,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 											"group flex items-center gap-3 rounded-lg px-3 py-2.5 mb-0.5 transition-colors duration-100",
 											active
 												? "bg-gray-100 text-gray-900 dark:bg-[#2A2A2A] dark:text-white"
-												: "text-black hover:bg-gray-50 hover:text-gray-800 dark:text-white/55 dark:hover:bg-[#1a1a1a] dark:hover:text-white",
+												: "text-black hover:bg-gray-50 hover:text-gray-800 dark:text-white/80 dark:hover:bg-[#1a1a1a] dark:hover:text-white",
 										)}
 									>
 										<span
@@ -371,7 +411,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 												"shrink-0",
 												active
 													? "text-black dark:text-white"
-													: "text-black group-hover:text-gray-600 dark:text-white/35 dark:group-hover:text-white/70",
+													: "text-black group-hover:text-gray-600 dark:text-white/80 dark:group-hover:text-white/70",
 											)}
 										>
 											{item.icon}
@@ -416,6 +456,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 					</div>
 				)}
 			</aside>
+			<Tooltip id="sidebar-tooltip" place="right" className="!z-[9999]" />
 		</>
 	);
 }

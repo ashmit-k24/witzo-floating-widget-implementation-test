@@ -106,6 +106,9 @@ importers:
       react-select-country-list:
         specifier: ^2.2.3
         version: 2.2.3
+      react-tooltip:
+        specifier: ^5.30.0
+        version: 5.30.0(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
       sonner:
         specifier: ^2.0.7
         version: 2.0.7(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
@@ -2173,6 +2176,10 @@ packages:
     resolution:
       { integrity: sha512-Ka+9Trutv7G8M6WT6SeiRWz792K5qEqIGEGzXKhAE6xOWAY6pPH8U+9IY3oCMv6kqTmLsv7Xh/2w2RigkePMsg== }
 
+  classnames@2.5.1:
+    resolution:
+      { integrity: sha512-saHYOzhIQs6wy2sVxTM6bUDsQO4F50V9RQ22qBpEdCW+I+/Wmke2HOl6lS6dTpdxVhb88/I6+Hs+438c3lfUow== }
+
   cli-cursor@5.0.0:
     resolution:
       { integrity: sha512-aCj4O5wKyszjMmDT4tZj93kxyydN/K5zPWSCe6/0AV/AA1pqe5ZBIw0a2ZfPQV7lL5/yb5HsUreJ6UFAF1tEQw== }
@@ -3897,6 +3904,13 @@ packages:
     peerDependenciesMeta:
       "@types/react":
         optional: true
+
+  react-tooltip@5.30.0:
+    resolution:
+      { integrity: sha512-Yn8PfbgQ/wmqnL7oBpz1QiDaLKrzZMdSUUdk7nVeGTwzbxCAJiJzR4VSYW+eIO42F1INt57sPUmpgKv0KwJKtg== }
+    peerDependencies:
+      react: ">=16.14.0"
+      react-dom: ">=16.14.0"
 
   react-use-measure@2.1.7:
     resolution:
@@ -6321,6 +6335,8 @@ snapshots:
     dependencies:
       clsx: 2.1.1
 
+  classnames@2.5.1: {}
+
   cli-cursor@5.0.0:
     dependencies:
       restore-cursor: 5.1.0
@@ -7806,6 +7822,13 @@ snapshots:
       tslib: 2.8.1
     optionalDependencies:
       "@types/react": 19.2.14
+
+  react-tooltip@5.30.0(react-dom@19.2.1(react@19.2.1))(react@19.2.1):
+    dependencies:
+      "@floating-ui/dom": 1.7.6
+      classnames: 2.5.1
+      react: 19.2.1
+      react-dom: 19.2.1(react@19.2.1)
 
   react-use-measure@2.1.7(react-dom@19.2.1(react@19.2.1))(react@19.2.1):
     dependencies:

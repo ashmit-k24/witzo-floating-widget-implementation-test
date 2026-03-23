@@ -42,27 +42,40 @@ function MetricCard({
 	description,
 	icon,
 	accentClass,
+	href,
 }: {
 	title: string;
 	value: string | number;
 	description?: string;
 	icon: ReactNode;
 	accentClass: string;
+	href?: string;
 }) {
-	return (
-		<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] relative p-4 transition-shadow">
-			<div className="flex items-start justify-between gap-3">
-				<div className="w-full">
-					<p className="text-[16px] w-full md:w-[70%] text-base font-medium dark:text-[#FFFFFF]">{title}</p>
-					<p className="text-[28px] font-bold dark:text-[#FFFFFF]">{value}</p>
-					{description ? (
-						<p className="text-[14px] !mb-0 font-light text-base dark:text-[#FFFFFF]/60">{description}</p>
-					) : null}
-				</div>
-				<div className={`rounded-xl absolute top-4 right-4 p-1.5 xl:p-2.5 ${accentClass}`}>{icon}</div>
+	const content = (
+		<div className="flex items-start justify-between gap-3">
+			<div className="w-full">
+				<p className="text-[16px] w-full md:w-[70%] text-base font-medium dark:text-[#FFFFFF]">{title}</p>
+				<p className="text-[28px] font-bold dark:text-[#FFFFFF]">{value}</p>
+				{description ? (
+					<p className="text-[14px] !mb-0 font-light text-base dark:text-[#FFFFFF]/60">{description}</p>
+				) : null}
 			</div>
+			<div className={`rounded-xl absolute top-4 right-4 p-1.5 xl:p-2.5 ${accentClass}`}>{icon}</div>
 		</div>
 	);
+
+	if (href) {
+		return (
+			<Link
+				href={href}
+				className="block rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] relative p-4 cursor-pointer border border-transparent hover:border-black/5 dark:hover:border-white/10"
+			>
+				{content}
+			</Link>
+		);
+	}
+
+	return <div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] relative p-4 transition-shadow">{content}</div>;
 }
 
 export default function OverviewPanel() {
@@ -208,6 +221,7 @@ export default function OverviewPanel() {
 						description="Total scraped pages available for answers"
 						icon={<Database strokeWidth={1} className="h-[30px] p-[2px] w-[30px] text-[#8280FF]" />}
 						accentClass="bg-[#8280FF]/11"
+						href="/dashboard/data-sources"
 					/>
 					<MetricCard
 						title="Messages"
@@ -215,6 +229,7 @@ export default function OverviewPanel() {
 						description="Total chat messages sent"
 						icon={<MessageCircle strokeWidth={1} className="h-[30px] p-[2px] w-[30px] text-green-600" />}
 						accentClass="bg-[#4AD991]/11"
+						href="/dashboard/chat-history"
 					/>
 					<MetricCard
 						title="Total Leads"
@@ -222,6 +237,7 @@ export default function OverviewPanel() {
 						description="Total leads captured"
 						icon={<Users strokeWidth={1} className="h-[30px] p-[2px] w-[30px] text-[#3F90FF]" />}
 						accentClass="bg-[#3F90FF]/11"
+						href="/dashboard/leads"
 					/>
 					<MetricCard
 						title="Total Sessions"
@@ -229,6 +245,7 @@ export default function OverviewPanel() {
 						description={`${widgetStats.messagesPerView} avg messages per view`}
 						icon={<Blocks strokeWidth={1} className="h-[30px] p-[2px] w-[30px] text-amber-600" />}
 						accentClass="bg-[#FEC53D]/11"
+						href="/dashboard/chat-history"
 					/>
 				</div>
 
