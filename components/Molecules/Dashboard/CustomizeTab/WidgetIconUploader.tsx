@@ -310,7 +310,7 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 							<p className="text-sm text-[#202224] dark:text-white pt-3">
 								Upload one image. It will be used for the launcher, header, intro card, and bot avatar.
 							</p>
-							<p className="text-sm text-[#202224] dark:text-white/60 pt-1">
+							<p className="text-sm text-[#202224] dark:text-white/80 pt-1">
 								<span className="text-purple-300/80">Recommended:</span> Use 40px x 40px & 1:1 aspect ratio image up to
 								1MB.
 							</p>
@@ -345,7 +345,7 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 			</div>
 
 			<Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
-				<DialogContent className="max-w-3xl" showCloseButton={!isUploading}>
+				<DialogContent className="max-w-3xl px-0!" showCloseButton={!isUploading}>
 					<DialogHeader>
 						<DialogTitle>Crop Widget Icon</DialogTitle>
 						<DialogDescription>
@@ -385,7 +385,7 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 									) : null}
 								</div>
 								<div
-									className="pointer-events-none absolute inset-0 rounded-full ring-[999px] ring-black/45"
+									className="pointer-events-none absolute inset-0 rounded-full ring-999 ring-black/45"
 									style={{ clipPath: "circle(50% at 50% 50%)" }}
 								/>
 								<div

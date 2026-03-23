@@ -148,7 +148,7 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 											shineColor="#8F8F8F"
 											speed={3}
 										/>
-										<p className="mt-1 text-white-60-opacity">{activeStep.description}</p>
+										<p className="mt-1 text-white/80">{activeStep.description}</p>
 									</div>
 								) : null}
 							</div>

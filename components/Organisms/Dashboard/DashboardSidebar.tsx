@@ -3,6 +3,7 @@
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { cn } from "@/lib/utils";
 import { useDashboard } from "@/providers/DashboardContext";
+import { useAuth } from "@/providers/AuthProvider";
 import { useUsage } from "@/providers/usage";
 import {
 	Bot,
@@ -21,43 +22,38 @@ import {
 	Users,
 	Wallet,
 	Webhook,
+	LogOut as LogOutIcon,
+	UserPlus,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { getUsernameFromEmail } from "@/utils/getUsernameFromEmail";
+import { Tooltip } from "react-tooltip";
+import "react-tooltip/dist/react-tooltip.css";
 
 const navGroups = [
-	{
-		id: "ai-agent",
-		label: "AI Agent",
-		railLabel: "Agent",
-		icon: <Bot size={18} strokeWidth={1.5} />,
-		items: [
-			{ label: "Overview", href: "/dashboard", icon: <House size={15} strokeWidth={1.5} /> },
-			{ label: "System Message", href: "/dashboard/system-message", icon: <Lightbulb size={15} strokeWidth={1.5} /> },
-		],
-	},
 	{
 		id: "conversations",
 		label: "Conversations",
 		railLabel: "Chats",
 		icon: <MessageSquare size={18} strokeWidth={1.5} />,
 		items: [
+			{ label: "Overview", href: "/dashboard", icon: <House size={15} strokeWidth={1.5} /> },
 			{
 				label: "Chat History",
 				href: "/dashboard/chat-history",
 				icon: <MessageSquareText size={15} strokeWidth={1.5} />,
 			},
 			{ label: "Leads", href: "/dashboard/leads", icon: <Users size={15} strokeWidth={1.5} /> },
-			{ label: "Feedback", href: "/dashboard/feedback", icon: <ThumbsUp size={15} strokeWidth={1.5} /> },
 		],
 	},
 	{
-		id: "configuration",
-		label: "Configuration",
-		railLabel: "Setup",
-		icon: <Settings2 size={18} strokeWidth={1.5} />,
+		id: "ai-agent",
+		label: "AI Agent",
+		railLabel: "Agent",
+		icon: <Bot size={18} strokeWidth={1.5} />,
 		items: [
 			{ label: "Data Sources", href: "/dashboard/data-sources", icon: <Database size={15} strokeWidth={1.5} /> },
 			{
@@ -67,6 +63,7 @@ const navGroups = [
 			},
 			{ label: "Embed Code", href: "/dashboard/embed", icon: <SquareCode size={15} strokeWidth={1.5} /> },
 			{ label: "Lead Webhook", href: "/dashboard/lead-webhook", icon: <Webhook size={15} strokeWidth={1.5} /> },
+			{ label: "System Message", href: "/dashboard/system-message", icon: <Lightbulb size={15} strokeWidth={1.5} /> },
 		],
 	},
 	{
@@ -78,10 +75,35 @@ const navGroups = [
 			{ label: "Subscription", href: "/dashboard/subscription", icon: <CreditCard size={15} strokeWidth={1.5} /> },
 		],
 	},
+	{
+		id: "Settings",
+		label: "Settings",
+		railLabel: "Settings",
+		icon: <Settings size={18} strokeWidth={1.5} />,
+		items: [
+			{ label: "Overview", href: "/dashboard/settings", icon: <CreditCard size={15} strokeWidth={1.5} /> },
+			{ label: "Members", href: "#", icon: <Users size={15} strokeWidth={1.5} /> },
+		],
+	},
 ];
 
+const bottomGroups = [
+	{
+		id: "feedback-support",
+		label: "Feedback & Support",
+		railLabel: "Support",
+		icon: <MessageSquareText size={18} strokeWidth={1.5} />,
+		items: [
+			{ label: "Feedback", href: "/dashboard/feedback", icon: <ThumbsUp size={15} strokeWidth={1.5} /> },
+			{ label: "Help Center", href: "/dashboard/#", icon: <Lightbulb size={15} strokeWidth={1.5} /> },
+		],
+	},
+];
+
+const allGroups = [...navGroups, ...bottomGroups];
+
 function getGroupForPath(path: string): string {
-	for (const group of navGroups) {
+	for (const group of allGroups) {
 		for (const item of group.items) {
 			const match = item.href === "/dashboard" ? path === "/dashboard" : path.startsWith(item.href);
 			if (match) return group.id;
@@ -101,18 +123,29 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 	const router = useRouter();
 	const { data: usage } = useUsage();
 	const { isCollapsed, setIsCollapsed } = useDashboard();
+	const { user, logout } = useAuth();
 	const [activeGroupId, setActiveGroupId] = useState(() => getGroupForPath(pathname));
+	const [isProfileOpen, setIsProfileOpen] = useState(false);
 	const isSettingsRoute = pathname.startsWith("/dashboard/settings");
-	const showItemPanel = !isCollapsed && !isSettingsRoute;
+	const showItemPanel = !isCollapsed;
 	const sidebarWidthClass = showItemPanel ? "w-[324px]" : "w-[88px]";
 
 	useEffect(() => {
 		setActiveGroupId(getGroupForPath(pathname));
 	}, [pathname]);
 
-	const activeGroup = navGroups.find((g) => g.id === activeGroupId) ?? navGroups[0];
+	const activeGroup = allGroups.find((g) => g.id === activeGroupId) ?? navGroups[0];
 
 	const isEnterprisePlan = usage?.planType === "enterprise";
+	const planLabel =
+		user?.plan_type === "enterprise"
+			? "Enterprise"
+			: user?.plan_type === "standard"
+				? "Standard"
+				: user?.plan_type === "basic"
+					? "Basic"
+					: "Free";
+
 	const remainingLabel = isEnterprisePlan
 		? String(usage?.conversationsUsed ?? 0)
 		: (usage?.conversationsRemaining ?? "-");
@@ -159,7 +192,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 				<div
 					className={cn(
 						"flex h-full shrink-0 flex-col border-r transition-all duration-300",
-						isCollapsed ? "w-15" : "w-[88px]",
+						isCollapsed ? "w-[70px]" : "w-[88px]",
 						"bg-gray-100 border-gray-200",
 						"dark:bg-DashboardBlack dark:border-white/8",
 					)}
@@ -186,11 +219,11 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 					<nav
 						className={cn(
 							"flex flex-1 flex-col overflow-hidden py-3",
-							isCollapsed ? "items-center gap-0.5 px-1.5" : "items-stretch gap-1.5 px-2.5",
+							isCollapsed ? "items-center px-1.5" : "items-stretch gap-1 px-2",
 						)}
 					>
 						{navGroups.map((group) => {
-							const isActiveGroup = !isSettingsRoute && activeGroupId === group.id;
+							const isActiveGroup = activeGroupId === group.id;
 							return (
 								<button
 									key={group.id}
@@ -201,20 +234,20 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 									}}
 									title={isCollapsed ? group.label : undefined}
 									className={cn(
-										"transition-all duration-150",
+										"transition-all duration-150 px-4 py-3",
 										isCollapsed
-											? "flex h-9 w-9 items-center justify-center rounded-lg"
-											: "flex min-h-[60px] w-full flex-col items-center justify-center gap-1.5 rounded-[5px] px-2 py-2 text-center",
+											? "flex items-center justify-center rounded-lg"
+											: "flex  w-full flex-col items-center justify-center  gap-1.5 rounded-[5px]  text-center px-2 py-3",
 										isActiveGroup
-											? "bg-gray-900 text-white shadow-[0_10px_24px_rgba(17,24,39,0.18)] dark:bg-[#2A2A2A] dark:text-white"
-											: "text-gray-400 hover:bg-gray-200 hover:text-gray-700 dark:text-white/45 dark:hover:bg-[#1a1a1a] dark:hover:text-white/80",
+											? "bg-gray-900 text-white dark:bg-[#2A2A2A] dark:text-white"
+											: "text-black hover:bg-gray-200 dark:text-white/80 dark:hover:bg-[#1a1a1a] dark:hover:text-white/80",
 									)}
 								>
 									<span>{group.icon}</span>
 									{!isCollapsed && (
 										<span
 											className={cn(
-												"max-w-[56px] text-[11px] font-medium leading-[1.05]",
+												"text-[11px] font-medium leading-[1.05]",
 												isActiveGroup ? "text-white" : "text-inherit",
 											)}
 										>
@@ -226,32 +259,105 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 						})}
 					</nav>
 
-					{/* Strip footer */}
-					<div
-						className={cn(
-							"flex min-h-[132px] shrink-0 flex-col border-t pt-3",
-							isCollapsed ? "items-center gap-0.5 px-1.5 pb-4" : "items-stretch gap-1.5 px-2.5 pb-5",
-							"border-gray-200 dark:border-white/8 !pb-8",
-						)}
-					>
+					<div className="flex flex-col gap-6 px-3">
 						<button
 							onClick={onOpenSettings}
-							title={isCollapsed ? "Settings" : undefined}
+							data-tooltip-id={!isCollapsed ? "sidebar-tooltip" : "sidebar-tooltip"}
+							data-tooltip-content={!isCollapsed ? "Invite-members" : "Invite-members"}
 							className={cn(
-								"transition-all duration-150",
+								"transition-all duration-150 cursor-pointer",
 								isCollapsed
-									? "flex h-9 w-9 items-center justify-center rounded-lg"
-									: "flex min-h-[64px] w-full flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-3 text-center",
-								isSettingsRoute
-									? "bg-gray-900 text-white shadow-[0_10px_24px_rgba(17,24,39,0.18)] dark:bg-[#2A2A2A] dark:text-white"
-									: "text-gray-400 hover:bg-gray-200 hover:text-gray-700 dark:text-white/45 dark:hover:bg-[#1a1a1a] dark:hover:text-white/80",
+									? "flex items-center justify-center rounded-[5px] mx-auto"
+									: "flex w-full flex-col items-center justify-center gap-1.5 rounded-[5px]  text-center",
+								isSettingsRoute ? " dark:text-white" : "text-black dark:text-white/45 dark:hover:text-white/80",
 							)}
 						>
 							<span>
-								<Settings size={17} />
+								<UserPlus strokeWidth={1.25} size={20} />
 							</span>
-							{!isCollapsed && <span className="max-w-[56px] text-[11px] font-medium leading-[1.05]">Settings</span>}
 						</button>
+						<button
+							onClick={() => {
+								setActiveGroupId("feedback-support");
+								if (isCollapsed) setIsCollapsed(false);
+								router.push(bottomGroups[0].items[0].href);
+							}}
+							data-tooltip-id={isCollapsed ? "sidebar-tooltip" : ""}
+							data-tooltip-content={isCollapsed ? "Feedback-support" : ""}
+							className={cn(
+								"transition-all duration-150 cursor-pointer",
+								isCollapsed
+									? "flex items-center justify-center rounded-[5px] mx-auto"
+									: "flex w-full flex-col items-center justify-center gap-1.5 rounded-[5px]  text-center",
+								activeGroupId === "feedback-support"
+									? "dark:text-white bg-black px-3 py-3"
+									: "text-black dark:text-white/45 dark:hover:text-white/80",
+							)}
+						>
+							<span>
+								{activeGroupId === "feedback-support" ? (
+									<MessageSquareText size={20} strokeWidth={1.25} className="text-white" />
+								) : (
+									<MessageSquareText size={20} strokeWidth={1.25} />
+								)}
+							</span>
+						</button>
+					</div>
+
+					<div
+						className={cn(
+							"flex shrink-0 flex-col border-t pt-3 my-5",
+							isCollapsed ? "items-center gap-0.5 px-1.5" : "items-stretch gap-1.5 px-2.5",
+							"border-gray-200 dark:border-white/8",
+						)}
+					>
+						{/* User avatar + dropdown */}
+						<div className="relative mt-auto">
+							<button
+								onClick={() => setIsProfileOpen(!isProfileOpen)}
+								className="flex h-9 w-9 cursor-pointer mx-auto items-center justify-center rounded-full bg-black text-base font-bold text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-100 transition-colors"
+							>
+								{user?.email?.[0].toUpperCase()}
+							</button>
+
+							{isProfileOpen && (
+								<>
+									<div className="fixed inset-0 z-10" onClick={() => setIsProfileOpen(false)} />
+									<div className="absolute left-0 bottom-full mb-2 z-20 w-56 origin-bottom-left animate-in overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg fade-in zoom-in duration-200 dark:border-white/10 dark:bg-[#111]">
+										<div className="border-b border-gray-100 px-4 py-3 dark:border-white/10">
+											<p className="text-sm text-black dark:text-white/40">Workspace</p>
+											<p className="truncate  flex justify-between items-center text-sm font-semibold text-gray-900 dark:text-white mb-0!">
+												{getUsernameFromEmail(user?.email)}
+												<span className="inline-block text-sm -mt-1 text-purple-600 dark:text-white/70">
+													{planLabel}
+												</span>
+											</p>
+										</div>
+										<div className="p-1.5">
+											<button
+												onClick={() => {
+													setIsProfileOpen(false);
+													router.push("/dashboard/settings?section=profile");
+												}}
+												className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm cursor-pointer font-medium text-gray-700 hover:bg-gray-100 dark:text-white/70 dark:hover:bg-white/8 dark:hover:text-white transition-colors"
+											>
+												Update Profile
+											</button>
+											<button
+												onClick={() => {
+													logout();
+													setIsProfileOpen(false);
+												}}
+												className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm cursor-pointer font-medium text-gray-700 hover:bg-gray-100 dark:text-white/70 dark:hover:bg-white/8 dark:hover:text-white transition-colors"
+											>
+												<LogOutIcon className="h-4 w-4 text-gray-400 dark:text-white/35" />
+												Log out
+											</button>
+										</div>
+									</div>
+								</>
+							)}
+						</div>
 					</div>
 				</div>
 
@@ -263,20 +369,22 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 							className={cn(
 								"flex h-14 shrink-0 items-center border-b",
 								"border-gray-100 dark:border-white/8",
-								activeGroupId === "ai-agent" ? "justify-center px-2" : "px-4",
+								activeGroupId === "ai-agent" ? "px-4" : "px-4",
 							)}
 						>
 							{activeGroupId === "ai-agent" ? (
-								<span className="text-[15px] font-semibold text-gray-900 dark:text-white">Hey!, {getGreeting()}</span>
+								<div className="text-sm text-gray-900 font-semibold dark:text-white">
+									{getUsernameFromEmail(user?.email)}'s Workspace <br />
+									<span className="text-black/70 font-light! dark:text-white/70">{planLabel}</span>
+								</div>
 							) : (
-								<span
-									className={cn(
-										"text-[14px] font-semibold uppercase tracking-[0.1em]",
-										"text-gray-400 dark:text-white/40",
-									)}
-								>
-									{activeGroup.label}
-								</span>
+								// <span className={cn("text-[14px] font-semibold tracking-[0.1em]", "text-gray-400 dark:text-white/40")}>
+								// 	{activeGroup.label}
+								// </span>
+								<div className="text-sm text-gray-900 font-semibold dark:text-white">
+									{getUsernameFromEmail(user?.email)}'s Workspace <br />
+									<span className="text-black/70 font-light! dark:text-white/70">{planLabel}</span>
+								</div>
 							)}
 						</div>
 
@@ -295,15 +403,15 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 											"group flex items-center gap-3 rounded-lg px-3 py-2.5 mb-0.5 transition-colors duration-100",
 											active
 												? "bg-gray-100 text-gray-900 dark:bg-[#2A2A2A] dark:text-white"
-												: "text-gray-500 hover:bg-gray-50 hover:text-gray-800 dark:text-white/55 dark:hover:bg-[#1a1a1a] dark:hover:text-white",
+												: "text-black hover:bg-gray-50 hover:text-gray-800 dark:text-white/80 dark:hover:bg-[#1a1a1a] dark:hover:text-white",
 										)}
 									>
 										<span
 											className={cn(
 												"shrink-0",
 												active
-													? "text-gray-700 dark:text-white"
-													: "text-gray-400 group-hover:text-gray-600 dark:text-white/35 dark:group-hover:text-white/70",
+													? "text-black dark:text-white"
+													: "text-black group-hover:text-gray-600 dark:text-white/80 dark:group-hover:text-white/70",
 											)}
 										>
 											{item.icon}
@@ -324,7 +432,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 								)}
 							>
 								<div className="flex items-center justify-between mb-1">
-									<span className="text-[11px] font-medium text-gray-500 dark:text-white/45">Conversations Left</span>
+									<span className="text-[12px] font-medium text-black dark:text-white/45">Conversations Left</span>
 									{!isEnterprisePlan && (
 										<Link
 											href="/dashboard/subscription"
@@ -348,6 +456,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 					</div>
 				)}
 			</aside>
+			<Tooltip id="sidebar-tooltip" place="right" className="!z-[9999]" />
 		</>
 	);
 }

@@ -5,9 +5,21 @@ import { IMAGE_URLS } from "@/constants/images.constants";
 import { useAuth } from "@/providers/AuthProvider";
 import { useChatSession, useChatSessions } from "@/providers/chatHistory";
 import { motion } from "framer-motion";
-import { ChevronRight, CircleArrowUp, Clock3, Globe, Loader2, Lock, Mail, MessageSquare, Search } from "lucide-react";
+import {
+	ArrowDownToLine,
+	ChevronRight,
+	CircleArrowUp,
+	Clock3,
+	Globe,
+	Loader2,
+	Lock,
+	Mail,
+	MessageSquare,
+	Search,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 function escapeHtml(value: string) {
@@ -110,13 +122,17 @@ function calculateDuration(start?: string, end?: string) {
 
 export default function ChatHistoryTab() {
 	const { user } = useAuth();
-	const [selectedSessionId, setSelectedSessionId] = useState<string>("");
+	const searchParams = useSearchParams();
+	const querySessionId = searchParams.get("sessionId");
+	const queryEmail = searchParams.get("email");
+	const [selectedSessionId, setSelectedSessionId] = useState<string>(querySessionId || "");
 	const [search, setSearch] = useState("");
-	const { data, isLoading, error } = useChatSessions();
-	const { data: selectedSession, isLoading: isSessionLoading } = useChatSession(
-		selectedSessionId,
-		Boolean(selectedSessionId),
-	);
+	const { data, isLoading: isListLoading, error: listError } = useChatSessions();
+	const {
+		data: selectedSession,
+		isLoading: isSessionLoading,
+		error: sessionError,
+	} = useChatSession(selectedSessionId, Boolean(selectedSessionId));
 
 	const sessions = useMemo(() => data?.sessions || [], [data]);
 	const planType = data?.meta?.planType || "free";
@@ -138,22 +154,55 @@ export default function ChatHistoryTab() {
 		return index >= maxVisible;
 	}, [filteredSessions, selectedSessionId, planType, maxVisible]);
 
-	// Automatically select the first session if none is selected
+	// Handle initial selection and URL param/email fallback logic
 	useEffect(() => {
-		if (filteredSessions.length > 0 && !selectedSessionId) {
+		// 1. If we have a query sessionId and it's different from the current, update it
+		if (querySessionId && selectedSessionId !== querySessionId) {
+			setSelectedSessionId(querySessionId);
+		}
+		// 2. If ID-based load fails or session not found in list, and we have an email fallback
+		else if (queryEmail && sessions.length > 0) {
+			// If we tried querySessionId and it failed OR if it's not in the list, try email
+			const isInList = sessions.some((s) => s.sessionId === selectedSessionId);
+			if (!isInList || sessionError) {
+				const match = sessions.find((s) => s.customerEmail === queryEmail);
+				if (match && match.sessionId !== selectedSessionId) {
+					setSelectedSessionId(match.sessionId);
+				}
+			}
+		}
+		// 3. Last fallback: select the first available session if nothing is selected or matched
+		else if (!selectedSessionId && filteredSessions.length > 0 && !querySessionId && !queryEmail) {
 			setSelectedSessionId(filteredSessions[0].sessionId);
 		}
-	}, [filteredSessions, selectedSessionId]);
+	}, [filteredSessions, querySessionId, queryEmail, selectedSessionId, sessionError, sessions]);
 
-	if (isLoading) {
-		return (
-			<div className="w-full min-h-100 flex items-center justify-center bg-[#050505]">
-				<Loader2 className="h-8 w-8 animate-spin text-[#A960FF]" />
-			</div>
-		);
-	}
+	const handleDownloadChat = () => {
+		if (!selectedSession?.messages?.length) return;
 
-	if (error) {
+		const chatContent = [
+			`Session ID: ${selectedSessionId}`,
+			`Date: ${selectedSession.createdAt ? formatDate(selectedSession.createdAt) : "-"}`,
+			`Duration: ${calculateDuration(selectedSession.createdAt, selectedSession.updatedAt)}`,
+			"\n--- Chat History ---\n",
+			...selectedSession.messages.map((msg) => {
+				const role = msg.role === "user" ? "User" : "Witzo AI";
+				return `[${role}]:\n${msg.content}\n`;
+			}),
+		].join("\n");
+
+		const blob = new Blob([chatContent], { type: "text/plain;charset=utf-8" });
+		const url = URL.createObjectURL(blob);
+		const link = document.createElement("a");
+		link.href = url;
+		link.download = `chat-${selectedSessionId}.txt`;
+		document.body.appendChild(link);
+		link.click();
+		document.body.removeChild(link);
+		URL.revokeObjectURL(url);
+	};
+
+	if (listError) {
 		return (
 			<div className="p-10 text-center">
 				<div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500">
@@ -164,43 +213,49 @@ export default function ChatHistoryTab() {
 	}
 
 	return (
-		<div className="flex flex-col h-[85.5vh] bg-white dark:bg-[#050505] ">
-			<div className="flex justify-start gap-4 p-3 !overflow-hidden bg-white dark:bg-[#0A0A0A]  dark:border-[#2A2A2A] rounded-[5px]">
-				{/* Left Sidebar: Session History */}
-				<div className="flex-1 max-w-[350px] 2xl:max-w-[400px] overflow-x-scroll xl:overflow-x-hidden flex flex-col justify-start">
+		<div className="flex flex-col h-[90vh] bg-white dark:bg-[#050505] ">
+			<div className="flex justify-start gap-4 p-3 overflow-hidden! bg-white dark:bg-[#0A0A0A]  dark:border-[#2A2A2A] rounded-[5px]">
+				<div className="flex-1 max-w-[350px] 2xl:max-w-[450px] overflow-x-scroll xl:overflow-x-hidden flex flex-col justify-start border-r dark:border-[#2A2A2A]">
 					<div className="px-3 mb-5">
-						<SidebarToggle />
 						<div className="flex items-center gap-4 py-3">
 							<div>
-								<h2 className="!font-normal text-[24px] 2xl:text-[28px] tracking-tight">Chat History</h2>
-								<p className="text-sm !mb-0 pt-2 text-[#202224] dark:text-white/60">
-									View recent chat sessions and conversation details
-								</p>
+								<h2 className="font-normal! text-[24px] 2xl:text-[28px] tracking-tight">Chat History</h2>
+								<p className="text-sm mb-0! pt-2 text-[#202224] dark:text-white/60">View recent sessions and details</p>
 							</div>
 						</div>
-						<div className="flex items-center justify-between gap-4 mb-4 pb-4  border-b  dark:border-[#2A2A2A]">
-							<div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#A960FF15] border border-[#A960FF30] text-[#A960FF] text-xs font-medium">
-								<div className="w-1.5 h-1.5 rounded-full bg-[#A960FF] animate-pulse" />
-								{planType.charAt(0).toUpperCase() + planType.slice(1)} Plan
+
+						{isListLoading ? (
+							<div className="flex items-center justify-center py-10">
+								<Loader2 className="h-6 w-6 animate-spin text-[#A960FF]" />
 							</div>
-							<div className="text-sm dark:text-white/60 flex items-center gap-1.5">
-								<Clock3 size={14} />
-								Showing the latest {sessions.length} sessions
-							</div>
-						</div>
-						<div className="">
-							<h3 className="text-base font-medium mb-2">Search Sessions</h3>
-							<div className="relative group">
-								<Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#202224] dark:text-white/60 transition-colors" />
-								<input
-									type="text"
-									placeholder="Search sessions..."
-									value={search}
-									onChange={(e) => setSearch(e.target.value)}
-									className="w-full dark:bg-[#121212] bg-white border dark:border-[#484848] border-[#E5E7EB] rounded-[5px] py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:border-[#A960FF30] focus:ring-1 focus:ring-[#A960FF30] transition-all"
-								/>
-							</div>
-						</div>
+						) : (
+							<>
+								<div className="flex items-center justify-between gap-4 mb-4 pb-4 border-b dark:border-[#2A2A2A]">
+									<div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#A960FF15] border border-[#A960FF30] text-[#A960FF] text-xs font-medium">
+										<div className="w-1.5 h-1.5 rounded-full bg-[#A960FF] animate-pulse" />
+										{planType.charAt(0).toUpperCase() + planType.slice(1)} Plan
+									</div>
+									<div className="text-sm dark:text-white/60 flex items-center gap-1.5">
+										<Clock3 size={14} />
+										Latest {sessions.length}
+									</div>
+								</div>
+
+								<div className="">
+									<h3 className="text-base font-medium mb-2">Search</h3>
+									<div className="relative group">
+										<Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#202224] dark:text-white/60" />
+										<input
+											type="text"
+											placeholder="Search sessions..."
+											value={search}
+											onChange={(e) => setSearch(e.target.value)}
+											className="w-full dark:bg-[#121212] bg-white border dark:border-[#484848] border-[#E5E7EB] rounded-[5px] py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:border-[#A960FF30] transition-all"
+										/>
+									</div>
+								</div>
+							</>
+						)}
 					</div>
 
 					<div className="flex-1 px-3 space-y-1">
@@ -289,20 +344,51 @@ export default function ChatHistoryTab() {
 				</div>
 
 				{/* Middle Section: Chat View */}
-				<div className="flex-1 flex flex-col bg-[#F3F4F8] dark:bg-[#121212]">
-					<div className="px-4 pt-4 border-b border-white/5 flex items-center justify-between bg-[#eeeded] dark:bg-[#121212]/80 backdrop-blur-md sticky top-0 z-10">
+				<div className="flex-1 flex flex-col bg-white border dark:bg-[#121212]">
+					<div className="px-4 pt-4 border-b border-white/5 flex items-center justify-between bg-[#121212] dark:bg-[#121212]/80 backdrop-blur-md sticky top-0 z-10">
 						<div className="">
-							<h2 className="text-xl font-medium mb-1">Session</h2>
-							<p className="text-xs text-[#202224] dark:text-white/60">{selectedSessionId}</p>
+							<h2 className="text-xl text-white dark:text-white font-medium mb-1">Session</h2>
+							<p className="text-xs text-white dark:text-white/60">{selectedSessionId}</p>
+							<div className="flex justify-between items-center w-full pb-2">
+								<div className="w-1/2">
+									<span className="text-white dark:text-white/60 text-sm font-medium">
+										{selectedSession?.messages?.length || 0} messages
+									</span>
+								</div>
+								<div className="w-1/2">
+									<span className="text-white dark:text-white/60 text-sm">
+										<b>Duration:</b> {calculateDuration(selectedSession?.createdAt, selectedSession?.updatedAt)}
+									</span>
+								</div>
+							</div>
 						</div>
-						<div className="flex items-center gap-2 border border-[#A960FF30] px-3 py-1.5 rounded-full">
-							<div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
-							<span className="text-xs text-[#202224] dark:text-white">Active Session</span>
+						<div className="flex flex-col items-center gap-1">
+							<button
+								onClick={handleDownloadChat}
+								className="flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium text-purple-700 hover:bg-white border border-[#A960FF30] cursor-pointer transition-all rounded-full dark:bg-[#A960FF15] dark:border-[#A960FF30] dark:text-[#A960FF] dark:hover:bg-[#A960FF25] group shadow-sm"
+								title="Download Chat"
+							>
+								<ArrowDownToLine size={14} className="" />
+								Export Chat
+							</button>
+							<div className="flex items-center gap-2 border border-green-500/30 bg-green-500/10 px-3 py-2 rounded-full shadow-sm">
+								<div className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse shadow-[0_0_5px_rgba(34,197,94,0.6)]" />
+								<span className="text-xs text-green-600 dark:text-green-400 font-medium">Active Session</span>
+							</div>
 						</div>
 					</div>
 
 					<div className="flex-1 p-6 space-y-6 overflow-y-auto custom-scrollbar relative">
-						{isSessionLoading ? (
+						{sessionError ? (
+							<div className="h-full flex flex-col items-center justify-center space-y-4">
+								<div className="p-4 bg-red-500/10 border border-red-500/20 text-red-500 rounded-lg text-sm max-w-sm text-center">
+									<p className="font-medium mb-1">Failed to load conversation</p>
+									<p className="opacity-70 text-xs">
+										The chat record for ID {selectedSessionId} could not be retrieved.
+									</p>
+								</div>
+							</div>
+						) : isSessionLoading ? (
 							<div className="h-full flex flex-col items-center justify-center space-y-4">
 								<div className="w-10 h-10 rounded-full border-2 border-[#A960FF30] border-t-[#A960FF] animate-spin" />
 								<p className="text-sm text-white/40">Loading conversation...</p>
@@ -333,10 +419,10 @@ export default function ChatHistoryTab() {
 												</div>
 											)}
 											<div
-												className={`max-w-[80%] px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
+												className={`max-w-[80%] chat-message px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
 													isUser
-														? "bg-white dark:bg-[#212121] text-[#202224] dark:text-white rounded-[12px] rounded-tr-none break-words"
-														: "bg-transparent  break-words border border-[#282828] dark:text-white rounded-[12px] rounded-tl-none"
+														? "bg-[#212121] dark:bg-white mb-0! text-white dark:text-black rounded-[12px] rounded-tr-none wrap-break-word"
+														: "bg-[#F5F5F7] dark:bg-[#212121] wrap-break-word dark:text-white rounded-[12px] rounded-tl-none"
 												}`}
 											>
 												<div
@@ -360,8 +446,7 @@ export default function ChatHistoryTab() {
 				</div>
 
 				{/* Right Sidebar: Details */}
-				<div className="flex-1 max-w-[317px] bg-[#F3F4F8] dark:bg-[#121212] flex flex-col p-3 space-y-3">
-					{/* Customer Info */}
+				{/* <div className="flex-1 max-w-[317px] bg-[#F3F4F8] dark:bg-[#121212] flex flex-col p-3 space-y-3">
 					<div className="space-y-4">
 						<div className="bg-white dark:bg-[#212121] rounded-[5px] p-4 space-y-4">
 							<div className="flex flex-col items-start">
@@ -383,17 +468,10 @@ export default function ChatHistoryTab() {
 									</div>
 									<span>{selectedSession?.location || user?.country || "No Location Found"}</span>
 								</div>
-								{/* <div className="flex items-center gap-3 text-sm text-[#212121] dark:text-white/60">
-									<div className="w-8 h-8 rounded-lg bg-VariantBlack dark:bg-white/5 flex items-center justify-center text-white dark:text-white/40">
-										<Calendar size={14} />
-									</div>
-									<span>{selectedSession?.timezone}</span>
-								</div> */}
 							</div>
 						</div>
 					</div>
 
-					{/* Chat Info */}
 					<div className="space-y-4">
 						<div className="bg-white dark:bg-[#212121] rounded-[5px] p-4 space-y-4">
 							<h3 className="text-sm font-medium text-[#212121] dark:text-white/92 tracking-wider">Chat Info</h3>
@@ -417,33 +495,7 @@ export default function ChatHistoryTab() {
 							</div>
 						</div>
 					</div>
-
-					{/* Visit Info */}
-					{/* <div className="space-y-4">
-						<div className="bg-white dark:bg-[#212121] rounded-[5px] p-5 space-y-4">
-							<h3 className="text-sm font-medium text-[#212121] dark:text-white/92 tracking-wider">Visit Info</h3>
-							<div className="flex justify-between items-center">
-								<span className="text-sm text-[#212121] dark:text-white">Device:</span>
-								<div className="flex gap-2 text-[#212121] dark:text-white/60">
-									<Smartphone size={16} />
-									<Globe size={16} />
-								</div>
-							</div>
-							<div className="flex justify-between items-center">
-								<span className="text-sm text-[#212121] dark:text-white">Referring Page:</span>
-								<span className="truncate text-xs text-[#212121] dark:text-white/60">
-									{selectedSession?.referringPage || "https://witzo.ai/dashboard"}
-								</span>
-							</div>
-							<div className="flex justify-between items-center text-sm">
-								<span className="text-[#212121] dark:text-white">Visit Duration:</span>
-								<span className="text-[#212121] dark:text-white/60">
-									{calculateDuration(selectedSession?.createdAt, selectedSession?.updatedAt)}
-								</span>
-							</div>
-						</div>
-					</div> */}
-				</div>
+				</div> */}
 			</div>
 		</div>
 	);

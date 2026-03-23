@@ -3,6 +3,7 @@
 import { Input } from "@/components/ui/input";
 import { useOverviewAnalytics } from "@/providers/overview";
 import { useWidget } from "@/providers/widget";
+import { useLeads } from "@/providers/leads";
 import {
 	AlertTriangle,
 	BarChart3,
@@ -41,32 +42,46 @@ function MetricCard({
 	description,
 	icon,
 	accentClass,
+	href,
 }: {
 	title: string;
 	value: string | number;
 	description?: string;
 	icon: ReactNode;
 	accentClass: string;
+	href?: string;
 }) {
-	return (
-		<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] relative p-4 transition-shadow">
-			<div className="flex items-start justify-between gap-3">
-				<div className="w-full">
-					<p className="text-[16px] w-full md:w-[70%] text-base font-medium dark:text-[#FFFFFF]">{title}</p>
-					<p className="text-[28px] font-bold dark:text-[#FFFFFF]">{value}</p>
-					{description ? (
-						<p className="text-[14px] !mb-0 font-light text-base dark:text-[#FFFFFF]/60">{description}</p>
-					) : null}
-				</div>
-				<div className={`rounded-xl absolute top-4 right-4 p-1.5 xl:p-2.5 ${accentClass}`}>{icon}</div>
+	const content = (
+		<div className="flex items-start justify-between gap-3">
+			<div className="w-full">
+				<p className="text-[16px] w-full md:w-[70%] text-base font-medium dark:text-[#FFFFFF]">{title}</p>
+				<p className="text-[28px] font-bold dark:text-[#FFFFFF]">{value}</p>
+				{description ? (
+					<p className="text-[14px] !mb-0 font-light text-base dark:text-[#FFFFFF]/60">{description}</p>
+				) : null}
 			</div>
+			<div className={`rounded-xl absolute top-4 right-4 p-1.5 xl:p-2.5 ${accentClass}`}>{icon}</div>
 		</div>
 	);
+
+	if (href) {
+		return (
+			<Link
+				href={href}
+				className="block rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] relative p-4 cursor-pointer border border-transparent hover:border-black/5 dark:hover:border-white/10"
+			>
+				{content}
+			</Link>
+		);
+	}
+
+	return <div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] relative p-4 transition-shadow">{content}</div>;
 }
 
 export default function OverviewPanel() {
 	const { data: widget } = useWidget();
 	const { data: analytics, isLoading, isError } = useOverviewAnalytics();
+	const { data: leadsData } = useLeads({ limit: 1 });
 
 	const copyToClipboard = async (value: string, label: string) => {
 		try {
@@ -126,19 +141,18 @@ export default function OverviewPanel() {
 
 	return (
 		<div className="OverflowPanel px-2">
-			<div className="mx-auto bg-white dark:bg-[#0A0A0A]  dark:border-[#2A2A2A]  pb-7.5 pb-7.5 px-5 rounded-[5px]">
-				<SidebarToggle />
-				<div className="mx-auto pt-7.5">
+			<div className="mx-auto bg-white dark:bg-[#0A0A0A]  dark:border-[#2A2A2A]  pb-7.5 px-5 rounded-[5px]">
+				<div className="mx-auto pt-3">
 					<div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
 						<div>
-							<h1 className="text-[36px]! !font-normal dark:text-white text-[#202224]">Dashboard Overview</h1>
-							<p className="dark:text-white/60 text-base !mb-0">
+							<h1 className="text-[36px]! font-normal! dark:text-white text-[#202224]">Dashboard Overview</h1>
+							<p className="dark:text-white/60 text-base mb-0!">
 								Live performance metrics, conversations, and activity trends
 							</p>
 						</div>
 						{widget ? (
 							<div
-								className={`min-w-[320px] rounded-2xl border px-4 py-3 ${
+								className={`min-w-[320px] rounded-[10px] border px-4 py-3 ${
 									isInstalled
 										? "border-[#287130]/40 bg-[linear-gradient(135deg,rgba(61,181,74,0.16),rgba(61,181,74,0.06))]"
 										: "border-black/10 bg-[linear-gradient(135deg,rgba(17,24,39,0.04),rgba(17,24,39,0.02))] dark:border-white/10 dark:bg-[linear-gradient(135deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02))]"
@@ -146,10 +160,10 @@ export default function OverviewPanel() {
 							>
 								<div className="flex items-center justify-between gap-4">
 									<div className="min-w-0">
-										<p className="text-[18px] leading-tight !mb-0 font-semibold text-[#111827] dark:text-white">
+										<p className="text-[18px] leading-tight mb-0! font-semibold text-[#111827] dark:text-white">
 											{widget.widgetName}
 										</p>
-										<p className="mt-1 text-[13px] leading-5 !mb-0 text-[#202224]/62 dark:text-white/58">
+										<p className="mt-1 text-[13px] leading-5 mb-0! text-[#202224]/62 dark:text-white/58">
 											{installedDescription}
 										</p>
 									</div>
@@ -157,7 +171,7 @@ export default function OverviewPanel() {
 										className={`shrink-0 inline-flex items-center gap-3 rounded-full border px-4 py-2 ${
 											isInstalled
 												? "border-[#2f9e44]/35 bg-[#3DB54A]/12 text-[#238636] dark:text-[#4ade80]"
-												: "border-black/10 bg-black/[0.03] text-[#6b7280] dark:border-white/10 dark:bg-white/[0.05] dark:text-white/70"
+												: "border-black/10 bg-black/3 text-[#6b7280] dark:border-white/10 dark:bg-white/5 dark:text-white/70"
 										}`}
 									>
 										<span
@@ -207,6 +221,7 @@ export default function OverviewPanel() {
 						description="Total scraped pages available for answers"
 						icon={<Database strokeWidth={1} className="h-[30px] p-[2px] w-[30px] text-[#8280FF]" />}
 						accentClass="bg-[#8280FF]/11"
+						href="/dashboard/data-sources"
 					/>
 					<MetricCard
 						title="Messages"
@@ -214,13 +229,15 @@ export default function OverviewPanel() {
 						description="Total chat messages sent"
 						icon={<MessageCircle strokeWidth={1} className="h-[30px] p-[2px] w-[30px] text-green-600" />}
 						accentClass="bg-[#4AD991]/11"
+						href="/dashboard/chat-history"
 					/>
 					<MetricCard
-						title="Unique Visitors"
-						value={widgetStats.uniqueVisitors}
-						description="Distinct visitor IPs"
+						title="Total Leads"
+						value={leadsData?.meta?.total ?? 0}
+						description="Total leads captured"
 						icon={<Users strokeWidth={1} className="h-[30px] p-[2px] w-[30px] text-[#3F90FF]" />}
 						accentClass="bg-[#3F90FF]/11"
+						href="/dashboard/leads"
 					/>
 					<MetricCard
 						title="Total Sessions"
@@ -228,6 +245,7 @@ export default function OverviewPanel() {
 						description={`${widgetStats.messagesPerView} avg messages per view`}
 						icon={<Blocks strokeWidth={1} className="h-[30px] p-[2px] w-[30px] text-amber-600" />}
 						accentClass="bg-[#FEC53D]/11"
+						href="/dashboard/chat-history"
 					/>
 				</div>
 
@@ -272,7 +290,7 @@ export default function OverviewPanel() {
 									accentClass="bg-[#8280FF]/11"
 								/>
 								<MetricCard
-									title="Bounce Rate"
+									title="Bounce Chats"
 									value={`${sessionInsights.bounceRate}%`}
 									description={`${sessionInsights.bounceSessions} bounce sessions`}
 									icon={<Zap strokeWidth={1} className="h-[30px] p-[2px] w-[30px] text-rose-600" />}

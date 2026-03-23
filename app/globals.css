@@ -958,6 +958,10 @@ h1,
 }
 
 /* force ShinyText to behave like real inline text */
+.chat-message p {
+	margin-bottom: 0 !important;
+}
+
 .shiny-inline {
 	display: inline !important;
 	vertical-align: baseline;
