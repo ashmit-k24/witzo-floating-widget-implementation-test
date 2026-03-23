@@ -421,8 +421,8 @@ export default function ChatHistoryTab() {
 											<div
 												className={`max-w-[80%] chat-message px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
 													isUser
-														? "bg-[#212121] dark:bg-[#212121] mb-0! text-white rounded-[12px] rounded-tr-none wrap-break-word"
-														: "bg-[#F5F5F7]  wrap-break-word dark:text-white rounded-[12px] rounded-tl-none"
+														? "bg-[#212121] dark:bg-white mb-0! text-white dark:text-black rounded-[12px] rounded-tr-none wrap-break-word"
+														: "bg-[#F5F5F7] dark:bg-[#212121] wrap-break-word dark:text-white rounded-[12px] rounded-tl-none"
 												}`}
 											>
 												<div
