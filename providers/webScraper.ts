@@ -8,7 +8,6 @@ interface ScrapeWebsiteRequest {
 }
 
 const SCRAPER_DEFAULT_MAX_DEPTH = 3;
-const SCRAPER_MAX_PAGES = 300;
 
 function getValidationMessage(responseData: any): string | null {
 	const errors = responseData?.errors;
@@ -150,7 +149,6 @@ async function scrapeWebsite(url: string): Promise<ScrapeWebsiteResponse> {
 	const response = await scraperAxios.post<ScrapeWebsiteResponse>("/scraper/scrape", {
 		url: normalizedUrl,
 		maxDepth: SCRAPER_DEFAULT_MAX_DEPTH,
-		maxPages: SCRAPER_MAX_PAGES,
 	});
 
 	if (response.status !== 200 && response.status !== 202) {
@@ -259,7 +257,6 @@ async function retrainWebsite(url: string): Promise<ScrapeWebsiteResponse> {
 	const response = await scraperAxios.post<ScrapeWebsiteResponse>("/scraper/retrain", {
 		url: normalizedUrl,
 		maxDepth: SCRAPER_DEFAULT_MAX_DEPTH,
-		maxPages: SCRAPER_MAX_PAGES,
 	});
 
 	if (response.status !== 200 && response.status !== 202) {
