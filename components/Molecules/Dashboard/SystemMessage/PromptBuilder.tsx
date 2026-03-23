@@ -112,16 +112,16 @@ function ToggleCard({
 			onClick={() => onChange(!checked)}
 			aria-pressed={checked}
 			className={cn(
-				"flex w-full items-center justify-between gap-4 rounded-2xl border px-4 py-4 text-left transition-all",
+				"flex w-full items-center justify-between gap-4 rounded-[5px] border px-4 py-4 text-left transition-all",
 				checked
-					? "border-[#FFA664] bg-[#FFA66412] shadow-[0_8px_24px_rgba(255,166,100,0.10)]"
-					: "border-gray-200 bg-white hover:border-[#FFA66466] hover:bg-[#FFF8F2] dark:border-[#2a2a2a] dark:bg-[#121212] dark:hover:bg-[#181818]",
+					? "border-[#FFA664] bg-[#FFA66412]"
+					: "border-gray-200 bg-white hover:border-[#ffa764bf] hover:bg-[#FFF8F2] dark:border-[#2a2a2a] dark:bg-[#121212] dark:hover:bg-[#181818]",
 			)}
 		>
 			<div className="flex items-center gap-3">
 				<div
 					className={cn(
-						"flex h-9 w-9 flex-none items-center justify-center rounded-xl border",
+						"flex h-9 w-9 flex-none items-center justify-center rounded-full border",
 						checked
 							? "border-[#FFA66433] bg-[#FFA6641A] text-[#FFA664]"
 							: "border-gray-200 bg-[#F3F4F8] text-[#202224]/60 dark:border-[#2a2a2a] dark:bg-[#1B1B1B] dark:text-white/60",
@@ -130,8 +130,8 @@ function ToggleCard({
 					<Icon className="h-4 w-4" />
 				</div>
 				<div>
-					<p className="text-sm font-medium text-[#202224] dark:text-white">{label}</p>
-					<p className="text-xs leading-5 text-[#202224]/60 dark:text-white/50">{description}</p>
+					<p className="text-base font-medium mb-0! text-black dark:text-white">{label}</p>
+					<p className="text-sm leading-5 mt-1 mb-0! text-black/60 dark:text-white/60">{description}</p>
 				</div>
 			</div>
 
@@ -247,7 +247,7 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 										"relative flex items-center gap-2 px-4 py-3.5 text-sm font-medium transition-colors",
 										isActive
 											? "text-[#FFA664] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-[#FFA664]"
-											: "text-[#202224]/60 hover:text-[#202224] dark:text-white/50 dark:hover:text-white/80",
+											: "text-[#202224] hover:text-[#202224] dark:text-white dark:hover:text-white",
 									)}
 								>
 									<span
@@ -255,7 +255,7 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 											"flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold",
 											isActive
 												? "bg-[#FFA664] text-black"
-												: "bg-gray-100 text-[#202224]/50 dark:bg-[#1B1B1B] dark:text-white/40",
+												: "bg-gray-100 text-[#202224] dark:bg-[#1B1B1B] dark:text-white",
 										)}
 									>
 										{index + 1}
@@ -281,9 +281,9 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 								<div>
 									<label className="text-sm font-semibold text-[#202224] dark:text-white">
 										Business Context
-										<span className="ml-2 text-xs font-normal text-[#202224]/50 dark:text-white/40">(optional)</span>
+										<span className="ml-2 text-sm font-normal text-[#202224]/50 dark:text-white/40">(optional)</span>
 									</label>
-									<p className="mt-1 text-xs leading-5 text-[#202224]/60 dark:text-white/50">
+									<p className="mt-1 text-sm leading-5 text-black dark:text-white/50">
 										A short summary helps the AI tailor the prompt to your business.
 									</p>
 								</div>
@@ -292,28 +292,28 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 									onChange={(e) => setConfig((c) => ({ ...c, businessContext: e.target.value }))}
 									rows={5}
 									placeholder="e.g. We sell handmade furniture. Our customers are homeowners looking for premium, custom pieces."
-									className="w-full resize-none rounded-2xl border border-gray-200 bg-[#FCFCFC] px-4 py-3 text-sm text-[#202224] outline-none transition-all placeholder:text-[#202224]/35 focus:border-[#FFA664] focus:bg-white dark:border-[#2a2a2a] dark:bg-[#101010] dark:text-white dark:placeholder:text-white/25 dark:focus:bg-[#141414]"
+									className="w-full resize-none rounded-2xl border border-gray-200 bg-[#FCFCFC] px-4 py-3 text-sm text-black outline-none transition-all placeholder:text-[#202224] focus:border-[#FFA664] focus:bg-white dark:border-[#2a2a2a] dark:bg-[#101010] dark:text-white dark:placeholder:text-white/25 dark:focus:bg-[#141414]"
 								/>
 							</div>
 
 							{/* Tone */}
 							<div className="space-y-3">
 								<div>
-									<label className="text-sm font-semibold text-[#202224] dark:text-white">Tone & Personality</label>
-									<p className="mt-1 text-xs leading-5 text-[#202224]/60 dark:text-white/50">
+									<label className="text-base font-semibold text-black dark:text-white">Tone & Personality</label>
+									<p className="mt-1 text-sm leading-5 text-black dark:text-white/50">
 										Pick the voice that fits your brand.
 									</p>
 								</div>
-								<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+								<div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
 									{TONES.map(({ value, label, description, emoji }) => (
 										<button
 											key={value}
 											type="button"
 											onClick={() => setTone(value)}
 											className={cn(
-												"relative flex flex-col items-center gap-2 rounded-2xl border p-4 text-center transition-all",
+												"relative flex flex-col items-center gap-2 rounded-2xl border py-3 px-1 text-center transition-all",
 												config.tone === value
-													? "border-[#FFA664] bg-[#FFF8F2] shadow-[0_8px_24px_rgba(255,166,100,0.12)] dark:bg-[#1a120a]"
+													? "border-[#FFA664] bg-[#FFF8F2] dark:bg-[#1a120a]"
 													: "border-gray-200 bg-white hover:border-[#FFA66466] hover:bg-[#FFF8F2] dark:border-[#2a2a2a] dark:bg-[#121212] dark:hover:bg-[#181818]",
 											)}
 										>
@@ -324,10 +324,8 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 											)}
 											<span className="text-2xl">{emoji}</span>
 											<div>
-												<p className="text-xs font-semibold text-[#202224] dark:text-white">{label}</p>
-												<p className="mt-0.5 text-[10px] leading-4 text-[#202224]/55 dark:text-white/45">
-													{description}
-												</p>
+												<p className="text-sm font-semibold text-[#202224] dark:text-white">{label}</p>
+												<p className="mt-0.5 mb-0! text-xs leading-4 text-black dark:text-white/80">{description}</p>
 											</div>
 										</button>
 									))}
@@ -339,8 +337,8 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 					{activeSection === "behavior" && (
 						<div className="space-y-4">
 							<div>
-								<h3 className="text-sm font-semibold text-[#202224] dark:text-white">Conversation Rules</h3>
-								<p className="mt-1 text-xs leading-5 text-[#202224]/60 dark:text-white/50">
+								<h3 className="text-base font-semibold text-black dark:text-white">Conversation Rules</h3>
+								<p className="mt-1 text-sm leading-5 text-black dark:text-white/50">
 									Control how the assistant responds to your visitors.
 								</p>
 							</div>
@@ -408,7 +406,7 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 									icon={Phone}
 								/>
 							</div>
-							<div className="rounded-2xl border border-dashed border-[#FFA66466] bg-[#FFF8F2] px-4 py-3 text-xs leading-6 text-[#202224]/70 dark:bg-[#15110d] dark:text-white/60">
+							<div className="rounded-2xl border border-dashed border-[#FFA66466] bg-[#FFF8F2] px-4 py-3 text-sm leading-6 text-black dark:bg-[#15110d] dark:text-white/60">
 								Tip: Asking for fewer details usually makes the conversation feel more natural for visitors.
 							</div>
 						</div>
@@ -484,21 +482,21 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 					{/* Header */}
 					<div className="border-b border-gray-200 px-5 py-4 dark:border-[#2a2a2a]">
 						<div className="flex items-center justify-between gap-3">
-							<div className="flex items-center gap-2.5">
-								<div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFA66414]">
+							<div className="flex items-start gap-2.5">
+								<div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#ffa7646e]">
 									<Wand2 className="h-4 w-4 text-[#FF8A33]" />
 								</div>
 								<div>
 									<h2 className="text-base font-semibold text-[#202224] dark:text-white">Generated Prompt</h2>
-									<p className="text-xs text-[#202224]/55 dark:text-white/45">Preview your AI system message</p>
+									<p className="text-xs mb-0! mt-1 text-black/70 dark:text-white/70">Preview your AI system message</p>
 								</div>
 							</div>
-							{generatedPrompt && (
+							{!generatedPrompt && (
 								<Button
 									variant="outline"
 									size="sm"
 									onClick={handleCopy}
-									className="h-8 gap-1.5 rounded-xl border-gray-200 text-xs text-[#202224] hover:bg-gray-50 dark:border-[#2a2a2a] dark:text-white dark:hover:bg-white/5"
+									className="h-8 gap-1.5 rounded-xl border-gray-200 bg-white text-xs text-[#202224] hover:bg-gray-50 dark:border-[#2a2a2a] dark:bg-transparent dark:text-white dark:hover:bg-white/5"
 								>
 									{copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
 									{copied ? "Copied!" : "Copy"}
@@ -510,32 +508,32 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 					{/* Config summary */}
 					<div className="border-b border-gray-100 px-5 py-3 dark:border-[#1e1e1e]">
 						<div className="flex flex-wrap gap-2">
-							<span className="flex items-center gap-1 rounded-full bg-[#F3F4F8] px-3 py-1 text-[11px] font-medium text-[#202224] dark:bg-[#1B1B1B] dark:text-white/70">
+							<span className="flex items-center gap-1 rounded-full bg-[#F3F4F8] px-3 py-1 text-xs font-medium text-black dark:bg-[#1B1B1B] dark:text-white/70">
 								<span>{selectedTone.emoji}</span>
 								{selectedTone.label}
 							</span>
 							<span
 								className={cn(
-									"rounded-full px-3 py-1 text-[11px] font-medium",
+									"rounded-full px-3 py-1 text-xs font-medium",
 									selectedBehaviorOptions > 0
 										? "bg-[#FFA66414] text-[#FF8A33]"
-										: "bg-[#F3F4F8] text-[#202224]/50 dark:bg-[#1B1B1B] dark:text-white/40",
+										: "bg-[#F3F4F8] text-[#202224] dark:bg-[#1B1B1B] dark:text-white/40",
 								)}
 							>
 								{selectedBehaviorOptions} rule{selectedBehaviorOptions !== 1 ? "s" : ""}
 							</span>
 							<span
 								className={cn(
-									"rounded-full px-3 py-1 text-[11px] font-medium",
+									"rounded-full px-3 py-1 text-xs font-medium",
 									selectedLeadOptions > 0
 										? "bg-[#FFA66414] text-[#FF8A33]"
-										: "bg-[#F3F4F8] text-[#202224]/50 dark:bg-[#1B1B1B] dark:text-white/40",
+										: "bg-[#F3F4F8] text-[#202224] dark:bg-[#1B1B1B] dark:text-white/40",
 								)}
 							>
 								{selectedLeadOptions} lead field{selectedLeadOptions !== 1 ? "s" : ""}
 							</span>
 							{hasContext && (
-								<span className="rounded-full bg-[#FFA66414] px-3 py-1 text-[11px] font-medium text-[#FF8A33]">
+								<span className="rounded-full bg-[#FFA66414] px-3 py-1 text-xs font-medium text-[#FF8A33]">
 									Context added
 								</span>
 							)}
@@ -592,8 +590,8 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 									<Wand2 className="h-5 w-5 text-[#FF8A33]" />
 								</div>
 								<div className="space-y-1.5">
-									<h3 className="text-sm font-semibold text-[#202224] dark:text-white">No prompt yet</h3>
-									<p className="max-w-55 text-xs leading-5 text-[#202224]/60 dark:text-white/50">
+									<h3 className="text-base font-semibold text-[#202224] dark:text-white">No prompt yet</h3>
+									<p className="max-w-70 mb-0! text-xs leading-5 text-black dark:text-white/80">
 										Fill in the builder on the left, then click <strong>Generate Prompt</strong> to preview your system
 										message here.
 									</p>
@@ -601,11 +599,11 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 
 								{/* Quick checklist */}
 								<div className="w-full space-y-2 rounded-xl border border-gray-100 bg-white p-3 text-left dark:border-[#1e1e1e] dark:bg-[#111]">
-									<p className="text-[10px] font-semibold uppercase tracking-widest text-[#202224]/40 dark:text-white/30">
+									<p className="text-[10px] font-semibold uppercase tracking-widest text-[#202224] dark:text-white">
 										Checklist
 									</p>
 									<div className="space-y-1.5">
-										<div className="flex items-center gap-2 text-xs text-[#202224]/70 dark:text-white/55">
+										<div className="flex items-center gap-2 text-xs text-black dark:text-white/55">
 											<span
 												className={cn(
 													"flex h-4 w-4 items-center justify-center rounded-full",
@@ -616,13 +614,13 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 											</span>
 											Business context
 										</div>
-										<div className="flex items-center gap-2 text-xs text-[#202224]/70 dark:text-white/55">
+										<div className="flex items-center gap-2 text-xs text-black dark:text-white/55">
 											<span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#FFA664]">
 												<Check className="h-2.5 w-2.5 text-black" strokeWidth={3} />
 											</span>
 											Tone selected ({selectedTone.label})
 										</div>
-										<div className="flex items-center gap-2 text-xs text-[#202224]/70 dark:text-white/55">
+										<div className="flex items-center gap-2 text-xs text-black dark:text-white/55">
 											<span
 												className={cn(
 													"flex h-4 w-4 items-center justify-center rounded-full",

@@ -304,7 +304,7 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 
 							<div className="flex-1 flex flex-col p-5 min-h-0">
 								{mode === "dashboard" && !isEditing ? (
-									<div className="flex-1 overflow-y-auto whitespace-pre-wrap rounded-xl border border-gray-200 dark:border-[#202026] bg-[#F3F4F8] dark:bg-black/40 p-5 text-sm leading-relaxed text-[#202224]/80 dark:text-white-60-opacity custom-scrollbar">
+									<div className="flex-1 overflow-y-auto whitespace-pre-wrap rounded-xl border border-gray-200 dark:border-[#202026] bg-[#F3F4F8] dark:bg-black/40 p-5 text-sm leading-relaxed text-black dark:text-white custom-scrollbar">
 										{settings.effectiveSystemMessage}
 									</div>
 								) : (
@@ -350,12 +350,12 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 								<h3 className="text-base font-medium text-[#202224] dark:text-white-60-opacity">Platform Default</h3>
 							</div>
 							<div className="flex-1 p-5 overflow-hidden">
-								<div className="h-full overflow-y-auto whitespace-pre-wrap rounded-xl border border-gray-200 dark:border-[#202026] bg-[#F3F4F8] dark:bg-black/40 p-5 text-sm leading-relaxed text-[#202224]/50 dark:text-white/40 italic custom-scrollbar">
+								<div className="h-full overflow-y-auto whitespace-pre-wrap rounded-xl border border-gray-200 dark:border-[#202026] bg-[#F3F4F8] dark:bg-black/40 p-5 text-sm leading-relaxed text-black/80 dark:text-white/40 italic custom-scrollbar">
 									{settings.platformDefaultSystemMessage}
 								</div>
 							</div>
 							<div className="px-5 py-3 bg-[#E5E7EB] dark:bg-black/20">
-								<p className="text-[10px] text-[#202224] dark:text-white/80 uppercase tracking-widest leading-none">
+								<p className="text-[12px] mb-0! text-black font-medium dark:text-white/80 uppercase tracking-widest leading-none">
 									Automatically updated by platform
 								</p>
 							</div>

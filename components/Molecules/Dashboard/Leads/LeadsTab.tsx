@@ -1,6 +1,5 @@
 "use client";
 
-import SidebarToggle from "@/components/Organisms/Dashboard/SidebarToggle";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -44,23 +43,21 @@ function ExpandedRow({ lead, onStatusChange, onDelete, isUpdating, isDeleting }:
 		<TableRow>
 			<TableCell colSpan={12} className="py-4">
 				<div className="overflow-x-auto">
-					<table className="w-full border border-[#2A2A2A] rounded-lg text-sm">
+					<table className="w-full border border-black rounded-lg text-sm">
 						<tbody className="divide-y">
 							{/* Chat Summary */}
 							<tr>
-								<td className="w-1/4 px-4 py-3 text-[#2A2A2A] dark:text-white uppercase dark:bg-transparent">
+								<td className="w-1/4 px-4 py-3 text-black dark:text-white uppercase dark:bg-transparent">
 									Chat Summary
 								</td>
-								<td className="px-4 py-3 text-[#2A2A2A] dark:text-white break-words whitespace-pre-wrap max-w-0">
+								<td className="px-4 py-3 text-black dark:text-white break-words whitespace-pre-wrap max-w-0">
 									{lead.chat_summary || "No summary available yet."}
 								</td>
 							</tr>
 
 							{/* Status */}
 							<tr>
-								<td className="px-4 py-3 text-[#2A2A2A] dark:text-white uppercase dark:bg-transparent">
-									Update Status
-								</td>
+								<td className="px-4 py-3 text-black dark:text-white uppercase dark:bg-transparent">Update Status</td>
 								<td className="px-4 py-3">
 									<Select value={lead.status} onValueChange={(value) => onStatusChange(value)} disabled={isUpdating}>
 										<SelectTrigger className="w-[180px] text-sm">
@@ -80,14 +77,14 @@ function ExpandedRow({ lead, onStatusChange, onDelete, isUpdating, isDeleting }:
 
 							{/* Message Count */}
 							<tr>
-								<td className="px-4 py-3 text-[#2A2A2A] dark:text-white uppercase dark:bg-transparent">
+								<td className="px-4 py-3 text-black dark:text-white uppercase dark:bg-transparent">
 									Messages in Session
 								</td>
-								<td className="px-4 py-3 text-[#2A2A2A] dark:text-white">{lead.message_count}</td>
+								<td className="px-4 py-3 text-black dark:text-white">{lead.message_count}</td>
 							</tr>
 
 							{/* Delete */}
-							<tr>
+							{/* <tr>
 								<td className="px-4 py-3 text-[#2A2A2A] dark:text-white uppercase dark:bg-transparent">Actions</td>
 								<td className="px-4 py-3">
 									<button
@@ -99,7 +96,7 @@ function ExpandedRow({ lead, onStatusChange, onDelete, isUpdating, isDeleting }:
 										{isDeleting ? "Deleting..." : "Delete lead"}
 									</button>
 								</td>
-							</tr>
+							</tr> */}
 						</tbody>
 					</table>
 				</div>
@@ -161,13 +158,11 @@ export default function LeadsTab() {
 	return (
 		<div className="OverflowPanel px-2">
 			<div className="mx-auto bg-white dark:bg-[#0A0A0A] dark:border-[#2A2A2A] px-[20px] xl:pb-7.5 pb-7.5 rounded-[5px]">
-				<SidebarToggle />
-
-				<div className="mx-auto pt-7.5">
+				<div className="mx-auto pt-3">
 					<div className="flex items-end justify-between gap-4 mb-6">
 						<div>
-							<h1 className="!text-[24px] lg:text-[36px]! !font-normal dark:text-white text-[#202224]">Leads</h1>
-							<p className="dark:text-white/60 text-base !mb-0">
+							<h1 className="!text-[24px] lg:text-[36px]! font-normal! dark:text-white text-[#202224]">Leads</h1>
+							<p className="dark:text-white/60 text-base mb-0! mt-2">
 								Visitor contact info and chat summaries auto-extracted from widget conversations
 							</p>
 						</div>
@@ -209,7 +204,7 @@ export default function LeadsTab() {
 									className={`px-2 lg:px-3 xl:px-4 py-1 lg:py-1.5 text-xs font-medium cursor-pointer rounded-[5px] border transition-colors ${
 										statusFilter === s.value
 											? "bg-[#A960FF26] text-[#121212] dark:text-[#A960FF] border-[#A960FF]"
-											: "border-[#4B4B4B] text-[#ADADAD] dark:text-[#ADADAD] hover:bg-[#A960FF26] hover:text-[#A960FF]"
+											: "border-[#4B4B4B] text-black dark:text-[#ADADAD] hover:bg-[#A960FF26] hover:text-[#A960FF]"
 									}`}
 								>
 									{s.label}
@@ -252,7 +247,7 @@ export default function LeadsTab() {
 												<Fragment key={lead.id}>
 													<TableRow
 														onClick={() => toggleExpand(lead.id)}
-														className="dark:text-white/70 text-[#3E3E3E] cursor-pointer transition-colors"
+														className="dark:text-white/70 text-black cursor-pointer transition-colors"
 													>
 														<TableCell className="py-4.5">{lead.name || <span>—</span>}</TableCell>
 														<TableCell className="py-4.5">{lead.email || <span>—</span>}</TableCell>

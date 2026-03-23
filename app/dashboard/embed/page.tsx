@@ -1,19 +1,16 @@
 "use client";
 
 import EmbedCodeTab from "@/components/Molecules/Dashboard/EmbedCodeTab/EmbedCodeTab";
-import SidebarToggle from "@/components/Organisms/Dashboard/SidebarToggle";
 
 export default function EmbedPage() {
 	return (
 		<div className="OverflowPanel px-2">
-			<div className="mx-auto bg-white dark:bg-[#0A0A0A]  dark:border-[#2A2A2A]  pb-7.5 pb-7.5 px-5 rounded-[5px]">
-				<SidebarToggle />
-
-				<div className="mx-auto pt-7.5">
+			<div className="mx-auto bg-white dark:bg-[#0A0A0A]  dark:border-[#2A2A2A]  pb-7.5  px-5 rounded-[5px]">
+				<div className="mx-auto pt-3">
 					<div className="flex items-end justify-between gap-4 mb-6">
 						<div>
-							<h1 className="text-[36px]! !font-normal dark:text-white text-[#202224]">Embed Code</h1>
-							<p className="dark:text-white/60 text-base !mb-0">Get the installation code for your website</p>
+							<h1 className="text-[36px]! font-normal! dark:text-white text-[#202224]">Embed Code</h1>
+							<p className="dark:text-white/60 text-base mb-0!">Get the installation code for your website</p>
 						</div>
 					</div>
 				</div>

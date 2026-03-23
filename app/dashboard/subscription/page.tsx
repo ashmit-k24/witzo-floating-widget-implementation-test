@@ -1,7 +1,6 @@
 "use client";
 
 import PaymentStatusModal from "@/components/Molecules/Payments/PaymentStatusModal";
-import SidebarToggle from "@/components/Organisms/Dashboard/SidebarToggle";
 import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
 import { useAuth } from "@/providers/AuthProvider";
 import {
@@ -268,8 +267,6 @@ export default function SubscriptionDashboardPage() {
 	return (
 		<div className="OverflowPanel px-2">
 			<div className="mx-auto bg-white dark:bg-[#0A0A0A] px-5 dark:border-[#2A2A2A] pb-7.5 pb-[40px] rounded-[5px]">
-				<SidebarToggle />
-
 				<div className="pt-7.5">
 					<div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 mb-10">
 						<div>

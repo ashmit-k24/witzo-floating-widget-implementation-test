@@ -764,7 +764,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		<div className="w-full">
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
 				{/* Configuration Panel */}
-				<div className="space-y-6 mb-20">
+				<div className="">
 					<Accordion type="multiple" defaultValue={["basic", "appearance"]} className="space-y-4">
 						{/* ---------------- Basic Settings ---------------- */}
 						<AccordionItem
@@ -784,7 +784,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 								<div className="space-y-5 pt-2">
 									<div className="grid grid-cols-1 gap-4">
 										<div className="space-y-2">
-											<Label htmlFor="widgetName" className="dark:text-white/70 text-[#202224]/70 font-medium">
+											<Label htmlFor="widgetName" className="dark:text-white/70 text-black font-medium">
 												Widget Name
 											</Label>
 											<Input
@@ -797,7 +797,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 										</div>
 
 										<div className="space-y-2">
-											<Label htmlFor="allowedDomains" className="dark:text-white/70 text-[#202224]/70 font-medium">
+											<Label htmlFor="allowedDomains" className="dark:text-white/70 text-black font-medium">
 												Allowed Domains
 											</Label>
 											<Textarea
@@ -810,7 +810,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 											{allowedDomainsField.isWarning ? (
 												<p className="text-xs text-amber-600 dark:text-amber-400">{allowedDomainsField.helperText}</p>
 											) : (
-												<p className="text-xs text-[#202224]/60 dark:text-white/55">
+												<p className="text-xs text-[#202224] dark:text-white/55">
 													Leave empty to allow the widget on any website. Add one domain per line or comma-separated.{" "}
 													{allowedDomainsField.helperText}
 												</p>
@@ -818,7 +818,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 										</div>
 
 										<div className="space-y-2">
-											<Label htmlFor="headerTitle" className="dark:text-white/70 text-[#202224]/70 font-medium">
+											<Label htmlFor="headerTitle" className="dark:text-white/70 text-black font-medium">
 												Header Title
 											</Label>
 											<Input
@@ -837,7 +837,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 										</div>
 
 										<div className="space-y-2">
-											<Label htmlFor="welcomeMessage" className="dark:text-white/70 text-[#202224]/70 font-medium">
+											<Label htmlFor="welcomeMessage" className="dark:text-white/70 text-black font-medium">
 												First Chat Message
 											</Label>
 											<Input
@@ -849,7 +849,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 										</div>
 
 										<div className="space-y-2">
-											<Label htmlFor="placeholderText" className="dark:text-white/70 text-[#202224]/70 font-medium">
+											<Label htmlFor="placeholderText" className="dark:text-white/70 text-black font-medium">
 												Placeholder Text
 											</Label>
 											<Input
@@ -874,7 +874,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 
 									<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 										<div className="space-y-2">
-											<Label htmlFor="defaultLanguage" className="dark:text-white/70 text-[#202224]/70 font-medium">
+											<Label htmlFor="defaultLanguage" className="dark:text-white/70 text-black font-medium">
 												Default Language
 											</Label>
 											<div className="relative">
@@ -896,7 +896,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 									</div>
 
 									<div className="space-y-2 pt-2">
-										<Label className="dark:text-white/70 text-[#202224]/70 font-medium">Widget Icon</Label>
+										<Label className="dark:text-white/70 text-black font-medium">Widget Icon</Label>
 										<div className="bg-white dark:bg-[#0A0A0A] border border-gray-200 dark:border-[#2A2A2A] rounded-lg p-4">
 											<WidgetIconUploader
 												value={config.logoIcon || config.bubbleIcon || ""}
@@ -907,16 +907,13 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 									</div>
 
 									<div className="border-t border-gray-200 dark:border-[#2A2A2A] pt-4 mt-6">
-										<h4 className="text-sm font-semibold dark:text-white/90 mb-4 flex items-center gap-2">
+										<h4 className="text-sm font-semibold text-black dark:text-white/90 mb-4 flex items-center gap-2">
 											<Sliders className="w-4 h-4 text-[#8280FF]" /> Intro Screen Settings
 										</h4>
 
 										<div className="grid grid-cols-2 gap-4 mt-4">
 											<div className="space-y-2">
-												<Label
-													htmlFor="introPrimaryButtonText"
-													className="dark:text-white/70 text-[#202224]/70 font-medium"
-												>
+												<Label htmlFor="introPrimaryButtonText" className="dark:text-white/70 text-black font-medium">
 													Start Button
 												</Label>
 												<Input
@@ -963,7 +960,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 									<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 										{/* Primary Color */}
 										<div className="space-y-2">
-											<Label className="dark:text-white/70 text-[#202224]/70 font-medium">Primary Color</Label>
+											<Label className="dark:text-white/70 text-black font-medium">Primary Color</Label>
 											<div className="flex gap-2">
 												<div
 													className="w-11 h-11 rounded-md border border-gray-200 dark:border-[#2A2A2A] shrink-0 overflow-hidden relative"
@@ -986,7 +983,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 
 										{/* Header Text Color */}
 										<div className="space-y-2">
-											<Label className="dark:text-white/70 text-[#202224]/70 font-medium">Header Text</Label>
+											<Label className="dark:text-white/70 text-black font-medium">Header Text</Label>
 											<div className="flex gap-2">
 												<div
 													className="w-11 h-11 rounded-md border border-gray-200 dark:border-[#2A2A2A] shrink-0 overflow-hidden relative"
@@ -1011,7 +1008,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 									<div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 border-t border-gray-200 dark:border-[#2A2A2A]">
 										{/* Intro Let's Chat Button Color */}
 										<div className="space-y-2">
-											<Label className="dark:text-white/70 text-[#202224]/70 font-medium">Start Button BG</Label>
+											<Label className="dark:text-white/70 text-black font-medium">Start Button BG</Label>
 											<div className="flex gap-2">
 												<div
 													className="w-11 h-11 rounded-md border border-gray-200 dark:border-[#2A2A2A] shrink-0 overflow-hidden relative"
@@ -1041,7 +1038,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 
 										{/* Bot Bubble Color */}
 										<div className="space-y-2">
-											<Label className="dark:text-white/70 text-[#202224]/70 font-medium">Bot Bubble Color</Label>
+											<Label className="dark:text-white/70 text-black font-medium">Bot Bubble Color</Label>
 											<div className="flex gap-2">
 												<div
 													className="w-11 h-11 rounded-md border border-gray-200 dark:border-[#2A2A2A] shrink-0 overflow-hidden relative"
@@ -1086,7 +1083,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 									</p>
 
 									<div className="space-y-2">
-										<Label htmlFor="floatingType" className="dark:text-white/70 text-[#202224]/70 font-medium">
+										<Label htmlFor="floatingType" className="dark:text-white/70 text-black font-medium">
 											Floating Button Style
 										</Label>
 										<div className="relative">
@@ -1104,7 +1101,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 									</div>
 
 									<div className="space-y-2">
-										<Label htmlFor="introTitle" className="dark:text-white/70 text-[#202224]/70 font-medium">
+										<Label htmlFor="introTitle" className="dark:text-white/70 text-black font-medium">
 											Intro Title
 										</Label>
 										<Input
@@ -1124,7 +1121,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 									</div>
 
 									<div className="space-y-2">
-										<Label htmlFor="introMessage" className="dark:text-white/70 text-[#202224]/70 font-medium">
+										<Label htmlFor="introMessage" className="dark:text-white/70 text-black font-medium">
 											Intro Message
 										</Label>
 										<Input
@@ -1171,10 +1168,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 										<div className="space-y-3 pl-2">
 											<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 												<div className="space-y-2">
-													<Label
-														htmlFor="introHelpOptionOneText"
-														className="dark:text-white/70 text-[#202224]/70 font-medium"
-													>
+													<Label htmlFor="introHelpOptionOneText" className="dark:text-white/70 text-black font-medium">
 														Option 1 Text
 													</Label>
 													<Input
@@ -1197,10 +1191,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 													) : null}
 												</div>
 												<div className="space-y-2">
-													<Label
-														htmlFor="introHelpOptionOneUrl"
-														className="dark:text-white/70 text-[#202224]/70 font-medium"
-													>
+													<Label htmlFor="introHelpOptionOneUrl" className="dark:text-white/70 text-black font-medium">
 														Option 1 Link
 													</Label>
 													<Input
@@ -1215,10 +1206,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 											</div>
 											<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 												<div className="space-y-2">
-													<Label
-														htmlFor="introHelpOptionTwoText"
-														className="dark:text-white/70 text-[#202224]/70 font-medium"
-													>
+													<Label htmlFor="introHelpOptionTwoText" className="dark:text-white/70 text-black font-medium">
 														Option 2 Text
 													</Label>
 													<Input
@@ -1241,10 +1229,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 													) : null}
 												</div>
 												<div className="space-y-2">
-													<Label
-														htmlFor="introHelpOptionTwoUrl"
-														className="dark:text-white/70 text-[#202224]/70 font-medium"
-													>
+													<Label htmlFor="introHelpOptionTwoUrl" className="dark:text-white/70 text-black font-medium">
 														Option 2 Link
 													</Label>
 													<Input
@@ -1365,7 +1350,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 				</div>
 
 				{/* Live Preview Panel */}
-				<div className="lg:sticky lg:top-1 h-[750px] border border-gray-200 dark:border-[#2A2A2A] rounded-2xl overflow-hidden bg-[#F6F7FB] dark:bg-[#050505] shadow-xl transition-all duration-300 group">
+				<div className="lg:sticky lg:top-1 h-[750px] border border-gray-200 dark:border-[#2A2A2A] rounded-2xl overflow-hidden bg-[#F6F7FB] dark:bg-[#050505] transition-all duration-300 group">
 					<div className="p-4 w-full bg-white dark:bg-[#121212] border-b border-gray-100 dark:border-[#2A2A2A] flex items-center justify-between">
 						<div className="flex w-1/2 justify-start gap-1.5">
 							<div className="w-2.5 h-2.5 rounded-full bg-[#FF5F57]" />
