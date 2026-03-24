@@ -7,6 +7,7 @@ import {
 	cancelUserSubscription,
 	fetchBillingPlans,
 	fetchCurrentSubscription,
+	openPaddleTransactionCheckout,
 	startSubscriptionCheckout,
 	SubscriptionCheckoutStatus,
 	SubscriptionCheckoutStatusPayload,
@@ -24,6 +25,7 @@ import {
 	Zap,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
 const formatCurrency = (amount: number): string => `$${amount.toLocaleString("en-US")}`;
@@ -114,6 +116,7 @@ function mapEventToUi(payload: SubscriptionCheckoutStatusPayload): PaymentUiStat
 
 export default function SubscriptionDashboardPage() {
 	const { user } = useAuth();
+	const searchParams = useSearchParams();
 	const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
 	const [plans, setPlans] = useState<BillingPlan[]>([]);
 	const [current, setCurrent] = useState<CurrentSubscriptionData | null>(null);
@@ -144,6 +147,35 @@ export default function SubscriptionDashboardPage() {
 			void loadData();
 		}
 	}, [user]);
+
+	// Detect Paddle hosted checkout return: open overlay with the transaction ID
+	useEffect(() => {
+		const ptxn = searchParams.get("_ptxn");
+		if (!ptxn) return;
+
+		// Remove _ptxn from URL without triggering a navigation
+		const url = new URL(window.location.href);
+		url.searchParams.delete("_ptxn");
+		window.history.replaceState({}, "", url.toString());
+
+		setPaymentUi({
+			open: true,
+			status: "checkout_opening",
+			title: STATUS_TITLES.checkout_opening,
+			message: "Loading payment form...",
+		});
+
+		void openPaddleTransactionCheckout(ptxn, (payload) => {
+			setPaymentUi(mapEventToUi(payload));
+			setLatestPaymentStatus({ status: payload.status, message: payload.message, updatedAt: new Date().toISOString() });
+			if (payload.status === "completed") {
+				void loadData();
+			}
+		}).catch((error) => {
+			const message = error instanceof Error ? error.message : "Payment failed.";
+			setPaymentUi({ open: true, status: "failed", title: STATUS_TITLES.failed, message });
+		});
+	}, [searchParams]);
 
 	const orderedPlans = useMemo(() => {
 		const order: Record<string, number> = {

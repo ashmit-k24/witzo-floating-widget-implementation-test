@@ -104,6 +104,7 @@ async function proxyRequest(req: NextRequest) {
 			data: body,
 			responseType: "arraybuffer",
 			validateStatus: () => true,
+			timeout: 30000,
 		});
 
 		const responseHeaders = new Headers();
