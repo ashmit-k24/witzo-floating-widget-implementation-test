@@ -14,12 +14,23 @@ interface ScrapedWebsite {
 	pages?: ScrapedPage[];
 }
 
+interface ActiveSyncJob {
+	url: string;
+	status?: string;
+	progress?: {
+		totalPages?: number;
+		scrapedPages?: number;
+		storedPages?: number;
+	};
+}
+
 interface ScrapedWebsitesSectionProps {
 	websites: ScrapedWebsite[];
 	isPending: boolean;
 	deletingWebsiteUrl: string | null;
 	deletingPageUrl: string | null;
 	activeTrainingRootUrl?: string | null;
+	activeSyncJob?: ActiveSyncJob | null;
 	onDeleteAll: () => void;
 	onDeleteWebsite: (websiteUrl: string) => void;
 	onDeletePage: (pageUrl: string) => void;
@@ -31,6 +42,7 @@ export default function ScrapedWebsitesSection({
 	deletingWebsiteUrl,
 	deletingPageUrl,
 	activeTrainingRootUrl,
+	activeSyncJob,
 	onDeleteAll,
 	onDeleteWebsite,
 	onDeletePage,
@@ -60,6 +72,9 @@ export default function ScrapedWebsitesSection({
 			<Accordion type="multiple" className="space-y-2">
 				{websites.map((website) => {
 					const isSyncing = activeTrainingRootUrl === website.rootUrl;
+					const syncProgress = isSyncing ? activeSyncJob?.progress : null;
+					const isIndexing = isSyncing && (syncProgress?.storedPages ?? 0) > 0;
+					const syncLabel = isIndexing ? "Syncing to knowledge base" : "Scraping pages";
 
 					return (
 						<AccordionItem
@@ -70,13 +85,22 @@ export default function ScrapedWebsitesSection({
 							<AccordionTrigger className="!text-base dark:text-white [&_div:nth-child(2)]:shadow-none! [&_div:nth-child(2)]:!bg-transparent dark:[&_svg_path]:!stroke-white">
 								<div className="w-full pr-2">
 									<div className="flex items-center justify-between gap-3">
-										<div className="flex min-w-0 items-center gap-3">
+										<div className="flex min-w-0 items-center gap-3 flex-wrap">
 											<Globe className="h-5 w-5 shrink-0 text-blue-600" strokeWidth={1.5} />
 											<span className="truncate text-base font-normal">{website.rootUrl}</span>
 											{isSyncing && (
-												<span className="inline-flex items-center gap-1 rounded-full border border-[#FB9C87]/40 bg-[#FB9C87]/10 px-2 py-1 text-xs text-[#FB9C87]">
+												<span className="inline-flex items-center gap-1.5 rounded-full border border-[#FB9C87]/40 bg-[#FB9C87]/10 px-2.5 py-1 text-xs text-[#FB9C87]">
 													<Loader2 className="h-3 w-3 animate-spin" />
-													Syncing
+													{syncLabel}
+													{syncProgress && (syncProgress.scrapedPages ?? 0) > 0 && (
+														<span className="opacity-70">
+															·{" "}
+															{isIndexing
+																? `${syncProgress.storedPages ?? 0}/${syncProgress.scrapedPages ?? 0}`
+																: `${syncProgress.scrapedPages ?? 0}${syncProgress.totalPages ? `/${syncProgress.totalPages}` : ""}`}{" "}
+															pages
+														</span>
+													)}
 												</span>
 											)}
 										</div>
