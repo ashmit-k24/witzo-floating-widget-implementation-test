@@ -253,6 +253,10 @@ export async function openPaddleTransactionCheckout(
 	});
 }
 
+export async function initializeHostedPaddleCheckoutPage(): Promise<void> {
+	await preparePaddle();
+}
+
 export async function startSubscriptionCheckout(input: {
 	planId: number;
 	billingCycle: BillingCycle;
