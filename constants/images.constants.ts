@@ -238,4 +238,6 @@ export enum IMAGE_URLS {
 
 	LOGIN_PAGE = "/assets/dashboard/login.webp",
 	SIGNUP_PAGE = "/assets/dashboard/sign-up.webp",
+
+	LOGIN_BG = "/assets/login-bg.webp",
 }
