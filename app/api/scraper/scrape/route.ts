@@ -2,13 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 
 const SCRAPER_DEFAULT_MAX_DEPTH = 3;
 const SCRAPER_MAX_DEPTH = 10;
-const SCRAPER_DEFAULT_MAX_PAGES = 300;
-const SCRAPER_MAX_PAGES = 300;
 
 export async function POST(req: NextRequest) {
 	try {
 		const body = await req.json();
-		const { url, maxDepth, maxPages } = body;
+		const { url, maxDepth } = body;
 
 		// Validate URL
 		if (!url) {
@@ -34,9 +32,8 @@ export async function POST(req: NextRequest) {
 		}
 
 		const normalizedMaxDepth = Math.max(0, Math.min(SCRAPER_MAX_DEPTH, Number(maxDepth) || SCRAPER_DEFAULT_MAX_DEPTH));
-		const normalizedMaxPages = Math.max(1, Math.min(SCRAPER_MAX_PAGES, Number(maxPages) || SCRAPER_DEFAULT_MAX_PAGES));
 
-		// Forward to backend scraper endpoint with default maxDepth and maxPages
+		// Forward to backend — backend uses its own default for maxPages
 		const response = await fetch(`${backendUrl}/auth/scraper/scrape`, {
 			method: "POST",
 			signal: AbortSignal.timeout(110000),
@@ -48,7 +45,6 @@ export async function POST(req: NextRequest) {
 			body: JSON.stringify({
 				url,
 				maxDepth: normalizedMaxDepth,
-				maxPages: normalizedMaxPages,
 			}),
 		});
 

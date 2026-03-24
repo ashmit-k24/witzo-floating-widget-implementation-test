@@ -374,7 +374,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 						>
 							{activeGroupId === "ai-agent" ? (
 								<div className="text-sm text-gray-900 font-semibold dark:text-white">
-									{getUsernameFromEmail(user?.email)}'s Workspace <br />
+									{getUsernameFromEmail(user?.email)}&apos;s Workspace <br />
 									<span className="text-black/70 font-light! dark:text-white/70">{planLabel}</span>
 								</div>
 							) : (
@@ -382,7 +382,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 								// 	{activeGroup.label}
 								// </span>
 								<div className="text-sm text-gray-900 font-semibold dark:text-white">
-									{getUsernameFromEmail(user?.email)}'s Workspace <br />
+									{getUsernameFromEmail(user?.email)}&apos;s Workspace <br />
 									<span className="text-black/70 font-light! dark:text-white/70">{planLabel}</span>
 								</div>
 							)}
