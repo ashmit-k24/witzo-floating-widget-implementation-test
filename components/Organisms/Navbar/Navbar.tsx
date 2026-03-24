@@ -135,14 +135,7 @@ export default function Navbar() {
 
 	return (
 		<>
-			<div
-				className={`fixed top-4 left-1/2 -translate-x-1/2 z-[999] transition-all duration-700 ease-in-out rounded-2xl
-					${
-						isWhiteBg
-							? "w-[96%] xl:w-[100%] container-header bg-black/5 backdrop-blur-2xl drop-shadow-xl border border-white/10"
-							: "w-full container bg-transparent border-transparent"
-					}`}
-			>
+			<div className={`w-full z-[999] transition-all duration-700 ease-in-out rounded-2xl`}>
 				<div
 					className={`flex items-center justify-between rounded-full px-4 lg:px-0 py-3 lg:py-3  relative transition-colors duration-300
 		  `}
@@ -178,7 +171,7 @@ export default function Navbar() {
 							return (
 								<li
 									key={link.label}
-									className={`relative group font-nunito text-base font-semibold ${
+									className={`relative group font-display text-base font-semibold ${
 										isActive
 											? "text-[#AA08FB]"
 											: navTheme === "dark-text"
