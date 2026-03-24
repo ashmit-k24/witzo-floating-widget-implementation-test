@@ -38,8 +38,8 @@ const formatDate = (value: string | null): string =>
 		: "-";
 
 const hasProviderPlanForCycle = (plan: BillingPlan, billingCycle: BillingCycle): boolean => {
-	const providerPlanId = billingCycle === "monthly" ? plan.razorpayMonthlyPlanId : plan.razorpayYearlyPlanId;
-	return typeof providerPlanId === "string" && providerPlanId.trim().length > 0;
+	const priceId = billingCycle === "monthly" ? plan.paddleMonthlyPriceId : plan.paddleYearlyPriceId;
+	return typeof priceId === "string" && priceId.trim().length > 0;
 };
 
 type PaymentUiState = {
@@ -75,10 +75,9 @@ const getPlanFeatures = (features: unknown): string[] => {
 };
 
 const STATUS_TITLES: Record<SubscriptionCheckoutStatus, string> = {
-	creating_subscription: "Preparing Checkout",
+	loading_checkout: "Preparing Checkout",
 	checkout_opening: "Opening Checkout",
 	checkout_opened: "Awaiting Payment",
-	verifying_payment: "Verifying Payment",
 	activation_pending: "Activating Subscription",
 	completed: "Payment Successful",
 	cancelled: "Payment Cancelled",
@@ -87,18 +86,17 @@ const STATUS_TITLES: Record<SubscriptionCheckoutStatus, string> = {
 
 const INITIAL_PAYMENT_UI_STATE: PaymentUiState = {
 	open: false,
-	status: "creating_subscription",
-	title: STATUS_TITLES.creating_subscription,
+	status: "loading_checkout",
+	title: STATUS_TITLES.loading_checkout,
 	message: "Preparing your subscription...",
 };
 
 const FINAL_PAYMENT_STATES: SubscriptionCheckoutStatus[] = ["completed", "cancelled", "failed"];
 
 const STATUS_TEXT_CLASSES: Record<SubscriptionCheckoutStatus, string> = {
-	creating_subscription: "text-blue-500",
+	loading_checkout: "text-blue-500",
 	checkout_opening: "text-blue-500",
 	checkout_opened: "text-blue-500",
-	verifying_payment: "text-blue-500",
 	activation_pending: "text-amber-500",
 	completed: "text-emerald-500",
 	cancelled: "text-gray-500",
@@ -178,15 +176,13 @@ export default function SubscriptionDashboardPage() {
 			setActionPlanId(plan.id);
 			setPaymentUi({
 				open: true,
-				status: "creating_subscription",
-				title: STATUS_TITLES.creating_subscription,
+				status: "loading_checkout",
+				title: STATUS_TITLES.loading_checkout,
 				message: "Preparing your subscription...",
 			});
 			await startSubscriptionCheckout({
 				planId: plan.id,
 				billingCycle,
-				user,
-				cancelCurrent: true,
 				onStatusChange: (payload) => {
 					setPaymentUi(mapEventToUi(payload));
 					setLatestPaymentStatus({
@@ -196,8 +192,6 @@ export default function SubscriptionDashboardPage() {
 					});
 				},
 			});
-			toast.success("Subscription updated successfully.");
-			await loadData();
 		} catch (error) {
 			const fallbackMessage = error instanceof Error ? error.message : "Failed to update subscription.";
 			const lowered = fallbackMessage.toLowerCase();
@@ -380,9 +374,9 @@ export default function SubscriptionDashboardPage() {
 											<p className="text-sm dark:text-white/60 mb-1">Subscription ID</p>
 											<p
 												className="text-sm font-mono dark:text-white/80 truncate max-w-[200px]"
-												title={subscription?.razorpaySubscriptionId}
+												title={subscription?.paddleSubscriptionId ?? undefined}
 											>
-												{subscription?.razorpaySubscriptionId ?? "-"}
+												{subscription?.paddleSubscriptionId ?? "-"}
 											</p>
 										</div>
 									</div>
@@ -400,7 +394,7 @@ export default function SubscriptionDashboardPage() {
 									</div>
 									<div>
 										<p className="text-sm font-medium dark:text-white">Payment Method</p>
-										<p className="text-xs dark:text-white/60 truncate">Razorpay Secure Billing</p>
+										<p className="text-xs dark:text-white/60 truncate">Paddle Secure Billing</p>
 									</div>
 								</div>
 

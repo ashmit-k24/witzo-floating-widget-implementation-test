@@ -45,10 +45,9 @@ type LatestPaymentStatus = {
 };
 
 const STATUS_TITLES: Record<SubscriptionCheckoutStatus, string> = {
-	creating_subscription: "Preparing Checkout",
+	loading_checkout: "Preparing Checkout",
 	checkout_opening: "Opening Checkout",
 	checkout_opened: "Awaiting Payment",
-	verifying_payment: "Verifying Payment",
 	activation_pending: "Activating Subscription",
 	completed: "Payment Successful",
 	cancelled: "Payment Cancelled",
@@ -57,18 +56,17 @@ const STATUS_TITLES: Record<SubscriptionCheckoutStatus, string> = {
 
 const INITIAL_PAYMENT_UI_STATE: PaymentUiState = {
 	open: false,
-	status: "creating_subscription",
-	title: STATUS_TITLES.creating_subscription,
+	status: "loading_checkout",
+	title: STATUS_TITLES.loading_checkout,
 	message: "Preparing your subscription...",
 };
 
 const FINAL_PAYMENT_STATES: SubscriptionCheckoutStatus[] = ["completed", "cancelled", "failed"];
 
 const STATUS_TEXT_CLASSES: Record<SubscriptionCheckoutStatus, string> = {
-	creating_subscription: "text-blue-300",
+	loading_checkout: "text-blue-300",
 	checkout_opening: "text-blue-300",
 	checkout_opened: "text-blue-300",
-	verifying_payment: "text-blue-300",
 	activation_pending: "text-amber-300",
 	completed: "text-emerald-300",
 	cancelled: "text-gray-300",
@@ -86,7 +84,7 @@ function mapEventToUi(payload: SubscriptionCheckoutStatusPayload): PaymentUiStat
 }
 
 function hasProviderPlanForCycle(plan: BillingPlan, billingCycle: BillingCycle): boolean {
-	const providerPlanId = billingCycle === "monthly" ? plan.razorpayMonthlyPlanId : plan.razorpayYearlyPlanId;
+	const providerPlanId = billingCycle === "monthly" ? plan.paddleMonthlyPriceId : plan.paddleYearlyPriceId;
 	return typeof providerPlanId === "string" && providerPlanId.trim().length > 0;
 }
 
@@ -207,16 +205,14 @@ export default function PricingPage() {
 			setActionPlanId(plan.id);
 			setPaymentUi({
 				open: true,
-				status: "creating_subscription",
-				title: STATUS_TITLES.creating_subscription,
+				status: "loading_checkout",
+				title: STATUS_TITLES.loading_checkout,
 				message: "Preparing your subscription...",
 			});
 
-			const verified = await startSubscriptionCheckout({
+			await startSubscriptionCheckout({
 				planId: plan.id,
 				billingCycle,
-				user,
-				cancelCurrent: true,
 				onStatusChange: (payload) => {
 					setPaymentUi(mapEventToUi(payload));
 					setLatestPaymentStatus({
@@ -226,11 +222,6 @@ export default function PricingPage() {
 					});
 				},
 			});
-
-			toast.success(`Subscription activated: ${verified.subscription.planName}`);
-
-			const refreshed = await fetchCurrentSubscription();
-			setCurrentSubscription(refreshed);
 		} catch (error) {
 			const fallbackMessage = error instanceof Error ? error.message : "Failed to complete checkout.";
 			const lowered = fallbackMessage.toLowerCase();

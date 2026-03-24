@@ -6,8 +6,8 @@ export type BillingPlan = {
 	description: string | null;
 	monthlyPrice: number;
 	yearlyPrice: number;
-	razorpayMonthlyPlanId: string | null;
-	razorpayYearlyPlanId: string | null;
+	paddleMonthlyPriceId: string | null;
+	paddleYearlyPriceId: string | null;
 	features: unknown;
 	isActive: boolean;
 	createdAt: string;
@@ -20,7 +20,8 @@ export type SubscriptionSummary = {
 	planName: string;
 	planDescription: string | null;
 	billingCycle: BillingCycle;
-	razorpaySubscriptionId: string;
+	paddleSubscriptionId: string | null;
+	paddleCustomerId: string | null;
 	status: string;
 	startDate: string | null;
 	endDate: string | null;
