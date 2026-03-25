@@ -274,4 +274,9 @@ export enum IMAGE_URLS {
 	WHY_CHOOOSE_COST_EFFECTIVE_GROWTH = "/assets/home-page/why-choose-witzo/growth.svg",
 	WHY_CHOOOSE_SCALABLE_CUSTOMIZABLE = "/assets/home-page/why-choose-witzo/customizable.svg",
 	WHY_CHOOOSE_SMART_AUTOMATION = "/assets/home-page/why-choose-witzo/smart-automation.svg",
+	LOGIN_BG = "/assets/bg_login.webp",
+	LOGIN_LOGO = "/assets/login-logo.svg",
+	LOGIN_GIRL = "/assets/login_girl.png",
+	STEP_BG = "/assets/step-bg.webp",
+	BLACK_LOGO = "/assets/black-logo.svg",
 }

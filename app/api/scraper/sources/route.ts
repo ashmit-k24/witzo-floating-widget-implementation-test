@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
 			method: "GET",
 			cache: "no-store",
 			next: { revalidate: 0 },
-			signal: AbortSignal.timeout(18000),
+			signal: AbortSignal.timeout(10000),
 			headers: {
 				"Content-Type": "application/json",
 				Cookie: cookies,

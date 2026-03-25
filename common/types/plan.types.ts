@@ -3,7 +3,6 @@ export type PlanType = "free" | "basic" | "standard" | "enterprise";
 export type SupportTier = "email" | "priority_email" | "priority" | "dedicated";
 
 export interface PlanCapabilities {
-	websitePagesLimit: number | null;
 	documentLimit: number | null;
 	chatHistoryLimit: number | null;
 	leadStorageLimit: number | null;
