@@ -137,7 +137,7 @@ export default function Navbar() {
 		<>
 			<div className={`w-full z-[999] transition-all duration-700 ease-in-out rounded-2xl`}>
 				<div
-					className={`flex items-center justify-between rounded-full px-4 lg:px-10 py-3 lg:py-3  relative transition-colors duration-300
+					className={`flex items-center justify-between rounded-full px-4 lg:px-30 py-3 lg:py-3  relative transition-colors duration-300
 		  `}
 				>
 					<div
@@ -145,94 +145,97 @@ export default function Navbar() {
 		 `}
 					></div>
 
-					<Link href="/" className="flex z-[9999] items-center gap-2" onClick={closeMenu}>
-						<Image
-							src={
-								navTheme === "dark-text" || (isWhiteBg && pathname !== "/")
-									? IMAGE_URLS.WITZO_LOGO_TEXT
-									: IMAGE_URLS.HEADER_LOGO
-							}
-							alt="WITZO Logo"
-							width={124}
-							height={46}
-							className="w-[100px] md:w-[150px]"
-						/>
-					</Link>
+					<div className="flex gap-15">
+						<Link href="/" className="flex z-[9999] items-center gap-2" onClick={closeMenu}>
+							<Image
+								src={
+									navTheme === "dark-text" || (isWhiteBg && pathname !== "/")
+										? IMAGE_URLS.WITZO_LOGO_TEXT
+										: IMAGE_URLS.WITZO_BLACK_TEXT
+								}
+								alt="WITZO Logo"
+								width={124}
+								height={46}
+								className="w-[100px] md:w-[150px]"
+							/>
+						</Link>
 
-					{/* Desktop Links */}
-					<ul
-						className={`hidden lg:flex z-[9999] lg:w-[38%] xl:w-[52%] items-center justify-end lg:gap-6 xl:gap-10 text-black`}
-					>
-						{navLinks.map((link) => {
-							const isActive = link.dropdown
-								? link.submenu?.some((sub) => sub.href === pathname)
-								: pathname === link.href;
+						{/* Desktop Links */}
+						<ul className={`hidden lg:flex z-[9999]  items-center justify-end lg:gap-6 xl:gap-10 text-black`}>
+							{navLinks.map((link) => {
+								const isActive = link.dropdown
+									? link.submenu?.some((sub) => sub.href === pathname)
+									: pathname === link.href;
 
-							return (
-								<li
-									key={link.label}
-									className={`relative group font-display text-base font-semibold ${
-										isActive
-											? "text-[#AA08FB]"
-											: navTheme === "dark-text"
-												? "text-black"
-												: navTheme === "dark"
-													? "text-white"
-													: "text-[#D5D5D5]"
-									}`}
-								>
-									{link.dropdown ? (
-										<button type="button" className="flex items-center gap-1 rounded transition-colors cursor-default">
-											{link.label}
-											<ChevronDown
-												size={20}
-												strokeWidth={1.5}
-												className="transition-transform group-hover:rotate-180"
-											/>
-										</button>
-									) : (
-										<Link href={link.href} className="flex items-center gap-1 rounded transition-colors">
-											{link.label}
-										</Link>
-									)}
+								return (
+									<li
+										key={link.label}
+										className={`relative group font-display text-base font-semibold ${
+											isActive
+												? "text-[#AA08FB]"
+												: navTheme === "dark-text"
+													? "text-black"
+													: navTheme === "dark"
+														? "text-black"
+														: "text-black"
+										}`}
+									>
+										{link.dropdown ? (
+											<button
+												type="button"
+												className="flex items-center gap-1 rounded transition-colors cursor-default"
+											>
+												{link.label}
+												<ChevronDown
+													size={20}
+													strokeWidth={1.5}
+													className="transition-transform group-hover:rotate-180"
+												/>
+											</button>
+										) : (
+											<Link href={link.href} className="flex items-center gap-1 rounded transition-colors">
+												{link.label}
+											</Link>
+										)}
 
-									{/* Desktop Dropdown on hover */}
-									{link.dropdown && link.submenu && (
-										<div className="absolute left-0 top-full z-[10000] pt-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition duration-200 ease-in-out">
-											<ul
-												className={`py-2 px-2 w-[250px] rounded-2xl
+										{/* Desktop Dropdown on hover */}
+										{link.dropdown && link.submenu && (
+											<div className="absolute left-0 top-full z-[10000] pt-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition duration-200 ease-in-out">
+												<ul
+													className={`py-2 px-2 w-[250px] rounded-2xl
 												${isWhiteBg ? "bg-white text-black" : "bg-white/10 backdrop-blur-2xl text-black"}
 											`}
-											>
-												{link.submenu.map((item) => {
-													const isSubActive = pathname === item.href;
-													return (
-														<li key={item.label}>
-															<Link
-																href={item.href}
-																className={`flex items-center gap-x-3 px-3 py-2 rounded-2xl hover:bg-white/20 ${
-																	isSubActive ? "text-[#AA08FB]" : isWhiteBg ? "text-black" : "text-white"
-																}`}
-															>
-																<Image
-																	src={item.icon}
-																	alt={item.label}
-																	width={40}
-																	height={40}
-																	className="inline-block w-[30px]"
-																/>
-																{item.label}
-															</Link>
-														</li>
-													);
-												})}
-											</ul>
-										</div>
-									)}
-								</li>
-							);
-						})}
-					</ul>
+												>
+													{link.submenu.map((item) => {
+														const isSubActive = pathname === item.href;
+														return (
+															<li key={item.label}>
+																<Link
+																	href={item.href}
+																	className={`flex items-center gap-x-3 px-3 py-2 rounded-2xl hover:bg-white/20 ${
+																		isSubActive ? "text-[#AA08FB]" : isWhiteBg ? "text-black" : "text-white"
+																	}`}
+																>
+																	<Image
+																		src={item.icon}
+																		alt={item.label}
+																		width={40}
+																		height={40}
+																		className="inline-block w-[30px]"
+																	/>
+																	{item.label}
+																</Link>
+															</li>
+														);
+													})}
+												</ul>
+											</div>
+										)}
+									</li>
+								);
+							})}
+						</ul>
+					</div>
 					{/* Desktop Buttons */}
 
 					<div className="hidden lg:flex z-[9999] items-center gap-3">
