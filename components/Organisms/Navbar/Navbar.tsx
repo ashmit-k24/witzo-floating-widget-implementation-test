@@ -137,7 +137,7 @@ export default function Navbar() {
 		<>
 			<div className={`w-full z-[999] transition-all duration-700 ease-in-out rounded-2xl`}>
 				<div
-					className={`flex items-center justify-between rounded-full px-4 lg:px-0 py-3 lg:py-3  relative transition-colors duration-300
+					className={`flex items-center justify-between rounded-full px-4 lg:px-10 py-3 lg:py-3  relative transition-colors duration-300
 		  `}
 				>
 					<div
