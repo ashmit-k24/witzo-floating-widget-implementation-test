@@ -39,7 +39,7 @@ interface Step1DataCollectionProps {
 	onScrapeStatusChange?: (status: ScrapeStatusSnapshot) => void;
 }
 
-const ANIMATION_DURATION_MS = 9500;
+const ANIMATION_DURATION_MS = 15000;
 
 const TRAINING_MESSAGES = [
 	{ label: "Starting scraper...", sub: "Connecting to your website" },
@@ -80,8 +80,6 @@ export default function Step1DataCollection({
 	const onNextRef = useRef(onNext);
 	const hasAutoAdvancedRef = useRef(false);
 	const animationStartedAtRef = useRef<number | null>(null);
-	const latestScrapeJobStatusRef = useRef<string | undefined>(undefined);
-	const hasCompletedLatestTrainingRef = useRef(false);
 	useEffect(() => {
 		onNextRef.current = onNext;
 	}, [onNext]);
@@ -120,20 +118,11 @@ export default function Step1DataCollection({
 	const latestScrapeJob = sourcesData?.scrapeJob ?? null;
 	const isBackgroundScrapeRunning =
 		!!latestScrapeJob && ["pending", "in_progress"].includes(latestScrapeJob.status || "");
-	const hasCompletedLatestTraining =
-		!!latestScrapeJob &&
-		latestScrapeJob.status === "completed" &&
-		(mode !== "wizard" || !pendingWebsiteUrl || latestScrapeJob.url === pendingWebsiteUrl);
 
 	// Wizard mode: derive locked URL from first scraped website
 	const lockedUrl = mode === "wizard" ? (pendingWebsiteUrl ?? websites[0]?.rootUrl ?? null) : null;
 	const isUrlLocked = mode === "wizard" && !!lockedUrl;
 	const isTrainingDone = mode === "wizard" && websites.length > 0 && !isBackgroundScrapeRunning;
-
-	useEffect(() => {
-		latestScrapeJobStatusRef.current = latestScrapeJob?.status;
-		hasCompletedLatestTrainingRef.current = hasCompletedLatestTraining;
-	}, [hasCompletedLatestTraining, latestScrapeJob?.status]);
 
 	const validateUrl = (urlString: string): boolean => {
 		try {
@@ -174,7 +163,7 @@ export default function Step1DataCollection({
 	}, [latestScrapeJob, mode]);
 
 	useEffect(() => {
-		if (!activeScrapeJobId) {
+		if (!activeScrapeJobId || mode === "wizard") {
 			return;
 		}
 
@@ -183,7 +172,7 @@ export default function Step1DataCollection({
 		}, 3000);
 
 		return () => clearInterval(intervalId);
-	}, [activeScrapeJobId, refetch]);
+	}, [activeScrapeJobId, mode, refetch]);
 
 	useEffect(() => {
 		if (scrapeProgress === scrapeProgressTarget) {
@@ -245,43 +234,27 @@ export default function Step1DataCollection({
 
 	useEffect(() => {
 		if (!isAnimating) return;
+
 		const startTime = animationStartedAtRef.current ?? Date.now();
 		animationStartedAtRef.current = startTime;
+
 		const tick = () => {
-			if (latestScrapeJobStatusRef.current === "failed") {
-				setIsAnimating(false);
-				hasAutoAdvancedRef.current = false;
-				animationStartedAtRef.current = null;
-				return;
-			}
-
-			if (hasCompletedLatestTrainingRef.current) {
-				setAnimationProgress(100);
-				setAnimationMessageIndex(TRAINING_MESSAGES.length - 1);
-				if (!hasAutoAdvancedRef.current) {
-					hasAutoAdvancedRef.current = true;
-					setTimeout(() => {
-						onNextRef.current?.();
-					}, 450);
-				}
-				return;
-			}
-
 			const elapsed = Date.now() - startTime;
-			const progress = Math.min((elapsed / ANIMATION_DURATION_MS) * 92, 92);
-			setAnimationProgress(progress);
-			setAnimationMessageIndex(
-				Math.min(
-					Math.floor((elapsed / ANIMATION_DURATION_MS) * TRAINING_MESSAGES.length),
-					TRAINING_MESSAGES.length - 1,
-				),
-			);
+			const clamped = Math.min(elapsed / ANIMATION_DURATION_MS, 1);
+
+			setAnimationProgress(clamped * 100);
+			setAnimationMessageIndex(Math.min(Math.floor(clamped * TRAINING_MESSAGES.length), TRAINING_MESSAGES.length - 1));
+
+			if (clamped >= 1 && !hasAutoAdvancedRef.current) {
+				hasAutoAdvancedRef.current = true;
+				setTimeout(() => {
+					onNextRef.current?.();
+				}, 450);
+			}
 		};
 
 		tick();
-		const interval = setInterval(() => {
-			tick();
-		}, 50);
+		const interval = setInterval(tick, 50);
 		return () => clearInterval(interval);
 	}, [isAnimating]); // onNext is accessed via ref — prevents progress reset on parent re-renders
 

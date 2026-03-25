@@ -230,3 +230,11 @@ export async function startSubscriptionCheckout(input: {
 		onOpen: input.onOpen,
 	});
 }
+
+export async function upgradeSubscription(input: {
+	planId: number;
+	billingCycle: BillingCycle;
+}): Promise<CurrentSubscriptionData> {
+	const r = await frontendAxios.post<ApiEnvelope<CurrentSubscriptionData>>("/auth/subscription/upgrade", input);
+	return extractData(r);
+}
