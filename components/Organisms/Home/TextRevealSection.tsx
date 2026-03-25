@@ -29,7 +29,7 @@ const TextRevealSection = () => {
 
 			const revealItems = containerRef.current.querySelectorAll(".reveal-item");
 
-			masterTl = gsap.timeline({
+			const timeline = gsap.timeline({
 				scrollTrigger: {
 					trigger: sectionRef.current,
 					start: "top top",
@@ -38,6 +38,7 @@ const TextRevealSection = () => {
 					scrub: 1,
 				},
 			});
+			masterTl = timeline;
 
 			revealItems.forEach((item, index) => {
 				const textElement = item.querySelector(".reveal-text") as HTMLElement;
@@ -57,9 +58,9 @@ const TextRevealSection = () => {
 				// 1. Reveal item (Bidirectional)
 				// For the first item, start visible. For others, fade in.
 				if (index === 0) {
-					masterTl.set(item, { autoAlpha: 1, y: 0 }, 0);
+					timeline.set(item, { autoAlpha: 1, y: 0 }, 0);
 				} else {
-					masterTl.to(item, {
+					timeline.to(item, {
 						autoAlpha: 1,
 						duration: 0.8,
 						ease: "power2.out",
@@ -67,7 +68,7 @@ const TextRevealSection = () => {
 				}
 
 				// 2. The Reveal Color Animation
-				masterTl.to(split.chars, {
+				timeline.to(split.chars, {
 					color: "transparent",
 					WebkitTextFillColor: "transparent",
 					// Fade the shadow patch as well so it doesn't leave a ghost trail
@@ -78,11 +79,11 @@ const TextRevealSection = () => {
 				});
 
 				// 3. Pause
-				masterTl.to({}, { duration: 1.5 });
+				timeline.to({}, { duration: 1.5 });
 
 				// 4. Exit Animation (Bidirectional)
 				if (index < sentences.length - 1) {
-					masterTl.to(item, {
+					timeline.to(item, {
 						autoAlpha: 0,
 						y: -30,
 						duration: 1,
