@@ -281,4 +281,5 @@ export enum IMAGE_URLS {
 	BLACK_LOGO = "/assets/black-logo.svg",
 
 	WITZO_STAR = "/assets/icons/witzo-star.svg",
+	WITZO_CTA_LOGO = "/assets/logo/witzo-cta-logo.png",
 }

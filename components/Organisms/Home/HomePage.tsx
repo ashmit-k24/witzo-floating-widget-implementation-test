@@ -6,7 +6,7 @@ import TextRevealSection from "@/components/Organisms/Home/TextRevealSection";
 import LogoCustomer from "@/components/Molecules/LogoSection/LogoCustomer";
 import FeatureTabs from "@/components/Organisms/Home/FeatureTabs";
 import Faq from "@/components/Molecules/Faq/Faq";
-import CTASection from "@/components/Organisms/Home/CTASection";
+import CTASection from "@/components/Molecules/HomePageNew/CTASection";
 import PricingSection from "@/components/Molecules/HomePageNew/PricingSection";
 import HowItWorks from "@/components/Molecules/HowItWorks/HowItWorks";
 import InjectToAnyPlatform from "@/components/Molecules/HomePageNew/InjectToAnyPlatform";
@@ -26,6 +26,7 @@ export default function HomePage() {
 			<PricingSection />
 			<GetACrewCtaSection />
 			<WhyChooseWitzo />
+			<CTASection />
 
 			{/* <LogoCustomer />
 			<FeatureTabs />
