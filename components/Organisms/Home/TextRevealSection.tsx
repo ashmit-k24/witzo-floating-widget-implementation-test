@@ -111,7 +111,7 @@ const TextRevealSection = () => {
 								className="reveal-text absolute text-4vw md:text-[64px] font-bold leading-[1.1] tracking-tight select-none"
 								style={{
 									background:
-										"linear-gradient(89.61deg, #7B09F8 0.34%, #C72992 29.24%, #F3464B 47.26%, #FBA18B 60.8%, rgba(251, 161, 139, 0.8) 72.11%)",
+										"linear-gradient(89.61deg, #7B09F8 0.34%, #C72992 29.24%, #F3464B 47.26%, #FBA18B 60.8%, rgba(251, 161, 139, 0.96) 72.11%)",
 									WebkitBackgroundClip: "text",
 									backgroundClip: "text",
 									// Patch with multiple shadows to cover any magenta bleed
