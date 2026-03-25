@@ -282,4 +282,14 @@ export enum IMAGE_URLS {
 
 	WITZO_STAR = "/assets/icons/witzo-star.svg",
 	CUSTOMIZED_BG = "/assets/customized-bg-1.webp",
+	WITZO_CTA_LOGO = "/assets/logo/witzo-cta-logo.png",
+
+	PLATFORMS_PODIUM = "/assets/home-page/inject-into-any-software/platforms-podium.webp",
+
+	// GET A CREW CTA SECTION
+	WITZO_LOGO_CTA = "/assets/icons/witzo-logo-cta.png",
+	WITZO_AVATAR_1 = "/assets/icons/avatar-1.png",
+	WITZO_AVATAR_2 = "/assets/icons/avatar-2.png",
+
+	WITZO_BLACK_TEXT = "/assets/logo/witzo-black-text.png",
 }
