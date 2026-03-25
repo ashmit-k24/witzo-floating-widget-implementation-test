@@ -128,7 +128,6 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 			"Custom CRM integrations",
 			"Advanced analytics",
 			"API access",
-			"White-label",
 			"Custom AI behavior",
 			"Multi-language support",
 			"Dedicated onboarding",
