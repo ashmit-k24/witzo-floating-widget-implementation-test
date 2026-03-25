@@ -53,8 +53,8 @@ function PlanHighlights({ highlights, title }: { highlights: string[]; title: st
 			<ul className="flex flex-col gap-4">
 				{visibleHighlights.map((feat, i) => (
 					<li key={i} className="flex items-start gap-3">
-						<Check size={16} className="text-white bg-[#00CF66] rounded-full p-0.5 shrink-0 mt-[2px]" />
-						<span className="text-[14px] text-[#767676] leading-normal">{feat}</span>
+						<Check strokeWidth={1.5} size={18} className="text-[#039c50] shrink-0 mt-[2px]" />
+						<span className="text-[14px] text-black/90 leading-normal">{feat}</span>
 					</li>
 				))}
 			</ul>
@@ -229,75 +229,65 @@ export default function PricingPage() {
 	return (
 		<div className="bg-white text-black min-h-screen">
 			{/* Header Section */}
-			<section className="PricingSection sec-padding !pb-0 pt-[120px] lg:pt-[100px]">
+			<section className="PricingSection sec-padding pb-0! pt-[120px] lg:pt-[100px]">
 				<div className="container">
-					<div className="top-section max-w-[750px] mx-auto text-center mb-10">
+					<div className="top-section max-w-[627px] mx-auto text-center mb-12">
 						<FadeInUp delay={0.2}>
-							<h1 className="section-title-h2 text-black mb-6">
+							<h1 className="section-title-h2 text-black">
 								The Best Work Solution,
 								<br />
 								For the <span className="text-gradient">Best Price</span>
 							</h1>
 						</FadeInUp>
 						<FadeInUp delay={0.3}>
-							<p className="text-[#767676] text-lg w-10/12 mx-auto">
-								Transparent pricing for businesses of every size. Choose the plan that matches your needs.
-							</p>
+							<p className="text-[#767676] mt-4 w-10/12 mx-auto">Transparent pricing for businesses of every size.</p>
 						</FadeInUp>
 					</div>
 
 					{/* Toggle Section */}
-					<div className="flex justify-center items-center gap-4 border-l border-r border-[#202026] p-6">
-						<span className={`text-lg ${billingCycle === "monthly" ? "text-white" : "text-gray-500"}`}>Monthly</span>
+					<div className="flex flex-col items-center justify-center relative z-10">
 						<div
-							className={`relative w-14 h-7 rounded-full p-1 transition-colors duration-300 ${
-								isYearlyLocked ? "bg-gray-900/70 cursor-not-allowed opacity-60" : "bg-gray-800 cursor-pointer"
-							}`}
-							onClick={() => {
-								if (!isYearlyLocked) {
-									setBillingCycle(billingCycle === "monthly" ? "yearly" : "monthly");
-								}
-							}}
+							className={`inline-flex items-center p-1 bg-[#F4F4F5] rounded-full ${isYearlyLocked ? "opacity-70" : ""}`}
 						>
-							<div
-								className={`absolute top-1 left-1 w-5 h-5 rounded-full transition-transform duration-300 ${billingCycle === "yearly" ? "translate-x-7" : "translate-x-0"}`}
-								style={{
-									background:
-										"linear-gradient(242.44deg, rgba(107, 12, 222, 0.8) 7.02%, rgba(247, 73, 69, 0.8) 87.34%)",
-								}}
-							/>
-						</div>
-						<div className="flex items-center gap-2">
-							<span className={`text-lg ${billingCycle === "yearly" ? "text-white" : "text-gray-500"}`}>Yearly</span>
 							<button
-								className={`text-xs px-2 py-1 rounded-full border transition-all duration-300 ${billingCycle === "yearly" ? "bg-[#AA08FB] text-white border-[#AA08FB]/50" : "bg-gray-800 text-gray-400 border-gray-700"}`}
+								onClick={() => !isYearlyLocked && setBillingCycle("monthly")}
+								disabled={isYearlyLocked}
+								className={`px-8 py-2.5 rounded-full text-[15px] font-medium transition-all ${
+									billingCycle === "monthly"
+										? "bg-white text-black shadow-sm"
+										: isYearlyLocked
+											? "text-gray-400 cursor-not-allowed"
+											: "text-[#71717A] hover:text-black hover:bg-white/50 cursor-pointer"
+								}`}
 							>
 								Monthly
 							</button>
 							<button
 								onClick={() => setBillingCycle("yearly")}
-								className={`px-8 py-2.5 flex items-center cursor-pointer gap-1.5 rounded-full text-[15px] font-medium transition-all ${
+								className={`px-8 py-2.5 flex items-center gap-1.5 rounded-full text-[15px] font-medium transition-all cursor-pointer ${
 									billingCycle === "yearly"
 										? "bg-[#D92D92] text-white shadow-sm shadow-[#D92D92]/30"
 										: "text-[#71717A] hover:text-black hover:bg-white/50"
 								}`}
 							>
-								{billingCycle === "yearly" && (
-									<span className="text-sm font-bold leading-none -mt-px text-white/90">✦</span>
-								)}{" "}
+								<span
+									className={`text-sm font-bold leading-none -mt-px ${billingCycle === "yearly" ? "text-white/90" : "text-[#D92D92]"}`}
+								>
+									✦
+								</span>
 								Annually
 							</button>
 						</div>
 
 						<div className="flex items-center gap-2 mt-5 font-medium text-[13px] text-[#10B981] bg-[#10B981]/10 px-4 py-1.5 rounded-full">
 							<CheckCircle2 size={14} className="text-[#10B981]" />
-							<span>Pay yearly. Save up to 20%</span>
+							<span>Pay yearly. Save 20%</span>
 						</div>
 					</div>
 
 					{/* Pricing Grid */}
-					<div className="pb-20">
-						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 relative">
+					<div className="max-w-[1200px] mx-auto mt-16 pb-20">
+						<div className="flex md:grid overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar md:grid-cols-2 lg:grid-cols-4 relative px-0 md:px-0 scroll-p-4">
 							{displayPlans.map((plan, idx) => {
 								const isBusy = plan.livePlan ? actionPlanId === plan.livePlan.id : false;
 								const isDisabled = plan.isCurrent || isBusy || loading;
@@ -305,9 +295,13 @@ export default function PricingPage() {
 								return (
 									<div
 										key={plan.id}
-										className={`flex flex-col pt-5 xl:pt-10 pb-5 xl:pb-12 px-4 xl:px-6 bg-white border-b lg:border-b-0 
-                                        ${plan.isPopular ? "lg:-mx-[2px] lg:border-x-[1.5px] lg:border-[#D63A8D] z-10" : "lg:border-r border-[#E5E7EB]"} 
-                                        ${idx === 3 ? "lg:border-r-0" : ""}`}
+										className={`flex flex-col shrink-0 w-[75vw] sm:w-[320px] md:w-auto snap-center pt-5 xl:pt-10 pb-5 xl:pb-12 px-4 xl:px-6 bg-white 
+                                        border rounded-2xl mx-2 md:mx-0 md:rounded-none md:border-0 md:border-b lg:border-b-0
+                                        ${
+																					plan.isPopular
+																						? "border-[#D92D92] border-2 md:border-x-[1.5px] md:border-[#D63A8D] z-10"
+																						: "border-[#E5E7EB] md:border-r"
+																				} ${idx === 3 ? "lg:border-r-0" : ""}`}
 									>
 										<div className="flex items-center justify-between mb-2">
 											<h3 className="text-[28px] font-medium text-black">{plan.title}</h3>
@@ -342,25 +336,25 @@ export default function PricingPage() {
 													{plan.priceLabel}
 												</span>
 												{plan.durationLabel && (
-													<span className="text-[16px] text-[#A1A1AA] font-normal">{plan.durationLabel}</span>
+													<span className="text-[16px] text-black/80 font-normal">{plan.durationLabel}</span>
 												)}
 											</div>
 										</div>
 
-										<p className="text-[14px] text-[#767676] leading-[1.6] mt-6 min-h-[65px]">{plan.detailSummary}</p>
+										<p className="text-[14px] text-black/80 leading-[1.6] mt-6 min-h-[65px]">{plan.detailSummary}</p>
 
 										<button
 											onClick={() => void handlePlanAction(plan.id)}
 											disabled={isDisabled}
 											className={`w-full py-3.5 md:mt-8 rounded-full cursor-pointer font-semibold text-[15px] transition-all flex items-center justify-center gap-2 ${
 												isDisabled
-													? "bg-gray-100 text-gray-400 cursor-not-allowed"
+													? "border-[1.5px] border-[#D92D92] text-[#D92D92] hover:text-white bg-white hover:bg-[linear-gradient(102.39deg,#7A08FA_-79.19%,#F4464B_130.72%)]"
 													: plan.isPopular
 														? "bg-[linear-gradient(102.39deg,#7A08FA_-79.19%,#F4464B_130.72%)] text-white shadow-lg shadow-purple-200 hover:opacity-90"
 														: "border-[1.5px] border-[#D92D92] text-[#D92D92] hover:text-white bg-white hover:bg-[linear-gradient(102.39deg,#7A08FA_-79.19%,#F4464B_130.72%)]"
 											}`}
 										>
-											{plan.isCurrent ? "Current Plan" : isBusy ? "Processing..." : plan.actionLabel}
+											{plan.isCurrent ? "Start for free" : isBusy ? "Processing..." : plan.actionLabel}
 										</button>
 
 										<PlanHighlights
