@@ -187,7 +187,7 @@ function PlanFeatures({ features, limit = 8 }: { features: string[]; limit?: num
 			{shouldTruncate && (
 				<button
 					onClick={() => setIsExpanded(!isExpanded)}
-					className="text-xs font-semibold text-[#8280FF] hover:underline flex items-center gap-1 transition-all"
+					className="text-xs font-semibold text-[#8280FF] cursor-pointer hover:underline flex items-center gap-1 transition-all"
 				>
 					{isExpanded ? (
 						<>
