@@ -53,6 +53,23 @@ const parseAllowedDomains = (value: string) =>
 		.map((domain) => domain.trim())
 		.filter(Boolean);
 
+const deriveWidgetNameFromUrl = (url?: string | null) => {
+	if (!url) return "";
+
+	try {
+		const withProtocol = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+		const hostname = new URL(withProtocol).hostname.replace(/^www\./i, "").toLowerCase();
+		const parts = hostname.split(".").filter(Boolean);
+		if (parts.length === 0) return "";
+		if (parts.length >= 3 && ["co", "com", "org", "net", "gov", "edu", "ac"].includes(parts[parts.length - 2])) {
+			return parts[parts.length - 3] || "";
+		}
+		return parts.length >= 2 ? parts[parts.length - 2] : parts[0] || "";
+	} catch {
+		return "";
+	}
+};
+
 interface WitzoChatElement extends HTMLElement {
 	config?: {
 		logoIcon?: string | null;
@@ -188,7 +205,17 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 	// Load existing widget config
 	useEffect(() => {
 		if (widget) {
-			setWidgetName(widget.widgetName || "My Chatbot");
+			const derivedWidgetName =
+				deriveWidgetNameFromUrl(widget.installedDomain) || deriveWidgetNameFromUrl(widget.allowedDomains?.[0]);
+			const isGenericExistingName =
+				(widget.widgetName || "").trim().toLowerCase() === "my chatbot" ||
+				(widget.widgetName || "").trim().toLowerCase() === "my-chatbot" ||
+				(widget.widgetName || "").trim().toLowerCase() === "my chat widget";
+			setWidgetName(
+				derivedWidgetName && isGenericExistingName
+					? derivedWidgetName
+					: widget.widgetName || derivedWidgetName || "website-assistant",
+			);
 			setAllowedDomainsInput(serializeAllowedDomains(widget.allowedDomains));
 			setConfig((prev) => hydrateDashboardConfig(widget.widgetConfig || {}, prev));
 		}

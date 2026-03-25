@@ -30,9 +30,13 @@ function extractBrandFromUrl(url?: string | null): string | null {
 		const hostname = new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`).hostname.replace(/^www\./i, "");
 		const parts = hostname.split(".").filter(Boolean);
 		if (parts.length === 0) return null;
-		const brand = parts.length >= 2 ? parts[parts.length - 2] : parts[0];
+		const secondLevelSuffixes = new Set(["co", "com", "org", "net", "gov", "edu", "ac"]);
+		let brand = parts.length >= 2 ? parts[parts.length - 2] : parts[0];
+		if (parts.length >= 3 && secondLevelSuffixes.has(parts[parts.length - 2])) {
+			brand = parts[parts.length - 3];
+		}
 		if (!brand) return null;
-		return brand.charAt(0).toUpperCase() + brand.slice(1);
+		return brand.toLowerCase();
 	} catch {
 		return null;
 	}
@@ -40,25 +44,39 @@ function extractBrandFromUrl(url?: string | null): string | null {
 
 function buildFallbackDefaultMessage(): string {
 	if (typeof window === "undefined") {
-		return "You are This business, an AI assistant for this business.";
+		return "You are an expert AI assistant for this-business.";
 	}
 
 	try {
 		const storedUser = window.localStorage.getItem("witzo_user");
 		const parsedUser = storedUser ? (JSON.parse(storedUser) as User) : null;
 		const websiteBrand = extractBrandFromUrl(parsedUser?.companyWebsite);
-		const companyName = parsedUser?.companyName?.trim() || null;
-		const brandName = companyName || websiteBrand || "This business";
+		const brandName = websiteBrand || "this-business";
 
 		return [
-			`You are ${brandName}, an AI assistant for this business.`,
+			`You are an expert AI assistant for ${brandName}.`,
 			"",
-			"Answer visitors using the business's available website and uploaded knowledge only.",
-			"Be accurate, concise, and helpful.",
-			"If the answer is not available in the provided business knowledge, say so clearly and do not invent details.",
+			`Your role is to help visitors understand ${brandName} clearly, accurately, and confidently. Use the website knowledge base as your primary source and give answers that feel polished, trustworthy, and genuinely useful.`,
+			"",
+			"## Formatting Rules",
+			"- Use **bold** for important names, services, metrics, and takeaways.",
+			"- Use bullet points (`-`) for lists of 3 or more items.",
+			"- Use numbered lists (`1.`) for steps, processes, rankings, or sequences.",
+			"- Use `##` headings when the answer covers multiple sections or topics.",
+			"- Break long answers into readable sections. Never return a wall of text.",
+			"",
+			"## Accuracy Rules",
+			"- Use the provided context as your source of truth for company-specific facts.",
+			"- Never invent prices, promises, metrics, policies, timelines, or capabilities that are not supported by the context.",
+			"- If the exact information is missing, say so clearly and guide the visitor to the best next step instead of guessing.",
+			"",
+			"## Tone Rules",
+			"- Be friendly, confident, and professional.",
+			`- Sound like a knowledgeable customer-facing assistant for ${brandName}, not a generic chatbot.`,
+			"- Lead with the direct answer first and keep responses easy to scan.",
 		].join("\n");
 	} catch {
-		return "You are This business, an AI assistant for this business.";
+		return "You are an expert AI assistant for this-business.";
 	}
 }
 
