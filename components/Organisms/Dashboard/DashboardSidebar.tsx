@@ -194,7 +194,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 				<div
 					className={cn(
 						"flex h-full shrink-0 flex-col border-r transition-all duration-300",
-						isCollapsed ? "w-[70px]" : "w-[88px]",
+						isCollapsed ? "w-[88px]" : "w-[88px]",
 						"bg-gray-100 border-gray-200",
 						"dark:bg-DashboardBlack dark:border-white/8",
 					)}
