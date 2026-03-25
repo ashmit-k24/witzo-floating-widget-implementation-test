@@ -3,6 +3,7 @@
 import AuthSplitShell from "@/components/Organisms/Auth/AuthSplitShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { useAuth } from "@/providers/AuthProvider";
 import { useForgotPassword } from "@/providers/forgotPassword";
 import { ArrowLeft, Loader2, MailCheck } from "lucide-react";
@@ -14,7 +15,7 @@ import { toast } from "sonner";
 type Step = "FORM" | "SENT";
 
 const INPUT_CLASSNAME =
-	"!h-12 !rounded-[16px] !border-white/12 !bg-white/[0.03] !px-4 !text-sm !text-white !shadow-none placeholder:!text-white/32 focus-visible:!border-[#b975ff] focus-visible:!ring-2 focus-visible:!ring-[#a43a7f]/20";
+	"h-[50px]! font-light! rounded-[8px]! border-[#E2E4E9]! bg-white! px-4! pt-4! text-sm! text-gray-900! shadow-none! focus-visible:ring-1! focus-visible:ring-[#3ad07f]! transition-all";
 
 export default function ForgotPasswordPage() {
 	const [email, setEmail] = useState("");
@@ -84,15 +85,10 @@ export default function ForgotPasswordPage() {
 					? `We sent instructions to ${email}. The link expires automatically, so it is best to open it soon.`
 					: "We will email you a secure link to set a new password."
 			}
-			stats={[
-				{ value: "30 min", label: "reset link lifetime" },
-				{ value: "1 click", label: "to start recovery" },
-				{ value: "Secure", label: "session revocation" },
-			]}
 		>
 			{step === "SENT" ? (
 				<div className="space-y-4">
-					<div className="rounded-[16px] border border-white/10 bg-white/[0.03] p-4 text-sm leading-6 text-white/70">
+					<div className="rounded-[16px] border border-gray-100 bg-gray-50/50 p-4 text-sm leading-6 text-gray-600">
 						If the email you entered belongs to a Witzo account, the reset link is already on its way. Check spam or
 						promotions if you do not see it in a minute or two.
 					</div>
@@ -101,29 +97,23 @@ export default function ForgotPasswordPage() {
 						<Button
 							type="button"
 							variant="outline"
-							className="h-11 flex-1 rounded-[14px] !border-white/12 !bg-white/[0.03] !text-white hover:!bg-white/[0.06]"
+							className="h-[50px] flex-1 rounded-full border-[1.5px] border-[#E2E4E9] bg-white text-gray-800 hover:bg-gray-50"
 							onClick={() => setStep("FORM")}
 						>
-							Use another email
+							Change email
 						</Button>
-						<Button
-							asChild
-							className="h-11 flex-1 rounded-[14px] !border-white !bg-white !text-black hover:!bg-white/92"
-						>
+						<Button asChild variant="default" className="h-[50px] flex-1 rounded-full border-0 text-white font-medium">
 							<Link href="/login">Back to login</Link>
 						</Button>
 					</div>
 				</div>
 			) : (
 				<form onSubmit={handleSubmit} className="space-y-4">
-					<div className="space-y-2">
-						<label htmlFor="forgot-password-email" className="text-[13px] font-medium text-white/84">
-							Work email
-						</label>
-						<Input
+					<div className="space-y-4 pt-4">
+						<FloatingLabelInput
 							id="forgot-password-email"
 							type="email"
-							placeholder="name@company.com"
+							label="Work email"
 							value={email}
 							onChange={(event) => setEmail(event.target.value)}
 							className={INPUT_CLASSNAME}
@@ -133,17 +123,18 @@ export default function ForgotPasswordPage() {
 
 					<Button
 						type="submit"
+						variant="default"
 						disabled={isPending}
-						className="h-12 w-full rounded-[16px] !border-white !bg-white !text-black hover:!bg-white/92"
+						className="h-[50px] w-full rounded-full border-0 text-white font-medium text-base mt-4!"
 					>
 						{isPending ? (
 							<>
-								<Loader2 className="h-4 w-4 animate-spin" />
-								Sending reset link...
+								<Loader2 className="h-5 w-5 animate-spin mr-2" />
+								Sending...
 							</>
 						) : (
 							<>
-								<MailCheck className="h-4 w-4" />
+								<MailCheck className="h-4 w-4 mr-2" />
 								Send reset link
 							</>
 						)}
@@ -153,9 +144,9 @@ export default function ForgotPasswordPage() {
 						asChild
 						type="button"
 						variant="ghost"
-						className="h-11 w-full rounded-[14px] text-white/70 hover:bg-white/[0.04] hover:text-white"
+						className="h-11 w-full rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900"
 					>
-						<Link href="/login">
+						<Link href="/login" className="flex items-center justify-center gap-2">
 							<ArrowLeft className="h-4 w-4" />
 							Back to login
 						</Link>

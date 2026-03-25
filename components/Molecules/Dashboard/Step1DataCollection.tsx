@@ -32,6 +32,7 @@ import {
 import { ChevronDown, ChevronRight, FileText, Globe, Loader2, RefreshCw, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { IMAGE_URLS } from "@/constants/images.constants";
 
 interface Step1DataCollectionProps {
 	onNext?: () => void;
@@ -559,28 +560,21 @@ export default function Step1DataCollection({
 	if (mode === "wizard") {
 		if (isAnimating) {
 			return (
-				<div className="fixed inset-0 z-50 flex flex-col bg-[#08070E] overflow-hidden">
-					{/* Background glow blobs */}
-					<div className="absolute inset-0 overflow-hidden pointer-events-none">
-						<div
-							className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full opacity-15"
-							style={{ background: "radial-gradient(circle, #7908fb 0%, transparent 65%)" }}
-						/>
-						<div
-							className="absolute bottom-0 right-0 w-96 h-96 rounded-full opacity-10"
-							style={{ background: "radial-gradient(circle, #fe4d3a 0%, transparent 70%)" }}
-						/>
-					</div>
-
+				<div
+					className="fixed inset-0 z-50 flex flex-col bg-no-repeat bg-cover bg-center overflow-hidden"
+					style={{ backgroundImage: `url(${IMAGE_URLS.STEP_BG})` }}
+				>
 					{/* Content */}
 					<div className="relative z-10 flex flex-col items-center justify-center flex-1 px-8">
 						{/* Static label */}
-						<p className="text-white/30 text-sm tracking-[0.2em] uppercase mb-16 text-center">Training your AI agent</p>
+						<p className="text-black text-sm font-semibold tracking-[0.2em] uppercase mb-16 text-center">
+							Training your AI agent
+						</p>
 
 						{/* Single big cycling message */}
 						<div className="h-28 flex items-center justify-center mb-16">
 							<h2
-								className="text-white text-5xl md:text-6xl font-bold text-center leading-tight"
+								className="bg-clip-text text-transparent bg-linear-to-r from-[#7B09F8] to-[#F3464B] text-5xl md:text-6xl font-bold text-center leading-tight"
 								style={{ opacity: isTextVisible ? 1 : 0, transition: "opacity 0.35s ease" }}
 							>
 								{TRAINING_MESSAGES[displayedMessageIndex].label}
@@ -600,7 +594,7 @@ export default function Step1DataCollection({
 								/>
 							</div>
 							<p
-								className="text-white/25 text-xs mt-5 text-center tracking-wide"
+								className="text-black text-xs mt-5 text-center tracking-wide"
 								style={{ opacity: isTextVisible ? 1 : 0, transition: "opacity 0.35s ease" }}
 							>
 								{TRAINING_MESSAGES[displayedMessageIndex].sub}
@@ -623,10 +617,10 @@ export default function Step1DataCollection({
 								value={url}
 								onChange={(e) => setUrl(e.target.value)}
 								disabled={isScrapingWeb}
-								className="h-11 border border-gray-medium placeholder:text-gray-medium/40 text-white"
+								className="h-11 pl-5 rounded-full border border-gray-medium focus:shadow-[0px] placeholder:text-black/60 text-black"
 							/>
 						</div>
-						<Button type="submit" variant="step_button" disabled={isScrapingWeb} className="h-11 md:min-w-[194px]">
+						<Button type="submit" variant="default" disabled={isScrapingWeb} className="h-11 md:min-w-[194px]">
 							{isScrapingWeb ? (
 								<>
 									<Loader2 className="mr-2 h-5 w-5 animate-spin" />
@@ -696,7 +690,7 @@ export default function Step1DataCollection({
 					</div>
 					<Button
 						type="submit"
-						variant="step_button"
+						variant="default"
 						disabled={isPending || isUrlLocked}
 						className={`h-11 md:min-w-[194px] ${isUrlLocked ? "bg-green-600 hover:bg-green-600" : ""}`}
 					>
