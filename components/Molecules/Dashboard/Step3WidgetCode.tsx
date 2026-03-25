@@ -48,7 +48,7 @@ export default function Step3WidgetCode({
 			<div className="py-6 space-y-6 flex gap-2">
 				<div className=" border border-gray-medium rounded-lg p-4 copy-code font-mono text-sm overflow-hidden">
 					<pre
-						className="text-[#7DFF8B] px-1 overflow-x-auto"
+						className="text-green-600 px-1 overflow-x-auto"
 						style={{
 							scrollbarWidth: "none",
 							msOverflowStyle: "none",
@@ -66,7 +66,11 @@ export default function Step3WidgetCode({
 					</pre>
 				</div>
 				<div className="flex gap-2">
-					<Button variant="step_button" onClick={() => handleCopy(singleScriptCode, "single-script")} className="h-13">
+					<Button
+						variant="default"
+						onClick={() => handleCopy(singleScriptCode, "single-script")}
+						className="h-13 rounded-[10px]!"
+					>
 						{copiedTab === "single-script" ? (
 							<>
 								<CheckCircle2 className="mr-2 h-4 w-4" />
@@ -83,11 +87,11 @@ export default function Step3WidgetCode({
 			</div>
 
 			{/* Navigation */}
-			<div className="absolute bottom-0 right-0 w-full border border-border-gray">
+			<div className="absolute bottom-0 right-0 w-full">
 				{mode === "wizard" && (
 					<div className="flex justify-between">
 						<div className="w-6/12">
-							<Button onClick={onBack} className="w-full border-none" variant={"step_button"}>
+							<Button onClick={onBack} className="w-full rounded-[0px] border-none" variant={"step_button"}>
 								<ArrowLeft className="mr-2 h-5 w-5" />
 								Back to Customization
 							</Button>
@@ -101,12 +105,12 @@ export default function Step3WidgetCode({
 										toast.success("You're all set! Deploy your widget and start chatting with visitors.");
 									}
 								}}
-								variant={"next_step_button"}
-								className="w-full"
+								variant="default"
+								className="w-full rounded-[0px]!"
 							>
-								<span className="z-20 relative flex">
-									<CheckCircle2 className="mr-2 h-5 w-5" />
+								<span className="z-20 relative flex items-center">
 									{completeLabel}
+									<CheckCircle2 className="ml-2 h-5 w-5" />
 								</span>
 							</Button>
 						</div>
