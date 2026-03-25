@@ -1,7 +1,9 @@
 "use client";
 
 import { frontendAxios } from "@/config/axios";
+import { getCSRFTokenFromCookie } from "@/lib/csrf";
 import { tokenRefreshManager } from "@/lib/tokenRefreshManager";
+import { queryClient } from "@/providers/QueryProvider";
 import { useGetCurrentUser } from "@/providers/getCurrentUser";
 import { User } from "@/types/auth";
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
@@ -145,19 +147,44 @@ export function AuthProvider({ children, initialUser = null, initialAuthResolved
 		});
 	};
 
+	const clearClientState = () => {
+		// Remove all auth-related local storage keys and cached queries
+		localStorage.removeItem("witzo_user");
+		localStorage.removeItem("witzo_token_expiry");
+		localStorage.removeItem("witzo_system_message_settings");
+		localStorage.removeItem("dashboard-theme");
+		sessionStorage.clear();
+		queryClient.clear();
+
+		// Best-effort removal of any non-HttpOnly cookies accessible to JS
+		document.cookie.split(";").forEach((cookie) => {
+			const eqPos = cookie.indexOf("=");
+			const name = eqPos > -1 ? cookie.slice(0, eqPos).trim() : cookie.trim();
+			if (!name) return;
+			document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;`;
+		});
+	};
+
 	const logout = async () => {
 		stopTokenRefresh();
 
 		try {
-			await frontendAxios.post("/auth/logout");
+			const response = await frontendAxios.post("/auth/logout");
+			// If backend didn't accept the logout, retry with a direct fetch as a fallback
+			if (response.status >= 400) {
+				await fetch("/api/auth/logout", {
+					method: "POST",
+					credentials: "include",
+					headers: { "x-csrf-token": getCSRFTokenFromCookie() ?? "" },
+				});
+			}
 		} catch (error) {
 			if (isDev) {
 				console.error("Logout error", error);
 			}
 		} finally {
 			setUser(null);
-			localStorage.removeItem("witzo_user");
-			localStorage.removeItem("witzo_token_expiry");
+			clearClientState();
 			window.location.href = "/";
 		}
 	};

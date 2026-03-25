@@ -3,7 +3,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactNode } from "react";
 
-const queryClient = new QueryClient({
+// Exported so other providers (e.g., AuthProvider) can clear caches on logout.
+export const queryClient = new QueryClient({
 	defaultOptions: {
 		queries: {
 			// Do not retry failed API calls from the frontend by default.

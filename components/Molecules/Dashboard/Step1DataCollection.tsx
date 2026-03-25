@@ -92,7 +92,7 @@ export default function Step1DataCollection({
 
 	const { user } = useAuth();
 	const { mutate: scrapeWebsite, isPending: isScrapingWeb } = useScrapeWebsite();
-	const { data: sourcesData, isLoading: isLoadingSources, refetch } = useFetchSources();
+	const { data: sourcesData, isLoading: isLoadingSources, error: sourcesError, refetch } = useFetchSources();
 	const { mutate: deleteSource, isPending: isDeletingSource } = useDeleteSource();
 	const { mutate: deletePageMutation, isPending: isDeletingPage } = useDeletePage();
 	const { isPending: isDeletingAll } = useDeleteAllSources();
@@ -174,6 +174,14 @@ export default function Step1DataCollection({
 
 		return () => clearInterval(intervalId);
 	}, [activeScrapeJobId, mode, refetch]);
+
+	// If the sources endpoint returns auth errors, stop polling to avoid refresh loops
+	useEffect(() => {
+		const status = getErrorStatus(sourcesError as unknown);
+		if (status === 401 || status === 403) {
+			setActiveScrapeJobId(null);
+		}
+	}, [sourcesError]);
 
 	useEffect(() => {
 		if (scrapeProgress === scrapeProgressTarget) {
