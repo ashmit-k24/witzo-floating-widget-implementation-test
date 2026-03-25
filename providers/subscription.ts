@@ -1,7 +1,7 @@
 "use client";
 
 import { frontendAxios } from "@/config/axios";
-import { BillingCycle, BillingPlan, CurrentSubscriptionData } from "@/types/subscription";
+import { BillingCycle, BillingPlan, CurrentSubscriptionData, PaymentStatusData } from "@/types/subscription";
 
 type PaddleEvent = {
 	name: string;
@@ -95,6 +95,13 @@ export async function fetchCurrentSubscription(): Promise<CurrentSubscriptionDat
 
 export async function fetchPaymentHistory(): Promise<PaymentRecord[]> {
 	const r = await frontendAxios.get<ApiEnvelope<PaymentRecord[]>>("/auth/payments");
+	return extractData(r);
+}
+
+export async function fetchPaymentStatus(transactionId: string): Promise<PaymentStatusData> {
+	const r = await frontendAxios.get<ApiEnvelope<PaymentStatusData>>(
+		`/auth/payments/${encodeURIComponent(transactionId)}/status`,
+	);
 	return extractData(r);
 }
 

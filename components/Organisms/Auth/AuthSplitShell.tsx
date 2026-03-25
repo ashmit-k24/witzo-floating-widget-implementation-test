@@ -17,7 +17,7 @@ interface AuthSplitShellProps {
 	sideTitle: string;
 	sideDescription: string;
 	cardTitle: ReactNode;
-	cardDescription?: string;
+	cardDescription?: ReactNode;
 	stats?: Stat[];
 	children: ReactNode;
 	variant?: "light" | "dark";
@@ -60,7 +60,7 @@ export default function AuthSplitShell({
 							>
 								{cardTitle}
 							</h2>
-							{cardDescription ? <p className="mt-2 text-sm text-white/70">{cardDescription}</p> : null}
+							{cardDescription ? <p className="mt-3 text-sm text-black text-center">{cardDescription}</p> : null}
 							<div className="mt-4">{children}</div>
 						</div>
 					</div>
@@ -79,7 +79,7 @@ export default function AuthSplitShell({
 					<AnimatedLoginChat />
 
 					{/* Side copy */}
-					<div className="absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t from-black/65 via-black/45 to-transparent text-white space-y-4">
+					{/* <div className="absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t from-black/65 via-black/45 to-transparent text-white space-y-4">
 						<div className="text-xs uppercase tracking-[0.24em] text-white/60">{sideEyebrow}</div>
 						<h3 className="text-2xl font-semibold leading-7">{sideTitle}</h3>
 						<p className="text-sm leading-6 text-white/70">{sideDescription}</p>
@@ -96,7 +96,7 @@ export default function AuthSplitShell({
 								))}
 							</div>
 						) : null}
-					</div>
+					</div> */}
 				</div>
 			</div>
 		</>

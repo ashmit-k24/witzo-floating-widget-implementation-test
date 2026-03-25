@@ -1,13 +1,12 @@
 "use client";
 
 import AuthSplitShell from "@/components/Organisms/Auth/AuthSplitShell";
-import PasswordRequirementList from "@/components/Molecules/Auth/PasswordRequirementList";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { useAuth } from "@/providers/AuthProvider";
 import { useResetPassword } from "@/providers/resetPassword";
 import { getStrongPasswordValidationError, PASSWORD_POLICY_SUMMARY } from "@/validations/password.validation";
-import { ArrowLeft, Eye, EyeOff, Loader2, Lock, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -16,7 +15,9 @@ import { toast } from "sonner";
 type Step = "FORM" | "SUCCESS";
 
 const INPUT_CLASSNAME =
-	"!h-12 !rounded-[16px] !border-white/12 !bg-white/[0.03] !px-4 !text-sm !text-white !shadow-none placeholder:!text-white/32 focus-visible:!border-[#b975ff] focus-visible:!ring-2 focus-visible:!ring-[#a43a7f]/20";
+	"h-[50px]! font-light! rounded-[8px]! border-[#E2E4E9]! bg-white! px-4! pt-4! text-sm! text-gray-900! shadow-none! focus-visible:ring-1! focus-visible:ring-[#3ad07f]! transition-all";
+
+const SPECIAL_CHARACTER_REGEX = /[^A-Za-z0-9]/;
 
 export default function ResetPasswordPage() {
 	const [password, setPassword] = useState("");
@@ -32,13 +33,34 @@ export default function ResetPasswordPage() {
 	const token = useMemo(() => (searchParams.get("token") || "").trim(), [searchParams]);
 	const hasValidToken = /^[a-f0-9]{64}$/i.test(token);
 
+	// Password strength calculation (matching signup page)
+	const hasMinLength = password.length >= 8;
+	const hasUppercase = /[A-Z]/.test(password);
+	const hasLowercase = /[a-z]/.test(password);
+	const hasSpecialCharacter = SPECIAL_CHARACTER_REGEX.test(password);
+	const passwordStrengthScore = [hasMinLength, hasUppercase, hasLowercase, hasSpecialCharacter].filter(Boolean).length;
+	const strengthFillColor =
+		passwordStrengthScore <= 0
+			? "bg-white/15"
+			: passwordStrengthScore === 1
+				? "bg-red-500/80"
+				: passwordStrengthScore === 2
+					? "bg-orange-500/80"
+					: passwordStrengthScore === 3
+						? "bg-yellow-400/80"
+						: "bg-green-500/80";
+
+	const [isMounted, setIsMounted] = useState(false);
+
 	useEffect(() => {
-		if (!isAuthLoading && isAuthenticated) {
+		setIsMounted(true);
+	}, []);
+
+	useEffect(() => {
+		if (isMounted && !isAuthLoading && isAuthenticated) {
 			router.replace("/dashboard");
 		}
-	}, [isAuthLoading, isAuthenticated, router]);
-
-	if (!isAuthLoading && isAuthenticated) return null;
+	}, [isMounted, isAuthLoading, isAuthenticated, router]);
 
 	const handleSubmit = (event: React.FormEvent) => {
 		event.preventDefault();
@@ -78,15 +100,14 @@ export default function ResetPasswordPage() {
 		);
 	};
 
-	const sideTitle =
-		step === "SUCCESS" ? "Your password has been updated." : "Choose a new password and lock the old one out.";
-
 	const cardTitle = step === "SUCCESS" ? "Password updated" : "Create a new password";
 
 	return (
 		<AuthSplitShell
 			sideEyebrow={step === "SUCCESS" ? "All set" : "Secure reset"}
-			sideTitle={sideTitle}
+			sideTitle={
+				step === "SUCCESS" ? "Your password has been updated." : "Choose a new password and lock the old one out."
+			}
 			sideDescription={
 				step === "SUCCESS"
 					? "Your old sessions have been revoked for safety. Log back in with your new password to return to the dashboard."
@@ -100,93 +121,107 @@ export default function ResetPasswordPage() {
 						? PASSWORD_POLICY_SUMMARY
 						: "This reset link is missing or invalid. Request a fresh one to continue."
 			}
-			stats={[
-				{ value: "8+", label: "minimum characters" },
-				{ value: "All", label: "old sessions revoked" },
-				{ value: "Fast", label: "return to dashboard" },
-			]}
 		>
 			{step === "SUCCESS" ? (
 				<div className="space-y-4">
-					<div className="rounded-[16px] border border-white/10 bg-white/[0.03] p-4 text-sm leading-6 text-white/70">
+					<div className="rounded-[16px] border border-[#E2E4E9] bg-gray-50 p-4 text-sm leading-6 text-gray-700">
 						Your password has been changed successfully. Use it the next time you sign in to your Witzo workspace.
 					</div>
 
-					<Button asChild className="h-12 w-full rounded-[16px] !border-white !bg-white !text-black hover:!bg-white/92">
+					<Button
+						asChild
+						className="h-[50px] w-full rounded-full border-0 bg-linear-to-r from-[#C32B9B] to-[#E3416F] text-white font-medium text-base"
+					>
 						<Link href="/login">Go to login</Link>
 					</Button>
 				</div>
 			) : !hasValidToken ? (
 				<div className="space-y-4">
-					<div className="rounded-[16px] border border-[#f87171]/25 bg-[#f87171]/10 p-4 text-sm leading-6 text-[#ffd7d7]">
+					<div className="rounded-[16px] border border-[#f87171]/25 bg-[#f87171]/10 p-4 text-sm leading-6 text-[#7f1d1d]">
 						This password reset link is invalid, incomplete, or has already expired.
 					</div>
 
 					<div className="flex flex-col gap-2.5 sm:flex-row">
 						<Button
 							asChild
-							className="h-11 flex-1 rounded-[14px] !border-white !bg-white !text-black hover:!bg-white/92"
+							className="h-[50px] flex-1 rounded-full border-0 bg-linear-to-r from-[#C32B9B] to-[#E3416F] text-white font-medium shadow-none"
 						>
 							<Link href="/forgot-password">Request a new link</Link>
 						</Button>
 						<Button
 							asChild
 							variant="outline"
-							className="h-11 flex-1 rounded-[14px] !border-white/12 !bg-white/[0.03] !text-white hover:!bg-white/[0.06]"
+							className="h-[50px] flex-1 rounded-full border-[1.5px] border-[#E2E4E9] bg-white text-gray-800 hover:bg-black hover:text-white transition-all font-semibold shadow-none"
 						>
 							<Link href="/login">Back to login</Link>
 						</Button>
 					</div>
 				</div>
 			) : (
-				<form onSubmit={handleSubmit} className="space-y-4">
-					<div className="space-y-2">
-						<label htmlFor="reset-password" className="text-[13px] font-medium text-white/84">
-							New password
-						</label>
+				<form onSubmit={handleSubmit} className="space-y-3 pt-3">
+					<div className="space-y-1">
 						<div className="relative">
-							<Input
+							<FloatingLabelInput
 								id="reset-password"
 								type={showPassword ? "text" : "password"}
-								placeholder="At least 8 characters"
+								label="New password"
 								value={password}
 								onChange={(event) => setPassword(event.target.value)}
-								className={`${INPUT_CLASSNAME} !pr-12`}
+								className={`${INPUT_CLASSNAME} pr-12!`}
 								disabled={isPending}
 							/>
 							<button
 								type="button"
 								onClick={() => setShowPassword((value) => !value)}
-								className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 transition hover:text-white/80"
+								className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-gray-600 pt-1"
 								tabIndex={-1}
 							>
-								{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+								{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
 							</button>
 						</div>
-						<PasswordRequirementList password={password} />
+						{password.length > 0 ? (
+							<div className="space-y-2 pt-1.5">
+								<div className="space-y-1">
+									<div className="flex items-center justify-between">
+										<p className="text-[11px] text-black mb-0!">Password strength</p>
+										<p className="text-[11px] text-[#AE23B0] mb-0!">{passwordStrengthScore}/4</p>
+									</div>
+									<div className="grid grid-cols-4 gap-1.5">
+										{[0, 1, 2, 3].map((index) => (
+											<div
+												key={index}
+												className={`h-1.5 rounded-full transition-colors ${
+													index < passwordStrengthScore ? strengthFillColor : "bg-white/15"
+												}`}
+											/>
+										))}
+									</div>
+								</div>
+								<p className="mb-0! text-[11px] text-black/80">
+									Use uppercase, lowercase, special character, and at least 8 characters.
+								</p>
+							</div>
+						) : null}
 					</div>
 
-					<div className="space-y-2">
-						<label htmlFor="reset-confirm-password" className="text-[13px] font-medium text-white/84">
-							Confirm new password
-						</label>
+					<div className="space-y-1">
 						<div className="relative">
-							<Input
+							<FloatingLabelInput
 								id="reset-confirm-password"
 								type={showConfirmPassword ? "text" : "password"}
-								placeholder="Re-enter your new password"
+								label="Confirm new password"
 								value={confirmPassword}
 								onChange={(event) => setConfirmPassword(event.target.value)}
-								className={`${INPUT_CLASSNAME} !pr-12`}
+								className={`${INPUT_CLASSNAME} pr-12!`}
 								disabled={isPending}
 							/>
 							<button
 								type="button"
 								onClick={() => setShowConfirmPassword((value) => !value)}
-								className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 transition hover:text-white/80"
+								className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-gray-600 pt-1"
 								tabIndex={-1}
 							>
-								{showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+								{showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
 							</button>
 						</div>
 					</div>
@@ -194,7 +229,7 @@ export default function ResetPasswordPage() {
 					<Button
 						type="submit"
 						disabled={isPending}
-						className="h-12 w-full rounded-[16px] !border-white !bg-white !text-black hover:!bg-white/92"
+						className="h-[50px] w-full rounded-full border-0 bg-linear-to-r from-[#C32B9B] to-[#E3416F] text-white font-medium text-base mt-2!"
 					>
 						{isPending ? (
 							<>
@@ -209,17 +244,19 @@ export default function ResetPasswordPage() {
 						)}
 					</Button>
 
-					<Button
-						asChild
-						type="button"
-						variant="ghost"
-						className="h-11 w-full rounded-[14px] text-white/70 hover:bg-white/[0.04] hover:text-white"
-					>
-						<Link href="/login">
-							<ArrowLeft className="h-4 w-4" />
-							Back to login
-						</Link>
-					</Button>
+					<div className="pt-2">
+						<Button
+							asChild
+							type="button"
+							variant="ghost"
+							className="h-11 w-full rounded-full text-gray-500 hover:bg-gray-50 hover:text-gray-900"
+						>
+							<Link href="/login">
+								<ArrowLeft className="h-4 w-4" />
+								Back to login
+							</Link>
+						</Button>
+					</div>
 				</form>
 			)}
 		</AuthSplitShell>

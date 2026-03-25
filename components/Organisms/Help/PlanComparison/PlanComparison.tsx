@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MARKETING_PRICING_PLANS, PricingPlanId } from "@/data/content/pricing";
 import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
+import { getBillingCycleTransitionMessage, isBillingCycleLockedToYearly } from "@/lib/subscriptionTransitions";
 import { useAuth } from "@/providers/AuthProvider";
 import { fetchBillingPlans, fetchCurrentSubscription, startSubscriptionCheckout } from "@/providers/subscription";
 import { BillingCycle, BillingPlan, CurrentSubscriptionData } from "@/types/subscription";
@@ -130,6 +131,13 @@ const PlanComparison = () => {
 	}, [plans]);
 
 	const currentPlanName = currentSubscription?.currentPlan?.name ?? user?.plan_type ?? "free";
+	const isYearlyLocked = isBillingCycleLockedToYearly(currentSubscription);
+
+	useEffect(() => {
+		if (isYearlyLocked && billingCycle !== "yearly") {
+			setBillingCycle("yearly");
+		}
+	}, [billingCycle, isYearlyLocked]);
 
 	const displayPlans = useMemo(() => {
 		return MARKETING_PRICING_PLANS.map((marketingPlan) => {
@@ -235,12 +243,17 @@ const PlanComparison = () => {
 					<div className="inline-flex items-center gap-2">
 						<button
 							type="button"
-							onClick={() => setBillingCycle("monthly")}
+							onClick={() => {
+								if (!isYearlyLocked) {
+									setBillingCycle("monthly");
+								}
+							}}
 							className={`rounded-xl px-6 py-2.5 text-sm font-bold cursor-pointer transition-all ${
 								billingCycle === "monthly"
 									? "bg-white text-black shadow-sm border border-gray-200/50"
 									: "text-gray-500 hover:text-black"
-							}`}
+							} ${isYearlyLocked ? "cursor-not-allowed opacity-40" : ""}`}
+							disabled={isYearlyLocked}
 						>
 							Monthly
 						</button>
@@ -257,6 +270,11 @@ const PlanComparison = () => {
 						</button>
 					</div>
 				</div>
+				{isYearlyLocked ? (
+					<p className="mt-3 text-center text-sm font-medium text-amber-700">
+						{getBillingCycleTransitionMessage(currentSubscription)}
+					</p>
+				) : null}
 			</motion.div>
 
 			{/* Pricing Cards Section */}

@@ -119,7 +119,10 @@ export default function HelpSidebar() {
 				</div>
 			</div>
 
-			<nav className={cn("flex-1 overflow-y-auto px-4 pb-12 space-y-1 scrollbar-hide", isCollapsed && "px-2")}>
+			<nav
+				className={cn("flex-1 overflow-y-auto px-4 pb-12 space-y-1 scrollbar-hide", isCollapsed && "px-2")}
+				data-lenis-prevent
+			>
 				{filteredData.length === 0 ? (
 					<div className="text-center py-8 text-sm text-gray-500">No results found for &quot;{searchQuery}&quot;</div>
 				) : (

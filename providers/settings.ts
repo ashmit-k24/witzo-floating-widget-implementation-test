@@ -27,7 +27,7 @@ export interface ChangePasswordResponse {
 }
 
 async function fetchSettings(): Promise<SettingsResponse> {
-	const response = await frontendAxios.get<SettingsResponse>("/auth/settings");
+	const response = await frontendAxios.get<SettingsResponse>("/auth/profile");
 
 	if (response.status !== 200 || !response.data?.user) {
 		throw new Error(response.data?.message || "Failed to fetch settings");
@@ -38,7 +38,7 @@ async function fetchSettings(): Promise<SettingsResponse> {
 
 async function updateSettings(payload: ProfileFormValues): Promise<SettingsResponse> {
 	const { csrfToken } = await fetchCSRFToken();
-	const response = await frontendAxios.put<SettingsResponse>("/auth/settings", payload, {
+	const response = await frontendAxios.put<SettingsResponse>("/auth/profile", payload, {
 		headers: {
 			"x-csrf-token": csrfToken,
 		},
@@ -70,7 +70,7 @@ async function changePassword(payload: ChangePasswordRequest): Promise<ChangePas
 			currentPassword: payload.currentPassword || "",
 			newPassword: payload.newPassword,
 		};
-		const response = await frontendAxios.put<ChangePasswordResponse>("/auth/settings/password", requestBody, {
+		const response = await frontendAxios.put<ChangePasswordResponse>("/auth/profile/password", requestBody, {
 			headers: {
 				"x-csrf-token": csrfToken,
 			},
