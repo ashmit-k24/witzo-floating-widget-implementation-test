@@ -98,10 +98,10 @@ function formatSessionId(sessionId: string) {
 }
 
 function calculateDuration(start?: string, end?: string) {
-	if (!start || !end) return "2m 34s"; // Mock fallback
+	if (!start || !end) return "-"; // Mock fallback
 	const startTime = new Date(start).getTime();
 	const endTime = new Date(end).getTime();
-	if (Number.isNaN(startTime) || Number.isNaN(endTime)) return "2m 34s";
+	if (Number.isNaN(startTime) || Number.isNaN(endTime)) return "-";
 
 	const diffMs = Math.abs(endTime - startTime);
 	const totalSeconds = Math.floor(diffMs / 1000);
@@ -345,18 +345,18 @@ export default function ChatHistoryTab() {
 
 				{/* Middle Section: Chat View */}
 				<div className="flex-1 flex flex-col bg-white border dark:bg-[#121212]">
-					<div className="px-4 pt-4 border-b border-white/5 flex items-center justify-between bg-[#121212] dark:bg-[#121212]/80 backdrop-blur-md sticky top-0 z-10">
+					<div className="px-4 py-3 border-b border-white/5 flex items-center justify-between bg-[#121212] dark:bg-[#121212]/80 backdrop-blur-md sticky top-0 z-10">
 						<div className="">
 							<h2 className="text-xl text-white dark:text-white font-medium mb-1">Session</h2>
 							<p className="text-xs text-white dark:text-white/60">{selectedSessionId}</p>
-							<div className="flex justify-between items-center w-full pb-2">
-								<div className="w-1/2">
-									<span className="text-white dark:text-white/60 text-sm font-medium">
+							<div className="flex justify-between items-center w-[300px] pb-2">
+								<div className="w-[50%]">
+									<span className="text-white flex items-center whitespace-nowrap gap-2 dark:text-white/60 text-sm font-medium">
 										{selectedSession?.messages?.length || 0} messages
 									</span>
 								</div>
-								<div className="w-1/2">
-									<span className="text-white dark:text-white/60 text-sm">
+								<div className="w-[50%]">
+									<span className="text-white flex items-center gap-2 dark:text-white/60 text-sm">
 										<b>Duration:</b> {calculateDuration(selectedSession?.createdAt, selectedSession?.updatedAt)}
 									</span>
 								</div>

@@ -106,7 +106,7 @@ export default async function RootLayout({
 	const clarityProjectId = appEnv === "prod" || appEnv === "production" ? "vquys5qk6f" : "vqv1dstp0c";
 
 	return (
-		<html lang="en">
+		<html lang="en" suppressHydrationWarning>
 			<head>
 				{canLoadTrackingScripts ? (
 					<>
@@ -134,8 +134,8 @@ export default async function RootLayout({
 			</head>
 
 			<body
-				cz-shortcut-listen="true"
 				className={`${manrope.variable} ${plusJakartaSans.variable} antialiased xl:overflow-hidden`}
+				suppressHydrationWarning
 			>
 				<QueryProvider>
 					<CSRFProvider>

@@ -2,7 +2,6 @@
 
 import AuthSplitShell from "@/components/Organisms/Auth/AuthSplitShell";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { useAuth } from "@/providers/AuthProvider";
@@ -13,7 +12,7 @@ import { getStrongPasswordValidationError } from "@/validations/password.validat
 import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import * as yup from "yup";
 
@@ -41,6 +40,7 @@ const signupValidationSchema = yup.object({
 
 export default function SignupPage() {
 	const [step, setStep] = useState<Step>("FORM");
+	const isOtpStep = step === "OTP";
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [confirmPassword, setConfirmPassword] = useState("");
@@ -67,13 +67,34 @@ export default function SignupPage() {
 						? "bg-yellow-400/80"
 						: "bg-green-500/80";
 
+	const [isMounted, setIsMounted] = useState(false);
+
 	useEffect(() => {
-		if (!isAuthLoading && isAuthenticated) {
+		setIsMounted(true);
+	}, []);
+
+	useEffect(() => {
+		if (isMounted && !isAuthLoading && isAuthenticated) {
 			router.replace("/dashboard");
 		}
-	}, [isAuthLoading, isAuthenticated, router]);
+	}, [isMounted, isAuthLoading, isAuthenticated, router]);
 
-	if (!isAuthLoading && isAuthenticated) return null;
+	// Prevent hydration mismatch: only return null after component has mounted on the client
+	// and we are certain about the auth state.
+	// Let the useEffect handle the redirect. Returning null abruptly here can cause
+	// "removeChild" errors if browser extensions have modified the DOM.
+
+	// Stabilize the card title to avoid hydration issues between string and fragment
+	const stableCardTitle = useMemo(() => {
+		if (isOtpStep) {
+			return (
+				<span>
+					Enter your <br /> verification code
+				</span>
+			);
+		}
+		return <span>Create your account</span>;
+	}, [isOtpStep]);
 
 	const handleGoogleLogin = () => {
 		window.location.href = "/api/auth/google";
@@ -160,10 +181,11 @@ export default function SignupPage() {
 		);
 	};
 
-	const isOtpStep = step === "OTP";
+	// Moved up
 
 	return (
 		<AuthSplitShell
+			key="signup-page-shell"
 			sideEyebrow={isOtpStep ? "Final step" : "Create your workspace"}
 			sideTitle={
 				isOtpStep
@@ -175,23 +197,18 @@ export default function SignupPage() {
 					? "We sent a verification code to your inbox. Confirm the code to unlock your workspace, start training on your website content, and move into launch without friction."
 					: "Create your Witzo account to train on your website, capture leads, and launch a polished AI assistant that feels like part of your brand."
 			}
-			cardTitle={
-				isOtpStep ? (
-					<>
-						Enter your <br /> verification code
-					</>
-				) : (
-					"Create your account"
-				)
-			}
+			cardTitle={stableCardTitle}
 			cardDescription={
-				isOtpStep
-					? `Use the 6-digit code sent to ${email}. Once verified, your account will be ready immediately.`
-					: undefined
+				isOtpStep ? (
+					<span>
+						Use the 6-digit code sent to <span className="font-semibold">{email}</span>. Once verified, your account
+						will be ready immediately.
+					</span>
+				) : undefined
 			}
 		>
 			{isOtpStep ? (
-				<form onSubmit={handleVerifyOtp} className="space-y-4 pt-4">
+				<form onSubmit={handleVerifyOtp} className="space-y-4">
 					<div className="space-y-2">
 						<label className="text-sm font-medium text-black">Verification code</label>
 						<InputOTP
@@ -200,7 +217,7 @@ export default function SignupPage() {
 							maxLength={6}
 							disabled={isVerifyingOtp}
 							autoFocus
-							containerClassName="w-full"
+							containerClassName="w-full mt-3"
 						>
 							<InputOTPGroup className="w-full justify-between gap-2">
 								{[0, 1, 2, 3, 4, 5].map((index) => (
@@ -213,7 +230,7 @@ export default function SignupPage() {
 							</InputOTPGroup>
 						</InputOTP>
 						<p className="text-[12px] text-[#353535]">
-							Didn&apos;t get it? <br /> Check spam or go back and update your email address.
+							<span>Didn&apos;t get it?</span> <br /> <span>Check spam or go back and update your email address.</span>
 						</p>
 					</div>
 
@@ -249,7 +266,8 @@ export default function SignupPage() {
 					</div>
 
 					<p className="text-center text-[12px] text-[#767676]">
-						By continuing, you confirm ownership of <span className="text-black font-semibold">{email}</span>.
+						<span>By continuing, you confirm ownership of</span>{" "}
+						<span className="text-black font-semibold">{email}</span>.
 					</p>
 				</form>
 			) : (

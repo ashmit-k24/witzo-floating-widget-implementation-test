@@ -524,21 +524,15 @@ export default function DashboardImage2() {
 
 	return (
 		<>
-			<div className="w-full border border-border-gray relative top-0 h-screen min-h-[500px]">
-				<Image
-					src={IMAGE_URLS.DASHBOARD_BG_ELEMENT}
-					alt="Dashboard Background"
-					fill
-					priority
-					className="object-cover"
-				/>
-				<Image
+			<div className="w-full relative top-0 h-screen min-h-[500px]">
+				<Image src={IMAGE_URLS.CUSTOMIZED_BG} alt="Dashboard Background" fill priority className="object-cover" />
+				{/* <Image
 					src={IMAGE_URLS.DASHBOARD_STEP_BG_ELEMENT}
 					alt="Dashboard Background"
 					fill
 					priority
 					className="float-rotate object-cover z-10 opacity-80"
-				/>
+				/> */}
 
 				<div
 					ref={previewHostRef}

@@ -1,5 +1,6 @@
 "use client";
 
+import { MARKETING_PRICING_PLANS } from "@/data/content/pricing";
 import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
 import {
 	canSelectBillingCycle,
@@ -175,6 +176,7 @@ export default function SubscriptionDashboardPage() {
 	const [cancelLoading, setCancelLoading] = useState(false);
 	const [upgradeInfo, setUpgradeInfo] = useState<UpgradeInfo | null>(null);
 	const [upgradeLoading, setUpgradeLoading] = useState(false);
+	const [expandedPlans, setExpandedPlans] = useState<Record<number, boolean>>({});
 
 	const loadData = async () => {
 		try {
@@ -215,6 +217,10 @@ export default function SubscriptionDashboardPage() {
 			.sort((a, b) => (PLAN_ORDER[a.name] ?? 99) - (PLAN_ORDER[b.name] ?? 99))
 			.filter((p) => (PLAN_ORDER[p.name] ?? 99) >= currentPlanRank);
 	}, [plans, currentPlanRank]);
+
+	const toggleExpandPlan = (planId: number) => {
+		setExpandedPlans((prev) => ({ ...prev, [planId]: !prev[planId] }));
+	};
 
 	const handleChoosePlan = async (plan: BillingPlan) => {
 		if (!user) {
@@ -428,7 +434,7 @@ export default function SubscriptionDashboardPage() {
 													{subscription?.status ?? "Inactive"}
 												</span>
 											</div>
-											{subscription?.paddleSubscriptionId && (
+											{/* {subscription?.paddleSubscriptionId && (
 												<div>
 													<p className="text-sm dark:text-white/60 mb-1">Subscription ID</p>
 													<p
@@ -438,7 +444,7 @@ export default function SubscriptionDashboardPage() {
 														{subscription.paddleSubscriptionId}
 													</p>
 												</div>
-											)}
+											)} */}
 										</div>
 									</div>
 								)}

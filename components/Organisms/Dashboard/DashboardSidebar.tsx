@@ -371,11 +371,11 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 							className={cn(
 								"flex h-14 shrink-0 items-center border-b",
 								"border-gray-100 dark:border-white/8",
-								activeGroupId === "ai-agent" ? "px-4" : "px-4",
+								activeGroupId === "ai-agent" ? "px-3" : "px-3",
 							)}
 						>
 							{activeGroupId === "ai-agent" ? (
-								<div className="text-sm text-gray-900 font-semibold dark:text-white">
+								<div className="text-[13px] text-black font-semibold leading-[16px] dark:text-white">
 									{getUsernameFromEmail(user?.email)}&apos;s Workspace <br />
 									<span className="text-black/70 font-light! dark:text-white/70">{planLabel}</span>
 								</div>
@@ -383,7 +383,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 								// <span className={cn("text-[14px] font-semibold tracking-[0.1em]", "text-gray-400 dark:text-white/40")}>
 								// 	{activeGroup.label}
 								// </span>
-								<div className="text-sm text-gray-900 font-semibold dark:text-white">
+								<div className="text-[13px] text-black font-semibold leading-[16px] dark:text-white">
 									{getUsernameFromEmail(user?.email)}&apos;s Workspace <br />
 									<span className="text-black/70 font-light! dark:text-white/70">{planLabel}</span>
 								</div>

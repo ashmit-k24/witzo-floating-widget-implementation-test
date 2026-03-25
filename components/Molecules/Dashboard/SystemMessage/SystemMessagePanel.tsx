@@ -392,7 +392,7 @@ export default function SystemMessagePanel({ mode, onBack, onContinue }: SystemM
 									disabled={isBusy || (Boolean(settings) && isCustomDraft && !settings.systemMessageConfigured)}
 									onClick={handleContinue}
 								>
-									Continue to Dashboard
+									Next step
 								</Button>
 							</>
 						) : isEditing ? (
