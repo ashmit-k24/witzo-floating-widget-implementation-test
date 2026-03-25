@@ -20,7 +20,10 @@ import { BillingCycle, BillingPlan, CurrentSubscriptionData, UpgradeInfo } from 
 import {
 	ArrowRight,
 	Calendar,
+	Check,
 	CheckCircle2,
+	ChevronDown,
+	ChevronUp,
 	Clock,
 	CreditCard,
 	FileText,
@@ -164,6 +167,43 @@ function UpgradeConfirmModal({
 	);
 }
 
+// ── Plan Features Component ──────────────────────────────────────────────────
+
+function PlanFeatures({ features, limit = 8 }: { features: string[]; limit?: number }) {
+	const [isExpanded, setIsExpanded] = useState(false);
+	const shouldTruncate = features.length > limit;
+	const visibleFeatures = isExpanded ? features : features.slice(0, limit);
+
+	return (
+		<div className="space-y-3 mb-8">
+			{visibleFeatures.map((feature, idx) => (
+				<div key={idx} className="flex items-start gap-3">
+					<div className="flex items-center justify-center">
+						<Check strokeWidth={1.5} size={18} className="text-[#039c50] shrink-0 mt-[2px]" />
+					</div>
+					<span className="text-sm text-black/80 dark:text-white/70">{feature}</span>
+				</div>
+			))}
+			{shouldTruncate && (
+				<button
+					onClick={() => setIsExpanded(!isExpanded)}
+					className="text-xs font-semibold text-[#8280FF] hover:underline flex items-center gap-1 transition-all"
+				>
+					{isExpanded ? (
+						<>
+							Show less <ChevronUp size={14} />
+						</>
+					) : (
+						<>
+							Show more ({features.length - limit} more) <ChevronDown size={14} />
+						</>
+					)}
+				</button>
+			)}
+		</div>
+	);
+}
+
 // ── Main Page ───────────────────────────────────────────────────────────────
 
 export default function SubscriptionDashboardPage() {
@@ -211,11 +251,17 @@ export default function SubscriptionDashboardPage() {
 		}
 	}, [billingCycle, isYearlyLocked]);
 
-	// Only show plans at or above current tier
+	// Merge marketing data with live plans, only showing tiers at/above current
 	const visiblePlans = useMemo(() => {
-		return [...plans]
-			.sort((a, b) => (PLAN_ORDER[a.name] ?? 99) - (PLAN_ORDER[b.name] ?? 99))
-			.filter((p) => (PLAN_ORDER[p.name] ?? 99) >= currentPlanRank);
+		const plansByName = new Map(plans.map((p) => [p.name.toLowerCase(), p]));
+
+		return MARKETING_PRICING_PLANS.filter((mp) => (PLAN_ORDER[mp.id] ?? 99) >= currentPlanRank).map((mp) => {
+			const livePlan = plansByName.get(mp.id.toLowerCase());
+			return {
+				...mp,
+				livePlan,
+			};
+		});
 	}, [plans, currentPlanRank]);
 
 	const toggleExpandPlan = (planId: number) => {
@@ -555,13 +601,19 @@ export default function SubscriptionDashboardPage() {
 									)}
 									<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
 										{visiblePlans.map((plan) => {
-											const rawPrice = billingCycle === "monthly" ? plan.monthlyPrice : plan.yearlyPrice;
-											const price = getHardcodedPlanPrice(plan.name, billingCycle, rawPrice) ?? 0;
+											const livePlan = plan.livePlan;
+											const isEnterprise = plan.id === "enterprise";
+
+											// If no live plan found for this tier (except enterprise if handled differently)
+											// we might still want to display it but disable checkout
+											const rawPrice =
+												livePlan && billingCycle === "monthly" ? livePlan.monthlyPrice : (livePlan?.yearlyPrice ?? 0);
+											const price = getHardcodedPlanPrice(plan.id, billingCycle, rawPrice) ?? 0;
+
 											const isCurrent =
-												plan.name === currentPlanName && (subscription?.billingCycle === billingCycle || !subscription);
-											const isEnterprise = plan.name === "enterprise";
-											const features = getPlanFeatures(plan.features);
-											const isActionLoading = actionPlanId === plan.id;
+												plan.id === currentPlanName && (subscription?.billingCycle === billingCycle || !subscription);
+
+											const isActionLoading = livePlan ? actionPlanId === livePlan.id : false;
 
 											// Button label logic
 											let btnLabel: React.ReactNode;
@@ -585,7 +637,7 @@ export default function SubscriptionDashboardPage() {
 												);
 											} else if (hasActivePaidSubscription) {
 												const currentRank = PLAN_RANK[currentPlanName] ?? 0;
-												const targetRank = PLAN_RANK[plan.name] ?? 0;
+												const targetRank = PLAN_RANK[plan.id] ?? 0;
 												const wouldBeUpgrade =
 													targetRank > currentRank ||
 													(targetRank === currentRank &&
@@ -624,14 +676,27 @@ export default function SubscriptionDashboardPage() {
 													)}
 
 													<div className="mb-2">
-														<h3 className="text-xl capitalize dark:text-white mb-2">{plan.name}</h3>
-														<p className="text-sm dark:text-white/60 min-h-10 leading-relaxed">{plan.description}</p>
+														<div className="flex items-center justify-between mb-2">
+															<h3 className="text-xl capitalize dark:text-white leading-none">{plan.title}</h3>
+															{plan.isPopular && (
+																<span className="text-[10px] font-bold uppercase tracking-wider bg-[#FDF2F8] px-2 py-0.5 rounded-full">
+																	<span className="bg-clip-text font-extrabold text-transparent bg-[linear-gradient(90deg,#AD23B2_0%,#DE3B6C_100%)]">
+																		Popular
+																	</span>
+																</span>
+															)}
+														</div>
+														<p className="text-sm dark:text-white/60 min-h-[80px] mt-5 leading-relaxed">
+															{plan.detailSummary}
+														</p>
 													</div>
 
 													<div className="mb-8">
 														<div className="flex items-baseline gap-1">
 															{isEnterprise ? (
-																<h3 className="text-[24px] font-normal dark:text-white">Custom</h3>
+																<h3 className="text-[24px] font-bold bg-clip-text text-transparent bg-[linear-gradient(90deg,#AE23B0_0%,#DC3A6F_100%)]">
+																	Custom
+																</h3>
 															) : (
 																<>
 																	<h3 className="text-[24px] xl:text-[28px] 2xl:text-[32px] font-normal dark:text-white">
@@ -645,31 +710,30 @@ export default function SubscriptionDashboardPage() {
 														</div>
 													</div>
 
-													<div className="space-y-3 mb-8">
-														{features.slice(0, 5).map((feature, idx) => (
-															<div key={idx} className="flex items-start gap-3">
-																<div className="mt-1 shrink-0 h-4 w-4 rounded-full bg-emerald-500/10 flex items-center justify-center">
-																	<CheckCircle2 className="h-3 w-3 text-emerald-500" />
-																</div>
-																<span className="text-sm dark:text-white/70">{feature}</span>
-															</div>
-														))}
-														{features.length > 5 && (
-															<p className="text-xs text-[#8280FF] font-medium">
-																+ {features.length - 5} more features
-															</p>
-														)}
+													<div className="mb-4">
+														<h4 className="text-[12px] font-bold uppercase  dark:text-white mb-10 text-black mb-3">
+															{plan.includedLabel}
+														</h4>
+														<PlanFeatures features={plan.detailHighlights} limit={8} />
 													</div>
 
 													<button
-														onClick={() => void handleChoosePlan(plan)}
-														disabled={isCurrent || isActionLoading}
+														onClick={() => {
+															if (isEnterprise) {
+																toast.info("Contact sales for enterprise pricing.");
+																return;
+															}
+															if (livePlan) {
+																void handleChoosePlan(livePlan);
+															}
+														}}
+														disabled={isCurrent || isActionLoading || (!livePlan && !isEnterprise)}
 														className={`w-full py-3 rounded-[5px] text-sm font-bold transition-all flex items-center justify-center gap-2 ${
 															isCurrent
 																? "bg-[#8280FF]/11 text-[#8280FF] cursor-default"
 																: isEnterprise
 																	? "bg-gray-100 dark:bg-[#1A1A1A] text-gray-700 dark:text-white/70 hover:opacity-90"
-																	: "bg-black text-white dark:bg-white dark:text-black hover:opacity-90 active:scale-[0.98]"
+																	: "bg-black text-white dark:bg-white dark:text-black hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
 														}`}
 													>
 														{btnLabel}
