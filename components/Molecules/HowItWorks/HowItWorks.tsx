@@ -123,7 +123,7 @@ const HowItWorks = () => {
 	);
 
 	return (
-		<section ref={sectionRef} className="HowItWorks bg-black relative min-h-screen">
+		<section ref={sectionRef} className="HowItWorks bg-black relative min-h-screen overflow-hidden">
 			{/* STATIC INTRO (Framer Motion Animation) */}
 			<motion.div
 				variants={containerVariants}
@@ -159,6 +159,7 @@ const HowItWorks = () => {
 				ref={pinnedRef}
 				className="bottom-section h-screen w-full flex items-center justify-center px-6 lg:px-20 relative overflow-hidden bg-black"
 			>
+				<div className="bg-[#1B003A] w-6/12 blur-[200px] absolute -bottom-[50%] aspect-square"></div>
 				{/* Subtle grid background to match the screenshot vibe */}
 				<div
 					className="absolute inset-x-0 bottom-0 h-2/3 w-1/2 opacity-20 pointer-events-none"
@@ -201,10 +202,10 @@ const HowItWorks = () => {
 								return (
 									<div
 										key={`ind-${step.id}`}
-										className={`w-14 h-14 lg:w-16 lg:h-16 rounded-[14px] flex items-center justify-center text-base lg:text-lg font-bold transition-all duration-500
+										className={`w-14 h-14 lg:w-15 lg:h-15 rounded-[14px] flex items-center justify-center text-[16px] lg:text-[22px] font-medium transition-all duration-500
                                             ${isActive || isPassed ? "text-white" : "bg-[#18181B] text-[#71717A]"}`}
 										style={{
-											background: isActive || isPassed ? "linear-gradient(135deg, #A11CC3 0%, #F56260 100%)" : "",
+											background: isActive || isPassed ? "linear-gradient(180deg, #7B09F8 0%, #F4464A 100%)" : "",
 										}}
 									>
 										{step.roman}
@@ -218,10 +219,10 @@ const HowItWorks = () => {
 							{steps.map((step, idx) => (
 								<div
 									key={`text-${step.id}`}
-									className={`absolute inset-0 flex flex-col justify-start transition-all duration-700 ease-in-out
+									className={`absolute inset-0 flex flex-col justify-start transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]
                                         ${
 																					idx === activeStep
-																						? "opacity-100 translate-y-0"
+																						? "opacity-100 translate-x-0"
 																						: idx < activeStep
 																							? "opacity-0 -translate-y-8"
 																							: "opacity-0 translate-y-8"
@@ -230,7 +231,7 @@ const HowItWorks = () => {
 									<h3 className="text-white text-[40px] lg:text-[52px] font-medium leading-[1.1] tracking-tight mb-6">
 										{step.title}
 									</h3>
-									<p className="text-[#A1A1AA] text-lg lg:text-[20px] leading-[1.6]">{step.description}</p>
+									<p className="text-white text-lg lg:text-[18px] leading-normal">{step.description}</p>
 								</div>
 							))}
 						</div>

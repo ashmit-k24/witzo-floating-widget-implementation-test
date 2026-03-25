@@ -282,4 +282,6 @@ export enum IMAGE_URLS {
 
 	WITZO_STAR = "/assets/icons/witzo-star.svg",
 	WITZO_CTA_LOGO = "/assets/logo/witzo-cta-logo.png",
+
+	PLATFORMS_PODIUM = "/assets/home-page/inject-into-any-software/platforms-podium.webp",
 }

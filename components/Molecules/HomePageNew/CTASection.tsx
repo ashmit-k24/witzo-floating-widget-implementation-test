@@ -37,30 +37,32 @@ const CTASection = () => {
 			onMouseLeave={handleMouseLeave}
 		>
 			{/* ── Gradient Border Frame (pure divs, no border css) ── */}
-			{/* Top border line */}
 			<div
-				className="absolute top-0 left-0 right-0 h-[1px]"
-				style={{ background: "linear-gradient(90deg, transparent 0%, #A11CC3 30%, #F56260 60%, transparent 100%)" }}
+				className="absolute top-20 left-0 right-0 h-[1px] opacity-30"
+				style={{
+					background: "linear-gradient(90deg, #A11CC3 0%, #F56260 100%)",
+				}}
 			/>
-			{/* Bottom border line */}
+
 			<div
-				className="absolute bottom-0 left-0 right-0 h-[1px]"
-				style={{ background: "linear-gradient(90deg, transparent 0%, #A11CC3 30%, #F56260 60%, transparent 100%)" }}
+				className="absolute bottom-20 left-0 right-0 h-[1px] opacity-30!"
+				style={{
+					background: "linear-gradient(90deg, #A11CC3 0%, #F56260 100%)",
+				}}
 			/>
-			{/* Left border line */}
 			<div
-				className="absolute top-0 bottom-0 left-[max(theme(spacing.8),calc((100%-1280px)/2))] w-[1px]"
-				style={{ background: "linear-gradient(180deg, transparent 0%, #A11CC3 30%, #F56260 70%, transparent 100%)" }}
+				className="absolute top-0 bottom-0 left-[max(--spacing(8),calc((100%-1280px)/2))] w-[1px] opacity-30"
+				style={{
+					background: "linear-gradient(180deg, transparent 0%, #A11CC3 20%, #F56260 100%)",
+				}}
 			/>
+
 			{/* Center vertical divider */}
 			<div
-				className="absolute top-0 bottom-0 left-1/2 w-[1px]"
-				style={{ background: "linear-gradient(180deg, transparent 0%, #A11CC3 30%, #F56260 70%, transparent 100%)" }}
-			/>
-			{/* Right border line */}
-			<div
-				className="absolute top-0 bottom-0 right-[max(theme(spacing.8),calc((100%-1280px)/2))] w-[1px]"
-				style={{ background: "linear-gradient(180deg, transparent 0%, #A11CC3 30%, #F56260 70%, transparent 100%)" }}
+				className="absolute top-0 bottom-0 left-1/2 w-px opacity-30"
+				style={{
+					background: "linear-gradient(180deg, transparent 0%, #A11CC3 20%, #F56260 100%)",
+				}}
 			/>
 
 			{/* ── Subtle radial glow ── */}
@@ -71,7 +73,7 @@ const CTASection = () => {
 					{/* LEFT – 3D tilt logo */}
 					<div
 						ref={imgRef}
-						className="flex-1 flex items-center justify-center lg:border-r border-[#E5E7EB] h-full py-10 lg:py-16"
+						className="flex-1 flex items-center justify-center h-full py-10 lg:py-16"
 						style={{ perspective: 1000 }}
 					>
 						<motion.div
@@ -103,27 +105,27 @@ const CTASection = () => {
 
 					{/* RIGHT – Content */}
 					<div className="flex-1 flex flex-col items-start justify-center lg:pl-16 xl:pl-24 py-10 lg:py-16">
-						{/* Stars decoration */}
-						<motion.div
-							initial={{ opacity: 0, y: -10 }}
-							whileInView={{ opacity: 1, y: 0 }}
-							viewport={{ once: true }}
-							transition={{ duration: 0.5 }}
-							className="flex gap-2 items-center mb-4"
-						>
-							<Image src={IMAGE_URLS.WITZO_STAR} alt="star" width={16} height={16} className="w-4 h-4" />
-							<Image src={IMAGE_URLS.WITZO_STAR} alt="star" width={12} height={12} className="w-3 h-3 opacity-70" />
-						</motion.div>
-
 						{/* Headline */}
 						<motion.h2
 							initial={{ opacity: 0, y: 24 }}
 							whileInView={{ opacity: 1, y: 0 }}
 							viewport={{ once: true }}
 							transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-							className="text-[40px] md:text-[48px] lg:text-[56px] font-semibold text-black leading-[1.1] mb-5"
+							className="text-[40px] md:text-[48px] lg:text-[56px] font-semibold text-black leading-[1.1] mb-7.5"
 						>
-							Best AI Chatbot
+							Best{" "}
+							<span className="relative inline-block">
+								{/* Star pinned above the letter I */}
+								<Image
+									src={IMAGE_URLS.WITZO_STAR}
+									alt="star"
+									width={20}
+									height={20}
+									className="absolute -top-7 -right-1 w-10 h-10 pointer-events-none"
+								/>
+								AI
+							</span>{" "}
+							Chatbot
 							<br />
 							Platform for
 							<br />
@@ -136,7 +138,7 @@ const CTASection = () => {
 							whileInView={{ opacity: 1, y: 0 }}
 							viewport={{ once: true }}
 							transition={{ duration: 0.6, delay: 0.2 }}
-							className="text-[#767676] text-[16px] leading-[1.7] max-w-[400px] mb-9"
+							className="text-[#767676] text-[16px] leading-[1.7] max-w-[400px]"
 						>
 							Deploy AI automation trained on your own content. Engage visitors. Capture leads. Automate support.
 						</motion.p>
@@ -150,7 +152,7 @@ const CTASection = () => {
 						>
 							<Link
 								href="/sign-up"
-								className="inline-flex items-center px-8 py-3.5 rounded-full font-semibold text-[16px] text-white bg-[linear-gradient(90deg,#A11CC3_0%,#F56260_100%)] shadow-[0_8px_24px_rgba(161,28,195,0.25)] hover:shadow-[0_10px_30px_rgba(161,28,195,0.4)] hover:-translate-y-0.5 transition-all"
+								className="inline-flex mt-10 items-center px-4 py-3 rounded-full font-semibold text-[16px] text-white bg-brand-gradient "
 							>
 								Get started
 							</Link>

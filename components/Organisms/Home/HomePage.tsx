@@ -13,6 +13,7 @@ import InjectToAnyPlatform from "@/components/Molecules/HomePageNew/InjectToAnyP
 import CustomerService from "@/components/Molecules/HomePageNew/CustomerService";
 import GetACrewCtaSection from "@/components/Molecules/HomePageNew/GetACrewCtaSection";
 import WhyChooseWitzo from "@/components/Molecules/HomePageNew/WhyChooseWitzo";
+import FAQSection from "@/components/Molecules/HomePageNew/FAQSection";
 
 export default function HomePage() {
 	return (
@@ -27,6 +28,7 @@ export default function HomePage() {
 			<GetACrewCtaSection />
 			<WhyChooseWitzo />
 			<CTASection />
+			<FAQSection />
 
 			{/* <LogoCustomer />
 			<FeatureTabs />

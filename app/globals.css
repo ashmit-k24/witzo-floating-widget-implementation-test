@@ -1073,3 +1073,71 @@ h1,
 		width: 100%;
 	}
 }
+
+.InjectToAnyPlatform .inject-platform-glow {
+	animation: injectPlatformGlowRise 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+	transform-origin: center top;
+	will-change: opacity, transform, filter;
+}
+
+.InjectToAnyPlatform .inject-platform-arc {
+	animation: injectPlatformArcReveal 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+	transform-origin: left center;
+	will-change: clip-path, opacity;
+	opacity: 0;
+	clip-path: inset(0 100% 0 0);
+}
+
+@keyframes injectPlatformGlowRise {
+	0% {
+		opacity: 0.12;
+		transform: translateX(-50%) scale(0.9) translateY(18px);
+		filter: blur(130px) saturate(0.9);
+	}
+
+	45% {
+		opacity: 0.26;
+		transform: translateX(-50%) scale(0.96) translateY(8px);
+		filter: blur(118px) saturate(1);
+	}
+
+	100% {
+		opacity: 0.4;
+		transform: translateX(-50%) scale(1) translateY(0);
+		filter: blur(100px) saturate(1.08);
+	}
+}
+
+@keyframes injectPlatformArcReveal {
+	0% {
+		opacity: 0;
+		clip-path: inset(0 100% 0 0);
+	}
+
+	20% {
+		opacity: 1;
+	}
+
+	100% {
+		opacity: 1;
+		clip-path: inset(0 0 0 0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.InjectToAnyPlatform .inject-platform-glow,
+	.InjectToAnyPlatform .inject-platform-arc {
+		animation: none;
+	}
+
+	.InjectToAnyPlatform .inject-platform-glow {
+		opacity: 0.4;
+		transform: translateX(-50%);
+		filter: blur(100px);
+	}
+
+	.InjectToAnyPlatform .inject-platform-arc {
+		opacity: 1;
+		clip-path: inset(0 0 0 0);
+	}
+}
