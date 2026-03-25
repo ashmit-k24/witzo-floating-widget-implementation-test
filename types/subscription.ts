@@ -36,3 +36,12 @@ export type CurrentSubscriptionData = {
 	currentPlan: BillingPlan | null;
 	subscription: SubscriptionSummary | null;
 };
+
+export type UpgradeInfo = {
+	currentPlanName: string;
+	currentBillingCycle: BillingCycle;
+	targetPlan: BillingPlan;
+	targetBillingCycle: BillingCycle;
+	isUpgrade: boolean; // true = charge now (prorated), false = change at next billing
+	effectiveDate: string | null; // null = immediate
+};

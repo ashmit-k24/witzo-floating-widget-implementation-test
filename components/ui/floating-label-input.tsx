@@ -11,7 +11,9 @@ export interface FloatingLabelInputProps extends React.InputHTMLAttributes<HTMLI
 
 const FloatingLabelInput = React.forwardRef<HTMLInputElement, FloatingLabelInputProps>(
 	({ className, label, id, ...props }, ref) => {
-		const inputId = id || React.useId();
+		// Generate a stable id, but allow an explicit id to override it without conditional hook calls
+		const generatedId = React.useId();
+		const inputId = id ?? generatedId;
 
 		return (
 			<div className="group relative w-full">

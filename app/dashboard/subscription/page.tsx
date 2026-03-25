@@ -7,8 +7,9 @@ import {
 	fetchBillingPlans,
 	fetchCurrentSubscription,
 	startSubscriptionCheckout,
+	upgradeSubscription,
 } from "@/providers/subscription";
-import { BillingCycle, BillingPlan, CurrentSubscriptionData } from "@/types/subscription";
+import { BillingCycle, BillingPlan, CurrentSubscriptionData, UpgradeInfo } from "@/types/subscription";
 import {
 	ArrowRight,
 	Calendar,
@@ -18,6 +19,7 @@ import {
 	FileText,
 	Loader2,
 	ShieldCheck,
+	X,
 	XCircle,
 	Zap,
 } from "lucide-react";
@@ -26,6 +28,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 const PLAN_ORDER: Record<string, number> = { free: 1, basic: 2, standard: 3, enterprise: 4 };
+const PLAN_RANK: Record<string, number> = { free: 0, basic: 1, standard: 2, enterprise: 3 };
 
 const formatCurrency = (amount: number): string => `$${amount.toLocaleString("en-US")}`;
 
@@ -47,6 +50,115 @@ const getPlanFeatures = (features: unknown): string[] => {
 	return [];
 };
 
+// ── Upgrade Confirmation Modal ──────────────────────────────────────────────
+
+function UpgradeConfirmModal({
+	info,
+	loading,
+	onConfirm,
+	onCancel,
+}: {
+	info: UpgradeInfo;
+	loading: boolean;
+	onConfirm: () => void;
+	onCancel: () => void;
+}) {
+	const targetPrice =
+		info.targetBillingCycle === "monthly" ? info.targetPlan.monthlyPrice : info.targetPlan.yearlyPrice;
+	const displayPrice = getHardcodedPlanPrice(info.targetPlan.name, info.targetBillingCycle, targetPrice) ?? targetPrice;
+
+	return (
+		<div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+			<div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onCancel} />
+			<div className="relative w-full max-w-md bg-[#100b1e] border border-[#1e1035] rounded-2xl p-6 shadow-2xl">
+				<button onClick={onCancel} className="absolute top-4 right-4 text-white/40 hover:text-white transition-colors">
+					<X size={18} />
+				</button>
+
+				<h2 className="text-xl font-semibold text-white mb-1">
+					{info.isUpgrade ? "Confirm Upgrade" : "Confirm Plan Change"}
+				</h2>
+				<p className="text-white/50 text-sm mb-6">
+					{info.isUpgrade
+						? "You will be charged a prorated amount immediately."
+						: "Your plan will change at the start of your next billing period."}
+				</p>
+
+				{/* Plan change visual */}
+				<div className="flex items-center gap-3 mb-6">
+					<div className="flex-1 rounded-xl bg-midnightBlue border border-[#1e1035] p-3 text-center">
+						<p className="text-xs text-white/40 uppercase tracking-wide mb-1">Current</p>
+						<p className="text-white font-semibold capitalize">{info.currentPlanName}</p>
+						<p className="text-white/50 text-xs capitalize">{info.currentBillingCycle}</p>
+					</div>
+					<ArrowRight className="text-purple-400 shrink-0" size={20} />
+					<div
+						className="flex-1 rounded-xl p-3 text-center"
+						style={{ background: "linear-gradient(135deg,#471791,#7908fb,#bd23a1)" }}
+					>
+						<p className="text-xs text-white/70 uppercase tracking-wide mb-1">New</p>
+						<p className="text-white font-semibold capitalize">{info.targetPlan.name}</p>
+						<p className="text-white/70 text-xs capitalize">{info.targetBillingCycle}</p>
+					</div>
+				</div>
+
+				{/* Pricing */}
+				<div className="rounded-xl bg-midnightBlue border border-[#1e1035] p-4 mb-6 space-y-2 text-sm">
+					<div className="flex justify-between">
+						<span className="text-white/60">New plan price</span>
+						<span className="text-white font-semibold">
+							{formatCurrency(displayPrice)}/{info.targetBillingCycle === "monthly" ? "mo" : "yr"}
+						</span>
+					</div>
+					<div className="flex justify-between">
+						<span className="text-white/60">Effective</span>
+						<span className="text-white font-medium">
+							{info.isUpgrade
+								? "Immediately"
+								: info.effectiveDate
+									? formatDate(info.effectiveDate)
+									: "Next billing date"}
+						</span>
+					</div>
+					{info.isUpgrade && (
+						<p className="text-white/40 text-xs pt-1 border-t border-[#1e1035]">
+							Paddle will calculate the prorated charge for the remaining days in your current billing cycle.
+						</p>
+					)}
+				</div>
+
+				<div className="flex gap-3">
+					<button
+						onClick={onCancel}
+						disabled={loading}
+						className="flex-1 py-2.5 rounded-lg border border-[#1e1035] text-white/70 hover:text-white text-sm font-medium transition-colors disabled:opacity-50"
+					>
+						Cancel
+					</button>
+					<button
+						onClick={onConfirm}
+						disabled={loading}
+						className="flex-1 py-2.5 rounded-lg text-sm font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-60 transition-opacity"
+						style={{ background: "linear-gradient(135deg,#471791,#7908fb,#bd23a1,#fe4d3a)" }}
+					>
+						{loading ? (
+							<>
+								<Loader2 size={14} className="animate-spin" /> Processing…
+							</>
+						) : info.isUpgrade ? (
+							"Confirm Upgrade"
+						) : (
+							"Confirm Change"
+						)}
+					</button>
+				</div>
+			</div>
+		</div>
+	);
+}
+
+// ── Main Page ───────────────────────────────────────────────────────────────
+
 export default function SubscriptionDashboardPage() {
 	const { user } = useAuth();
 	const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
@@ -55,6 +167,8 @@ export default function SubscriptionDashboardPage() {
 	const [loading, setLoading] = useState(true);
 	const [actionPlanId, setActionPlanId] = useState<number | null>(null);
 	const [cancelLoading, setCancelLoading] = useState(false);
+	const [upgradeInfo, setUpgradeInfo] = useState<UpgradeInfo | null>(null);
+	const [upgradeLoading, setUpgradeLoading] = useState(false);
 
 	const loadData = async () => {
 		try {
@@ -79,7 +193,14 @@ export default function SubscriptionDashboardPage() {
 	const subscription = current?.subscription ?? null;
 	const hasScheduledCancellation = Boolean(subscription?.cancelAtCycleEnd);
 
-	// Only show plans at or above current tier (no downgrade option)
+	// User has an active Paddle-managed subscription
+	const hasActivePaidSubscription =
+		subscription !== null &&
+		(subscription.status === "active" || subscription.status === "trialing") &&
+		currentPlanName !== "free" &&
+		subscription.paddleSubscriptionId !== null;
+
+	// Only show plans at or above current tier
 	const visiblePlans = useMemo(() => {
 		return [...plans]
 			.sort((a, b) => (PLAN_ORDER[a.name] ?? 99) - (PLAN_ORDER[b.name] ?? 99))
@@ -103,6 +224,27 @@ export default function SubscriptionDashboardPage() {
 			toast.error(`The ${plan.name} plan is not available for ${billingCycle} billing yet.`);
 			return;
 		}
+
+		// If user already has an active paid Paddle subscription → upgrade flow
+		if (hasActivePaidSubscription) {
+			const currentRank = PLAN_RANK[currentPlanName] ?? 0;
+			const targetRank = PLAN_RANK[plan.name] ?? 0;
+			const isUpgrade =
+				targetRank > currentRank ||
+				(targetRank === currentRank && billingCycle === "yearly" && subscription?.billingCycle === "monthly");
+
+			setUpgradeInfo({
+				currentPlanName,
+				currentBillingCycle: subscription?.billingCycle ?? "monthly",
+				targetPlan: plan,
+				targetBillingCycle: billingCycle,
+				isUpgrade,
+				effectiveDate: subscription?.nextBillingDate ?? null,
+			});
+			return;
+		}
+
+		// No active paid subscription → standard checkout
 		try {
 			setActionPlanId(plan.id);
 			await startSubscriptionCheckout({
@@ -115,6 +257,28 @@ export default function SubscriptionDashboardPage() {
 		} catch (error) {
 			toast.error(error instanceof Error ? error.message : "Failed to start checkout.");
 			setActionPlanId(null);
+		}
+	};
+
+	const handleConfirmUpgrade = async () => {
+		if (!upgradeInfo) return;
+		setUpgradeLoading(true);
+		try {
+			const updated = await upgradeSubscription({
+				planId: upgradeInfo.targetPlan.id,
+				billingCycle: upgradeInfo.targetBillingCycle,
+			});
+			setCurrent(updated);
+			setUpgradeInfo(null);
+			toast.success(
+				upgradeInfo.isUpgrade
+					? `Successfully upgraded to ${upgradeInfo.targetPlan.name}!`
+					: `Plan change scheduled — ${upgradeInfo.targetPlan.name} activates at next billing.`,
+			);
+		} catch (error) {
+			toast.error(error instanceof Error ? error.message : "Failed to update subscription.");
+		} finally {
+			setUpgradeLoading(false);
 		}
 	};
 
@@ -148,293 +312,338 @@ export default function SubscriptionDashboardPage() {
 	}
 
 	return (
-		<div className="OverflowPanel px-2">
-			<div className="mx-auto bg-white dark:bg-[#0A0A0A] px-5 dark:border-[#2A2A2A] pb-10 rounded-[5px]">
-				<div className="pt-7.5">
-					{/* Header */}
-					<div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4 mb-10">
-						<div>
-							<h1 className="!text-[24px] lg:text-[36px]! !font-normal dark:text-white text-[#202224]">
-								Subscription Management
-							</h1>
-							<p className="dark:text-white/60 text-base !mb-0 mt-1">
-								Manage your billing, plans, and track your subscription status
-							</p>
-						</div>
-						<Link
-							href="/dashboard/invoices"
-							className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-200 dark:border-[#2A2A2A] text-sm text-gray-600 dark:text-white/70 hover:text-gray-900 dark:hover:text-white transition-colors"
-						>
-							<FileText size={14} />
-							View Invoices
-						</Link>
-					</div>
+		<>
+			{upgradeInfo && (
+				<UpgradeConfirmModal
+					info={upgradeInfo}
+					loading={upgradeLoading}
+					onConfirm={() => void handleConfirmUpgrade()}
+					onCancel={() => setUpgradeInfo(null)}
+				/>
+			)}
 
-					<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-						{/* Active Subscription Card */}
-						<div className="lg:col-span-2 rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] p-6">
-							<div className="flex items-center justify-between mb-6">
-								<div className="flex items-center gap-3">
-									<div className="rounded-xl p-2 bg-[#8280FF]/11">
-										<ShieldCheck strokeWidth={1} className="h-6 w-6 text-[#8280FF]" />
-									</div>
-									<h2 className="text-[20px] dark:text-white">Active Subscription</h2>
-								</div>
-								{!loading && subscription && !hasScheduledCancellation && (
-									<button
-										onClick={() => void handleCancel()}
-										disabled={cancelLoading}
-										className="text-sm font-medium text-rose-500 hover:text-rose-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-									>
-										{cancelLoading ? "Processing..." : "Cancel Plan"}
-									</button>
-								)}
-								{!loading && subscription && hasScheduledCancellation && (
-									<span className="text-xs font-medium text-amber-500 border border-amber-500/30 rounded-full px-3 py-1">
-										Cancellation Scheduled
-									</span>
-								)}
+			<div className="OverflowPanel px-2">
+				<div className="mx-auto bg-white dark:bg-[#0A0A0A] px-5 dark:border-[#2A2A2A] pb-10 rounded-[5px]">
+					<div className="pt-7.5">
+						{/* Header */}
+						<div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4 mb-10">
+							<div>
+								<h1 className="text-[24px]! lg:text-[36px]! font-normal! dark:text-white text-[#202224]">
+									Subscription Management
+								</h1>
+								<p className="dark:text-white/60 text-base mb-0! mt-1">
+									Manage your billing, plans, and track your subscription status
+								</p>
 							</div>
-
-							{loading ? (
-								<div className="flex items-center justify-center py-10">
-									<Loader2 className="h-8 w-8 animate-spin text-[#8280FF]" />
-								</div>
-							) : (
-								<div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-12">
-									<div className="space-y-4">
-										<div>
-											<p className="text-sm dark:text-white/60 mb-1">Current Plan</p>
-											<p className="text-xl capitalize dark:text-white">{currentPlanName}</p>
-										</div>
-										<div>
-											<p className="text-sm dark:text-white/60 mb-1">Billing Interval</p>
-											<p className="text-lg dark:text-white capitalize">{subscription?.billingCycle ?? "—"}</p>
-										</div>
-										<div>
-											<p className="text-sm dark:text-white/60 mb-1">Auto Renew</p>
-											<div className="flex items-center gap-2">
-												{subscription?.autoRenew ? (
-													<>
-														<CheckCircle2 size={16} className="text-emerald-500" />
-														<span className="font-semibold text-emerald-500">Enabled</span>
-													</>
-												) : (
-													<>
-														<XCircle size={16} className="text-rose-500" />
-														<span className="font-semibold text-rose-500">Disabled</span>
-													</>
-												)}
-											</div>
-										</div>
-									</div>
-									<div className="space-y-4">
-										<div>
-											<p className="text-sm dark:text-white/60 mb-1">Next Billing Date</p>
-											<p className="text-lg dark:text-white">{formatDate(subscription?.nextBillingDate ?? null)}</p>
-										</div>
-										<div>
-											<p className="text-sm dark:text-white/60 mb-1">Status</p>
-											<span
-												className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-													subscription?.status === "active"
-														? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-400"
-														: "bg-gray-100 text-gray-800 dark:bg-white/5 dark:text-white/70"
-												}`}
-											>
-												{subscription?.status ?? "Inactive"}
-											</span>
-										</div>
-										{subscription?.paddleSubscriptionId && (
-											<div>
-												<p className="text-sm dark:text-white/60 mb-1">Subscription ID</p>
-												<p
-													className="text-sm font-mono dark:text-white/80 truncate max-w-50"
-													title={subscription.paddleSubscriptionId}
-												>
-													{subscription.paddleSubscriptionId}
-												</p>
-											</div>
-										)}
-									</div>
-								</div>
-							)}
+							<Link
+								href="/dashboard/invoices"
+								className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-200 dark:border-[#2A2A2A] text-sm text-gray-600 dark:text-white/70 hover:text-gray-900 dark:hover:text-white transition-colors"
+							>
+								<FileText size={14} />
+								View Invoices
+							</Link>
 						</div>
 
-						{/* Billing Info Card */}
-						<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] p-6">
-							<h3 className="text-[20px] dark:text-white mb-6">Billing Info</h3>
-							<div className="space-y-6">
-								<div className="flex items-start gap-3">
-									<div className="rounded-xl p-2 bg-[#4AD991]/11">
-										<CreditCard strokeWidth={1} className="h-5 w-5 text-[#4AD991]" />
-									</div>
-									<div>
-										<p className="text-sm font-medium dark:text-white">Payment Method</p>
-										<p className="text-xs dark:text-white/60">Paddle Secure Billing</p>
-									</div>
-								</div>
-
-								<div className="flex items-start gap-3">
-									<div className="rounded-xl p-2 bg-[#3F90FF]/11">
-										<Calendar strokeWidth={1} className="h-5 w-5 text-[#3F90FF]" />
-									</div>
-									<div>
-										<p className="text-sm font-medium dark:text-white mb-2">Billing Cycle</p>
-										<div className="inline-flex bg-white dark:bg-[#1A1A1A] p-1 rounded-md border dark:border-[#2A2A2A]">
-											<button
-												onClick={() => setBillingCycle("monthly")}
-												className={`px-3 py-1 text-xs rounded transition-all ${billingCycle === "monthly" ? "bg-black text-white dark:bg-white dark:text-black font-bold" : "text-gray-500 dark:text-white/40"}`}
-											>
-												Monthly
-											</button>
-											<button
-												onClick={() => setBillingCycle("yearly")}
-												className={`px-3 py-1 text-xs rounded transition-all ${billingCycle === "yearly" ? "bg-black text-white dark:bg-white dark:text-black font-bold" : "text-gray-500 dark:text-white/40"}`}
-											>
-												Yearly
-											</button>
+						<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+							{/* Active Subscription Card */}
+							<div className="lg:col-span-2 rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] p-6">
+								<div className="flex items-center justify-between mb-6">
+									<div className="flex items-center gap-3">
+										<div className="rounded-xl p-2 bg-[#8280FF]/11">
+											<ShieldCheck strokeWidth={1} className="h-6 w-6 text-[#8280FF]" />
 										</div>
+										<h2 className="text-[20px] dark:text-white">Active Subscription</h2>
 									</div>
-								</div>
-
-								<div className="p-4 rounded-md border border-amber-200/50 bg-amber-50/20 dark:border-amber-500/20 dark:bg-amber-500/5 flex gap-3">
-									<Clock className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
-									<p className="!mb-0 text-xs text-amber-700 dark:text-amber-500/80 leading-relaxed">
-										Annual plans save up to 20% on the total subscription cost.
-									</p>
-								</div>
-							</div>
-						</div>
-					</div>
-
-					{/* Upgrade Plans Grid */}
-					<div className="mt-12 mb-8">
-						<div className="flex items-center justify-between gap-2 mb-8">
-							<div className="flex items-center gap-2">
-								<Zap strokeWidth={1} className="h-6 w-6 text-[#FEC53D]" />
-								<h2 className="text-[24px] dark:text-white">
-									{currentPlanName === "enterprise" ? "Your Plan" : "Upgrade Your Plan"}
-								</h2>
-							</div>
-							<div className="inline-flex bg-white dark:bg-[#1A1A1A] p-1 rounded-md border dark:border-[#2A2A2A]">
-								<button
-									onClick={() => setBillingCycle("monthly")}
-									className={`px-3 py-1 text-xs rounded transition-all ${billingCycle === "monthly" ? "bg-black text-white dark:bg-white dark:text-black font-bold" : "text-gray-500 dark:text-white/40"}`}
-								>
-									Monthly
-								</button>
-								<button
-									onClick={() => setBillingCycle("yearly")}
-									className={`px-3 py-1 text-xs rounded transition-all ${billingCycle === "yearly" ? "bg-black text-white dark:bg-white dark:text-black font-bold" : "text-gray-500 dark:text-white/40"}`}
-								>
-									Yearly
-								</button>
-							</div>
-						</div>
-
-						{loading ? (
-							<div className="flex items-center justify-center py-16">
-								<Loader2 className="h-8 w-8 animate-spin text-[#8280FF]" />
-							</div>
-						) : (
-							<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-								{visiblePlans.map((plan) => {
-									const rawPrice = billingCycle === "monthly" ? plan.monthlyPrice : plan.yearlyPrice;
-									const price = getHardcodedPlanPrice(plan.name, billingCycle, rawPrice) ?? 0;
-									const isCurrent = plan.name === currentPlanName;
-									const isEnterprise = plan.name === "enterprise";
-									const features = getPlanFeatures(plan.features);
-									const isLoading = actionPlanId === plan.id;
-
-									return (
-										<div
-											key={plan.id}
-											className={`relative rounded-[5px] bg-white dark:bg-[#121212] border px-4 pt-6 pb-4 transition-all duration-300 hover:shadow-xl ${
-												isCurrent
-													? "border-[#8280FF] ring-[0.5px] ring-[#8280FF]"
-													: "border-gray-200 dark:border-[#2A2A2A]"
-											}`}
+									{!loading && subscription && !hasScheduledCancellation && (
+										<button
+											onClick={() => void handleCancel()}
+											disabled={cancelLoading}
+											className="text-sm font-medium text-rose-500 hover:text-rose-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
 										>
-											{isCurrent && (
-												<div className="absolute -top-3 left-6 bg-[#8280FF] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
-													Active Now
-												</div>
-											)}
+											{cancelLoading ? "Processing..." : "Cancel Plan"}
+										</button>
+									)}
+									{!loading && subscription && hasScheduledCancellation && (
+										<span className="text-xs font-medium text-amber-500 border border-amber-500/30 rounded-full px-3 py-1">
+											Cancellation Scheduled
+										</span>
+									)}
+								</div>
 
-											<div className="mb-2">
-												<h3 className="text-xl capitalize dark:text-white mb-2">{plan.name}</h3>
-												<p className="text-sm dark:text-white/60 min-h-10 leading-relaxed">{plan.description}</p>
+								{loading ? (
+									<div className="flex items-center justify-center py-10">
+										<Loader2 className="h-8 w-8 animate-spin text-[#8280FF]" />
+									</div>
+								) : (
+									<div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-12">
+										<div className="space-y-4">
+											<div>
+												<p className="text-sm dark:text-white/60 mb-1">Current Plan</p>
+												<p className="text-xl capitalize dark:text-white">{currentPlanName}</p>
 											</div>
-
-											<div className="mb-8">
-												<div className="flex items-baseline gap-1">
-													{isEnterprise ? (
-														<h3 className="text-[24px] font-normal dark:text-white">Custom</h3>
+											<div>
+												<p className="text-sm dark:text-white/60 mb-1">Billing Interval</p>
+												<p className="text-lg dark:text-white capitalize">{subscription?.billingCycle ?? "—"}</p>
+											</div>
+											<div>
+												<p className="text-sm dark:text-white/60 mb-1">Auto Renew</p>
+												<div className="flex items-center gap-2">
+													{subscription?.autoRenew ? (
+														<>
+															<CheckCircle2 size={16} className="text-emerald-500" />
+															<span className="font-semibold text-emerald-500">Enabled</span>
+														</>
 													) : (
 														<>
-															<h3 className="text-[24px] xl:text-[28px] 2xl:text-[32px] font-normal dark:text-white">
-																{formatCurrency(price)}
-															</h3>
-															<span className="text-sm dark:text-white/40">
-																/{billingCycle === "monthly" ? "mo" : "yr"}
-															</span>
+															<XCircle size={16} className="text-rose-500" />
+															<span className="font-semibold text-rose-500">Disabled</span>
 														</>
 													)}
 												</div>
 											</div>
-
-											<div className="space-y-3 mb-8">
-												{features.slice(0, 5).map((feature, idx) => (
-													<div key={idx} className="flex items-start gap-3">
-														<div className="mt-1 shrink-0 h-4 w-4 rounded-full bg-emerald-500/10 flex items-center justify-center">
-															<CheckCircle2 className="h-3 w-3 text-emerald-500" />
-														</div>
-														<span className="text-sm dark:text-white/70">{feature}</span>
-													</div>
-												))}
-												{features.length > 5 && (
-													<p className="text-xs text-[#8280FF] font-medium">+ {features.length - 5} more features</p>
-												)}
+										</div>
+										<div className="space-y-4">
+											<div>
+												<p className="text-sm dark:text-white/60 mb-1">Next Billing Date</p>
+												<p className="text-lg dark:text-white">{formatDate(subscription?.nextBillingDate ?? null)}</p>
 											</div>
+											<div>
+												<p className="text-sm dark:text-white/60 mb-1">Status</p>
+												<span
+													className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+														subscription?.status === "active"
+															? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-400"
+															: "bg-gray-100 text-gray-800 dark:bg-white/5 dark:text-white/70"
+													}`}
+												>
+													{subscription?.status ?? "Inactive"}
+												</span>
+											</div>
+											{subscription?.paddleSubscriptionId && (
+												<div>
+													<p className="text-sm dark:text-white/60 mb-1">Subscription ID</p>
+													<p
+														className="text-sm font-mono dark:text-white/80 truncate max-w-50"
+														title={subscription.paddleSubscriptionId}
+													>
+														{subscription.paddleSubscriptionId}
+													</p>
+												</div>
+											)}
+										</div>
+									</div>
+								)}
+							</div>
 
-											<button
-												onClick={() => void handleChoosePlan(plan)}
-												disabled={isCurrent || isLoading}
-												className={`w-full py-3 rounded-[5px] text-sm font-bold transition-all flex items-center justify-center gap-2 ${
+							{/* Billing Info Card */}
+							<div className="rounded-[5px] bg-[#F3F4F8] dark:bg-[#121212] p-6">
+								<h3 className="text-[20px] dark:text-white mb-6">Billing Info</h3>
+								<div className="space-y-6">
+									<div className="flex items-start gap-3">
+										<div className="rounded-xl p-2 bg-[#4AD991]/11">
+											<CreditCard strokeWidth={1} className="h-5 w-5 text-[#4AD991]" />
+										</div>
+										<div>
+											<p className="text-sm font-medium dark:text-white">Payment Method</p>
+											<p className="text-xs dark:text-white/60">Paddle Secure Billing</p>
+										</div>
+									</div>
+
+									<div className="flex items-start gap-3">
+										<div className="rounded-xl p-2 bg-[#3F90FF]/11">
+											<Calendar strokeWidth={1} className="h-5 w-5 text-[#3F90FF]" />
+										</div>
+										<div>
+											<p className="text-sm font-medium dark:text-white mb-2">Billing Cycle</p>
+											<div className="inline-flex bg-white dark:bg-[#1A1A1A] p-1 rounded-md border dark:border-[#2A2A2A]">
+												<button
+													onClick={() => setBillingCycle("monthly")}
+													className={`px-3 py-1 text-xs rounded transition-all ${billingCycle === "monthly" ? "bg-black text-white dark:bg-white dark:text-black font-bold" : "text-gray-500 dark:text-white/40"}`}
+												>
+													Monthly
+												</button>
+												<button
+													onClick={() => setBillingCycle("yearly")}
+													className={`px-3 py-1 text-xs rounded transition-all ${billingCycle === "yearly" ? "bg-black text-white dark:bg-white dark:text-black font-bold" : "text-gray-500 dark:text-white/40"}`}
+												>
+													Yearly
+												</button>
+											</div>
+										</div>
+									</div>
+
+									<div className="p-4 rounded-md border border-amber-200/50 bg-amber-50/20 dark:border-amber-500/20 dark:bg-amber-500/5 flex gap-3">
+										<Clock className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
+										<p className="mb-0! text-xs text-amber-700 dark:text-amber-500/80 leading-relaxed">
+											Annual plans save up to 20% on the total subscription cost.
+										</p>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						{/* Plans Grid */}
+						<div className="mt-12 mb-8">
+							<div className="flex items-center justify-between gap-2 mb-8">
+								<div className="flex items-center gap-2">
+									<Zap strokeWidth={1} className="h-6 w-6 text-[#FEC53D]" />
+									<h2 className="text-[24px] dark:text-white">
+										{currentPlanName === "enterprise"
+											? "Your Plan"
+											: hasActivePaidSubscription
+												? "Change Your Plan"
+												: "Upgrade Your Plan"}
+									</h2>
+								</div>
+								<div className="inline-flex bg-white dark:bg-[#1A1A1A] p-1 rounded-md border dark:border-[#2A2A2A]">
+									<button
+										onClick={() => setBillingCycle("monthly")}
+										className={`px-3 py-1 text-xs rounded transition-all ${billingCycle === "monthly" ? "bg-black text-white dark:bg-white dark:text-black font-bold" : "text-gray-500 dark:text-white/40"}`}
+									>
+										Monthly
+									</button>
+									<button
+										onClick={() => setBillingCycle("yearly")}
+										className={`px-3 py-1 text-xs rounded transition-all ${billingCycle === "yearly" ? "bg-black text-white dark:bg-white dark:text-black font-bold" : "text-gray-500 dark:text-white/40"}`}
+									>
+										Yearly
+									</button>
+								</div>
+							</div>
+
+							{loading ? (
+								<div className="flex items-center justify-center py-16">
+									<Loader2 className="h-8 w-8 animate-spin text-[#8280FF]" />
+								</div>
+							) : (
+								<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+									{visiblePlans.map((plan) => {
+										const rawPrice = billingCycle === "monthly" ? plan.monthlyPrice : plan.yearlyPrice;
+										const price = getHardcodedPlanPrice(plan.name, billingCycle, rawPrice) ?? 0;
+										const isCurrent =
+											plan.name === currentPlanName && (subscription?.billingCycle === billingCycle || !subscription);
+										const isEnterprise = plan.name === "enterprise";
+										const features = getPlanFeatures(plan.features);
+										const isActionLoading = actionPlanId === plan.id;
+
+										// Button label logic
+										let btnLabel: React.ReactNode;
+										if (isCurrent) {
+											btnLabel = (
+												<>
+													<CheckCircle2 size={16} /> Current Plan
+												</>
+											);
+										} else if (isActionLoading) {
+											btnLabel = (
+												<>
+													<Loader2 size={16} className="animate-spin" /> Opening checkout…
+												</>
+											);
+										} else if (isEnterprise) {
+											btnLabel = (
+												<>
+													Contact Sales <ArrowRight size={16} />
+												</>
+											);
+										} else if (hasActivePaidSubscription) {
+											const currentRank = PLAN_RANK[currentPlanName] ?? 0;
+											const targetRank = PLAN_RANK[plan.name] ?? 0;
+											const wouldBeUpgrade =
+												targetRank > currentRank ||
+												(targetRank === currentRank &&
+													billingCycle === "yearly" &&
+													subscription?.billingCycle === "monthly");
+											btnLabel = wouldBeUpgrade ? (
+												<>
+													Upgrade <ArrowRight size={16} />
+												</>
+											) : (
+												<>
+													Switch Plan <ArrowRight size={16} />
+												</>
+											);
+										} else {
+											btnLabel = (
+												<>
+													Upgrade Now <ArrowRight size={16} />
+												</>
+											);
+										}
+
+										return (
+											<div
+												key={plan.id}
+												className={`relative rounded-[5px] bg-white dark:bg-[#121212] border px-4 pt-6 pb-4 transition-all duration-300 hover:shadow-xl ${
 													isCurrent
-														? "bg-[#8280FF]/11 text-[#8280FF] cursor-default"
-														: isEnterprise
-															? "bg-gray-100 dark:bg-[#1A1A1A] text-gray-700 dark:text-white/70 hover:opacity-90"
-															: "bg-black text-white dark:bg-white dark:text-black hover:opacity-90 active:scale-[0.98]"
+														? "border-[#8280FF] ring-[0.5px] ring-[#8280FF]"
+														: "border-gray-200 dark:border-[#2A2A2A]"
 												}`}
 											>
-												{isCurrent ? (
-													<>
-														<CheckCircle2 size={16} /> Current Plan
-													</>
-												) : isLoading ? (
-													<>
-														<Loader2 size={16} className="animate-spin" /> Opening checkout…
-													</>
-												) : isEnterprise ? (
-													<>
-														Contact Sales <ArrowRight size={16} />
-													</>
-												) : (
-													<>
-														Upgrade Now <ArrowRight size={16} />
-													</>
+												{isCurrent && (
+													<div className="absolute -top-3 left-6 bg-[#8280FF] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+														Active Now
+													</div>
 												)}
-											</button>
-										</div>
-									);
-								})}
-							</div>
-						)}
+
+												<div className="mb-2">
+													<h3 className="text-xl capitalize dark:text-white mb-2">{plan.name}</h3>
+													<p className="text-sm dark:text-white/60 min-h-10 leading-relaxed">{plan.description}</p>
+												</div>
+
+												<div className="mb-8">
+													<div className="flex items-baseline gap-1">
+														{isEnterprise ? (
+															<h3 className="text-[24px] font-normal dark:text-white">Custom</h3>
+														) : (
+															<>
+																<h3 className="text-[24px] xl:text-[28px] 2xl:text-[32px] font-normal dark:text-white">
+																	{formatCurrency(price)}
+																</h3>
+																<span className="text-sm dark:text-white/40">
+																	/{billingCycle === "monthly" ? "mo" : "yr"}
+																</span>
+															</>
+														)}
+													</div>
+												</div>
+
+												<div className="space-y-3 mb-8">
+													{features.slice(0, 5).map((feature, idx) => (
+														<div key={idx} className="flex items-start gap-3">
+															<div className="mt-1 shrink-0 h-4 w-4 rounded-full bg-emerald-500/10 flex items-center justify-center">
+																<CheckCircle2 className="h-3 w-3 text-emerald-500" />
+															</div>
+															<span className="text-sm dark:text-white/70">{feature}</span>
+														</div>
+													))}
+													{features.length > 5 && (
+														<p className="text-xs text-[#8280FF] font-medium">+ {features.length - 5} more features</p>
+													)}
+												</div>
+
+												<button
+													onClick={() => void handleChoosePlan(plan)}
+													disabled={isCurrent || isActionLoading}
+													className={`w-full py-3 rounded-[5px] text-sm font-bold transition-all flex items-center justify-center gap-2 ${
+														isCurrent
+															? "bg-[#8280FF]/11 text-[#8280FF] cursor-default"
+															: isEnterprise
+																? "bg-gray-100 dark:bg-[#1A1A1A] text-gray-700 dark:text-white/70 hover:opacity-90"
+																: "bg-black text-white dark:bg-white dark:text-black hover:opacity-90 active:scale-[0.98]"
+													}`}
+												>
+													{btnLabel}
+												</button>
+											</div>
+										);
+									})}
+								</div>
+							)}
+						</div>
 					</div>
 				</div>
 			</div>
-		</div>
+		</>
 	);
 }

@@ -18,11 +18,21 @@ interface AuthSplitShellProps {
 	sideDescription: string;
 	cardTitle: ReactNode;
 	cardDescription?: string;
+	stats?: Stat[];
 	children: ReactNode;
 	variant?: "light" | "dark";
 }
 
-export default function AuthSplitShell({ cardTitle, children, variant = "light" }: AuthSplitShellProps) {
+export default function AuthSplitShell({
+	sideEyebrow,
+	sideTitle,
+	sideDescription,
+	cardTitle,
+	cardDescription,
+	stats,
+	children,
+	variant = "light",
+}: AuthSplitShellProps) {
 	return (
 		<>
 			<div
@@ -50,6 +60,7 @@ export default function AuthSplitShell({ cardTitle, children, variant = "light" 
 							>
 								{cardTitle}
 							</h2>
+							{cardDescription ? <p className="mt-2 text-sm text-white/70">{cardDescription}</p> : null}
 							<div className="mt-4">{children}</div>
 						</div>
 					</div>
@@ -66,6 +77,26 @@ export default function AuthSplitShell({ cardTitle, children, variant = "light" 
 					/>
 					<div className="absolute inset-0 bg-black/10 transition-opacity group-hover:bg-black/20" />
 					<AnimatedLoginChat />
+
+					{/* Side copy */}
+					<div className="absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t from-black/65 via-black/45 to-transparent text-white space-y-4">
+						<div className="text-xs uppercase tracking-[0.24em] text-white/60">{sideEyebrow}</div>
+						<h3 className="text-2xl font-semibold leading-7">{sideTitle}</h3>
+						<p className="text-sm leading-6 text-white/70">{sideDescription}</p>
+						{stats && stats.length > 0 ? (
+							<div className="grid grid-cols-3 gap-3 pt-2">
+								{stats.map((item) => (
+									<div
+										key={`${item.label}-${item.value}`}
+										className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-center"
+									>
+										<div className="text-lg font-semibold">{item.value}</div>
+										<div className="text-[11px] uppercase tracking-wide text-white/60">{item.label}</div>
+									</div>
+								))}
+							</div>
+						) : null}
+					</div>
 				</div>
 			</div>
 		</>
