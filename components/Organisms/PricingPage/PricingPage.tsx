@@ -7,19 +7,12 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import FadeInUp from "@/components/Animations/FadeInUp";
-import PaymentStatusModal from "@/components/Molecules/Payments/PaymentStatusModal";
 import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { MARKETING_PRICING_PLANS, PRICING_COMPARISON_ROWS, PricingPlanId } from "@/data/content/pricing";
 import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
 import { useAuth } from "@/providers/AuthProvider";
-import {
-	fetchBillingPlans,
-	fetchCurrentSubscription,
-	startSubscriptionCheckout,
-	SubscriptionCheckoutStatus,
-	SubscriptionCheckoutStatusPayload,
-} from "@/providers/subscription";
+import { fetchBillingPlans, fetchCurrentSubscription, startSubscriptionCheckout } from "@/providers/subscription";
 import { BillingCycle, BillingPlan, CurrentSubscriptionData } from "@/types/subscription";
 import { CheckIcon, MoveRight } from "lucide-react";
 import Image from "next/image";
@@ -31,57 +24,7 @@ const FALLBACK_PLAN_PRICES: Record<Exclude<PricingPlanId, "enterprise">, { month
 	standard: { monthly: 60, yearly: 576 },
 };
 
-type PaymentUiState = {
-	open: boolean;
-	status: SubscriptionCheckoutStatus;
-	title: string;
-	message: string;
-};
-
-type LatestPaymentStatus = {
-	status: SubscriptionCheckoutStatus;
-	message: string;
-	updatedAt: string;
-};
-
-const STATUS_TITLES: Record<SubscriptionCheckoutStatus, string> = {
-	loading_checkout: "Preparing Checkout",
-	checkout_opening: "Opening Checkout",
-	checkout_opened: "Awaiting Payment",
-	activation_pending: "Activating Subscription",
-	completed: "Payment Successful",
-	cancelled: "Payment Cancelled",
-	failed: "Payment Failed",
-};
-
-const INITIAL_PAYMENT_UI_STATE: PaymentUiState = {
-	open: false,
-	status: "loading_checkout",
-	title: STATUS_TITLES.loading_checkout,
-	message: "Preparing your subscription...",
-};
-
-const FINAL_PAYMENT_STATES: SubscriptionCheckoutStatus[] = ["completed", "cancelled", "failed"];
-
-const STATUS_TEXT_CLASSES: Record<SubscriptionCheckoutStatus, string> = {
-	loading_checkout: "text-blue-300",
-	checkout_opening: "text-blue-300",
-	checkout_opened: "text-blue-300",
-	activation_pending: "text-amber-300",
-	completed: "text-emerald-300",
-	cancelled: "text-gray-300",
-	failed: "text-rose-300",
-};
 const CONTACT_TEAM_MESSAGE = "Please contact the team to activate this plan.";
-
-function mapEventToUi(payload: SubscriptionCheckoutStatusPayload): PaymentUiState {
-	return {
-		open: true,
-		status: payload.status,
-		title: STATUS_TITLES[payload.status],
-		message: payload.message,
-	};
-}
 
 function hasProviderPlanForCycle(plan: BillingPlan, billingCycle: BillingCycle): boolean {
 	const providerPlanId = billingCycle === "monthly" ? plan.paddleMonthlyPriceId : plan.paddleYearlyPriceId;
@@ -97,8 +40,6 @@ export default function PricingPage() {
 	const [loading, setLoading] = useState(true);
 	const [plansError, setPlansError] = useState<string | null>(null);
 	const [actionPlanId, setActionPlanId] = useState<number | null>(null);
-	const [paymentUi, setPaymentUi] = useState<PaymentUiState>(INITIAL_PAYMENT_UI_STATE);
-	const [latestPaymentStatus, setLatestPaymentStatus] = useState<LatestPaymentStatus | null>(null);
 	const [isTableExpanded, setIsTableExpanded] = useState(false);
 
 	useEffect(() => {
@@ -202,44 +143,15 @@ export default function PricingPage() {
 		}
 
 		try {
-			setActionPlanId(plan.id);
-			setPaymentUi({
-				open: true,
-				status: "loading_checkout",
-				title: STATUS_TITLES.loading_checkout,
-				message: "Preparing your subscription...",
-			});
-
 			await startSubscriptionCheckout({
 				planId: plan.id,
 				billingCycle,
-				onStatusChange: (payload) => {
-					setPaymentUi(mapEventToUi(payload));
-					setLatestPaymentStatus({
-						status: payload.status,
-						message: payload.message,
-						updatedAt: new Date().toISOString(),
-					});
-				},
+				planName: plan.name,
+				onLoading: () => setActionPlanId(plan.id),
+				onCancel: () => setActionPlanId(null),
 			});
 		} catch (error) {
-			const fallbackMessage = error instanceof Error ? error.message : "Failed to complete checkout.";
-			const lowered = fallbackMessage.toLowerCase();
-			const mappedStatus: SubscriptionCheckoutStatus = lowered.includes("cancel") ? "cancelled" : "failed";
-			if (!FINAL_PAYMENT_STATES.includes(paymentUi.status)) {
-				setPaymentUi({
-					open: true,
-					status: mappedStatus,
-					title: STATUS_TITLES[mappedStatus],
-					message: fallbackMessage,
-				});
-			}
-			setLatestPaymentStatus({
-				status: mappedStatus,
-				message: fallbackMessage,
-				updatedAt: new Date().toISOString(),
-			});
-			toast.error(fallbackMessage);
+			toast.error(error instanceof Error ? error.message : "Failed to complete checkout.");
 		} finally {
 			setActionPlanId(null);
 		}
@@ -562,19 +474,6 @@ export default function PricingPage() {
 					</div>
 				</div>
 			</section>
-
-			<PaymentStatusModal
-				open={paymentUi.open}
-				status={paymentUi.status}
-				title={paymentUi.title}
-				message={paymentUi.message}
-				onClose={() =>
-					setPaymentUi((prev) => ({
-						...prev,
-						open: false,
-					}))
-				}
-			/>
 		</div>
 	);
 }
