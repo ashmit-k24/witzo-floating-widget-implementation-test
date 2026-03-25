@@ -6,15 +6,23 @@ import { QueryProvider } from "@/providers/QueryProvider";
 import { User } from "@/types/auth";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { Manrope } from "next/font/google";
+import { Manrope, Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import { Toaster } from "sonner";
 import "./globals.css";
+import SmoothScrollWrapper from "@/providers/SmoothScrollWrapper";
 
 const manrope = Manrope({
 	subsets: ["latin"],
 	weight: ["400", "500", "600", "700", "800"],
 	variable: "--font-manrope",
+	display: "swap",
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+	subsets: ["latin"],
+	weight: ["400", "500", "600", "700", "800"],
+	variable: "--font-plus-jakarta-sans",
 	display: "swap",
 });
 
@@ -125,12 +133,17 @@ export default async function RootLayout({
 				) : null}
 			</head>
 
-			<body cz-shortcut-listen="true" className={`${manrope.variable} antialiased xl:overflow-hidden`}>
+			<body
+				cz-shortcut-listen="true"
+				className={`${manrope.variable} ${plusJakartaSans.variable} antialiased xl:overflow-hidden`}
+			>
 				<QueryProvider>
 					<CSRFProvider>
 						<AuthProvider initialUser={initialAuth.user} initialAuthResolved={initialAuth.resolved}>
-							<Toaster position="top-center" richColors />
-							<LayoutShell>{children}</LayoutShell>
+							<SmoothScrollWrapper>
+								<Toaster position="top-center" richColors />
+								<LayoutShell>{children}</LayoutShell>
+							</SmoothScrollWrapper>
 						</AuthProvider>
 					</CSRFProvider>
 				</QueryProvider>

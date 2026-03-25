@@ -2,31 +2,36 @@
 
 import HeroSection from "@/components/Molecules/HeroSection/HeroSection";
 import WhyChoose from "@/components/Molecules/WhyChoose/WhyChoose";
-import HowItWorks from "@/components/Molecules/HowItWorks/HowItWorks";
 import TextRevealSection from "@/components/Organisms/Home/TextRevealSection";
 import LogoCustomer from "@/components/Molecules/LogoSection/LogoCustomer";
 import FeatureTabs from "@/components/Organisms/Home/FeatureTabs";
-import PricingSection from "@/components/Molecules/Homepage/PricingSection";
 import Faq from "@/components/Molecules/Faq/Faq";
 import CTASection from "@/components/Organisms/Home/CTASection";
+import PricingSection from "@/components/Molecules/HomePageNew/PricingSection";
+import HowItWorks from "@/components/Molecules/HowItWorks/HowItWorks";
+import InjectToAnyPlatform from "@/components/Molecules/HomePageNew/InjectToAnyPlatform";
+import CustomerService from "@/components/Molecules/HomePageNew/CustomerService";
+import GetACrewCtaSection from "@/components/Molecules/HomePageNew/GetACrewCtaSection";
+import WhyChooseWitzo from "@/components/Molecules/HomePageNew/WhyChooseWitzo";
 
 export default function HomePage() {
 	return (
 		<>
 			<HeroSection />
 			<TextRevealSection />
-			<WhyChoose
-				data={{
-					Heading: "",
-					card: [],
-				}}
-			/>
+
 			<HowItWorks />
-			<LogoCustomer />
+			<InjectToAnyPlatform />
+			<CustomerService />
+			<PricingSection />
+			<GetACrewCtaSection />
+			<WhyChooseWitzo />
+
+			{/* <LogoCustomer />
 			<FeatureTabs />
 			<PricingSection />
 			<Faq />
-			<CTASection />
+			<CTASection /> */}
 		</>
 	);
 }

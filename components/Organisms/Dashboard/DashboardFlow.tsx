@@ -98,10 +98,11 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 	const isStep1 = currentStep === 1;
 
 	return (
-		<div className={`${currentStep === 2 ? "h-screen overflow-auto" : "min-h-screen"} bg-black sm:px-13 sm:py-6`}>
-			<div
-				className={`flex flex-col items-stretch border border-border-gray ${isSystemMessageStep ? "" : "lg:flex-row"}`}
-			>
+		<div
+			className={cn(currentStep === 2 ? "h-screen overflow-auto" : "min-h-screen", "bg-no-repeat bg-cover bg-center")}
+			style={{ backgroundImage: `url(${IMAGE_URLS.STEP_BG})` }}
+		>
+			<div className={`flex flex-col items-stretch ${isSystemMessageStep ? "" : "lg:flex-row"}`}>
 				<div
 					className={cn(
 						"relative z-30 w-full px-6 py-6 md:px-10",
@@ -113,7 +114,7 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 					{/* Logo — pinned top-left on step 1 */}
 					<div className={cn(isStep1 ? "absolute top-6 left-6 md:left-10" : "")}>
 						<Image
-							src={IMAGE_URLS.WITZO_WHITE_LOGO_V2}
+							src={IMAGE_URLS.BLACK_LOGO}
 							alt="Witzo"
 							width={162}
 							height={57}
@@ -128,11 +129,11 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 								<ShinyText
 									text={activeStep?.title ?? ""}
 									className="section-title-h2 mb-1 font-bold"
-									color="#ffffff"
-									shineColor="#8F8F8F"
+									color="#000000"
+									shineColor="#000001"
 									speed={3}
 								/>
-								<p className="mt-1 text-white-60-opacity">{activeStep?.description}</p>
+								<p className="mt-1 text-black">{activeStep?.description}</p>
 							</div>
 							<Step1DataCollection onNext={handleNext} mode="wizard" onScrapeStatusChange={setScrapeStatus} />
 						</div>
@@ -144,11 +145,11 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 										<ShinyText
 											text={activeStep.title}
 											className="section-title-h2 mb-1 font-bold"
-											color="#ffffff"
-											shineColor="#8F8F8F"
+											color="#000000"
+											shineColor="#000001"
 											speed={3}
 										/>
-										<p className="mt-1 text-white/80">{activeStep.description}</p>
+										<p className="mt-1 text-black">{activeStep.description}</p>
 									</div>
 								) : null}
 							</div>

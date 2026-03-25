@@ -14,16 +14,13 @@ interface DashboardThemeContextValue {
 const DashboardThemeContext = createContext<DashboardThemeContextValue | null>(null);
 
 export function DashboardThemeProvider({ children }: { children: React.ReactNode }) {
-	const [theme, setThemeState] = useState<DashboardTheme>("dark");
+	const [theme, setThemeState] = useState<DashboardTheme>("light");
 
 	useEffect(() => {
 		const savedTheme = window.localStorage.getItem("dashboard-theme");
 		if (savedTheme === "light" || savedTheme === "dark") {
 			setThemeState(savedTheme);
-			return;
 		}
-
-		setThemeState(window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 	}, []);
 
 	useEffect(() => {
