@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import { DotLottie, type LoadErrorEvent } from "@lottiefiles/dotlottie-web";
+import { DotLottieWorker, type LoadErrorEvent } from "@lottiefiles/dotlottie-web";
 import useIsomorphicLayoutEffect from "./useIsomorphicLayoutEffect";
 
 interface DotLottieCanvasProps extends React.CanvasHTMLAttributes<HTMLCanvasElement> {
@@ -10,34 +10,65 @@ interface DotLottieCanvasProps extends React.CanvasHTMLAttributes<HTMLCanvasElem
 
 export const DotLottieCanvas: React.FC<DotLottieCanvasProps> = ({ src, style, ...props }) => {
 	const ref = useRef<HTMLCanvasElement>(null);
-	const playerRef = useRef<DotLottie | null>(null);
+	const playerRef = useRef<DotLottieWorker | null>(null);
+	const activeSrcRef = useRef<string | null>(null);
+	const destroyTimeoutRef = useRef<number | null>(null);
 
 	useIsomorphicLayoutEffect(() => {
 		if (!ref.current || !src) return;
 
 		const canvas = ref.current;
-		DotLottie.setWasmUrl("/assets/lotties/dotlottie-player.wasm");
-		playerRef.current?.destroy?.();
+		const resolvedSrc = new URL(src, window.location.origin).toString();
+		if (destroyTimeoutRef.current !== null) {
+			window.clearTimeout(destroyTimeoutRef.current);
+			destroyTimeoutRef.current = null;
+		}
 
-		const player = new DotLottie({
-			canvas,
-			src,
-			autoplay: true,
-			loop: true,
-			renderConfig: {
-				autoResize: true,
-				devicePixelRatio: window.devicePixelRatio || 1,
-			},
-		});
+		const renderConfig = {
+			autoResize: true,
+			devicePixelRatio: window.devicePixelRatio || 1,
+			freezeOnOffscreen: true,
+		};
 
-		playerRef.current = player;
+		const supportsWorkerCanvas =
+			typeof window !== "undefined" &&
+			typeof Worker !== "undefined" &&
+			typeof canvas.transferControlToOffscreen === "function";
+
+		if (!supportsWorkerCanvas) {
+			console.error("DotLottieWorker requires OffscreenCanvas support in this browser.");
+			return;
+		}
+
+		let player = playerRef.current;
+		if (!player) {
+			player = new DotLottieWorker({
+				canvas,
+				src: resolvedSrc,
+				autoplay: true,
+				loop: true,
+				renderConfig,
+			});
+			playerRef.current = player;
+			activeSrcRef.current = resolvedSrc;
+		} else if (activeSrcRef.current !== resolvedSrc) {
+			void player.load({
+				src: resolvedSrc,
+				autoplay: true,
+				loop: true,
+				renderConfig,
+			});
+			activeSrcRef.current = resolvedSrc;
+		}
+
+		void player.resize();
 
 		const handleReady = () => {
-			player.resize();
+			void player.resize();
 		};
 
 		const handleLoad = () => {
-			player.resize();
+			void player.resize();
 		};
 
 		const handleLoadError = (event: LoadErrorEvent) => {
@@ -45,7 +76,7 @@ export const DotLottieCanvas: React.FC<DotLottieCanvasProps> = ({ src, style, ..
 		};
 
 		const resizeObserver = new ResizeObserver(() => {
-			player.resize();
+			void player.resize();
 		});
 
 		resizeObserver.observe(canvas);
@@ -58,8 +89,12 @@ export const DotLottieCanvas: React.FC<DotLottieCanvasProps> = ({ src, style, ..
 			player.removeEventListener("ready", handleReady);
 			player.removeEventListener("load", handleLoad);
 			player.removeEventListener("loadError", handleLoadError);
-			player.destroy();
-			playerRef.current = null;
+			destroyTimeoutRef.current = window.setTimeout(() => {
+				void player?.destroy();
+				playerRef.current = null;
+				activeSrcRef.current = null;
+				destroyTimeoutRef.current = null;
+			}, 0);
 		};
 	}, [src]);
 

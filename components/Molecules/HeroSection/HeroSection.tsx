@@ -11,7 +11,7 @@ import { DotLottieCanvas } from "@/hooks/DotLottieCanvas";
 
 const HeroSection = () => {
 	return (
-		<section className="HeroSection relative min-h-screen overflow-hidden pt-10 pb-10 bg-[linear-gradient(360deg,rgba(123,9,248,0.14)_0%,rgba(243,70,75,0.1)_49.39%,rgba(250,189,167,0)_100%)]">
+		<section className="HeroSection relative min-h-screen overflow-hidden pt-12 pb-10 bg-[linear-gradient(360deg,rgba(123,9,248,0.14)_0%,rgba(243,70,75,0.1)_49.39%,rgba(250,189,167,0)_100%)]">
 			<div className="pointer-events-none absolute inset-0 z-0">
 				<motion.div
 					className="hero-bg-left absolute bottom-0 left-0 h-[280px] w-[220px] md:h-[380px] md:w-[280px] lg:h-[520px] lg:w-[360px]"
