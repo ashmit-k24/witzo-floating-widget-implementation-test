@@ -10,6 +10,7 @@ import {
 	ChevronRight,
 	CreditCard,
 	Database,
+	FileText,
 	House,
 	Lightbulb,
 	MessageSquare,
@@ -73,6 +74,7 @@ const navGroups = [
 		icon: <Wallet size={18} strokeWidth={1.5} />,
 		items: [
 			{ label: "Subscription", href: "/dashboard/subscription", icon: <CreditCard size={15} strokeWidth={1.5} /> },
+			{ label: "Invoices", href: "/dashboard/invoices", icon: <FileText size={15} strokeWidth={1.5} /> },
 		],
 	},
 	{

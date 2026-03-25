@@ -7,9 +7,14 @@ export function middleware(request: NextRequest) {
 		Boolean(request.cookies.get("access_token")?.value) || Boolean(request.cookies.get("refresh_token")?.value);
 
 	// Authenticated users may only visit /dashboard and /dashboard/*
-	// Allow /login and /signup so expired-cookie users can still sign in
-	const authPages = ["/login", "/signup"];
-	if (isAuthenticated && !pathname.startsWith("/dashboard") && !authPages.some((p) => pathname.startsWith(p))) {
+	// Allow /login and /signup so expired-cookie users can still sign in.
+	// Also allow checkout-related pages outside /dashboard.
+	const allowedAuthenticatedPages = ["/login", "/signup", "/pay", "/payment-status"];
+	if (
+		isAuthenticated &&
+		!pathname.startsWith("/dashboard") &&
+		!allowedAuthenticatedPages.some((p) => pathname.startsWith(p))
+	) {
 		return NextResponse.redirect(new URL("/dashboard", request.url));
 	}
 

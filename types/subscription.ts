@@ -37,6 +37,19 @@ export type CurrentSubscriptionData = {
 	subscription: SubscriptionSummary | null;
 };
 
+export type PaymentStatusData = {
+	transactionId: string;
+	transactionStatus: string;
+	paymentStatus: "success" | "pending" | "failed";
+	planName: string | null;
+	billingCycle: BillingCycle | null;
+	amount: number | null;
+	currency: string | null;
+	subscriptionStatus: string | null;
+	nextBillingDate: string | null;
+	invoiceUrl: string | null;
+};
+
 export type UpgradeInfo = {
 	currentPlanName: string;
 	currentBillingCycle: BillingCycle;
