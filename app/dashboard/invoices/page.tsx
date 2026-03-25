@@ -188,6 +188,11 @@ export default function InvoicesPage() {
 
 								{payments.map((record, idx) => {
 									const invoiceUrl = getPaddleInvoiceUrl(record);
+									const invoiceDownloadUrl =
+										invoiceUrl ||
+										(record.paddle_transaction_id && record.payment_status === "completed"
+											? `/api/auth/payments/${encodeURIComponent(record.paddle_transaction_id)}/invoice`
+											: null);
 									const planName = getPlanName(record);
 
 									return (
@@ -227,9 +232,9 @@ export default function InvoicesPage() {
 
 											{/* Download */}
 											<div className="sm:self-center">
-												{invoiceUrl ? (
+												{invoiceDownloadUrl ? (
 													<a
-														href={invoiceUrl}
+														href={invoiceDownloadUrl}
 														target="_blank"
 														rel="noopener noreferrer"
 														className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-gray-200 dark:border-[#2A2A2A] text-gray-500 dark:text-white/40 hover:text-gray-900 dark:hover:text-white hover:border-gray-400 dark:hover:border-white/30 transition-colors"
