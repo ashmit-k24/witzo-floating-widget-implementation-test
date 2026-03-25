@@ -9,29 +9,32 @@ const crewItems = [
 	{
 		src: IMAGE_URLS.WITZO_LOGO_CTA,
 		alt: "Witzo logo",
-		finalX: 0,
-		initialX: 0,
+		initialX: -24,
+		finalX: -34,
+		initialScale: 0.88,
 		finalRotate: 0,
 		size: "h-[60px] w-[60px]",
-		zIndex: "z-20",
+		zIndex: "z-30",
 	},
 	{
 		src: IMAGE_URLS.WITZO_AVATAR_1,
 		alt: "Crew member 1",
-		initialX: -6,
-		finalX: -40,
-		finalRotate: -8,
+		initialX: 26,
+		finalX: 6,
+		initialScale: 0.92,
+		finalRotate: -6,
 		size: "h-[54px] w-[54px]",
 		zIndex: "z-10",
 	},
 	{
 		src: IMAGE_URLS.WITZO_AVATAR_2,
 		alt: "Crew member 2",
-		initialX: 6,
-		finalX: 40,
-		finalRotate: 8,
+		initialX: 84,
+		finalX: 44,
+		initialScale: 0.92,
+		finalRotate: 6,
 		size: "h-[54px] w-[54px]",
-		zIndex: "z-10",
+		zIndex: "z-20",
 	},
 ];
 
@@ -66,11 +69,11 @@ const GetACrewCtaSection = () => {
 					transition={{ duration: 0.6 }}
 					className="mb-8"
 				>
-					<div className="relative h-[64px] w-[170px]">
+					<div className="relative h-[64px] w-[220px]">
 						{crewItems.map((item, index) => (
 							<motion.div
 								key={item.alt}
-								initial={{ opacity: 0, x: item.initialX, scale: 0.82, rotate: 0 }}
+								initial={{ opacity: 0, x: item.initialX, scale: item.initialScale, rotate: 0 }}
 								whileInView={{
 									opacity: 1,
 									x: item.finalX,
@@ -79,8 +82,8 @@ const GetACrewCtaSection = () => {
 								}}
 								viewport={{ once: true }}
 								transition={{
-									duration: 0.7,
-									delay: index === 0 ? 0 : index === 1 ? 0.12 : 0.22,
+									duration: index === 0 ? 0.52 : 0.82,
+									delay: index === 0 ? 0 : index === 1 ? 0.18 : 0.26,
 									ease: [0.22, 1, 0.36, 1],
 								}}
 								className={`absolute left-1/2 top-1/2 ${item.zIndex} -translate-x-1/2 -translate-y-1/2`}
@@ -101,10 +104,10 @@ const GetACrewCtaSection = () => {
 					whileInView={{ opacity: 1, y: 0 }}
 					viewport={{ once: true }}
 					transition={{ duration: 0.6, delay: 0.1 }}
-					className="text-[48px] md:text-[56px] font-medium text-black leading-[1.1] text-center mb-6"
+					className="text-[28px] sm:text-[48px] md:text-[56px] font-medium text-black leading-[1.1] text-center mb-6"
 				>
-					You Don&apos;t Just Get <br className="hidden md:block" />a Platform.{" "}
-					<span className="text-gradient">You Get a Crew.</span>
+					It’s not just a platform, it’s a team <br className="hidden md:block" />
+					<span className="text-gradient">working as your partner</span>
 				</motion.h2>
 
 				{/* Subtitle */}
@@ -115,8 +118,7 @@ const GetACrewCtaSection = () => {
 					transition={{ duration: 0.6, delay: 0.2 }}
 					className="text-[#767676] text-[16px] md:text-[18px] max-w-[600px] mx-auto text-center mb-10 leading-[1.6]"
 				>
-					Get guidance, onboarding support, and ongoing <br className="hidden md:block" />
-					improvements as you scale your AI chatbot deployment.
+					Get guidance, onboarding support, and ongoing improvements as you scale your AI chat agent deployment.
 				</motion.p>
 
 				{/* Button */}
@@ -127,7 +129,7 @@ const GetACrewCtaSection = () => {
 					transition={{ duration: 0.6, delay: 0.4 }}
 					className="flex justify-center"
 				>
-					<Button className="mt-10">Chat with our Experts</Button>
+					<Button className="mt-10">Chat with Experts</Button>
 				</motion.div>
 			</div>
 		</section>

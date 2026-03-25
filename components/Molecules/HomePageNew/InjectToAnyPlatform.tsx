@@ -15,10 +15,10 @@ const InjectToAnyPlatform = () => {
 	const sphereRiseEase: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 	return (
-		<section className="InjectToAnyPlatform relative pt-20 pb-20 lg:pt-40 lg:pb-50 overflow-hidden bg-white">
+		<section className="InjectToAnyPlatform relative pt-30 pb-20 lg:pt-40 lg:pb-50 overflow-hidden bg-white">
 			{/* 1. OUTSIDE GRADIENT (COLOR SHOULD ONLY BE OUTSIDE) */}
 			<motion.div
-				className="absolute top-[80px] left-1/2 w-10/12 aspect-square rounded-t-full z-0 pointer-events-none"
+				className="absolute top-[80px] left-1/2 w-full md:w-10/12 aspect-square rounded-t-full z-0 pointer-events-none"
 				style={{ background: outsideGradient }}
 				initial={{
 					x: "-50%",
@@ -41,7 +41,7 @@ const InjectToAnyPlatform = () => {
 
 			{/* 2. THE WHITE SHIELD / SPHERE (INSIDE IS PURE WHITE) */}
 			<motion.div
-				className="absolute top-[100px] left-1/2 w-10/12 aspect-square rounded-t-full bg-white z-10 border border-gray-100 shadow-[0_-20px_80px_rgba(0,0,0,0.03)] pointer-events-none overflow-hidden"
+				className="absolute top-[100px] left-1/2 w-full md:w-10/12 aspect-square rounded-t-full bg-white z-10 border border-gray-100 shadow-[0_-20px_80px_rgba(0,0,0,0.03)] pointer-events-none overflow-hidden"
 				initial={{ x: "-50%", y: sphereRiseDistance, opacity: 0.72 }}
 				whileInView={{ x: "-50%", y: 0, opacity: 1 }}
 				viewport={sphereRiseViewport}
@@ -53,7 +53,7 @@ const InjectToAnyPlatform = () => {
 
 			{/* 3. THE GRADIENT ARC BORDER ON TOP OF THE SPHERE */}
 			<motion.div
-				className="absolute top-[100px] left-1/2 w-10/12 aspect-square rounded-t-full z-20 pointer-events-none"
+				className="absolute top-[100px] left-1/2 w-full md:w-10/12 aspect-square rounded-t-full z-20 pointer-events-none"
 				initial={{ x: "-50%", y: sphereRiseDistance, opacity: 0.78 }}
 				whileInView={{ x: "-50%", y: 0, opacity: 1 }}
 				viewport={sphereRiseViewport}
@@ -74,9 +74,9 @@ const InjectToAnyPlatform = () => {
 			<div className=" relative z-30 px-4 mx-auto text-center">
 				<div className="w-10/12 mx-auto mb-16 relative top-[100px]">
 					<h2 className="text-[32px] md:text-[48px] lg:text-[54px] font-medium text-[#0D0D10] leading-[1.1] mb-6  ">
-						Inject Our AI Agent into
+						Integrate AI chat agent <br /> into
 						<span
-							className="block mt-2"
+							className="inline-block ml-3 mt-2"
 							style={{
 								background: mainGradientText,
 								WebkitBackgroundClip: "text",
@@ -85,11 +85,11 @@ const InjectToAnyPlatform = () => {
 								color: "transparent",
 							}}
 						>
-							Any Software
+							any platform
 						</span>
 					</h2>
 					<p className="text-[#6B6B78] inline-block text-base md:text-lg max-w-xl mx-auto font-medium">
-						Deploy an AI-powered chatbot on your website in minutes.
+						Deploy an AI-powered chat agent on any platform in minutes. No complexity, No limits.
 					</p>
 
 					<div className="podium-section relative mt-10 lg:mt-15 h-[220px] flex items-end justify-center">
@@ -100,14 +100,14 @@ const InjectToAnyPlatform = () => {
 						{/* 3. THE ARCHED ICONS (Static, No Hovers) */}
 						<div className="flex items-end justify-center -space-x-2 md:-space-x-2 absolute top-4 z-20">
 							{[
-								{ name: "Flutter", icon: IMAGE_URLS.INTEGRATE_FLUTTER, size: 28 },
+								{ name: "Webflow", icon: IMAGE_URLS.INTEGRATE_WEBFLOW, size: 28 },
 								{ name: "Blogger", icon: IMAGE_URLS.INTEGRATE_BLOGGER, size: 30 },
 								{ name: "WooCommerce", icon: IMAGE_URLS.INTEGRATE_WOOCOMMERCE, size: 32 },
 								{ name: "Wix", icon: IMAGE_URLS.INTEGRATE_WIX, size: 30 },
 								{ name: "Shopify", icon: IMAGE_URLS.INTEGRATE_SHOPIFY, size: 32, isCenter: true },
 								{ name: "WordPress", icon: IMAGE_URLS.INTEGRATE_WORDPRESS, size: 32 },
-								{ name: "GoDaddy", icon: IMAGE_URLS.INTEGRATE_GODADDY, size: 30 },
-								{ name: "GoogleSite", icon: IMAGE_URLS.INTEGRATE_GOOGLE_DOCS, size: 30 },
+								{ name: "Angular", icon: IMAGE_URLS.INTEGRATE_ANGULAR_JS, size: 30 },
+								{ name: "Next js", icon: IMAGE_URLS.INTEGRATE_NEXT_JS, size: 30 },
 								{ name: "Code", icon: IMAGE_URLS.INTEGRATE_CUSTOM_HTML, size: 24, isCode: true },
 							].map((item, idx, arr) => {
 								const centerIdx = Math.floor(arr.length / 2);
@@ -154,14 +154,14 @@ const InjectToAnyPlatform = () => {
 										color: "transparent",
 									}}
 								>
-									and 120+ tools to integrate
+									Compatible with 120+ tools and platforms
 								</p>
 								<p className="text-[#8E8E9A] text-sm md:text-base max-w-md mx-auto pb-15">
-									Add one script and start engaging visitors immediately.
+									Add one simple script and start engaging visitors instantly.
 								</p>
 							</div>
 
-							<Button>
+							<Button className="create-acc-cta">
 								Create account now
 								<Plus size={22} />
 							</Button>

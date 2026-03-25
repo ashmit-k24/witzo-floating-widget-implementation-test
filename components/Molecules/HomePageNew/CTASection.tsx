@@ -111,7 +111,7 @@ const CTASection = () => {
 							whileInView={{ opacity: 1, y: 0 }}
 							viewport={{ once: true }}
 							transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-							className="text-[40px] md:text-[48px] lg:text-[56px] font-semibold text-black leading-[1.1] mb-7.5"
+							className="text-[28px] sm:text-[40px] md:text-[48px] lg:text-[56px] font-semibold text-black leading-[1.1] mb-7.5"
 						>
 							Best{" "}
 							<span className="relative inline-block">
@@ -152,9 +152,9 @@ const CTASection = () => {
 						>
 							<Link
 								href="/sign-up"
-								className="inline-flex mt-10 items-center px-4 py-3 rounded-full font-semibold text-[16px] text-white bg-brand-gradient "
+								className="inline-flex starSweepHover mt-10 items-center px-6 py-3 rounded-full font-semibold text-[16px] text-white bg-brand-gradient "
 							>
-								Get started
+								Try For Free
 							</Link>
 						</motion.div>
 					</div>

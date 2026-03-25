@@ -22,13 +22,14 @@ const TextRevealSection = () => {
 		if (!containerRef.current || !sectionRef.current) return;
 
 		const splits: SplitType[] = [];
+		let masterTl: gsap.core.Timeline | null = null;
 
 		const timeoutId = setTimeout(() => {
 			if (!containerRef.current || !sectionRef.current) return;
 
 			const revealItems = containerRef.current.querySelectorAll(".reveal-item");
 
-			const masterTl = gsap.timeline({
+			const timeline = gsap.timeline({
 				scrollTrigger: {
 					trigger: sectionRef.current,
 					start: "top top",
@@ -37,6 +38,7 @@ const TextRevealSection = () => {
 					scrub: 1,
 				},
 			});
+			masterTl = timeline;
 
 			revealItems.forEach((item, index) => {
 				const textElement = item.querySelector(".reveal-text") as HTMLElement;
@@ -56,9 +58,9 @@ const TextRevealSection = () => {
 				// 1. Reveal item (Bidirectional)
 				// For the first item, start visible. For others, fade in.
 				if (index === 0) {
-					masterTl.set(item, { autoAlpha: 1, y: 0 }, 0);
+					timeline.set(item, { autoAlpha: 1, y: 0 }, 0);
 				} else {
-					masterTl.to(item, {
+					timeline.to(item, {
 						autoAlpha: 1,
 						duration: 0.8,
 						ease: "power2.out",
@@ -66,7 +68,7 @@ const TextRevealSection = () => {
 				}
 
 				// 2. The Reveal Color Animation
-				masterTl.to(split.chars, {
+				timeline.to(split.chars, {
 					color: "transparent",
 					WebkitTextFillColor: "transparent",
 					// Fade the shadow patch as well so it doesn't leave a ghost trail
@@ -77,11 +79,11 @@ const TextRevealSection = () => {
 				});
 
 				// 3. Pause
-				masterTl.to({}, { duration: 1.5 });
+				timeline.to({}, { duration: 1.5 });
 
 				// 4. Exit Animation (Bidirectional)
 				if (index < sentences.length - 1) {
-					masterTl.to(item, {
+					timeline.to(item, {
 						autoAlpha: 0,
 						y: -30,
 						duration: 1,
@@ -93,8 +95,16 @@ const TextRevealSection = () => {
 
 		return () => {
 			clearTimeout(timeoutId);
-			splits.forEach((s) => s.revert());
-			ScrollTrigger.getAll().forEach((st) => st.kill());
+			masterTl?.scrollTrigger?.kill();
+			masterTl?.kill();
+			splits.forEach((split) => {
+				try {
+					split.revert();
+				} catch (error) {
+					// SplitType mutates the DOM; on route changes the node can already be gone.
+					console.warn("Skipping SplitType cleanup after DOM removal", error);
+				}
+			});
 		};
 	}, [sentences.length]);
 
@@ -108,7 +118,7 @@ const TextRevealSection = () => {
 							className="reveal-item absolute inset-0 flex items-center justify-center text-center opacity-0 invisible"
 						>
 							<h2
-								className="reveal-text absolute text-4vw md:text-[64px] font-bold leading-[1.1] tracking-tight select-none"
+								className="reveal-text absolute text-[34px] md:text-[64px] font-medium leading-[1.1] tracking-tight select-none"
 								style={{
 									background:
 										"linear-gradient(89.61deg, #7B09F8 0.34%, #C72992 29.24%, #F3464B 47.26%, #FBA18B 60.8%, rgba(251, 161, 139, 0.96) 72.11%)",

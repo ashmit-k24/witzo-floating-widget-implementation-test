@@ -42,10 +42,10 @@ const itemVariants = {
 
 const FAQSection = () => {
 	return (
-		<section className="FAQSection py-10 bg-[linear-gradient(180deg,#000_65%,#161616_100%)] overflow-hidden">
+		<section className="FAQSection py-10 bg-[linear-gradient(180deg,#000_60%,#101010_100%)] overflow-hidden">
 			<div className="container">
 				{/* Outer single accordion — heading collapses/expands all Q&As */}
-				<Accordion type="single" collapsible className="w-full">
+				<Accordion type="single" collapsible defaultValue="faq-main" className="w-full">
 					<AccordionItem
 						value="faq-main"
 						className="!bg-transparent !shadow-none !rounded-none !border-0 !mt-0 !px-0 !py-0 border-b border-white/10"
@@ -53,11 +53,11 @@ const FAQSection = () => {
 						{/* Outer trigger */}
 						<AccordionTrigger className="hover:no-underline py-8 w-full flex-col items-center justify-center gap-3 [&>svg]:hidden [&>div:last-of-type]:hidden group">
 							<div className="flex items-center gap-3 justify-center w-full">
-								<span className="text-white text-[28px] md:text-[36px] lg:text-[42px] font-semibold tracking-tight">
+								<span className="text-white text-[28px] lg:text-[30px] font-semibold tracking-tight mb-5">
 									Your Questions, Answered
 								</span>
 								<svg
-									className="w-6 h-6 shrink-0 text-white/60 transition-transform duration-300 group-data-[state=open]:rotate-180"
+									className="w-6 h-6 -translate-y-2 shrink-0 text-white/60 transition-transform duration-300 group-data-[state=open]:rotate-180"
 									viewBox="0 0 24 24"
 									fill="none"
 									stroke="currentColor"
@@ -68,7 +68,7 @@ const FAQSection = () => {
 									<path d="M18 15l-6-6-6 6" />
 								</svg>
 							</div>
-							<p className="text-white/50 text-[15px] md:text-[16px] font-normal mt-1 max-w-[520px] text-center">
+							<p className="text-white/70 text-[15px] md:text-[16px] font-normal mt-1 max-w-[520px] text-center">
 								Find everything you need to know about Witzo, from security to supported assets.
 							</p>
 						</AccordionTrigger>
@@ -83,8 +83,8 @@ const FAQSection = () => {
 								className="mt-4"
 							>
 								{faqs.map((faq, i) => (
-									<motion.div key={i} variants={itemVariants} className="border-b border-white/10 py-7">
-										<h3 className="text-white/90 text-[17px] md:text-[19px] font-semibold mb-3">{faq.q}</h3>
+									<motion.div key={i} variants={itemVariants} className="py-7.5">
+										<h3 className="text-white/90 text-[17px] md:text-[19px] font-semibold mb-7.5">{faq.q}</h3>
 										<p className="text-white/50 text-[14px] md:text-[15px] leading-[1.75]">{faq.a}</p>
 									</motion.div>
 								))}
