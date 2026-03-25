@@ -22,13 +22,20 @@ export default function LoginPage() {
 	const { login, isAuthenticated, isLoading: isAuthLoading } = useAuth();
 	const { mutate: loginWithPassword, isPending } = useLoginPassword();
 
+	const [isMounted, setIsMounted] = useState(false);
+
 	useEffect(() => {
-		if (!isAuthLoading && isAuthenticated) {
+		setIsMounted(true);
+	}, []);
+
+	useEffect(() => {
+		if (isMounted && !isAuthLoading && isAuthenticated) {
 			router.replace("/dashboard");
 		}
-	}, [isAuthLoading, isAuthenticated, router]);
+	}, [isMounted, isAuthLoading, isAuthenticated, router]);
 
-	if (!isAuthLoading && isAuthenticated) return null;
+	// Let the useEffect handle the redirect. Returning null abruptly here can cause
+	// "removeChild" errors if browser extensions have modified the DOM.
 
 	const handleGoogleLogin = () => {
 		window.location.href = "/api/auth/google";
@@ -86,10 +93,11 @@ export default function LoginPage() {
 
 	return (
 		<AuthSplitShell
+			key="login-page-shell"
 			sideEyebrow="Welcome back"
 			sideTitle="Log in to manage the AI agent your visitors already trust."
 			sideDescription="Access your Witzo workspace to tune system behavior, review leads, retrain website knowledge, and keep the customer experience sharp."
-			cardTitle="Welcome back to Witzo"
+			cardTitle={<span>Welcome back to Witzo</span>}
 		>
 			<div className="max-w-sm mx-auto w-full pt-5">
 				<form onSubmit={handleSubmit} className="space-y-2">

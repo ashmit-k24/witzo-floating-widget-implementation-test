@@ -107,7 +107,7 @@ const PricingSection = () => {
 				id: marketingPlan.id,
 				title: marketingPlan.title,
 				price: isFree
-					? "Free"
+					? "$0"
 					: isEnterprise
 						? "Custom"
 						: displayAmount !== null
@@ -198,7 +198,7 @@ const PricingSection = () => {
 									)}
 									<div className="flex items-baseline gap-1">
 										<span
-											className={`font-semibold text-black leading-none ${plan.price === "Free" || plan.price === "Custom" ? "text-[28px]" : "text-[32px]"}`}
+											className={`font-semibold text-black leading-none ${plan.price === "$0" || plan.price === "Custom" ? "text-[28px]" : "text-[32px]"}`}
 										>
 											{plan.price}
 										</span>

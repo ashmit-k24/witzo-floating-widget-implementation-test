@@ -101,6 +101,7 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 		<div
 			className={cn(currentStep === 2 ? "h-screen overflow-auto" : "min-h-screen", "bg-no-repeat bg-cover bg-center")}
 			style={{ backgroundImage: `url(${IMAGE_URLS.STEP_BG})` }}
+			data-lenis-prevent
 		>
 			<div className={`flex flex-col items-stretch ${isSystemMessageStep ? "" : "lg:flex-row"}`}>
 				<div
@@ -177,7 +178,7 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 				{!isSystemMessageStep && !isStep1 ? (
 					<div
 						className={`w-full xl:w-6/12 ${currentStep === 2 ? "sticky top-0 h-full" : ""} ${
-							currentStep >= 3 ? "min-h-[80vh] overflow-hidden md:min-h-[91vh]" : ""
+							currentStep >= 3 ? "min-h-[80vh] overflow-hidden md:min-h-screen" : ""
 						}`}
 					>
 						{currentStep === 2 ? <DashboardImage2 /> : null}

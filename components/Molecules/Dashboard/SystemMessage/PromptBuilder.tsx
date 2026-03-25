@@ -447,7 +447,7 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 										}
 									}}
 									disabled={isLoading || !canGenerate || (isSaved && !generatedPrompt)}
-									className="gap-2 rounded-xl bg-[#FFA664] px-6 text-black hover:bg-[#FFB87A] disabled:opacity-50 disabled:cursor-not-allowed"
+									className="gap-2 rounded-full bg-[#FFA664] px-6 text-white hover:bg-[#FFB87A] disabled:opacity-50 disabled:cursor-not-allowed"
 								>
 									{isLoading ? (
 										<>
@@ -466,7 +466,7 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 							<Button
 								onClick={goNext}
 								variant="outline"
-								className="gap-2 rounded-xl border-gray-200 bg-white text-[#202224] hover:bg-gray-50 dark:border-[#2a2a2a] dark:bg-transparent dark:text-white dark:hover:bg-white/5"
+								className="gap-2 rounded-full border-gray-200 bg-white text-[#202224] hover:bg-gray-50 dark:border-[#2a2a2a] dark:bg-transparent dark:text-white dark:hover:bg-white/5"
 							>
 								Next step
 								<ChevronRight className="h-4 w-4" />
@@ -554,7 +554,7 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 											onClick={handleGenerate}
 											disabled={isLoading || !canGenerate}
 											variant="outline"
-											className="w-full gap-2 rounded-xl border-gray-200 text-sm text-[#202224] hover:bg-gray-50 dark:border-[#2a2a2a] dark:text-white dark:hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
+											className="w-full gap-2 rounded-full border-gray-200 text-sm text-white dark:border-[#2a2a2a] dark:text-white dark:hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
 										>
 											{isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
 											{canGenerate ? "Regenerate" : "Limit reached"}
@@ -566,7 +566,7 @@ export default function PromptBuilder({ onUsePrompt }: PromptBuilderProps) {
 									<Button
 										onClick={handleUse}
 										disabled={isSaving}
-										className="flex-1 gap-2 rounded-xl bg-[#FFA664] text-sm text-black hover:bg-[#FFB87A]"
+										className="flex-1 gap-2 rounded-full bg-[#FFA664] text-sm text-white hover:bg-[#FFB87A]"
 									>
 										{isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
 										{isSaving ? "Saving..." : "Use This Prompt"}

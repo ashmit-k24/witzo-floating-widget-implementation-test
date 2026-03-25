@@ -1,6 +1,8 @@
 "use client";
 
+import { MARKETING_PRICING_PLANS } from "@/data/content/pricing";
 import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
+
 import { useAuth } from "@/providers/AuthProvider";
 import {
 	cancelUserSubscription,
@@ -169,6 +171,7 @@ export default function SubscriptionDashboardPage() {
 	const [cancelLoading, setCancelLoading] = useState(false);
 	const [upgradeInfo, setUpgradeInfo] = useState<UpgradeInfo | null>(null);
 	const [upgradeLoading, setUpgradeLoading] = useState(false);
+	const [expandedPlans, setExpandedPlans] = useState<Record<number, boolean>>({});
 
 	const loadData = async () => {
 		try {
@@ -206,6 +209,10 @@ export default function SubscriptionDashboardPage() {
 			.sort((a, b) => (PLAN_ORDER[a.name] ?? 99) - (PLAN_ORDER[b.name] ?? 99))
 			.filter((p) => (PLAN_ORDER[p.name] ?? 99) >= currentPlanRank);
 	}, [plans, currentPlanRank]);
+
+	const toggleExpandPlan = (planId: number) => {
+		setExpandedPlans((prev) => ({ ...prev, [planId]: !prev[planId] }));
+	};
 
 	const handleChoosePlan = async (plan: BillingPlan) => {
 		if (!user) {
@@ -419,7 +426,7 @@ export default function SubscriptionDashboardPage() {
 													{subscription?.status ?? "Inactive"}
 												</span>
 											</div>
-											{subscription?.paddleSubscriptionId && (
+											{/* {subscription?.paddleSubscriptionId && (
 												<div>
 													<p className="text-sm dark:text-white/60 mb-1">Subscription ID</p>
 													<p
@@ -429,7 +436,7 @@ export default function SubscriptionDashboardPage() {
 														{subscription.paddleSubscriptionId}
 													</p>
 												</div>
-											)}
+											)} */}
 										</div>
 									</div>
 								)}
@@ -516,14 +523,16 @@ export default function SubscriptionDashboardPage() {
 									<Loader2 className="h-8 w-8 animate-spin text-[#8280FF]" />
 								</div>
 							) : (
-								<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+								<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 items-start">
 									{visiblePlans.map((plan) => {
 										const rawPrice = billingCycle === "monthly" ? plan.monthlyPrice : plan.yearlyPrice;
 										const price = getHardcodedPlanPrice(plan.name, billingCycle, rawPrice) ?? 0;
 										const isCurrent =
 											plan.name === currentPlanName && (subscription?.billingCycle === billingCycle || !subscription);
 										const isEnterprise = plan.name === "enterprise";
-										const features = getPlanFeatures(plan.features);
+										const marketingPlan = MARKETING_PRICING_PLANS.find((p) => p.id === plan.name.toLowerCase());
+										const description = marketingPlan?.detailSummary || plan.description;
+										const features = marketingPlan?.detailHighlights || getPlanFeatures(plan.features);
 										const isActionLoading = actionPlanId === plan.id;
 
 										// Button label logic
@@ -587,8 +596,10 @@ export default function SubscriptionDashboardPage() {
 												)}
 
 												<div className="mb-2">
-													<h3 className="text-xl capitalize dark:text-white mb-2">{plan.name}</h3>
-													<p className="text-sm dark:text-white/60 min-h-10 leading-relaxed">{plan.description}</p>
+													<h3 className="text-xl capitalize dark:text-white mb-7">{plan.name}</h3>
+													<p className="text-sm dark:text-white/60 leading-relaxed min-h-[65px] overflow-hidden">
+														{description}
+													</p>
 												</div>
 
 												<div className="mb-8">
@@ -609,7 +620,7 @@ export default function SubscriptionDashboardPage() {
 												</div>
 
 												<div className="space-y-3 mb-8">
-													{features.slice(0, 5).map((feature, idx) => (
+													{(expandedPlans[plan.id] ? features : features.slice(0, 5)).map((feature, idx) => (
 														<div key={idx} className="flex items-start gap-3">
 															<div className="mt-1 shrink-0 h-4 w-4 rounded-full bg-emerald-500/10 flex items-center justify-center">
 																<CheckCircle2 className="h-3 w-3 text-emerald-500" />
@@ -618,7 +629,12 @@ export default function SubscriptionDashboardPage() {
 														</div>
 													))}
 													{features.length > 5 && (
-														<p className="text-xs text-[#8280FF] font-medium">+ {features.length - 5} more features</p>
+														<button
+															onClick={() => toggleExpandPlan(plan.id)}
+															className="text-xs text-[#8280FF] font-medium cursor-pointer hover:underline focus:outline-none transition-all"
+														>
+															{expandedPlans[plan.id] ? "Show less" : `+ ${features.length - 5} more features`}
+														</button>
 													)}
 												</div>
 

@@ -49,7 +49,7 @@ export default function DashboardImage1({ scrapeStatus }: DashboardImage1Props) 
 	const allCompleted = isTrainingDone || (showCompletedState && !isScraping);
 
 	return (
-		<div className="DashboardImage1 relative w-full h-full min-h-[80vh] md:min-h-[91vh] overflow-hidden">
+		<div className="DashboardImage1 relative w-full h-full min-h-[80vh] md:min-h-screen overflow-hidden">
 			<style>{`
         @keyframes di1-fade-up {
           0% { opacity: 0; transform: translateY(12px); }

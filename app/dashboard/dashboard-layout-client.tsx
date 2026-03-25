@@ -323,7 +323,9 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 					</Link>
 				</div>
 
-				<main className="flex-1 overflow-y-auto">{children}</main>
+				<main className="flex-1 overflow-y-auto" data-lenis-prevent>
+					{children}
+				</main>
 			</div>
 
 			{profileCompletionModal}

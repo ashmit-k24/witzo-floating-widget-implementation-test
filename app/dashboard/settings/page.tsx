@@ -351,17 +351,14 @@ export default function SettingsPage() {
 									<section className="rounded-[10px] bg-[linear-gradient(135deg,#0b2b61_0%,#2457b8_58%,#7db8ef_100%)] px-7 py-7 text-white shadow-[0_24px_80px_rgba(27,74,163,0.22)]">
 										<div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
 											<div>
-												<h3 className="text-[28px] font-semibold tracking-[-0.03em]">Upgrade your workspace</h3>
+												<h3 className="text-[28px] font-semibold">Upgrade your Plan</h3>
 												<p className="mt-2 text-[15px] text-white w-[80%] mb-0!">
 													Unlock more chatbot capacity, premium controls, and a stronger support setup as your traffic
 													grows.
 												</p>
 											</div>
 
-											<Button
-												asChild
-												className="h-12 rounded-full !border-white !bg-white !px-8 !text-[#153e75] hover:!bg-white/92"
-											>
+											<Button asChild className="h-12 rounded-full text-white!">
 												<Link href="/dashboard/subscription">Upgrade</Link>
 											</Button>
 										</div>

@@ -277,8 +277,9 @@ export enum IMAGE_URLS {
 	LOGIN_BG = "/assets/bg_login.webp",
 	LOGIN_LOGO = "/assets/login-logo.svg",
 	LOGIN_GIRL = "/assets/login_girl.png",
-	STEP_BG = "/assets/step-bg.webp",
+	STEP_BG = "/assets/step-bg-1.webp",
 	BLACK_LOGO = "/assets/black-logo.svg",
 
 	WITZO_STAR = "/assets/icons/witzo-star.svg",
+	CUSTOMIZED_BG = "/assets/customized-bg-1.webp",
 }

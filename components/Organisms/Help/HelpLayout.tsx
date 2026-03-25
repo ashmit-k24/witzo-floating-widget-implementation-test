@@ -69,7 +69,7 @@ export default function HelpLayout({ children }: { children: ReactNode }) {
 				<HelpSidebar />
 			</div>
 
-			<main className="flex-1 overflow-y-auto bg-white pt-16 lg:pt-0">
+			<main className="flex-1 overflow-y-auto bg-white pt-16 lg:pt-0" data-lenis-prevent>
 				<div className="help-content-rendered mx-auto px-4 md:px-8 lg:px-12 py-8 lg:py-12 max-w-7xl">{children}</div>
 			</main>
 		</div>

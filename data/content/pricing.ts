@@ -17,20 +17,13 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 		id: "free",
 		title: "Free",
 		homeSummary: "15 website pages, 4 documents, and 100 AI conversations",
-		detailSummary: "Best for testing Witzo",
-		homeHighlights: [
-			"15 website pages",
-			"4 documents",
-			"100 AI conversations",
-			"3 chat history and leads",
-			"Basic widget customization",
-		],
+		detailSummary: "15 website pages, 4 documents, and 100 AI conversations",
+		homeHighlights: ["4 documents", "100 AI conversations", "3 chat history and leads", "Basic widget customization"],
 		detailHighlights: [
-			"15 website pages",
 			"4 documents",
 			"100 AI conversations",
-			"3 chat history",
-			"3 leads storage",
+			"5 chat history",
+			"5 leads storage",
 			"Basic widget customization",
 			"Conversation summaries",
 			"Basic analytics dashboard",
@@ -46,7 +39,7 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 		id: "basic",
 		title: "Basic",
 		homeSummary: "30 website pages, 10 documents, and 1,000 monthly conversations",
-		detailSummary: "Best for small businesses",
+		detailSummary: "30 website pages, 10 documents, and 1,000 monthly conversations",
 		homeHighlights: [
 			"1,000 AI conversations / month",
 			"10 chat history",
@@ -55,7 +48,6 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 			"Auto follow-up email",
 		],
 		detailHighlights: [
-			"30 website pages",
 			"10 documents",
 			"1,000 AI conversations / month",
 			"Conversation reset every month",
@@ -80,7 +72,7 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 		id: "standard",
 		title: "Standard",
 		homeSummary: "100 website pages, 50 documents, and 5,000 monthly conversations",
-		detailSummary: "Best for growing teams",
+		detailSummary: "100 website pages, 50 documents, and 5,000 monthly conversations",
 		homeHighlights: [
 			"5,000 AI conversations / month",
 			"Full chat history",
@@ -89,7 +81,6 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 			"Advanced analytics",
 		],
 		detailHighlights: [
-			"100 website pages",
 			"50 documents",
 			"5,000 AI conversations / month",
 			"Conversation reset every month",
@@ -117,7 +108,7 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 		id: "enterprise",
 		title: "Enterprise",
 		homeSummary: "Unlimited sources with custom conversation limits and advanced controls",
-		detailSummary: "Built for scaling businesses",
+		detailSummary: "Unlimited sources with custom conversation limits and advanced controls",
 		homeHighlights: [
 			"Custom conversation limits",
 			"Unlimited websites and documents",
@@ -126,7 +117,6 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 			"API access",
 		],
 		detailHighlights: [
-			"Unlimited website pages",
 			"Unlimited documents",
 			"Custom conversation limits",
 			"Custom conversation reset",
