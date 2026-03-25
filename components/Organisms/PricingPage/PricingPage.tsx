@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { MARKETING_PRICING_PLANS, PRICING_COMPARISON_ROWS, PricingPlanId } from "@/data/content/pricing";
 import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
+import { getBillingCycleTransitionMessage, isBillingCycleLockedToYearly } from "@/lib/subscriptionTransitions";
 import { useAuth } from "@/providers/AuthProvider";
 import { fetchBillingPlans, fetchCurrentSubscription, startSubscriptionCheckout } from "@/providers/subscription";
 import { BillingCycle, BillingPlan, CurrentSubscriptionData } from "@/types/subscription";
@@ -66,6 +67,13 @@ export default function PricingPage() {
 	}, [plans]);
 
 	const currentPlanName = currentSubscription?.currentPlan?.name ?? user?.plan_type ?? "free";
+	const isYearlyLocked = isBillingCycleLockedToYearly(currentSubscription);
+
+	useEffect(() => {
+		if (isYearlyLocked && billingCycle !== "yearly") {
+			setBillingCycle("yearly");
+		}
+	}, [billingCycle, isYearlyLocked]);
 
 	const displayPlans = useMemo(() => {
 		return MARKETING_PRICING_PLANS.map((marketingPlan) => {
@@ -214,8 +222,14 @@ export default function PricingPage() {
 					<div className="flex justify-center items-center gap-4 border-l border-r border-[#202026] p-6">
 						<span className={`text-lg ${billingCycle === "monthly" ? "text-white" : "text-gray-500"}`}>Monthly</span>
 						<div
-							className="relative w-14 h-7 bg-gray-800 rounded-full cursor-pointer p-1 transition-colors duration-300"
-							onClick={() => setBillingCycle(billingCycle === "monthly" ? "yearly" : "monthly")}
+							className={`relative w-14 h-7 rounded-full p-1 transition-colors duration-300 ${
+								isYearlyLocked ? "bg-gray-900/70 cursor-not-allowed opacity-60" : "bg-gray-800 cursor-pointer"
+							}`}
+							onClick={() => {
+								if (!isYearlyLocked) {
+									setBillingCycle(billingCycle === "monthly" ? "yearly" : "monthly");
+								}
+							}}
 						>
 							<div
 								className={`absolute top-1 left-1 w-5 h-5 rounded-full transition-transform duration-300 ${billingCycle === "yearly" ? "translate-x-7" : "translate-x-0"}`}
@@ -234,6 +248,11 @@ export default function PricingPage() {
 							</span>
 						</div>
 					</div>
+					{isYearlyLocked && (
+						<p className="pb-4 text-center text-sm text-amber-300">
+							{getBillingCycleTransitionMessage(currentSubscription)}
+						</p>
+					)}
 					<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2">
 						{displayPlans.map((plan) => {
 							const isBusy = plan.livePlan ? actionPlanId === plan.livePlan.id : false;

@@ -1,6 +1,12 @@
 "use client";
 
 import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
+import {
+	canSelectBillingCycle,
+	getBillingCycleTransitionMessage,
+	hasActivePaidSubscription as hasActivePaidSubscriptionForCurrent,
+	isBillingCycleLockedToYearly,
+} from "@/lib/subscriptionTransitions";
 import { useAuth } from "@/providers/AuthProvider";
 import {
 	cancelUserSubscription,
@@ -192,13 +198,16 @@ export default function SubscriptionDashboardPage() {
 	const currentPlanRank = PLAN_ORDER[currentPlanName] ?? 1;
 	const subscription = current?.subscription ?? null;
 	const hasScheduledCancellation = Boolean(subscription?.cancelAtCycleEnd);
+	const isYearlyLocked = isBillingCycleLockedToYearly(current);
 
 	// User has an active Paddle-managed subscription
-	const hasActivePaidSubscription =
-		subscription !== null &&
-		(subscription.status === "active" || subscription.status === "trialing") &&
-		currentPlanName !== "free" &&
-		subscription.paddleSubscriptionId !== null;
+	const hasActivePaidSubscription = hasActivePaidSubscriptionForCurrent(current);
+
+	useEffect(() => {
+		if (isYearlyLocked && billingCycle !== "yearly") {
+			setBillingCycle("yearly");
+		}
+	}, [billingCycle, isYearlyLocked]);
 
 	// Only show plans at or above current tier
 	const visiblePlans = useMemo(() => {
@@ -457,8 +466,13 @@ export default function SubscriptionDashboardPage() {
 											<p className="text-sm font-medium dark:text-white mb-2">Billing Cycle</p>
 											<div className="inline-flex bg-white dark:bg-[#1A1A1A] p-1 rounded-md border dark:border-[#2A2A2A]">
 												<button
-													onClick={() => setBillingCycle("monthly")}
-													className={`px-3 py-1 text-xs rounded transition-all ${billingCycle === "monthly" ? "bg-black text-white dark:bg-white dark:text-black font-bold" : "text-gray-500 dark:text-white/40"}`}
+													onClick={() => canSelectBillingCycle(current, "monthly") && setBillingCycle("monthly")}
+													disabled={!canSelectBillingCycle(current, "monthly")}
+													className={`px-3 py-1 text-xs rounded transition-all ${
+														billingCycle === "monthly"
+															? "bg-black text-white dark:bg-white dark:text-black font-bold"
+															: "text-gray-500 dark:text-white/40"
+													} ${!canSelectBillingCycle(current, "monthly") ? "cursor-not-allowed opacity-40" : ""}`}
 												>
 													Monthly
 												</button>
@@ -469,6 +483,11 @@ export default function SubscriptionDashboardPage() {
 													Yearly
 												</button>
 											</div>
+											{isYearlyLocked && (
+												<p className="mt-2 text-xs text-amber-700 dark:text-amber-400">
+													{getBillingCycleTransitionMessage(current)}
+												</p>
+											)}
 										</div>
 									</div>
 
@@ -497,8 +516,13 @@ export default function SubscriptionDashboardPage() {
 								</div>
 								<div className="inline-flex bg-white dark:bg-[#1A1A1A] p-1 rounded-md border dark:border-[#2A2A2A]">
 									<button
-										onClick={() => setBillingCycle("monthly")}
-										className={`px-3 py-1 text-xs rounded transition-all ${billingCycle === "monthly" ? "bg-black text-white dark:bg-white dark:text-black font-bold" : "text-gray-500 dark:text-white/40"}`}
+										onClick={() => canSelectBillingCycle(current, "monthly") && setBillingCycle("monthly")}
+										disabled={!canSelectBillingCycle(current, "monthly")}
+										className={`px-3 py-1 text-xs rounded transition-all ${
+											billingCycle === "monthly"
+												? "bg-black text-white dark:bg-white dark:text-black font-bold"
+												: "text-gray-500 dark:text-white/40"
+										} ${!canSelectBillingCycle(current, "monthly") ? "cursor-not-allowed opacity-40" : ""}`}
 									>
 										Monthly
 									</button>
@@ -516,128 +540,138 @@ export default function SubscriptionDashboardPage() {
 									<Loader2 className="h-8 w-8 animate-spin text-[#8280FF]" />
 								</div>
 							) : (
-								<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-									{visiblePlans.map((plan) => {
-										const rawPrice = billingCycle === "monthly" ? plan.monthlyPrice : plan.yearlyPrice;
-										const price = getHardcodedPlanPrice(plan.name, billingCycle, rawPrice) ?? 0;
-										const isCurrent =
-											plan.name === currentPlanName && (subscription?.billingCycle === billingCycle || !subscription);
-										const isEnterprise = plan.name === "enterprise";
-										const features = getPlanFeatures(plan.features);
-										const isActionLoading = actionPlanId === plan.id;
+								<div className="space-y-3">
+									{isYearlyLocked && (
+										<div className="rounded-[5px] border border-amber-200/70 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/5 dark:text-amber-300">
+											{getBillingCycleTransitionMessage(current)} You can still upgrade to yearly plans like `Standard
+											Yearly`.
+										</div>
+									)}
+									<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+										{visiblePlans.map((plan) => {
+											const rawPrice = billingCycle === "monthly" ? plan.monthlyPrice : plan.yearlyPrice;
+											const price = getHardcodedPlanPrice(plan.name, billingCycle, rawPrice) ?? 0;
+											const isCurrent =
+												plan.name === currentPlanName && (subscription?.billingCycle === billingCycle || !subscription);
+											const isEnterprise = plan.name === "enterprise";
+											const features = getPlanFeatures(plan.features);
+											const isActionLoading = actionPlanId === plan.id;
 
-										// Button label logic
-										let btnLabel: React.ReactNode;
-										if (isCurrent) {
-											btnLabel = (
-												<>
-													<CheckCircle2 size={16} /> Current Plan
-												</>
-											);
-										} else if (isActionLoading) {
-											btnLabel = (
-												<>
-													<Loader2 size={16} className="animate-spin" /> Opening checkout…
-												</>
-											);
-										} else if (isEnterprise) {
-											btnLabel = (
-												<>
-													Contact Sales <ArrowRight size={16} />
-												</>
-											);
-										} else if (hasActivePaidSubscription) {
-											const currentRank = PLAN_RANK[currentPlanName] ?? 0;
-											const targetRank = PLAN_RANK[plan.name] ?? 0;
-											const wouldBeUpgrade =
-												targetRank > currentRank ||
-												(targetRank === currentRank &&
-													billingCycle === "yearly" &&
-													subscription?.billingCycle === "monthly");
-											btnLabel = wouldBeUpgrade ? (
-												<>
-													Upgrade <ArrowRight size={16} />
-												</>
-											) : (
-												<>
-													Switch Plan <ArrowRight size={16} />
-												</>
-											);
-										} else {
-											btnLabel = (
-												<>
-													Upgrade Now <ArrowRight size={16} />
-												</>
-											);
-										}
+											// Button label logic
+											let btnLabel: React.ReactNode;
+											if (isCurrent) {
+												btnLabel = (
+													<>
+														<CheckCircle2 size={16} /> Current Plan
+													</>
+												);
+											} else if (isActionLoading) {
+												btnLabel = (
+													<>
+														<Loader2 size={16} className="animate-spin" /> Opening checkout…
+													</>
+												);
+											} else if (isEnterprise) {
+												btnLabel = (
+													<>
+														Contact Sales <ArrowRight size={16} />
+													</>
+												);
+											} else if (hasActivePaidSubscription) {
+												const currentRank = PLAN_RANK[currentPlanName] ?? 0;
+												const targetRank = PLAN_RANK[plan.name] ?? 0;
+												const wouldBeUpgrade =
+													targetRank > currentRank ||
+													(targetRank === currentRank &&
+														billingCycle === "yearly" &&
+														subscription?.billingCycle === "monthly");
+												btnLabel = wouldBeUpgrade ? (
+													<>
+														Upgrade <ArrowRight size={16} />
+													</>
+												) : (
+													<>
+														Switch Plan <ArrowRight size={16} />
+													</>
+												);
+											} else {
+												btnLabel = (
+													<>
+														Upgrade Now <ArrowRight size={16} />
+													</>
+												);
+											}
 
-										return (
-											<div
-												key={plan.id}
-												className={`relative rounded-[5px] bg-white dark:bg-[#121212] border px-4 pt-6 pb-4 transition-all duration-300 hover:shadow-xl ${
-													isCurrent
-														? "border-[#8280FF] ring-[0.5px] ring-[#8280FF]"
-														: "border-gray-200 dark:border-[#2A2A2A]"
-												}`}
-											>
-												{isCurrent && (
-													<div className="absolute -top-3 left-6 bg-[#8280FF] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
-														Active Now
-													</div>
-												)}
-
-												<div className="mb-2">
-													<h3 className="text-xl capitalize dark:text-white mb-2">{plan.name}</h3>
-													<p className="text-sm dark:text-white/60 min-h-10 leading-relaxed">{plan.description}</p>
-												</div>
-
-												<div className="mb-8">
-													<div className="flex items-baseline gap-1">
-														{isEnterprise ? (
-															<h3 className="text-[24px] font-normal dark:text-white">Custom</h3>
-														) : (
-															<>
-																<h3 className="text-[24px] xl:text-[28px] 2xl:text-[32px] font-normal dark:text-white">
-																	{formatCurrency(price)}
-																</h3>
-																<span className="text-sm dark:text-white/40">
-																	/{billingCycle === "monthly" ? "mo" : "yr"}
-																</span>
-															</>
-														)}
-													</div>
-												</div>
-
-												<div className="space-y-3 mb-8">
-													{features.slice(0, 5).map((feature, idx) => (
-														<div key={idx} className="flex items-start gap-3">
-															<div className="mt-1 shrink-0 h-4 w-4 rounded-full bg-emerald-500/10 flex items-center justify-center">
-																<CheckCircle2 className="h-3 w-3 text-emerald-500" />
-															</div>
-															<span className="text-sm dark:text-white/70">{feature}</span>
-														</div>
-													))}
-													{features.length > 5 && (
-														<p className="text-xs text-[#8280FF] font-medium">+ {features.length - 5} more features</p>
-													)}
-												</div>
-
-												<button
-													onClick={() => void handleChoosePlan(plan)}
-													disabled={isCurrent || isActionLoading}
-													className={`w-full py-3 rounded-[5px] text-sm font-bold transition-all flex items-center justify-center gap-2 ${
+											return (
+												<div
+													key={plan.id}
+													className={`relative rounded-[5px] bg-white dark:bg-[#121212] border px-4 pt-6 pb-4 transition-all duration-300 hover:shadow-xl ${
 														isCurrent
-															? "bg-[#8280FF]/11 text-[#8280FF] cursor-default"
-															: isEnterprise
-																? "bg-gray-100 dark:bg-[#1A1A1A] text-gray-700 dark:text-white/70 hover:opacity-90"
-																: "bg-black text-white dark:bg-white dark:text-black hover:opacity-90 active:scale-[0.98]"
+															? "border-[#8280FF] ring-[0.5px] ring-[#8280FF]"
+															: "border-gray-200 dark:border-[#2A2A2A]"
 													}`}
 												>
-													{btnLabel}
-												</button>
-											</div>
-										);
-									})}
+													{isCurrent && (
+														<div className="absolute -top-3 left-6 bg-[#8280FF] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+															Active Now
+														</div>
+													)}
+
+													<div className="mb-2">
+														<h3 className="text-xl capitalize dark:text-white mb-2">{plan.name}</h3>
+														<p className="text-sm dark:text-white/60 min-h-10 leading-relaxed">{plan.description}</p>
+													</div>
+
+													<div className="mb-8">
+														<div className="flex items-baseline gap-1">
+															{isEnterprise ? (
+																<h3 className="text-[24px] font-normal dark:text-white">Custom</h3>
+															) : (
+																<>
+																	<h3 className="text-[24px] xl:text-[28px] 2xl:text-[32px] font-normal dark:text-white">
+																		{formatCurrency(price)}
+																	</h3>
+																	<span className="text-sm dark:text-white/40">
+																		/{billingCycle === "monthly" ? "mo" : "yr"}
+																	</span>
+																</>
+															)}
+														</div>
+													</div>
+
+													<div className="space-y-3 mb-8">
+														{features.slice(0, 5).map((feature, idx) => (
+															<div key={idx} className="flex items-start gap-3">
+																<div className="mt-1 shrink-0 h-4 w-4 rounded-full bg-emerald-500/10 flex items-center justify-center">
+																	<CheckCircle2 className="h-3 w-3 text-emerald-500" />
+																</div>
+																<span className="text-sm dark:text-white/70">{feature}</span>
+															</div>
+														))}
+														{features.length > 5 && (
+															<p className="text-xs text-[#8280FF] font-medium">
+																+ {features.length - 5} more features
+															</p>
+														)}
+													</div>
+
+													<button
+														onClick={() => void handleChoosePlan(plan)}
+														disabled={isCurrent || isActionLoading}
+														className={`w-full py-3 rounded-[5px] text-sm font-bold transition-all flex items-center justify-center gap-2 ${
+															isCurrent
+																? "bg-[#8280FF]/11 text-[#8280FF] cursor-default"
+																: isEnterprise
+																	? "bg-gray-100 dark:bg-[#1A1A1A] text-gray-700 dark:text-white/70 hover:opacity-90"
+																	: "bg-black text-white dark:bg-white dark:text-black hover:opacity-90 active:scale-[0.98]"
+														}`}
+													>
+														{btnLabel}
+													</button>
+												</div>
+											);
+										})}
+									</div>
 								</div>
 							)}
 						</div>
