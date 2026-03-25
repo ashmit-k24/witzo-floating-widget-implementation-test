@@ -75,7 +75,13 @@ function getPlanName(record: PaymentRecord): string {
 function getPaddleInvoiceUrl(record: PaymentRecord): string | null {
 	if (!record.raw_payload) return null;
 	const payload = record.raw_payload as Record<string, unknown>;
-	return (payload.invoice_url as string) ?? null;
+	return (
+		(payload.invoice_url as string) ||
+		(payload.invoiceUrl as string) ||
+		(payload.receipt_url as string) ||
+		(payload.receiptUrl as string) ||
+		null
+	);
 }
 
 export default function InvoicesPage() {
