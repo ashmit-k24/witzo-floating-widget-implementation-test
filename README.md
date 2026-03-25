@@ -19,6 +19,7 @@ Before proceeding, ensure you have the following:
 
 ### 1. Build the Docker Image
 
+
 Ensure the `Dockerfile` is present in the root of the `Backend` directory, then build the Docker image:
 
 ```bash
