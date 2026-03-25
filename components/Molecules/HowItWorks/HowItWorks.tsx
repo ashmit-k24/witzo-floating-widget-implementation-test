@@ -2,10 +2,12 @@
 import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import { LOTTIE_URLS } from "@/constants/lotties.constants";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { motion, Variants } from "framer-motion";
+import { DotLottieCanvas } from "@/hooks/DotLottieCanvas";
 
 if (typeof window !== "undefined") {
 	gsap.registerPlugin(ScrollTrigger);
@@ -17,21 +19,21 @@ const steps = [
 		roman: "I",
 		title: "Let's Train Your Agent",
 		description: "Add your website link so our agent learns from your public pages",
-		image: IMAGE_URLS.STEP1_LETS_TRAIN,
+		lottie: LOTTIE_URLS.LETS_TRAIN_YOUR_AGENT,
 	},
 	{
 		id: 2,
 		roman: "II",
 		title: "Customize the widgets",
 		description: "Adjust size, placement, colors, and assistant branding.",
-		image: IMAGE_URLS.STEP2_CUSTOMIZE_THE_WIDGET,
+		lottie: LOTTIE_URLS.CUSTOM_WIDGETS,
 	},
 	{
 		id: 3,
 		roman: "III",
 		title: "Get your Embed Code",
 		description: "Paste the script into your website and your AI chatbot goes live instantly.",
-		image: IMAGE_URLS.STEP3_GET_YOUR_EMBEDDED_CODE,
+		lottie: LOTTIE_URLS.EMBED_CODE_WITZO,
 	},
 ];
 
@@ -180,12 +182,12 @@ const HowItWorks = () => {
                                     ${idx === activeStep ? "opacity-100 z-10" : "opacity-0 z-0"}`}
 							>
 								<div className="relative w-full max-w-[600px] aspect-square lg:aspect-4/3">
-									<Image
-										src={step.image}
-										alt={step.title}
-										fill
-										className="object-contain lg:object-left"
-										priority={idx === 0}
+									<DotLottieCanvas
+										src={step.lottie}
+										className="h-full w-full"
+										width={600}
+										height={450}
+										aria-label={step.title}
 									/>
 								</div>
 							</div>

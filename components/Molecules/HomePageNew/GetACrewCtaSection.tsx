@@ -5,6 +5,36 @@ import { IMAGE_URLS } from "@/constants/images.constants";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 
+const crewItems = [
+	{
+		src: IMAGE_URLS.WITZO_LOGO_CTA,
+		alt: "Witzo logo",
+		finalX: 0,
+		initialX: 0,
+		finalRotate: 0,
+		size: "h-[60px] w-[60px]",
+		zIndex: "z-20",
+	},
+	{
+		src: IMAGE_URLS.WITZO_AVATAR_1,
+		alt: "Crew member 1",
+		initialX: -6,
+		finalX: -40,
+		finalRotate: -8,
+		size: "h-[54px] w-[54px]",
+		zIndex: "z-10",
+	},
+	{
+		src: IMAGE_URLS.WITZO_AVATAR_2,
+		alt: "Crew member 2",
+		initialX: 6,
+		finalX: 40,
+		finalRotate: 8,
+		size: "h-[54px] w-[54px]",
+		zIndex: "z-10",
+	},
+];
+
 const GetACrewCtaSection = () => {
 	return (
 		<section className="GetACrewCtaSection pt-24 pb-32 relative overflow-hidden bg-gradient-to-b from-white to-[#F5F5F7]">
@@ -23,7 +53,7 @@ const GetACrewCtaSection = () => {
 				initial={{ opacity: 0, y: -200 }}
 				whileInView={{ opacity: 0.4, y: 0 }}
 				transition={{ duration: 2.5, ease: "easeOut", delay: 0.3 }}
-				viewport={{ once: false, amount: 0.4 }}
+				viewport={{ once: true, amount: 0.4 }}
 				className="absolute top-0 left-1/2 -translate-x-1/2 w-[90%] max-w-[1400px] h-[400px] bg-[linear-gradient(90deg,#A11CC3_0%,#F56260_44.67%,#F8AD9A_100%)] mask-[radial-gradient(ellipse_at_top,black_0%,transparent_70%)] pointer-events-none z-0"
 			/>
 
@@ -36,13 +66,33 @@ const GetACrewCtaSection = () => {
 					transition={{ duration: 0.6 }}
 					className="mb-8"
 				>
-					<Image
-						src={IMAGE_URLS.GROUP_IMAGE}
-						alt="Team"
-						height={55}
-						width={200}
-						className="h-auto w-auto drop-shadow-sm"
-					/>
+					<div className="relative h-[64px] w-[170px]">
+						{crewItems.map((item, index) => (
+							<motion.div
+								key={item.alt}
+								initial={{ opacity: 0, x: item.initialX, scale: 0.82, rotate: 0 }}
+								whileInView={{
+									opacity: 1,
+									x: item.finalX,
+									scale: 1,
+									rotate: item.finalRotate,
+								}}
+								viewport={{ once: true }}
+								transition={{
+									duration: 0.7,
+									delay: index === 0 ? 0 : index === 1 ? 0.12 : 0.22,
+									ease: [0.22, 1, 0.36, 1],
+								}}
+								className={`absolute left-1/2 top-1/2 ${item.zIndex} -translate-x-1/2 -translate-y-1/2`}
+							>
+								<div
+									className={`${item.size} overflow-hidden rounded-full border-2 border-white bg-white shadow-[0_10px_35px_rgba(0,0,0,0.08)]`}
+								>
+									<Image src={item.src} alt={item.alt} width={60} height={60} className="h-full w-full object-cover" />
+								</div>
+							</motion.div>
+						))}
+					</div>
 				</motion.div>
 
 				{/* Title */}

@@ -20,7 +20,6 @@ export default function HomePage() {
 		<>
 			<HeroSection />
 			<TextRevealSection />
-
 			<HowItWorks />
 			<InjectToAnyPlatform />
 			<CustomerService />

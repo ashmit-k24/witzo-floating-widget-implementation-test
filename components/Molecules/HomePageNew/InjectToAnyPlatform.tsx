@@ -1,5 +1,8 @@
+"use client";
+
 import React from "react";
 import Image from "next/image";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { Plus } from "lucide-react";
@@ -7,24 +10,55 @@ import { Plus } from "lucide-react";
 const InjectToAnyPlatform = () => {
 	const mainGradientText = "linear-gradient(90deg, #A11CC3 0%, #C72992 44.67%, #F56260 100%)";
 	const outsideGradient = "radial-gradient(ellipse at 50% 0%, #A11CC3 0%, #F56260 40%, #F8AD9A 80%)";
+	const sphereRiseDistance = 50;
+	const sphereRiseViewport = { once: true, amount: 0.35 };
+	const sphereRiseEase: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 	return (
-		<section className="InjectToAnyPlatform relative pt-20 pb-20 lg:pt-35 lg:pb-50 overflow-hidden bg-white">
+		<section className="InjectToAnyPlatform relative pt-20 pb-20 lg:pt-40 lg:pb-50 overflow-hidden bg-white">
 			{/* 1. OUTSIDE GRADIENT (COLOR SHOULD ONLY BE OUTSIDE) */}
-			<div
-				className="absolute top-[80px] left-1/2 -translate-x-1/2 w-10/12 aspect-square rounded-t-full z-0 opacity-40 blur-[100px] pointer-events-none"
+			<motion.div
+				className="absolute top-[80px] left-1/2 w-10/12 aspect-square rounded-t-full z-0 pointer-events-none"
 				style={{ background: outsideGradient }}
+				initial={{
+					x: "-50%",
+					y: 42,
+					scale: 0.9,
+					opacity: 0.12,
+					filter: "blur(135px)",
+				}}
+				whileInView={{
+					x: "-50%",
+					y: 0,
+					scale: 1,
+					opacity: 0.4,
+					filter: "blur(100px)",
+				}}
+				viewport={sphereRiseViewport}
+				transition={{ duration: 1.8, ease: sphereRiseEase }}
 			/>
 			<div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-white/0 via-white/70 to-white z-10 pointer-events-none" />
 
 			{/* 2. THE WHITE SHIELD / SPHERE (INSIDE IS PURE WHITE) */}
-			<div className="absolute top-[100px] left-1/2 -translate-x-1/2 w-10/12 aspect-square rounded-t-full bg-white z-10 border border-gray-100 shadow-[0_-20px_80px_rgba(0,0,0,0.03)] pointer-events-none overflow-hidden">
+			<motion.div
+				className="absolute top-[100px] left-1/2 w-10/12 aspect-square rounded-t-full bg-white z-10 border border-gray-100 shadow-[0_-20px_80px_rgba(0,0,0,0.03)] pointer-events-none overflow-hidden"
+				initial={{ x: "-50%", y: sphereRiseDistance, opacity: 0.72 }}
+				whileInView={{ x: "-50%", y: 0, opacity: 1 }}
+				viewport={sphereRiseViewport}
+				transition={{ duration: 1.55, ease: sphereRiseEase, delay: 0.08 }}
+			>
 				{/* Optional subtle inner glow for depth */}
 				<div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(161,28,195,0.01)_0%,transparent_50%)]" />
-			</div>
+			</motion.div>
 
 			{/* 3. THE GRADIENT ARC BORDER ON TOP OF THE SPHERE */}
-			<div className="absolute top-[100px] left-1/2 -translate-x-1/2 w-10/12 aspect-square rounded-t-full z-20 pointer-events-none">
+			<motion.div
+				className="absolute top-[100px] left-1/2 w-10/12 aspect-square rounded-t-full z-20 pointer-events-none"
+				initial={{ x: "-50%", y: sphereRiseDistance, opacity: 0.78 }}
+				whileInView={{ x: "-50%", y: 0, opacity: 1 }}
+				viewport={sphereRiseViewport}
+				transition={{ duration: 1.55, ease: sphereRiseEase, delay: 0.08 }}
+			>
 				<div
 					className="absolute inset-0 rounded-full border-[3px] border-transparent"
 					style={{
@@ -35,7 +69,7 @@ const InjectToAnyPlatform = () => {
 						WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 25%, transparent 50%)",
 					}}
 				/>
-			</div>
+			</motion.div>
 
 			<div className=" relative z-30 px-4 mx-auto text-center">
 				<div className="w-10/12 mx-auto mb-16 relative top-[100px]">
