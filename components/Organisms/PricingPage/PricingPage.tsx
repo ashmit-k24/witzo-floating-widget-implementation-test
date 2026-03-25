@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { MARKETING_PRICING_PLANS, PRICING_COMPARISON_ROWS, PricingPlanId } from "@/data/content/pricing";
 import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
+import { getBillingCycleTransitionMessage, isBillingCycleLockedToYearly } from "@/lib/subscriptionTransitions";
 import { useAuth } from "@/providers/AuthProvider";
 import { fetchBillingPlans, fetchCurrentSubscription, startSubscriptionCheckout } from "@/providers/subscription";
 import { BillingCycle, BillingPlan, CurrentSubscriptionData } from "@/types/subscription";
@@ -113,6 +114,13 @@ export default function PricingPage() {
 	}, [plans]);
 
 	const currentPlanName = currentSubscription?.currentPlan?.name ?? user?.plan_type ?? "free";
+	const isYearlyLocked = isBillingCycleLockedToYearly(currentSubscription);
+
+	useEffect(() => {
+		if (isYearlyLocked && billingCycle !== "yearly") {
+			setBillingCycle("yearly");
+		}
+	}, [billingCycle, isYearlyLocked]);
 
 	const displayPlans = useMemo(() => {
 		return MARKETING_PRICING_PLANS.map((marketingPlan) => {
@@ -239,15 +247,30 @@ export default function PricingPage() {
 					</div>
 
 					{/* Toggle Section */}
-					<div className="flex flex-col items-center justify-center relative z-10 md:mb-16">
-						<div className="inline-flex items-center p-1 bg-[#F4F4F5] rounded-full">
+					<div className="flex justify-center items-center gap-4 border-l border-r border-[#202026] p-6">
+						<span className={`text-lg ${billingCycle === "monthly" ? "text-white" : "text-gray-500"}`}>Monthly</span>
+						<div
+							className={`relative w-14 h-7 rounded-full p-1 transition-colors duration-300 ${
+								isYearlyLocked ? "bg-gray-900/70 cursor-not-allowed opacity-60" : "bg-gray-800 cursor-pointer"
+							}`}
+							onClick={() => {
+								if (!isYearlyLocked) {
+									setBillingCycle(billingCycle === "monthly" ? "yearly" : "monthly");
+								}
+							}}
+						>
+							<div
+								className={`absolute top-1 left-1 w-5 h-5 rounded-full transition-transform duration-300 ${billingCycle === "yearly" ? "translate-x-7" : "translate-x-0"}`}
+								style={{
+									background:
+										"linear-gradient(242.44deg, rgba(107, 12, 222, 0.8) 7.02%, rgba(247, 73, 69, 0.8) 87.34%)",
+								}}
+							/>
+						</div>
+						<div className="flex items-center gap-2">
+							<span className={`text-lg ${billingCycle === "yearly" ? "text-white" : "text-gray-500"}`}>Yearly</span>
 							<button
-								onClick={() => setBillingCycle("monthly")}
-								className={`px-8 py-2.5 rounded-full cursor-pointer text-[15px] font-medium transition-all ${
-									billingCycle === "monthly"
-										? "bg-white text-black shadow-sm"
-										: "text-[#71717A] hover:text-black hover:bg-white/50"
-								}`}
+								className={`text-xs px-2 py-1 rounded-full border transition-all duration-300 ${billingCycle === "yearly" ? "bg-[#AA08FB] text-white border-[#AA08FB]/50" : "bg-gray-800 text-gray-400 border-gray-700"}`}
 							>
 								Monthly
 							</button>
