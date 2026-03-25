@@ -14,12 +14,8 @@ export default function PaddlePaymentLinkPage() {
 				const ptxn = new URLSearchParams(window.location.search).get("_ptxn");
 				if (ptxn) {
 					setMessage("Opening secure Paddle checkout...");
-					await openPaddleTransactionCheckout(ptxn, (payload) => {
-						if (payload.status === "completed") {
-							window.location.assign("/dashboard/subscription");
-						} else if (payload.status === "cancelled" || payload.status === "failed") {
-							window.location.assign("/dashboard/subscription");
-						}
+					await openPaddleTransactionCheckout(ptxn, {
+						onCancel: () => window.location.assign("/dashboard/subscription"),
 					});
 				} else {
 					setMessage("This page is ready to be used as your Paddle default payment link.");

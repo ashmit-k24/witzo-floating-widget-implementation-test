@@ -24,6 +24,7 @@ const ALLOWED_BACKEND_PREFIXES = new Set([
 	"lead-webhook",
 	"feedback",
 	"leads",
+	"subscription",
 ]);
 
 /**

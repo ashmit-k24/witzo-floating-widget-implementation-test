@@ -11,27 +11,21 @@ type PaddleEvent = {
 declare global {
 	interface Window {
 		Paddle?: {
-			Environment: {
-				set: (environment: "sandbox" | "production") => void;
-			};
-			Initialize: (options: { token: string; eventCallback?: (event: PaddleEvent) => void }) => void;
+			Environment: { set: (env: "sandbox" | "production") => void };
+			Initialize: (opts: { token: string; eventCallback?: (e: PaddleEvent) => void }) => void;
 			Checkout: {
-				open: (options: {
+				open: (opts: {
 					transactionId?: string;
 					items?: Array<{ priceId: string; quantity: number }>;
 					customer?: { email?: string };
-					settings?: { displayMode?: "overlay" | "inline"; successUrl?: string };
+					settings?: { displayMode?: "overlay" | "inline" };
 				}) => void;
 			};
 		};
 	}
 }
 
-type ApiEnvelope<T> = {
-	success?: boolean;
-	message?: string;
-	data?: T;
-};
+type ApiEnvelope<T> = { success?: boolean; message?: string; data?: T };
 
 type CheckoutInfoResponse = {
 	priceId: string;
@@ -46,6 +40,17 @@ type CheckoutInfoResponse = {
 type PaddleRuntimeConfig = {
 	clientToken: string;
 	environment: "sandbox" | "production";
+};
+
+export type PaymentRecord = {
+	id: string;
+	paddle_transaction_id: string | null;
+	plan_id: number | null;
+	amount: number;
+	currency: string;
+	payment_status: string;
+	created_at: string;
+	raw_payload: Record<string, unknown> | null;
 };
 
 export type SubscriptionCheckoutStatus =
@@ -64,73 +69,64 @@ export type SubscriptionCheckoutStatusPayload = {
 
 let paddleLoader: Promise<void> | null = null;
 let initializedPaddleConfig: PaddleRuntimeConfig | null = null;
-
-// Routes Paddle events to the currently active checkout handler
 let paddleEventHandler: ((event: PaddleEvent) => void) | null = null;
 
 function extractData<T>(response: { status: number; data: ApiEnvelope<T> }): T {
 	if (response.status >= 400) {
-		const fallbackMessage = response.status === 429 ? "Request failed" : (response.data?.message ?? "Request failed");
-		throw new Error(fallbackMessage);
+		const msg = response.status === 429 ? "Request failed" : (response.data?.message ?? "Request failed");
+		throw new Error(msg);
 	}
-	if (!response.data?.data) {
-		throw new Error(response.data?.message ?? "Invalid response payload");
-	}
+	if (!response.data?.data) throw new Error(response.data?.message ?? "Invalid response payload");
 	return response.data.data;
 }
 
 export async function fetchBillingPlans(): Promise<BillingPlan[]> {
-	const response = await frontendAxios.get<ApiEnvelope<BillingPlan[]>>("/auth/plans", {
+	const r = await frontendAxios.get<ApiEnvelope<BillingPlan[]>>("/auth/plans", {
 		params: { _t: Date.now() },
 		headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
 	});
-	return extractData(response);
+	return extractData(r);
 }
 
 export async function fetchCurrentSubscription(): Promise<CurrentSubscriptionData> {
-	const response = await frontendAxios.get<ApiEnvelope<CurrentSubscriptionData>>("/auth/subscription/current");
-	return extractData(response);
+	const r = await frontendAxios.get<ApiEnvelope<CurrentSubscriptionData>>("/auth/subscription/current");
+	return extractData(r);
+}
+
+export async function fetchPaymentHistory(): Promise<PaymentRecord[]> {
+	const r = await frontendAxios.get<ApiEnvelope<PaymentRecord[]>>("/auth/payments");
+	return extractData(r);
 }
 
 async function getCheckoutInfo(payload: { planId: number; billingCycle: BillingCycle }): Promise<CheckoutInfoResponse> {
-	const response = await frontendAxios.post<ApiEnvelope<CheckoutInfoResponse>>(
-		"/auth/subscription/checkout-info",
-		payload,
-	);
-	return extractData(response);
+	const r = await frontendAxios.post<ApiEnvelope<CheckoutInfoResponse>>("/auth/subscription/checkout-info", payload);
+	return extractData(r);
 }
 
 async function getPaddleRuntimeConfig(): Promise<PaddleRuntimeConfig> {
-	const response = await frontendAxios.get<ApiEnvelope<PaddleRuntimeConfig>>("/auth/subscription/paddle-runtime");
-	return extractData(response);
+	const r = await frontendAxios.get<ApiEnvelope<PaddleRuntimeConfig>>("/auth/subscription/paddle-runtime");
+	return extractData(r);
 }
 
 export async function cancelUserSubscription(cancelAtCycleEnd: boolean): Promise<CurrentSubscriptionData> {
-	const response = await frontendAxios.post<ApiEnvelope<CurrentSubscriptionData>>("/auth/subscription/cancel", {
+	const r = await frontendAxios.post<ApiEnvelope<CurrentSubscriptionData>>("/auth/subscription/cancel", {
 		cancelAtCycleEnd,
 	});
-	return extractData(response);
+	return extractData(r);
 }
 
 export async function ensurePaddleScriptLoaded(): Promise<void> {
-	if (typeof window === "undefined") {
-		throw new Error("Paddle checkout can only run in the browser.");
-	}
-	if (window.Paddle) {
-		return;
-	}
-	if (paddleLoader) {
-		return paddleLoader;
-	}
+	if (typeof window === "undefined") throw new Error("Paddle checkout can only run in the browser.");
+	if (window.Paddle) return;
+	if (paddleLoader) return paddleLoader;
 
 	paddleLoader = new Promise<void>((resolve, reject) => {
-		const existingScript = document.querySelector("script[data-paddle-checkout='true']") as HTMLScriptElement | null;
-		if (existingScript) {
-			existingScript.addEventListener("load", () => resolve());
-			existingScript.addEventListener("error", () => reject(new Error("Failed to load Paddle checkout script.")));
+		const existing = document.querySelector("script[data-paddle-checkout='true']") as HTMLScriptElement | null;
+		if (existing) {
+			existing.addEventListener("load", () => resolve());
+			existing.addEventListener("error", () => reject(new Error("Failed to load Paddle checkout script.")));
 			return;
 		}
-
 		const script = document.createElement("script");
 		script.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
 		script.async = true;
@@ -139,46 +135,30 @@ export async function ensurePaddleScriptLoaded(): Promise<void> {
 		script.onerror = () => reject(new Error("Failed to load Paddle checkout script."));
 		document.body.appendChild(script);
 	});
-
 	return paddleLoader;
-}
-
-function assertValidPaddleClientToken(clientToken: string): void {
-	if (!clientToken) {
-		throw new Error("Paddle client token is missing. Please contact support.");
-	}
-	if (!/^(test|live)_/.test(clientToken)) {
-		throw new Error("Paddle client token is invalid. Please contact support.");
-	}
 }
 
 function ensurePaddleInitialized(config: PaddleRuntimeConfig): void {
 	if (!window.Paddle) return;
-
-	const clientToken = config.clientToken.trim();
-	assertValidPaddleClientToken(clientToken);
+	const token = config.clientToken.trim();
+	if (!token || !/^(test|live)_/.test(token)) throw new Error("Paddle client token is invalid.");
 
 	if (initializedPaddleConfig) {
-		const sameToken = initializedPaddleConfig.clientToken === clientToken;
-		const sameEnv = initializedPaddleConfig.environment === config.environment;
-		if (!sameToken || !sameEnv) {
-			throw new Error("Paddle was already initialized with a different configuration. Please refresh the page.");
+		if (initializedPaddleConfig.clientToken !== token || initializedPaddleConfig.environment !== config.environment) {
+			throw new Error("Paddle already initialized with different config. Please refresh.");
 		}
 		return;
 	}
 
-	if (config.environment === "sandbox") {
-		window.Paddle.Environment.set("sandbox");
-	}
+	if (config.environment === "sandbox") window.Paddle.Environment.set("sandbox");
 
 	window.Paddle.Initialize({
-		token: clientToken,
+		token,
 		eventCallback: (event: PaddleEvent) => {
 			paddleEventHandler?.(event);
 		},
 	});
-
-	initializedPaddleConfig = { clientToken, environment: config.environment };
+	initializedPaddleConfig = { clientToken: token, environment: config.environment };
 }
 
 async function preparePaddle(): Promise<void> {
@@ -187,59 +167,39 @@ async function preparePaddle(): Promise<void> {
 	ensurePaddleInitialized(await getPaddleRuntimeConfig());
 }
 
-function pollForActivation(
-	onStatusChange: (payload: SubscriptionCheckoutStatusPayload) => void,
-	resolve: () => void,
-	reject: (err: Error) => void,
-): void {
-	onStatusChange({ status: "activation_pending", message: "Verifying your payment..." });
-
-	const pollStart = Date.now();
-	const poll = setInterval(async () => {
-		try {
-			const sub = await fetchCurrentSubscription();
-			const isActive = sub.subscription?.status === "active" || sub.subscription?.status === "trialing";
-			if (isActive) {
-				clearInterval(poll);
-				paddleEventHandler = null;
-				onStatusChange({ status: "completed", message: "Payment successful! Your plan is now active." });
-				resolve();
-			} else if (Date.now() - pollStart > 60000) {
-				clearInterval(poll);
-				paddleEventHandler = null;
-				onStatusChange({
-					status: "activation_pending",
-					message: "Your payment was received. Plan activation may take a moment — please refresh.",
-				});
-				resolve();
-			}
-		} catch {
-			clearInterval(poll);
-			paddleEventHandler = null;
-			reject(new Error("Failed to verify subscription activation."));
-		}
-	}, 3000);
+export async function initializeHostedPaddleCheckoutPage(): Promise<void> {
+	await preparePaddle();
 }
 
+/**
+ * Opens the Paddle overlay for a given transactionId.
+ * On checkout.completed → redirects to /payment-status.
+ * On checkout.closed (no payment) → calls onCancel.
+ */
 export async function openPaddleTransactionCheckout(
 	transactionId: string,
-	onStatusChange?: (payload: SubscriptionCheckoutStatusPayload) => void,
+	opts: {
+		planName?: string;
+		billingCycle?: string;
+		onCancel?: () => void;
+		onOpen?: () => void;
+	} = {},
 ): Promise<void> {
-	const notify = onStatusChange ?? (() => {});
-
-	notify({ status: "checkout_opening", message: "Loading payment form..." });
 	await preparePaddle();
 
-	return new Promise<void>((resolve, reject) => {
-		// Set up event handler BEFORE opening checkout
+	return new Promise<void>((resolve) => {
 		paddleEventHandler = (event: PaddleEvent) => {
 			if (event.name === "checkout.completed") {
-				// Payment submitted — wait for webhook to activate subscription
-				pollForActivation(notify, resolve, reject);
-			} else if (event.name === "checkout.closed") {
-				// User closed the overlay without paying
 				paddleEventHandler = null;
-				notify({ status: "cancelled", message: "Payment cancelled. Your plan has not been changed." });
+				// Redirect to dedicated payment-status page
+				const params = new URLSearchParams({ txn: transactionId });
+				if (opts.planName) params.set("plan", opts.planName);
+				if (opts.billingCycle) params.set("cycle", opts.billingCycle);
+				window.location.assign(`/payment-status?${params.toString()}`);
+				resolve();
+			} else if (event.name === "checkout.closed") {
+				paddleEventHandler = null;
+				opts.onCancel?.();
 				resolve();
 			}
 		};
@@ -249,25 +209,24 @@ export async function openPaddleTransactionCheckout(
 			settings: { displayMode: "overlay" },
 		});
 
-		notify({ status: "checkout_opened", message: "Complete your payment in the checkout overlay." });
+		opts.onOpen?.();
 	});
-}
-
-export async function initializeHostedPaddleCheckoutPage(): Promise<void> {
-	await preparePaddle();
 }
 
 export async function startSubscriptionCheckout(input: {
 	planId: number;
 	billingCycle: BillingCycle;
-	onStatusChange?: (payload: SubscriptionCheckoutStatusPayload) => void;
+	planName?: string;
+	onLoading?: () => void;
+	onCancel?: () => void;
+	onOpen?: () => void;
 }): Promise<void> {
-	input.onStatusChange?.({ status: "loading_checkout", message: "Preparing your subscription..." });
-
-	const checkoutInfo = await getCheckoutInfo({
-		planId: input.planId,
+	input.onLoading?.();
+	const info = await getCheckoutInfo({ planId: input.planId, billingCycle: input.billingCycle });
+	await openPaddleTransactionCheckout(info.transactionId, {
+		planName: input.planName ?? info.planName,
 		billingCycle: input.billingCycle,
+		onCancel: input.onCancel,
+		onOpen: input.onOpen,
 	});
-
-	await openPaddleTransactionCheckout(checkoutInfo.transactionId, input.onStatusChange);
 }
