@@ -60,13 +60,23 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const { data: sourcesData, isLoading: isLoadingSources, error: sourcesError, refetch } = useFetchSources();
 	const websites = useMemo(() => sourcesData?.websites || [], [sourcesData]);
 	const documents = useMemo(() => sourcesData?.documents || [], [sourcesData]);
+	const pollingAttemptsRef = useRef(0);
 	const { mutate: deleteSource, mutateAsync: deleteSourceAsync, isPending: isDeletingSource } = useDeleteSource();
 	const { mutate: deletePage, isPending: isDeletingPage } = useDeletePage();
 	const { mutateAsync: deleteAllSourcesAsync, isPending: isDeletingAll } = useDeleteAllSources();
 	const { mutate: uploadDocuments, isPending: isUploading } = useUploadDocuments();
 	const latestScrapeJob = sourcesData?.scrapeJob ?? null;
+	const jobWebsite =
+		latestScrapeJob && latestScrapeJob.url
+			? websites.find((w) => normalizeHttpUrl(w.rootUrl) === normalizeHttpUrl(latestScrapeJob.url))
+			: null;
+	const hasMaterializedPages = Boolean(jobWebsite && (jobWebsite.pages?.length || jobWebsite.totalChunks));
 	const activeSyncJob =
-		latestScrapeJob && ["pending", "in_progress"].includes(latestScrapeJob.status || "") ? latestScrapeJob : null;
+		latestScrapeJob &&
+		(["pending", "in_progress"].includes(latestScrapeJob.status || "") ||
+			(latestScrapeJob.status === "completed" && !hasMaterializedPages))
+			? latestScrapeJob
+			: null;
 	const activeSyncStatus = activeSyncJob ? deriveScrapeProgress(activeSyncJob) : null;
 
 	useEffect(() => {
@@ -130,7 +140,15 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 			}
 		}
 
-		if (latestScrapeJob.status === "pending" || latestScrapeJob.status === "in_progress") {
+		const websiteExists =
+			latestScrapeJob.url &&
+			websites.some((w) => normalizeHttpUrl(w.rootUrl) === normalizeHttpUrl(latestScrapeJob.url || ""));
+
+		if (
+			latestScrapeJob.status === "pending" ||
+			latestScrapeJob.status === "in_progress" ||
+			(latestScrapeJob.status === "completed" && !websiteExists)
+		) {
 			setActiveScrapeJobId(latestScrapeJob.jobId);
 			return;
 		}
@@ -138,13 +156,24 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 		if (latestScrapeJob.status === "completed" || latestScrapeJob.status === "failed") {
 			setActiveScrapeJobId(null);
 		}
-	}, [latestScrapeJob, mode]);
+	}, [latestScrapeJob, mode, websites]);
 
 	useEffect(() => {
-		if (!activeScrapeJobId) return;
+		if (!activeScrapeJobId) {
+			pollingAttemptsRef.current = 0;
+			return;
+		}
+
 		const intervalId = setInterval(() => {
+			if (pollingAttemptsRef.current >= 40) {
+				// Safety stop after ~2 minutes (40 * 3s) to avoid hammering the API
+				clearInterval(intervalId);
+				return;
+			}
+			pollingAttemptsRef.current += 1;
 			void refetch();
 		}, 3000);
+
 		return () => clearInterval(intervalId);
 	}, [activeScrapeJobId, refetch]);
 

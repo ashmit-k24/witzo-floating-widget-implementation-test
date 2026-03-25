@@ -76,6 +76,7 @@ export default function Step1DataCollection({
 	const [isScrapeConfirmOpen, setIsScrapeConfirmOpen] = useState(false);
 	const [pendingScrapeUrl, setPendingScrapeUrl] = useState<string | null>(null);
 	const [activeScrapeJobId, setActiveScrapeJobId] = useState<string | null>(null);
+	const pollingAttemptsRef = useRef(0);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const progressResetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const onNextRef = useRef(onNext);
@@ -117,8 +118,15 @@ export default function Step1DataCollection({
 			? `We'll start training your website on the ${planLabel} plan. You can review and manage all trained pages from the dashboard after training.`
 			: `We'll train up to ${websitePageLimit} website page${websitePageLimit === 1 ? "" : "s"} on your ${planLabel} plan. You can review and manage all trained pages from the dashboard after training.`;
 	const latestScrapeJob = sourcesData?.scrapeJob ?? null;
+	const jobWebsite =
+		latestScrapeJob && latestScrapeJob.url
+			? websites.find((w) => normalizeHttpUrl(w.rootUrl) === normalizeHttpUrl(latestScrapeJob.url))
+			: null;
+	const hasMaterializedPages = Boolean(jobWebsite && (jobWebsite.pages?.length || jobWebsite.totalChunks));
 	const isBackgroundScrapeRunning =
-		!!latestScrapeJob && ["pending", "in_progress"].includes(latestScrapeJob.status || "");
+		!!latestScrapeJob &&
+		(["pending", "in_progress"].includes(latestScrapeJob.status || "") ||
+			(latestScrapeJob.status === "completed" && !hasMaterializedPages));
 
 	// Wizard mode: derive locked URL from first scraped website
 	const lockedUrl = mode === "wizard" ? (pendingWebsiteUrl ?? websites[0]?.rootUrl ?? null) : null;
@@ -153,7 +161,15 @@ export default function Step1DataCollection({
 			setPendingWebsiteUrl((prev) => prev ?? latestScrapeJob.url);
 		}
 
-		if (latestScrapeJob.status === "pending" || latestScrapeJob.status === "in_progress") {
+		const websiteExists =
+			latestScrapeJob.url &&
+			websites.some((w) => normalizeHttpUrl(w.rootUrl) === normalizeHttpUrl(latestScrapeJob.url || ""));
+
+		if (
+			latestScrapeJob.status === "pending" ||
+			latestScrapeJob.status === "in_progress" ||
+			(latestScrapeJob.status === "completed" && !websiteExists)
+		) {
 			setActiveScrapeJobId(latestScrapeJob.jobId);
 			return;
 		}
@@ -161,14 +177,20 @@ export default function Step1DataCollection({
 		if (latestScrapeJob.status === "completed" || latestScrapeJob.status === "failed") {
 			setActiveScrapeJobId(null);
 		}
-	}, [latestScrapeJob, mode]);
+	}, [latestScrapeJob, mode, websites]);
 
 	useEffect(() => {
 		if (!activeScrapeJobId || mode === "wizard") {
+			pollingAttemptsRef.current = 0;
 			return;
 		}
 
 		const intervalId = setInterval(() => {
+			if (pollingAttemptsRef.current >= 40) {
+				clearInterval(intervalId);
+				return;
+			}
+			pollingAttemptsRef.current += 1;
 			void refetch();
 		}, 3000);
 
