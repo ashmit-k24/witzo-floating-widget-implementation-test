@@ -27,6 +27,7 @@ const connectSrcParts = [
 	"https://cdn.paddle.com",
 	"https://sandbox-cdn.paddle.com",
 	"https://*.paddle.com",
+	"https://unpkg.com",
 	"https://vercel.live",
 	isDevelopment ? widgetPreviewOrigin : "",
 ].filter(Boolean);
@@ -37,6 +38,8 @@ const frameSrcParts = [
 	"https://sandbox-cdn.paddle.com",
 	"https://*.paddle.com",
 ].filter(Boolean);
+
+const workerSrcParts = ["worker-src 'self' blob:"].filter(Boolean);
 
 const websiteContentSecurityPolicy = [
 	"default-src 'self'",
@@ -55,6 +58,7 @@ const websiteContentSecurityPolicy = [
 	].join(" "),
 	connectSrcParts.join(" "),
 	frameSrcParts.join(" "),
+	workerSrcParts.join(" "),
 ].join("; ");
 
 const securityHeaders = [

@@ -135,6 +135,14 @@ export default function Navbar() {
 
 	return (
 		<>
+			<div className="top-label-section bg-[linear-gradient(90deg,#7A08FA_-46.04%,#F4464B_137.5%)]">
+				<p className="text-white py-1 font-medium text-center mb-0!">
+					Get chat + a full support solution with Witzo.{" "}
+					<Link href={"/"} className="underline">
+						Explore
+					</Link>
+				</p>
+			</div>
 			<div className={`w-full z-[999] transition-all duration-700 ease-in-out rounded-2xl`}>
 				<div
 					className={`flex items-center justify-between rounded-full px-4 lg:px-30 py-3 lg:py-3  relative transition-colors duration-300
@@ -245,7 +253,7 @@ export default function Navbar() {
 									<Button
 										onClick={() => router.push("/login")}
 										variant="link"
-										className={navTheme === "dark-text" ? "!text-black hover:bg-black/5" : "text-white!"}
+										className={navTheme === "dark-text" ? "!text-black hover:bg-black/5" : "text-black!"}
 									>
 										Login
 									</Button>

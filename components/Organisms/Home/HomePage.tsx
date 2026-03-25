@@ -1,11 +1,7 @@
 "use client";
 
 import HeroSection from "@/components/Molecules/HeroSection/HeroSection";
-import WhyChoose from "@/components/Molecules/WhyChoose/WhyChoose";
 import TextRevealSection from "@/components/Organisms/Home/TextRevealSection";
-import LogoCustomer from "@/components/Molecules/LogoSection/LogoCustomer";
-import FeatureTabs from "@/components/Organisms/Home/FeatureTabs";
-import Faq from "@/components/Molecules/Faq/Faq";
 import CTASection from "@/components/Molecules/HomePageNew/CTASection";
 import PricingSection from "@/components/Molecules/HomePageNew/PricingSection";
 import HowItWorks from "@/components/Molecules/HowItWorks/HowItWorks";
@@ -28,7 +24,6 @@ export default function HomePage() {
 			<WhyChooseWitzo />
 			<CTASection />
 			<FAQSection />
-
 			{/* <LogoCustomer />
 			<FeatureTabs />
 			<PricingSection />
