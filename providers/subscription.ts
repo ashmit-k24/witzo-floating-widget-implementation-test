@@ -1,92 +1,62 @@
 "use client";
 
 import { frontendAxios } from "@/config/axios";
-import { User } from "@/types/auth";
 import { BillingCycle, BillingPlan, CurrentSubscriptionData } from "@/types/subscription";
+
+type PaddleEvent = {
+	name: string;
+	data?: Record<string, unknown>;
+};
 
 declare global {
 	interface Window {
-		Razorpay?: new (options: Record<string, unknown>) => {
-			open: () => void;
-			on: (event: string, handler: (response: Record<string, unknown>) => void) => void;
+		Paddle?: {
+			Environment: { set: (env: "sandbox" | "production") => void };
+			Initialize: (opts: { token: string; eventCallback?: (e: PaddleEvent) => void }) => void;
+			Checkout: {
+				open: (opts: {
+					transactionId?: string;
+					items?: Array<{ priceId: string; quantity: number }>;
+					customer?: { email?: string };
+					settings?: { displayMode?: "overlay" | "inline" };
+				}) => void;
+			};
 		};
 	}
 }
 
-type ApiEnvelope<T> = {
-	success?: boolean;
-	message?: string;
-	data?: T;
+type ApiEnvelope<T> = { success?: boolean; message?: string; data?: T };
+
+type CheckoutInfoResponse = {
+	priceId: string;
+	billingCycle: BillingCycle;
+	amount: number;
+	currency: string;
+	planName: string;
+	description: string;
+	transactionId: string;
 };
 
-type CreateSubscriptionResponse = {
-	currentPlan: BillingPlan;
-	subscription: {
-		id: string;
-		planId: number;
-		planName: string;
-		planDescription: string | null;
-		billingCycle: BillingCycle;
-		razorpaySubscriptionId: string;
-		status: string;
-		startDate: string | null;
-		endDate: string | null;
-		nextBillingDate: string | null;
-		autoRenew: boolean;
-		cancelAtCycleEnd: boolean;
-		createdAt: string;
-		updatedAt: string;
-	};
-	checkout: {
-		keyId: string;
-		subscriptionId: string;
-		billingCycle: BillingCycle;
-		amount: number;
-		currency: string;
-		planName: string;
-		description: string;
-	};
+type PaddleRuntimeConfig = {
+	clientToken: string;
+	environment: "sandbox" | "production";
 };
 
-type VerifyPaymentResponse = {
-	subscription: {
-		id: string;
-		planId: number;
-		planName: string;
-		planDescription: string | null;
-		billingCycle: BillingCycle;
-		razorpaySubscriptionId: string;
-		status: string;
-		startDate: string | null;
-		endDate: string | null;
-		nextBillingDate: string | null;
-		autoRenew: boolean;
-		cancelAtCycleEnd: boolean;
-		createdAt: string;
-		updatedAt: string;
-	};
-	payment: {
-		id: string;
-		razorpayPaymentId: string;
-		amount: number;
-		currency: string;
-		status: string;
-		createdAt: string;
-	};
-};
-
-type RazorpaySuccessPayload = {
-	razorpay_subscription_id: string;
-	razorpay_order_id?: string;
-	razorpay_payment_id: string;
-	razorpay_signature: string;
+export type PaymentRecord = {
+	id: string;
+	paddle_transaction_id: string | null;
+	plan_id: number | null;
+	amount: number;
+	currency: string;
+	payment_status: string;
+	created_at: string;
+	raw_payload: Record<string, unknown> | null;
 };
 
 export type SubscriptionCheckoutStatus =
-	| "creating_subscription"
+	| "loading_checkout"
 	| "checkout_opening"
 	| "checkout_opened"
-	| "verifying_payment"
 	| "activation_pending"
 	| "completed"
 	| "cancelled"
@@ -97,261 +67,166 @@ export type SubscriptionCheckoutStatusPayload = {
 	message: string;
 };
 
-let razorpayLoader: Promise<void> | null = null;
-const PAYMENT_NOT_CHANGED_MESSAGE = "Payment failed or was cancelled. Your plan has not been changed.";
-const ACTIVATION_PENDING_HINT = "activation is in progress";
+let paddleLoader: Promise<void> | null = null;
+let initializedPaddleConfig: PaddleRuntimeConfig | null = null;
+let paddleEventHandler: ((event: PaddleEvent) => void) | null = null;
 
 function extractData<T>(response: { status: number; data: ApiEnvelope<T> }): T {
 	if (response.status >= 400) {
-		const fallbackMessage = response.status === 429 ? "Request failed" : (response.data?.message ?? "Request failed");
-		throw new Error(fallbackMessage);
+		const msg = response.status === 429 ? "Request failed" : (response.data?.message ?? "Request failed");
+		throw new Error(msg);
 	}
-	if (!response.data?.data) {
-		throw new Error(response.data?.message ?? "Invalid response payload");
-	}
+	if (!response.data?.data) throw new Error(response.data?.message ?? "Invalid response payload");
 	return response.data.data;
 }
 
 export async function fetchBillingPlans(): Promise<BillingPlan[]> {
-	const response = await frontendAxios.get<ApiEnvelope<BillingPlan[]>>("/auth/plans", {
-		params: {
-			_t: Date.now(),
-		},
-		headers: {
-			"Cache-Control": "no-cache",
-			Pragma: "no-cache",
-		},
+	const r = await frontendAxios.get<ApiEnvelope<BillingPlan[]>>("/auth/plans", {
+		params: { _t: Date.now() },
+		headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
 	});
-	return extractData(response);
+	return extractData(r);
 }
 
 export async function fetchCurrentSubscription(): Promise<CurrentSubscriptionData> {
-	const response = await frontendAxios.get<ApiEnvelope<CurrentSubscriptionData>>("/auth/subscription/current");
-	return extractData(response);
+	const r = await frontendAxios.get<ApiEnvelope<CurrentSubscriptionData>>("/auth/subscription/current");
+	return extractData(r);
 }
 
-export async function createUserSubscription(payload: {
-	planId: number;
-	billingCycle: BillingCycle;
-	cancelCurrent?: boolean;
-}): Promise<CreateSubscriptionResponse> {
-	const response = await frontendAxios.post<ApiEnvelope<CreateSubscriptionResponse>>(
-		"/auth/subscription/create",
-		payload,
-	);
-	return extractData(response);
+export async function fetchPaymentHistory(): Promise<PaymentRecord[]> {
+	const r = await frontendAxios.get<ApiEnvelope<PaymentRecord[]>>("/auth/payments");
+	return extractData(r);
 }
 
-export async function verifyUserPayment(payload: RazorpaySuccessPayload): Promise<VerifyPaymentResponse> {
-	const response = await frontendAxios.post<ApiEnvelope<VerifyPaymentResponse>>("/auth/payment/verify", payload);
-	return extractData(response);
+async function getCheckoutInfo(payload: { planId: number; billingCycle: BillingCycle }): Promise<CheckoutInfoResponse> {
+	const r = await frontendAxios.post<ApiEnvelope<CheckoutInfoResponse>>("/auth/subscription/checkout-info", payload);
+	return extractData(r);
 }
 
-function toPaymentErrorMessage(error: unknown): string {
-	if (!(error instanceof Error)) {
-		return PAYMENT_NOT_CHANGED_MESSAGE;
-	}
-	const message = error.message.trim();
-	if (!message) {
-		return PAYMENT_NOT_CHANGED_MESSAGE;
-	}
-	const normalized = message.toLowerCase();
-	if (
-		normalized.includes("cancelled") ||
-		normalized.includes("canceled") ||
-		normalized.includes("failed") ||
-		normalized.includes("blocked") ||
-		normalized.includes("popup") ||
-		normalized.includes("signature") ||
-		normalized.includes("verification")
-	) {
-		return PAYMENT_NOT_CHANGED_MESSAGE;
-	}
-	return message;
-}
-
-const sleep = (ms: number): Promise<void> =>
-	new Promise((resolve) => {
-		setTimeout(resolve, ms);
-	});
-
-async function waitForSubscriptionActivation(razorpaySubscriptionId: string): Promise<CurrentSubscriptionData | null> {
-	for (let attempt = 1; attempt <= 8; attempt++) {
-		await sleep(1500);
-		try {
-			const current = await fetchCurrentSubscription();
-			if (
-				current.subscription?.razorpaySubscriptionId === razorpaySubscriptionId &&
-				current.subscription.status === "active"
-			) {
-				return current;
-			}
-		} catch {
-			// Retry until timeout.
-		}
-	}
-	return null;
+async function getPaddleRuntimeConfig(): Promise<PaddleRuntimeConfig> {
+	const r = await frontendAxios.get<ApiEnvelope<PaddleRuntimeConfig>>("/auth/subscription/paddle-runtime");
+	return extractData(r);
 }
 
 export async function cancelUserSubscription(cancelAtCycleEnd: boolean): Promise<CurrentSubscriptionData> {
-	const response = await frontendAxios.post<ApiEnvelope<CurrentSubscriptionData>>("/auth/subscription/cancel", {
+	const r = await frontendAxios.post<ApiEnvelope<CurrentSubscriptionData>>("/auth/subscription/cancel", {
 		cancelAtCycleEnd,
 	});
-	return extractData(response);
+	return extractData(r);
 }
 
-export async function ensureRazorpayScriptLoaded(): Promise<void> {
-	if (typeof window === "undefined") {
-		throw new Error("Razorpay checkout can only run in the browser.");
-	}
-	if (window.Razorpay) {
-		return;
-	}
-	if (razorpayLoader) {
-		return razorpayLoader;
-	}
+export async function ensurePaddleScriptLoaded(): Promise<void> {
+	if (typeof window === "undefined") throw new Error("Paddle checkout can only run in the browser.");
+	if (window.Paddle) return;
+	if (paddleLoader) return paddleLoader;
 
-	razorpayLoader = new Promise<void>((resolve, reject) => {
-		const existingScript = document.querySelector("script[data-razorpay-checkout='true']") as HTMLScriptElement | null;
-
-		if (existingScript) {
-			existingScript.addEventListener("load", () => resolve());
-			existingScript.addEventListener("error", () => reject(new Error("Failed to load Razorpay checkout script.")));
+	paddleLoader = new Promise<void>((resolve, reject) => {
+		const existing = document.querySelector("script[data-paddle-checkout='true']") as HTMLScriptElement | null;
+		if (existing) {
+			existing.addEventListener("load", () => resolve());
+			existing.addEventListener("error", () => reject(new Error("Failed to load Paddle checkout script.")));
 			return;
 		}
-
 		const script = document.createElement("script");
-		script.src = "https://checkout.razorpay.com/v1/checkout.js";
+		script.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
 		script.async = true;
-		script.dataset.razorpayCheckout = "true";
+		script.dataset.paddleCheckout = "true";
 		script.onload = () => resolve();
-		script.onerror = () => reject(new Error("Failed to load Razorpay checkout script."));
+		script.onerror = () => reject(new Error("Failed to load Paddle checkout script."));
 		document.body.appendChild(script);
 	});
+	return paddleLoader;
+}
 
-	return razorpayLoader;
+function ensurePaddleInitialized(config: PaddleRuntimeConfig): void {
+	if (!window.Paddle) return;
+	const token = config.clientToken.trim();
+	if (!token || !/^(test|live)_/.test(token)) throw new Error("Paddle client token is invalid.");
+
+	if (initializedPaddleConfig) {
+		if (initializedPaddleConfig.clientToken !== token || initializedPaddleConfig.environment !== config.environment) {
+			throw new Error("Paddle already initialized with different config. Please refresh.");
+		}
+		return;
+	}
+
+	if (config.environment === "sandbox") window.Paddle.Environment.set("sandbox");
+
+	window.Paddle.Initialize({
+		token,
+		eventCallback: (event: PaddleEvent) => {
+			paddleEventHandler?.(event);
+		},
+	});
+	initializedPaddleConfig = { clientToken: token, environment: config.environment };
+}
+
+async function preparePaddle(): Promise<void> {
+	await ensurePaddleScriptLoaded();
+	if (!window.Paddle) throw new Error("Paddle checkout is not available.");
+	ensurePaddleInitialized(await getPaddleRuntimeConfig());
+}
+
+export async function initializeHostedPaddleCheckoutPage(): Promise<void> {
+	await preparePaddle();
+}
+
+/**
+ * Opens the Paddle overlay for a given transactionId.
+ * On checkout.completed → redirects to /payment-status.
+ * On checkout.closed (no payment) → calls onCancel.
+ */
+export async function openPaddleTransactionCheckout(
+	transactionId: string,
+	opts: {
+		planName?: string;
+		billingCycle?: string;
+		onCancel?: () => void;
+		onOpen?: () => void;
+	} = {},
+): Promise<void> {
+	await preparePaddle();
+
+	return new Promise<void>((resolve) => {
+		paddleEventHandler = (event: PaddleEvent) => {
+			if (event.name === "checkout.completed") {
+				paddleEventHandler = null;
+				// Redirect to dedicated payment-status page
+				const params = new URLSearchParams({ txn: transactionId });
+				if (opts.planName) params.set("plan", opts.planName);
+				if (opts.billingCycle) params.set("cycle", opts.billingCycle);
+				window.location.assign(`/payment-status?${params.toString()}`);
+				resolve();
+			} else if (event.name === "checkout.closed") {
+				paddleEventHandler = null;
+				opts.onCancel?.();
+				resolve();
+			}
+		};
+
+		window.Paddle!.Checkout.open({
+			transactionId,
+			settings: { displayMode: "overlay" },
+		});
+
+		opts.onOpen?.();
+	});
 }
 
 export async function startSubscriptionCheckout(input: {
 	planId: number;
 	billingCycle: BillingCycle;
-	user: User;
-	cancelCurrent?: boolean;
-	onStatusChange?: (payload: SubscriptionCheckoutStatusPayload) => void;
-}): Promise<VerifyPaymentResponse> {
-	input.onStatusChange?.({
-		status: "creating_subscription",
-		message: "Preparing your subscription...",
-	});
-
-	const created = await createUserSubscription({
-		planId: input.planId,
+	planName?: string;
+	onLoading?: () => void;
+	onCancel?: () => void;
+	onOpen?: () => void;
+}): Promise<void> {
+	input.onLoading?.();
+	const info = await getCheckoutInfo({ planId: input.planId, billingCycle: input.billingCycle });
+	await openPaddleTransactionCheckout(info.transactionId, {
+		planName: input.planName ?? info.planName,
 		billingCycle: input.billingCycle,
-		cancelCurrent: input.cancelCurrent,
-	});
-
-	await ensureRazorpayScriptLoaded();
-
-	if (!window.Razorpay) {
-		throw new Error("Razorpay checkout is not available.");
-	}
-	const RazorpayCheckout = window.Razorpay;
-
-	return new Promise<VerifyPaymentResponse>((resolve, reject) => {
-		let settled = false;
-		const rejectOnce = (error: unknown, status: SubscriptionCheckoutStatus = "failed") => {
-			if (settled) return;
-			settled = true;
-			input.onStatusChange?.({
-				status,
-				message: toPaymentErrorMessage(error),
-			});
-			reject(new Error(toPaymentErrorMessage(error)));
-		};
-		const resolveOnce = (value: VerifyPaymentResponse) => {
-			if (settled) return;
-			settled = true;
-			input.onStatusChange?.({
-				status: "completed",
-				message: "Payment successful. Subscription activated.",
-			});
-			resolve(value);
-		};
-
-		const checkout = new RazorpayCheckout({
-			key: created.checkout.keyId,
-			subscription_id: created.checkout.subscriptionId,
-			name: "Witzo AI",
-			description: created.checkout.description,
-			prefill: {
-				email: input.user.email,
-				name: input.user.fullName ?? "",
-				contact: input.user.phoneNumber ?? "",
-			},
-			handler: async (response: Record<string, unknown>) => {
-				input.onStatusChange?.({
-					status: "verifying_payment",
-					message: "Verifying payment...",
-				});
-				try {
-					const payload: RazorpaySuccessPayload = {
-						razorpay_subscription_id: String(response.razorpay_subscription_id ?? ""),
-						razorpay_payment_id: String(response.razorpay_payment_id ?? ""),
-						razorpay_order_id: String(response.razorpay_order_id ?? ""),
-						razorpay_signature: String(response.razorpay_signature ?? ""),
-					};
-					const verified = await verifyUserPayment(payload);
-					resolveOnce(verified);
-				} catch (error) {
-					const normalizedMessage = error instanceof Error ? error.message.toLowerCase().trim() : "";
-					if (normalizedMessage.includes(ACTIVATION_PENDING_HINT)) {
-						input.onStatusChange?.({
-							status: "activation_pending",
-							message: "Payment received. Activating subscription...",
-						});
-						const activated = await waitForSubscriptionActivation(created.checkout.subscriptionId);
-						if (activated?.subscription) {
-							resolveOnce({
-								subscription: activated.subscription,
-								payment: {
-									id: `activation-${Date.now()}`,
-									razorpayPaymentId: String(response.razorpay_payment_id ?? ""),
-									amount: created.checkout.amount,
-									currency: created.checkout.currency,
-									status: "captured",
-									createdAt: new Date().toISOString(),
-								},
-							});
-							return;
-						}
-					}
-					rejectOnce(error, "failed");
-				}
-			},
-			modal: {
-				ondismiss: () => {
-					rejectOnce(new Error(PAYMENT_NOT_CHANGED_MESSAGE), "cancelled");
-				},
-			},
-		});
-
-		checkout.on("payment.failed", (failed: Record<string, unknown>) => {
-			const errorDetails = (failed.error as Record<string, unknown> | undefined) ?? {};
-			rejectOnce(new Error(String(errorDetails.description ?? PAYMENT_NOT_CHANGED_MESSAGE)), "failed");
-		});
-
-		try {
-			input.onStatusChange?.({
-				status: "checkout_opening",
-				message: "Opening secure Razorpay checkout...",
-			});
-			checkout.open();
-			input.onStatusChange?.({
-				status: "checkout_opened",
-				message: "Complete payment in the Razorpay popup.",
-			});
-		} catch (error) {
-			rejectOnce(new Error("Payment popup was blocked. Your plan has not been changed."), "failed");
-		}
+		onCancel: input.onCancel,
+		onOpen: input.onOpen,
 	});
 }

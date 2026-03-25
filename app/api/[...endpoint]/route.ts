@@ -24,6 +24,7 @@ const ALLOWED_BACKEND_PREFIXES = new Set([
 	"lead-webhook",
 	"feedback",
 	"leads",
+	"subscription",
 ]);
 
 /**
@@ -104,6 +105,7 @@ async function proxyRequest(req: NextRequest) {
 			data: body,
 			responseType: "arraybuffer",
 			validateStatus: () => true,
+			timeout: 30000,
 		});
 
 		const responseHeaders = new Headers();
