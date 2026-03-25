@@ -284,6 +284,7 @@ async function uploadDocuments(files: File[]): Promise<UploadDocumentsResponse> 
 		headers: {
 			"Content-Type": "multipart/form-data",
 		},
+		timeout: 5 * 60 * 1000,
 	});
 
 	if (response.status !== 200) {

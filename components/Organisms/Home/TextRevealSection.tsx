@@ -22,13 +22,14 @@ const TextRevealSection = () => {
 		if (!containerRef.current || !sectionRef.current) return;
 
 		const splits: SplitType[] = [];
+		let masterTl: gsap.core.Timeline | null = null;
 
 		const timeoutId = setTimeout(() => {
 			if (!containerRef.current || !sectionRef.current) return;
 
 			const revealItems = containerRef.current.querySelectorAll(".reveal-item");
 
-			const masterTl = gsap.timeline({
+			masterTl = gsap.timeline({
 				scrollTrigger: {
 					trigger: sectionRef.current,
 					start: "top top",
@@ -93,8 +94,16 @@ const TextRevealSection = () => {
 
 		return () => {
 			clearTimeout(timeoutId);
-			splits.forEach((s) => s.revert());
-			ScrollTrigger.getAll().forEach((st) => st.kill());
+			masterTl?.scrollTrigger?.kill();
+			masterTl?.kill();
+			splits.forEach((split) => {
+				try {
+					split.revert();
+				} catch (error) {
+					// SplitType mutates the DOM; on route changes the node can already be gone.
+					console.warn("Skipping SplitType cleanup after DOM removal", error);
+				}
+			});
 		};
 	}, [sentences.length]);
 

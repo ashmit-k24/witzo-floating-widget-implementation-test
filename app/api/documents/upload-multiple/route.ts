@@ -26,6 +26,7 @@ export async function POST(req: NextRequest) {
 				"x-csrf-token": csrfToken,
 			},
 			body: formData,
+			signal: AbortSignal.timeout(5 * 60 * 1000),
 		});
 
 		const responseText = await response.text();
