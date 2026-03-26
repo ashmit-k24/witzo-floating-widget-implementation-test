@@ -18,7 +18,7 @@ import {
 	splitSupportedDocumentFiles,
 	UNSUPPORTED_DOCUMENT_TYPE_MESSAGE,
 } from "@/lib/documentUpload";
-import { isValidHttpUrl, normalizeHttpUrl } from "@/lib/inputSecurity";
+import { areEquivalentWebsiteRootUrls, isValidHttpUrl, normalizeHttpUrl } from "@/lib/inputSecurity";
 import { getActiveScrapeSessionJob } from "@/lib/scrapeSessionState";
 import { useAuth } from "@/providers/AuthProvider";
 import {
@@ -128,7 +128,7 @@ export default function Step1DataCollection({
 	const latestScrapeMode = latestScrapeJob?.mode;
 	const jobWebsite =
 		latestScrapeJob && latestScrapeJob.url && isScrapeJobMode(latestScrapeMode)
-			? websites.find((w) => normalizeHttpUrl(w.rootUrl) === normalizeHttpUrl(latestScrapeJob.url))
+			? websites.find((w) => areEquivalentWebsiteRootUrls(w.rootUrl, latestScrapeJob.url))
 			: null;
 	const hasMaterializedPages = Boolean(jobWebsite && (jobWebsite.pages?.length || jobWebsite.totalChunks));
 	const isBackgroundScrapeRunning =
@@ -219,7 +219,7 @@ export default function Step1DataCollection({
 		if (
 			pendingWebsiteUrl &&
 			!isBackgroundScrapeRunning &&
-			websites.some((website) => website.rootUrl === pendingWebsiteUrl)
+			websites.some((website) => areEquivalentWebsiteRootUrls(website.rootUrl, pendingWebsiteUrl))
 		) {
 			setPendingWebsiteUrl(null);
 		}

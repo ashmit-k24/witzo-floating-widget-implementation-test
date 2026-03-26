@@ -19,7 +19,7 @@ import {
 	splitSupportedDocumentFiles,
 	UNSUPPORTED_DOCUMENT_TYPE_MESSAGE,
 } from "@/lib/documentUpload";
-import { isValidHttpUrl, normalizeHttpUrl } from "@/lib/inputSecurity";
+import { areEquivalentWebsiteRootUrls, isValidHttpUrl, normalizeHttpUrl } from "@/lib/inputSecurity";
 import { getActiveScrapeSessionJob } from "@/lib/scrapeSessionState";
 import { useAuth } from "@/providers/AuthProvider";
 import {
@@ -90,7 +90,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const latestScrapeMode = latestScrapeJob?.mode;
 	const jobWebsite =
 		latestScrapeJob && latestScrapeJob.url && isScrapeJobMode(latestScrapeMode)
-			? websites.find((w) => normalizeHttpUrl(w.rootUrl) === normalizeHttpUrl(latestScrapeJob.url))
+			? websites.find((w) => areEquivalentWebsiteRootUrls(w.rootUrl, latestScrapeJob.url))
 			: null;
 	const hasMaterializedPages = Boolean(jobWebsite && (jobWebsite.pages?.length || jobWebsite.totalChunks));
 	const backendSyncJob =
@@ -126,7 +126,10 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 			return;
 		}
 
-		if (pendingWebsiteUrl && websites.some((website) => website.rootUrl === pendingWebsiteUrl)) {
+		if (
+			pendingWebsiteUrl &&
+			websites.some((website) => areEquivalentWebsiteRootUrls(website.rootUrl, pendingWebsiteUrl))
+		) {
 			setPendingWebsiteUrl(null);
 			setScrapeStartedAt(null);
 			setHasContinueDelayElapsed(false);
@@ -611,19 +614,9 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 												? "Syncing to knowledge base..."
 												: "Scraping pages in progress"}
 										</p>
-										<p className="mt-1.5 mb-0 break-all text-sm dark:text-white/75">{activeSyncJob.url}</p>
-										{(activeSyncJob.progress?.scrapedPages ?? 0) > 0 && (
-											<p className="mt-1 mb-0 text-xs dark:text-white/65">
-												{activeSyncStatus?.phase === "indexing"
-													? `Syncing ${activeSyncJob.progress?.storedPages ?? 0} of ${activeSyncJob.progress?.scrapedPages ?? 0} pages to knowledge base`
-													: `Scraped ${activeSyncJob.progress?.scrapedPages ?? 0}${activeSyncJob.progress?.totalPages ? ` of ${activeSyncJob.progress.totalPages}` : ""} pages`}
-											</p>
-										)}
+
 										<p className="mt-1 mb-0 text-xs dark:text-white/65">
 											Training your widget (5-8 min). You can continue browsing.
-										</p>
-										<p className="mt-1 mb-0 text-xs dark:text-white/65">
-											We&apos;ll keep showing this state until you refresh the page.
 										</p>
 									</div>
 								</div>

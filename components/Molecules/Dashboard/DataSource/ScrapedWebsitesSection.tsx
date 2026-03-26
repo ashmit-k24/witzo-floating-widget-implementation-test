@@ -2,6 +2,7 @@
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
+import { areEquivalentWebsiteRootUrls } from "@/lib/inputSecurity";
 import { Globe, Loader2, Trash2 } from "lucide-react";
 
 interface ScrapedPage {
@@ -71,7 +72,7 @@ export default function ScrapedWebsitesSection({
 
 			<Accordion type="multiple" className="space-y-2">
 				{websites.map((website) => {
-					const isSyncing = activeTrainingRootUrl === website.rootUrl;
+					const isSyncing = areEquivalentWebsiteRootUrls(activeTrainingRootUrl, website.rootUrl);
 					const syncProgress = isSyncing ? activeSyncJob?.progress : null;
 					const isIndexing = isSyncing && (syncProgress?.storedPages ?? 0) > 0;
 					const syncLabel = isIndexing ? "Syncing to knowledge base" : "Scraping pages";
