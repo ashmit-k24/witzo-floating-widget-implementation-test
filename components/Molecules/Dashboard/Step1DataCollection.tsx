@@ -124,7 +124,14 @@ export default function Step1DataCollection({
 		websitePageLimit === null
 			? `We'll start training your website on the ${planLabel} plan. You can review and manage all trained pages from the dashboard after training.`
 			: `We'll train up to ${websitePageLimit} website page${websitePageLimit === 1 ? "" : "s"} on your ${planLabel} plan. You can review and manage all trained pages from the dashboard after training.`;
-	const latestScrapeJob = sessionScrapeJob ?? sourcesData?.scrapeJob ?? null;
+	const normalizedSessionScrapeJob =
+		sessionScrapeJob && !sessionScrapeJob.mode
+			? ({
+					...sessionScrapeJob,
+					mode: "scrape",
+				} satisfies ScrapeJob)
+			: sessionScrapeJob;
+	const latestScrapeJob = normalizedSessionScrapeJob ?? sourcesData?.scrapeJob ?? null;
 	const latestScrapeMode = latestScrapeJob?.mode;
 	const jobWebsite =
 		latestScrapeJob && latestScrapeJob.url && isScrapeJobMode(latestScrapeMode)
@@ -329,6 +336,19 @@ export default function Step1DataCollection({
 		setScrapePhase("starting");
 		hasAutoAdvancedRef.current = false;
 		animationStartedAtRef.current = Date.now();
+		setPendingWebsiteUrl(trainingUrl);
+		setSessionScrapeJob({
+			jobId: "session-pending",
+			url: trainingUrl,
+			mode: "scrape",
+			status: "in_progress",
+			progress: {
+				totalPages: 0,
+				scrapedPages: 0,
+				storedPages: 0,
+			},
+			startedAt: new Date().toISOString(),
+		});
 
 		scrapeWebsite(
 			{ url: trainingUrl },
@@ -336,7 +356,14 @@ export default function Step1DataCollection({
 				onSuccess: (response) => {
 					const normalizedUrl = trainingUrl;
 					setPendingWebsiteUrl(normalizedUrl);
-					setSessionScrapeJob(response.data?.job ?? null);
+					setSessionScrapeJob(
+						response.data?.job
+							? {
+									...response.data.job,
+									mode: response.data.job.mode ?? "scrape",
+								}
+							: null,
+					);
 					if (mode === "wizard") {
 						setUrl(normalizedUrl);
 					} else {
@@ -346,6 +373,7 @@ export default function Step1DataCollection({
 				onError: (error) => {
 					toast.error(error.message || "Something went wrong while scraping");
 					setSessionScrapeJob(null);
+					setPendingWebsiteUrl(null);
 					setScrapeProgress(0);
 					setScrapeProgressTarget(0);
 					setScrapePhase("idle");

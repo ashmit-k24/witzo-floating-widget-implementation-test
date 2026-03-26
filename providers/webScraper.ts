@@ -37,6 +37,32 @@ export interface ScrapeJob extends SessionScrapeJob {
 	mode?: "scrape" | "retrain" | "delete_source" | "delete_page" | "delete_all";
 }
 
+function withFallbackJobMode(job: ScrapeJob | null | undefined, fallbackMode: ScrapeJob["mode"]): ScrapeJob | null {
+	if (!job) {
+		return null;
+	}
+
+	return {
+		...job,
+		mode: job.mode ?? fallbackMode,
+	};
+}
+
+function createPendingScrapeJob(url: string, mode: ScrapeJob["mode"]): ScrapeJob {
+	return {
+		jobId: "session-pending",
+		url: normalizeHttpUrl(url),
+		mode,
+		status: "in_progress",
+		progress: {
+			totalPages: 0,
+			scrapedPages: 0,
+			storedPages: 0,
+		},
+		startedAt: new Date().toISOString(),
+	};
+}
+
 export interface Page {
 	url: string;
 	title: string;
@@ -185,7 +211,7 @@ async function fetchSources(): Promise<SourcesData> {
 	return {
 		websites,
 		documents,
-		scrapeJob: response.data?.data?.scrapeJob || null,
+		scrapeJob: withFallbackJobMode(response.data?.data?.scrapeJob || null, "scrape"),
 		summary: response.data?.data?.summary,
 		scraperUsage: response.data?.data?.scraperUsage,
 		documentUsage: response.data?.data?.documentUsage,
@@ -294,8 +320,11 @@ async function uploadDocuments(files: File[]): Promise<UploadDocumentsResponse> 
 export function useScrapeWebsite() {
 	return useMutation({
 		mutationFn: (request: ScrapeWebsiteRequest) => scrapeWebsite(request.url),
+		onMutate: async (request) => {
+			lockSourcesRefreshForSession(createPendingScrapeJob(request.url, "scrape"));
+		},
 		onSuccess: (response) => {
-			lockSourcesRefreshForSession(response.data?.job ?? null);
+			lockSourcesRefreshForSession(withFallbackJobMode(response.data?.job ?? null, "scrape"));
 		},
 		onError: (error: Error) => {
 			clearSourcesRefreshSessionLock();
@@ -360,8 +389,11 @@ export function useDeleteAllSources() {
 export function useRetrainWebsite() {
 	return useMutation({
 		mutationFn: (url: string) => retrainWebsite(url),
+		onMutate: async (url) => {
+			lockSourcesRefreshForSession(createPendingScrapeJob(url, "retrain"));
+		},
 		onSuccess: (response) => {
-			lockSourcesRefreshForSession(response.data?.job ?? null);
+			lockSourcesRefreshForSession(withFallbackJobMode(response.data?.job ?? null, "retrain"));
 		},
 		onError: (error: Error) => {
 			clearSourcesRefreshSessionLock();
