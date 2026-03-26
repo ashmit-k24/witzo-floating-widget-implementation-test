@@ -20,7 +20,7 @@ import {
 	UNSUPPORTED_DOCUMENT_TYPE_MESSAGE,
 } from "@/lib/documentUpload";
 import { areEquivalentWebsiteRootUrls, isValidHttpUrl, normalizeHttpUrl } from "@/lib/inputSecurity";
-import { getActiveScrapeSessionJob } from "@/lib/scrapeSessionState";
+import { clearSourcesRefreshSessionLock, getActiveScrapeSessionJob } from "@/lib/scrapeSessionState";
 import { useAuth } from "@/providers/AuthProvider";
 import {
 	type ScrapeJob,
@@ -73,7 +73,9 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const { mutateAsync: deleteAllSourcesAsync, isPending: isDeletingAll } = useDeleteAllSources();
 	const { mutate: uploadDocuments, isPending: isUploading } = useUploadDocuments();
 	const localSessionSyncJob =
-		!sessionScrapeJob && pendingWebsiteUrl
+		!sessionScrapeJob &&
+		pendingWebsiteUrl &&
+		!websites.some((website) => areEquivalentWebsiteRootUrls(website.rootUrl, pendingWebsiteUrl))
 			? ({
 					jobId: "session-pending",
 					url: pendingWebsiteUrl,
@@ -122,15 +124,18 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	}, [mode, pendingWebsiteUrl, websites]);
 
 	useEffect(() => {
-		if (mode !== "wizard") {
-			return;
-		}
+		const hasMatchingWebsite =
+			pendingWebsiteUrl && websites.some((website) => areEquivalentWebsiteRootUrls(website.rootUrl, pendingWebsiteUrl));
 
-		if (
-			pendingWebsiteUrl &&
-			websites.some((website) => areEquivalentWebsiteRootUrls(website.rootUrl, pendingWebsiteUrl))
-		) {
+		if (hasMatchingWebsite) {
 			setPendingWebsiteUrl(null);
+			setSessionScrapeJob((currentJob) => {
+				if (currentJob && areEquivalentWebsiteRootUrls(currentJob.url, pendingWebsiteUrl)) {
+					return null;
+				}
+				return currentJob;
+			});
+			clearSourcesRefreshSessionLock();
 			setScrapeStartedAt(null);
 			setHasContinueDelayElapsed(false);
 		}
@@ -138,7 +143,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 		if (hasPendingDocumentTraining && documents.length > 0) {
 			setHasPendingDocumentTraining(false);
 		}
-	}, [documents.length, hasPendingDocumentTraining, mode, pendingWebsiteUrl, websites]);
+	}, [documents.length, hasPendingDocumentTraining, pendingWebsiteUrl, websites]);
 
 	useEffect(() => {
 		if (!pendingWebsiteUrl || scrapeStartedAt === null) {
