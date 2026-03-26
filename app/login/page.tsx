@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import axios from "axios";
 
 export default function LoginPage() {
 	const [email, setEmail] = useState("");
@@ -85,6 +86,17 @@ export default function LoginPage() {
 					}
 				},
 				onError: (error: Error) => {
+					if (
+						axios.isAxiosError<{
+							message?: string;
+							verificationRequired?: boolean;
+						}>(error) &&
+						error.response?.data?.verificationRequired
+					) {
+						toast.success(error.response.data.message || "Verification code resent. Please complete signup first.");
+						router.push(`/signup?email=${encodeURIComponent(email)}&otp=1`);
+						return;
+					}
 					toast.error(error.message || "Incorrect email or password. Please try again.");
 				},
 			},

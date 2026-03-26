@@ -11,7 +11,7 @@ import { useVerifyOtp } from "@/providers/verifyOtp";
 import { getStrongPasswordValidationError } from "@/validations/password.validation";
 import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import * as yup from "yup";
@@ -48,6 +48,7 @@ export default function SignupPage() {
 	const [showPassword, setShowPassword] = useState(false);
 	const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 	const router = useRouter();
+	const searchParams = useSearchParams();
 	const { login, isAuthenticated, isLoading: isAuthLoading } = useAuth();
 	const { mutate: register, isPending: isRegistering } = useRegister();
 	const { mutate: verifyOtp, isPending: isVerifyingOtp } = useVerifyOtp();
@@ -78,6 +79,20 @@ export default function SignupPage() {
 			router.replace("/dashboard");
 		}
 	}, [isMounted, isAuthLoading, isAuthenticated, router]);
+
+	useEffect(() => {
+		const resumeEmail = (searchParams.get("email") || "").trim();
+		const shouldShowOtp = searchParams.get("otp") === "1";
+
+		if (!resumeEmail) {
+			return;
+		}
+
+		setEmail(resumeEmail);
+		if (shouldShowOtp) {
+			setStep("OTP");
+		}
+	}, [searchParams]);
 
 	// Prevent hydration mismatch: only return null after component has mounted on the client
 	// and we are certain about the auth state.
@@ -133,7 +148,7 @@ export default function SignupPage() {
 						toast.error(data?.message || "Failed to create account");
 						return;
 					}
-					toast.success("Verification code sent to your email");
+					toast.success(data?.message || "Verification code sent to your email");
 					setStep("OTP");
 				},
 				onError: (error: Error) => {

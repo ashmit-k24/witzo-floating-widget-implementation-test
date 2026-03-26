@@ -4,7 +4,7 @@ import { fetchCSRFToken } from "@/lib/csrf";
 import { sanitizeString } from "@/lib/inputSecurity";
 import { getExistingPasswordValidationError } from "@/validations/password.validation";
 import { useMutation } from "@tanstack/react-query";
-import { AxiosInstance } from "axios";
+import axios, { AxiosInstance } from "axios";
 
 export interface LoginPasswordRequest {
 	email: string;
@@ -15,6 +15,7 @@ export interface LoginPasswordResponse {
 	success: boolean;
 	message?: string;
 	expiresIn?: number;
+	verificationRequired?: boolean;
 }
 
 export const loginWithPassword = async (
@@ -40,6 +41,9 @@ export const loginWithPassword = async (
 		);
 		return response.data;
 	} catch (error) {
+		if (axios.isAxiosError(error)) {
+			throw error;
+		}
 		throw new Error(getApiErrorMessage(error, "Unable to log in"));
 	}
 };
