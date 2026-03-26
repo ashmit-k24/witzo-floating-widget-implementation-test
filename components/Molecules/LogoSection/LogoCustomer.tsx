@@ -20,7 +20,7 @@ const LogoCustomer: React.FC = () => {
 										<h2 className="section-title-h2 text-white">Inject Our AI Agent into Any Software</h2>
 									</FadeInUp>
 									<FadeInUp delay={0.5}>
-										<p className="text-VariantGray mt-4">Deploy an AI-powered chatbot on your website in minutes.</p>
+										<p className="text-VariantGray mt-4">Deploy an AI-powered Chat agent on your website in minutes.</p>
 									</FadeInUp>
 								</div>
 								<div className="lg:h-[90px] w-full"></div>

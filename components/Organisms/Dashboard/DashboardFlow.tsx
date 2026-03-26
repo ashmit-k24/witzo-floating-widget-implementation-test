@@ -43,7 +43,7 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 		{
 			number: 2,
 			title: "Customize Widget",
-			description: "Design your chatbot widget to match your brand and website style.",
+			description: "Design your Chat agent widget to match your brand and website style.",
 			completed: currentStep > 2,
 		},
 		{

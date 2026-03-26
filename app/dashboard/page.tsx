@@ -122,7 +122,7 @@ function OnboardingCompleteScreen({ onDone }: { onDone: () => void }) {
 					textAlign: "center",
 				}}
 			>
-				Your Witzo chatbot is ready to go live.
+				Your Witzo chat agent is ready to go live.
 			</p>
 
 			{/* Progress bar */}

@@ -157,7 +157,7 @@ const OverviewPage = () => {
 						</div>
 					</div>
 					<p className="italic text-blue-900! border-l-4 border-blue-600 bg-blue-50 pl-4 py-3">
-						This means responses are based on your business data, not generic chatbot scripts.
+						This means responses are based on your business data, not generic chat agent scripts.
 					</p>
 				</div>
 			</section>

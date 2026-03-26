@@ -10,7 +10,9 @@ export default function CustomizePage() {
 					<div className="flex items-end justify-between gap-4 mb-6">
 						<div>
 							<h1 className="text-[36px]! font-normal! dark:text-white text-[#202224]">Customize Widget</h1>
-							<p className="dark:text-white/60 text-base mb-0! mt-2">Design your chatbot widget to match your brand</p>
+							<p className="dark:text-white/60 text-base mb-0! mt-2">
+								Design your chat agent widget to match your brand
+							</p>
 						</div>
 					</div>
 				</div>
