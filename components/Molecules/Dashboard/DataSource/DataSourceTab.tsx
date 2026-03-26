@@ -20,7 +20,12 @@ import {
 	UNSUPPORTED_DOCUMENT_TYPE_MESSAGE,
 } from "@/lib/documentUpload";
 import { areEquivalentWebsiteRootUrls, isValidHttpUrl, normalizeHttpUrl } from "@/lib/inputSecurity";
-import { clearSourcesRefreshSessionLock, getActiveScrapeSessionJob } from "@/lib/scrapeSessionState";
+import {
+	clearSourcesRefreshSessionLock,
+	getActiveScrapeSessionJob,
+	getPersistedPendingScrapeUrl,
+	setPersistedPendingScrapeUrl,
+} from "@/lib/scrapeSessionState";
 import { useAuth } from "@/providers/AuthProvider";
 import {
 	type ScrapeJob,
@@ -50,7 +55,7 @@ const isScrapeJobMode = (mode?: ScrapeJob["mode"]) => SCRAPE_JOB_MODES.has(mode)
 export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataCollectionProps) {
 	const [url, setUrl] = useState("");
 	const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-	const [pendingWebsiteUrl, setPendingWebsiteUrl] = useState<string | null>(null);
+	const [pendingWebsiteUrl, setPendingWebsiteUrl] = useState<string | null>(() => getPersistedPendingScrapeUrl());
 	const [hasPendingDocumentTraining, setHasPendingDocumentTraining] = useState(false);
 	const [deletingWebsiteUrl, setDeletingWebsiteUrl] = useState<string | null>(null);
 	const [deletingPageUrl, setDeletingPageUrl] = useState<string | null>(null);
@@ -72,10 +77,20 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const { mutateAsync: deletePageAsync, isPending: isDeletingPage } = useDeletePage();
 	const { mutateAsync: deleteAllSourcesAsync, isPending: isDeletingAll } = useDeleteAllSources();
 	const { mutate: uploadDocuments, isPending: isUploading } = useUploadDocuments();
-	const localSessionSyncJob =
-		!sessionScrapeJob &&
+	const matchingFailedScrapeJob =
 		pendingWebsiteUrl &&
-		!websites.some((website) => areEquivalentWebsiteRootUrls(website.rootUrl, pendingWebsiteUrl))
+		sourcesData?.scrapeJob?.status === "failed" &&
+		isScrapeJobMode(sourcesData.scrapeJob.mode) &&
+		areEquivalentWebsiteRootUrls(sourcesData.scrapeJob.url, pendingWebsiteUrl)
+			? sourcesData.scrapeJob
+			: null;
+	const materializedPendingWebsite =
+		pendingWebsiteUrl &&
+		websites.find(
+			(website) => areEquivalentWebsiteRootUrls(website.rootUrl, pendingWebsiteUrl) && (website.pages?.length ?? 0) > 0,
+		);
+	const localSessionSyncJob =
+		!sessionScrapeJob && pendingWebsiteUrl && !matchingFailedScrapeJob && !materializedPendingWebsite
 			? ({
 					jobId: "session-pending",
 					url: pendingWebsiteUrl,
@@ -94,7 +109,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 		latestScrapeJob && latestScrapeJob.url && isScrapeJobMode(latestScrapeMode)
 			? websites.find((w) => areEquivalentWebsiteRootUrls(w.rootUrl, latestScrapeJob.url))
 			: null;
-	const hasMaterializedPages = Boolean(jobWebsite && (jobWebsite.pages?.length || jobWebsite.totalChunks));
+	const hasMaterializedPages = Boolean(jobWebsite && (jobWebsite.pages?.length ?? 0) > 0);
 	const backendSyncJob =
 		sourcesData?.scrapeJob &&
 		isScrapeJobMode(sourcesData.scrapeJob.mode) &&
@@ -124,10 +139,11 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	}, [mode, pendingWebsiteUrl, websites]);
 
 	useEffect(() => {
-		const hasMatchingWebsite =
-			pendingWebsiteUrl && websites.some((website) => areEquivalentWebsiteRootUrls(website.rootUrl, pendingWebsiteUrl));
+		setPersistedPendingScrapeUrl(pendingWebsiteUrl);
+	}, [pendingWebsiteUrl]);
 
-		if (hasMatchingWebsite) {
+	useEffect(() => {
+		if (materializedPendingWebsite) {
 			setPendingWebsiteUrl(null);
 			setSessionScrapeJob((currentJob) => {
 				if (currentJob && areEquivalentWebsiteRootUrls(currentJob.url, pendingWebsiteUrl)) {
@@ -143,7 +159,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 		if (hasPendingDocumentTraining && documents.length > 0) {
 			setHasPendingDocumentTraining(false);
 		}
-	}, [documents.length, hasPendingDocumentTraining, pendingWebsiteUrl, websites]);
+	}, [documents.length, hasPendingDocumentTraining, materializedPendingWebsite, pendingWebsiteUrl, websites]);
 
 	useEffect(() => {
 		if (!pendingWebsiteUrl || scrapeStartedAt === null) {
@@ -238,10 +254,6 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 
 		return false;
 	};
-
-	const wizardLockedUrl = mode === "wizard" ? (pendingWebsiteUrl ?? websites[0]?.rootUrl ?? null) : null;
-	const isUrlLocked = mode === "wizard" && !!wizardLockedUrl;
-	const hasWaitingPeriodElapsed = websites.length > 0 || hasContinueDelayElapsed;
 
 	const validateUrl = (urlString: string): boolean => {
 		const normalized = normalizeHttpUrl(urlString.trim());
@@ -384,7 +396,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 
 	const isScraping = isScrapingWeb || !!activeSyncJob;
 	const visibleWebsites = useMemo(() => (isDeleteAllSyncing ? [] : websites), [isDeleteAllSyncing, websites]);
-	const isUrlBlocked = mode !== "wizard" && (visibleWebsites.length > 0 || isScraping);
+	const isUrlBlocked = mode !== "wizard" && (visibleWebsites.length > 0 || isScraping || !!pendingWebsiteUrl);
 	const visibleDocuments = useMemo(() => (isDeleteAllSyncing ? [] : documents), [isDeleteAllSyncing, documents]);
 	const isPending =
 		isScraping ||
@@ -397,6 +409,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const isNavigationBlocked = isDeletingSource || isDeletingPage || isDeletingAll || isUploading || isDeleteAllSyncing;
 	const hasWebsiteTraining = mode === "wizard" && (visibleWebsites.length > 0 || !!pendingWebsiteUrl);
 	const isTrainingDone = mode === "wizard" && visibleWebsites.length > 0;
+	const hasWaitingPeriodElapsed = websites.length > 0 || hasContinueDelayElapsed;
 	const canProceed =
 		mode === "wizard" &&
 		(visibleWebsites.length > 0 || (!!pendingWebsiteUrl && hasWaitingPeriodElapsed)) &&
@@ -405,6 +418,10 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 		() => visibleWebsites.slice().sort((a, b) => (b.scrapedAt || "").localeCompare(a.scrapedAt || "")),
 		[visibleWebsites],
 	);
+	const wizardLockedUrl = mode === "wizard" ? (pendingWebsiteUrl ?? websites[0]?.rootUrl ?? null) : null;
+	const standaloneLockedUrl =
+		mode !== "wizard" ? (pendingWebsiteUrl ?? activeSyncJob?.url ?? sortedWebsites[0]?.rootUrl ?? null) : null;
+	const isUrlLocked = mode === "wizard" && !!wizardLockedUrl;
 	const sortedDocuments = useMemo(
 		() => visibleDocuments.slice().sort((a, b) => (b.scrapedAt || "").localeCompare(a.scrapedAt || "")),
 		[visibleDocuments],
@@ -577,7 +594,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 											placeholder="www.yourwebsite.com"
 											value={
 												isUrlBlocked
-													? (sortedWebsites[0]?.rootUrl ?? url)
+													? (standaloneLockedUrl ?? sortedWebsites[0]?.rootUrl ?? url)
 													: mode === "wizard" && wizardLockedUrl
 														? wizardLockedUrl
 														: url
