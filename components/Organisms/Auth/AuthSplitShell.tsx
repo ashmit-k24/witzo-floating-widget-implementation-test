@@ -45,13 +45,15 @@ export default function AuthSplitShell({
 				<div className="flex-1 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
 					<div className="w-full max-w-[400px]">
 						<div>
-							<Image
-								src={IMAGE_URLS.LOGIN_LOGO}
-								alt="Login Logo"
-								height={47}
-								width={43}
-								className="object-cover mx-auto mb-[24px]"
-							/>
+							<Link href={"/"}>
+								<Image
+									src={IMAGE_URLS.LOGIN_LOGO}
+									alt="Login Logo"
+									height={47}
+									width={43}
+									className="object-cover mx-auto mb-[24px]"
+								/>
+							</Link>
 							<h2
 								className={cn(
 									"text-[28px] sm:text-[36px] font-medium text-center mb-2",
