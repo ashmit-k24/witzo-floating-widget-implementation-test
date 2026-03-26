@@ -137,10 +137,7 @@ export default async function RootLayout({
 				className={`${manrope.variable} ${plusJakartaSans.variable} antialiased xl:overflow-hidden`}
 				suppressHydrationWarning
 			>
-				<Script
-					src="https://api.witzo.ai/api/v1/embed/wk_3823d1bd61cf4ea9bbd8810091e0b494.js"
-					strategy="afterInteractive"
-				/>
+				
 				<QueryProvider>
 					<CSRFProvider>
 						<AuthProvider initialUser={initialAuth.user} initialAuthResolved={initialAuth.resolved}>
