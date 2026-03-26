@@ -90,7 +90,7 @@ const GetACrewCtaSection = () => {
 								className={`absolute left-1/2 top-1/2 ${item.zIndex} -translate-x-1/2 -translate-y-1/2`}
 							>
 								<div
-									className={`${item.size} overflow-hidden rounded-full border-2 border-white bg-white shadow-[0_10px_35px_rgba(0,0,0,0.08)]`}
+									className={`${item.size} overflow-hidden rounded-full  bg-white shadow-[0_10px_35px_rgba(0,0,0,0.08)]`}
 								>
 									<Image src={item.src} alt={item.alt} width={60} height={60} className="h-full w-full object-cover" />
 								</div>
@@ -117,7 +117,7 @@ const GetACrewCtaSection = () => {
 					whileInView={{ opacity: 1, y: 0 }}
 					viewport={{ once: true }}
 					transition={{ duration: 0.6, delay: 0.2 }}
-					className="text-[#767676] text-[16px] md:text-[18px] max-w-[600px] mx-auto text-center mb-10 leading-[1.6]"
+					className="text-black/60 text-[16px] md:text-[18px] max-w-[600px] mx-auto text-center mb-10 leading-[1.6]"
 				>
 					Get guidance, onboarding support, and ongoing improvements as you scale your AI chat agent deployment.
 				</motion.p>

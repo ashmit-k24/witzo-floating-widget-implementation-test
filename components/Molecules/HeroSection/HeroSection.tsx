@@ -62,7 +62,7 @@ const HeroSection = () => {
 	return (
 		<section
 			ref={sectionRef}
-			className="HeroSection relative md:min-h-screen overflow-hidden pt-12 pb-10 bg-[linear-gradient(360deg,rgba(123,9,248,0.14)_0%,rgba(243,70,75,0.1)_49.39%,rgba(250,189,167,0)_100%)]"
+			className="HeroSection relative md:min-h-screen overflow-hidden pt-15 pb-10 bg-[linear-gradient(360deg,rgba(123,9,248,0.14)_0%,rgba(243,70,75,0.1)_49.39%,rgba(250,189,167,0)_100%)]"
 		>
 			<div className="pointer-events-none absolute inset-0 z-0">
 				<motion.div
@@ -115,7 +115,7 @@ const HeroSection = () => {
 						<br /> website <span className="bg-brand-gradient bg-clip-text text-transparent"> visitors into leads</span>
 					</h1>
 
-					<p data-hero-animate className="w-10/12 mx-auto">
+					<p data-hero-animate className="w-8/12 mx-auto">
 						Witzo&apos;s AI agents learn from your content, engage every visitor, & handle support, leads, and
 						automation automatically in just 3 steps.
 					</p>
@@ -134,12 +134,12 @@ const HeroSection = () => {
 					</div>
 
 					<p className="text-center bg-[linear-gradient(180deg,#7B09F8_-62%,#F44749_127.47%,#CC3283_127.47%)] bg-clip-text text-transparent text-[14px] font-bold">
-						Try free for 30days
+						Try free for 30 days
 					</p>
 				</div>
 
 				{/* VISUAL */}
-				<div className="bottom-section pt-16 relative flex justify-center">
+				<div className="bottom-section pt-10 relative flex justify-center">
 					{/* MAIN CHAT */}
 					<DotLottieCanvas
 						src={LOTTIE_URLS.HEROSECTION_LOTTIE}

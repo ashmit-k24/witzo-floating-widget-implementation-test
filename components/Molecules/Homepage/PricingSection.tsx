@@ -147,7 +147,7 @@ const PricingSection = () => {
 						</div>
 						<div className="max-w-md">
 							<FadeInUp delay={0.5}>
-								<p className="text-VariantGray">Transparent pricing for businesses of every size.</p>
+								<p className="text-VariantGray">Simple, transparent pricing that scales with your business.</p>
 							</FadeInUp>
 						</div>
 					</div>

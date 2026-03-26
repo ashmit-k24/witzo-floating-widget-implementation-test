@@ -22,11 +22,7 @@ type NavLinkItem = {
 	}>;
 };
 
-const navLinks: NavLinkItem[] = [
-	{ label: "Resources", href: "/blog" },
-	{ label: "Pricing", href: "/pricing" },
-	{ label: "Docs", href: "/help" },
-];
+const navLinks: NavLinkItem[] = [{ label: "Pricing", href: "/pricing" }];
 
 export default function Navbar() {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -135,9 +131,9 @@ export default function Navbar() {
 					}`}
 				>
 					<p className="text-white text-xs md:text-[14px] py-2.5 font-medium text-center mb-0!">
-						Get chat + a full support solution with Witzo.{" "}
-						<Link href={"/"} className="underline">
-							Explore
+						Get your AI support system live.{" "}
+						<Link href={"/login"} className="underline">
+							Start Exploring
 						</Link>
 					</p>
 				</div>
@@ -145,7 +141,7 @@ export default function Navbar() {
 					className={`w-full z-[999] transition-all duration-500 ease-in-out ${isWhiteBg ? "shadow-[0_14px_40px_rgba(0,0,0,0.08)]" : ""}`}
 				>
 					<div
-						className={`flex items-center justify-between border-b border-black/8 bg-white px-4 lg:px-12 xl:px-30 py-3 relative transition-all duration-300 ${isWhiteBg ? "backdrop-blur-md" : ""}`}
+						className={`flex items-center justify-between bg-white px-4 lg:px-12 xl:px-30 py-3 relative transition-all duration-300 ${isWhiteBg ? "backdrop-blur-md" : ""}`}
 					>
 						<div className="flex gap-10 xl:gap-15 items-center">
 							<Link href="/" className="flex z-[9999] items-center gap-2" onClick={closeMenu}>
@@ -158,8 +154,7 @@ export default function Navbar() {
 								/>
 							</Link>
 
-							{/* Desktop Links */}
-							<ul className="hidden lg:flex z-[9999] items-center justify-end lg:gap-6 xl:gap-10 text-black">
+							{/* <ul className="hidden lg:flex z-[9999] items-center justify-end lg:gap-6 xl:gap-10 text-black">
 								{navLinks.map((link) => {
 									const isActive = link.dropdown
 										? link.submenu?.some((sub) => sub.href === pathname)
@@ -191,7 +186,6 @@ export default function Navbar() {
 												</Link>
 											)}
 
-											{/* Desktop Dropdown on hover */}
 											{link.dropdown && link.submenu && (
 												<div className="absolute left-0 top-full z-[10000] pt-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition duration-200 ease-in-out">
 													<ul className="py-2 px-2 w-[250px] rounded-2xl bg-white text-black border border-black/8 shadow-[0_18px_40px_rgba(0,0,0,0.08)]">
@@ -223,22 +217,32 @@ export default function Navbar() {
 										</li>
 									);
 								})}
-							</ul>
+							</ul> */}
 						</div>
 
 						<div className="hidden lg:flex z-[9999] items-center gap-3">
+							<Button
+								onClick={() => router.push("/pricing")}
+								variant="link"
+								className="text-black font-semibold! hover:text-[#9A18CC]"
+							>
+								Pricing
+							</Button>
+
 							{!isAuthLoading &&
 								(!isAuthenticated ? (
 									<>
-										<Button
-											onClick={() => router.push("/login")}
-											variant="link"
-											className="!text-black hover:bg-black/5"
-										>
-											Login
-										</Button>
-										<Button onClick={() => router.push("/signup")} variant="premium">
-											Start for free
+										<div className="p-[1px] rounded-full scale-[0.93] bg-gradient-to-b from-[#AE22AF] to-[#DD3B6D] inline-block">
+											<Button
+												onClick={() => router.push("/login")}
+												variant="link"
+												className="font-semibold rounded-full bg-white text-[#AE22AF]"
+											>
+												Log In
+											</Button>
+										</div>
+										<Button onClick={() => router.push("/signup")} className="h-[46px]" variant="premium">
+											Start For Free
 										</Button>
 									</>
 								) : (
@@ -347,7 +351,7 @@ export default function Navbar() {
 														closeMenu();
 													}}
 												>
-													Start for free
+													Start For Free
 												</Button>
 												<AnimatedButton
 													onClick={() => {
@@ -357,7 +361,7 @@ export default function Navbar() {
 													variant="outline"
 													className="!bg-white text-black! rounded-full !border shadow-none !border-black w-[208px] justify-center"
 												>
-													Login
+													Log In
 												</AnimatedButton>
 											</>
 										) : (

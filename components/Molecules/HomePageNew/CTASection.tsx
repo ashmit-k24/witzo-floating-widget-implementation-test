@@ -111,7 +111,7 @@ const CTASection = () => {
 							whileInView={{ opacity: 1, y: 0 }}
 							viewport={{ once: true }}
 							transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-							className="text-[28px] sm:text-[40px] md:text-[48px] lg:text-[56px] font-semibold text-black leading-[1.1] mb-7.5"
+							className="text-[28px] sm:text-[40px] md:text-[48px] lg:text-[56px] font-medium text-black leading-[1.1] mb-7.5"
 						>
 							Best{" "}
 							<span className="relative inline-block">
@@ -125,11 +125,11 @@ const CTASection = () => {
 								/>
 								AI
 							</span>{" "}
-							Chatbot
+							chat agent
 							<br />
-							Platform for
+							platform for
 							<br />
-							<span className="text-gradient">Modern Businesses</span>
+							<span className="text-gradient">modern businesses</span>
 						</motion.h2>
 
 						{/* Description */}
@@ -138,9 +138,9 @@ const CTASection = () => {
 							whileInView={{ opacity: 1, y: 0 }}
 							viewport={{ once: true }}
 							transition={{ duration: 0.6, delay: 0.2 }}
-							className="text-[#767676] text-[16px] leading-[1.7] max-w-[400px]"
+							className="text-black/60 text-[16px] leading-[1.7] max-w-[400px]"
 						>
-							Deploy AI automation trained on your own content. Engage visitors. Capture leads. Automate support.
+							Deploy AI automation trained on your own content. Engage visitors, Capture leads, Automate support.
 						</motion.p>
 
 						{/* CTA Button */}
@@ -151,7 +151,7 @@ const CTASection = () => {
 							transition={{ duration: 0.5, delay: 0.35 }}
 						>
 							<Link
-								href="/sign-up"
+								href="/signup"
 								className="inline-flex starSweepHover mt-10 items-center px-6 py-3 rounded-full font-semibold text-[16px] text-white bg-brand-gradient "
 							>
 								Try For Free

@@ -133,19 +133,21 @@ const PricingSection = () => {
 		<section className="PricingSection sec-padding bg-white">
 			<div className="container">
 				<div className="top-section max-w-[627px] mx-auto text-center mb-10">
-					<h2 className="section-title-h2 text-black">
-						The Best Work Solution,
+					<h2 className="section-title-h2 text-black mb-7.5">
+						Powerful AI.
 						<br />
-						For the <span className="text-gradient">Best Price</span>
+						<span className="text-gradient">Simple pricing.</span>
 					</h2>
-					<p className="text-[#767676] mt-4 w-10/12 mx-auto">Transparent pricing for businesses of every size.</p>
+					<p className="text-black/60 mt-4 w-10/12 mx-auto">
+						Simple, transparent pricing that scales with your business.
+					</p>
 				</div>
 
 				<div className="flex flex-col items-center justify-center relative z-10">
 					<div className="inline-flex items-center p-1 bg-[#F4F4F5] rounded-full">
 						<button
 							onClick={() => setIsYearly(false)}
-							className={`px-8 py-2.5 rounded-full text-[15px] font-medium transition-all ${
+							className={`px-5 py-2 rounded-full text-[15px] font-semibold transition-all ${
 								!isYearly ? "bg-white text-black shadow-sm" : "text-[#71717A] hover:text-black hover:bg-white/50"
 							}`}
 						>
@@ -153,10 +155,10 @@ const PricingSection = () => {
 						</button>
 						<button
 							onClick={() => setIsYearly(true)}
-							className={`px-8 py-2.5 flex items-center gap-1.5 rounded-full text-[15px] font-medium transition-all ${
+							className={`px-4 py-2 flex items-center gap-1.5 rounded-full text-[15px] font-semibold transition-all ${
 								isYearly
 									? "bg-[#D92D92] text-white shadow-sm shadow-[#D92D92]/30"
-									: "text-[#71717A] hover:text-black hover:bg-white/50"
+									: "text-black hover:text-black hover:bg-white/50"
 							}`}
 						>
 							<span
@@ -168,14 +170,33 @@ const PricingSection = () => {
 						</button>
 					</div>
 
-					<div className="flex items-center gap-2 mt-5 font-medium text-[13px] text-[#10B981] bg-[#10B981]/10 px-4 py-1.5 rounded-full">
-						<CheckCircle2 size={14} className="text-[#10B981]" />
+					<div className="flex items-center gap-2 mt-2.5 font-medium text-[13px] text-[#10B981]  rounded-full">
+						<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none">
+							<path
+								d="M7.42696 1.3419C7.59371 1.15567 7.79785 1.0067 8.02607 0.904706C8.25429 0.802716 8.50146 0.75 8.75143 0.75C9.0014 0.75 9.24857 0.802716 9.47679 0.904706C9.70501 1.0067 9.90915 1.15567 10.0759 1.3419L10.6981 2.03702C10.876 2.23569 11.0962 2.39181 11.3426 2.49383C11.5889 2.59584 11.855 2.64114 12.1213 2.62637L13.0546 2.57481C13.3043 2.56105 13.554 2.6001 13.7875 2.68941C14.0211 2.77872 14.2331 2.91629 14.4099 3.09312C14.5866 3.26996 14.7241 3.48209 14.8133 3.71566C14.9025 3.94923 14.9414 4.19899 14.9276 4.44863L14.876 5.38109C14.8614 5.64717 14.9067 5.91313 15.0087 6.15932C15.1107 6.4055 15.2668 6.6256 15.4653 6.80334L16.1605 7.42557C16.3468 7.59233 16.4959 7.79653 16.598 8.02483C16.7001 8.25313 16.7529 8.5004 16.7529 8.75049C16.7529 9.00058 16.7001 9.24785 16.598 9.47615C16.4959 9.70445 16.3468 9.90865 16.1605 10.0754L15.4653 10.6976C15.2667 10.8755 15.1106 11.0957 15.0085 11.3421C14.9065 11.5884 14.8612 11.8546 14.876 12.1208L14.9276 13.0541C14.9413 13.3038 14.9023 13.5535 14.813 13.787C14.7236 14.0206 14.5861 14.2326 14.4092 14.4094C14.2324 14.5861 14.0203 14.7236 13.7867 14.8128C13.5531 14.902 13.3034 14.9409 13.0537 14.9271L12.1213 14.8755C11.8552 14.8609 11.5892 14.9062 11.343 15.0082C11.0969 15.1102 10.8768 15.2663 10.699 15.4648L10.0768 16.16C9.91004 16.3463 9.70584 16.4954 9.47753 16.5975C9.24923 16.6996 9.00196 16.7524 8.75187 16.7524C8.50179 16.7524 8.25452 16.6996 8.02621 16.5975C7.79791 16.4954 7.59371 16.3463 7.42696 16.16L6.80472 15.4648C6.62689 15.2662 6.40664 15.1101 6.1603 15.008C5.91395 14.906 5.64781 14.8607 5.38158 14.8755L4.44823 14.9271C4.19859 14.9408 3.94885 14.9018 3.71532 14.8125C3.48179 14.7231 3.26973 14.5856 3.09298 14.4087C2.91622 14.2319 2.77876 14.0198 2.68956 13.7862C2.60036 13.5526 2.56143 13.3029 2.57531 13.0532L2.62686 12.1208C2.6415 11.8547 2.59614 11.5887 2.49413 11.3426C2.39211 11.0964 2.23606 10.8763 2.03752 10.6985L1.34239 10.0763C1.15602 9.90954 1.00692 9.70534 0.904842 9.47704C0.802763 9.24873 0.75 9.00146 0.75 8.75138C0.75 8.50129 0.802763 8.25402 0.904842 8.02572C1.00692 7.79742 1.15602 7.59322 1.34239 7.42646L2.03752 6.80423C2.23619 6.62639 2.39231 6.40615 2.49432 6.1598C2.59634 5.91345 2.64164 5.64731 2.62686 5.38109L2.57531 4.44774C2.56168 4.19816 2.60082 3.94852 2.69019 3.7151C2.77956 3.48168 2.91715 3.26973 3.09397 3.09307C3.27079 2.91642 3.48287 2.77904 3.71638 2.68989C3.94988 2.60074 4.19956 2.56183 4.44912 2.5757L5.38158 2.62726C5.64766 2.64189 5.91363 2.59653 6.15981 2.49452C6.40599 2.39251 6.6261 2.23646 6.80384 2.03791L7.42696 1.3419Z"
+								stroke="#00CF66"
+								stroke-width="1.5"
+							/>
+							<path
+								d="M6.52832 6.52881H6.53721V6.5377H6.52832V6.52881ZM10.9729 10.9733H10.9817V10.9822H10.9729V10.9733Z"
+								stroke="#00CF66"
+								stroke-width="1.5"
+								stroke-linejoin="round"
+							/>
+							<path
+								d="M11.4174 6.08447L6.08398 11.4179"
+								stroke="#00CF66"
+								stroke-width="1.5"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							/>
+						</svg>
 						<span>Pay yearly. Save 20%</span>
 					</div>
 				</div>
 
 				<div className="max-w-[1200px] mx-auto mt-16 pb-12">
-					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 relative">
+					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 relative mt-15 md:mt-20">
 						{pricingPlans.map((plan, idx) => (
 							<div
 								key={plan.id}

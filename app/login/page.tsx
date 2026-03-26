@@ -193,7 +193,7 @@ export default function LoginPage() {
 						By signing in, you agree to our Terms & Conditions and Privacy Policy.
 					</p>
 
-					<p className="text-center text-[13px] text-[#767676] font-medium">
+					<p className="text-center text-[13px] text-black/60 font-medium">
 						Don&apos;t have an account? &nbsp;
 						<Link href="/signup" className="font-bold text-[#1F1F1F] hover:text-gray-700">
 							Create one

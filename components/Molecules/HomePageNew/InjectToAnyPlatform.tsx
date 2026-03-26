@@ -106,10 +106,10 @@ const InjectToAnyPlatform = () => {
 	}, [isClient]);
 
 	const ctaButton = (
-		<Link href={"/sign-up"}>
+		<Link href={"/signup"}>
 			<Button className="create-acc-cta">
-				Create account now
-				<Plus size={22} />
+				Integrate Now
+				<Plus size={22} strokeWidth={2.5} />
 			</Button>
 		</Link>
 	);
@@ -233,7 +233,12 @@ const InjectToAnyPlatform = () => {
 												<span className="text-gray-500 font-bold text-lg md:text-xl">{"</>"}</span>
 											) : (
 												<div className="relative w-12/12 h-12/12 flex items-center justify-center">
-													<Image src={item.icon || ""} alt={item.name} fill className="object-contain " />
+													<Image
+														src={item.icon || ""}
+														alt={item.name}
+														fill
+														className="object-contain hover:scale-110 transition-all duration-300"
+													/>
 												</div>
 											)}
 										</div>
@@ -265,10 +270,10 @@ const InjectToAnyPlatform = () => {
 								className={`${isFloating || isDocked ? "opacity-0 pointer-events-none invisible" : "opacity-100 visible"}`}
 							>
 								<div ref={sourceButtonRef}>
-									<Link href={"/sign-up"}>
+									<Link href={"/signup"}>
 										<Button className="create-acc-cta">
-											Create account now
-											<Plus size={22} />
+											Integrate Now
+											<Plus size={22} strokeWidth={2.5} />
 										</Button>
 									</Link>
 								</div>
