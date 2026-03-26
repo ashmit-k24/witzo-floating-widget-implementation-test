@@ -17,22 +17,23 @@ const steps = [
 	{
 		id: 1,
 		roman: "I",
-		title: "Let's Train Your Agent",
-		description: "Add your website link so our agent learns from your public pages",
+		title: "Let’s train your<br/>AI chat agent",
+		description:
+			"Add your website URL. Your Agent  reads every page and learns your business  products, FAQs, policies, all of it.",
 		lottie: LOTTIE_URLS.LETS_TRAIN_YOUR_AGENT,
 	},
 	{
 		id: 2,
 		roman: "II",
-		title: "Customize the widgets",
-		description: "Adjust size, placement, colors, and assistant branding.",
+		title: "Customize your<br/> chat widget",
+		description: "Adjust size, placement, colors, and branding to match your website perfectly.",
 		lottie: LOTTIE_URLS.CUSTOM_WIDGETS,
 	},
 	{
 		id: 3,
 		roman: "III",
-		title: "Get your Embed Code",
-		description: "Paste the script into your website and your AI chatbot goes live instantly.",
+		title: "Go live with your<br/> AI chat agent",
+		description: "Copy and paste a simple script into your website, and your AI chat agent is live instantly.",
 		lottie: LOTTIE_URLS.EMBED_CODE_WITZO,
 	},
 ];
@@ -132,21 +133,23 @@ const HowItWorks = () => {
 				initial="hidden"
 				whileInView="show"
 				viewport={{ once: true, amount: 0.5 }}
-				className="top-section pt-32 left-60 pb-10 max-w-[355px] flex flex-col items-start relative z-10 "
+				className="top-section pt-20 md:pt-32 left-[50%] -translate-x-[50%] md:translate-x-0 md:left-60 pb-10 max-w-[180px] md:max-w-[355px] text-center md:text-left flex flex-col items-start relative z-10 "
 			>
-				<motion.div variants={itemVariants} className="mb-8">
-					<Image
-						src={IMAGE_URLS.ANGRY_LOGO}
-						alt="How It Works Logo"
-						width={64}
-						height={64}
-						className="w-16 h-16 drop-shadow-2xl"
-					/>
+				<motion.div variants={itemVariants} className="mb-8 mx-auto md:ml-[initial]">
+					<div className="mx-auto">
+						<Image
+							src={IMAGE_URLS.ANGRY_LOGO}
+							alt="How It Works Logo"
+							width={64}
+							height={64}
+							className="w-16 h-16 drop-shadow-2xl"
+						/>
+					</div>
 				</motion.div>
-				<motion.h2 variants={itemVariants} className="text-white text-[56px] lg:text-[64px] font-medium ">
+				<motion.h2 variants={itemVariants} className="text-white text-[37.81px] lg:text-[64px] font-medium ">
 					How It
-					<br />
-					<span className="font-semibold text-[90px]">Works</span>
+					<br className="block!" />
+					<span className="font-semibold text-[53.16px] md:text-[90px]">Works</span>
 				</motion.h2>
 				<motion.p
 					variants={itemVariants}
@@ -162,6 +165,16 @@ const HowItWorks = () => {
 				className="bottom-section h-screen w-full flex items-center justify-center px-6 lg:px-20 relative overflow-hidden bg-black"
 			>
 				<div className="bg-[#1B003A] w-6/12 blur-[200px] absolute -bottom-[50%] aspect-square"></div>
+
+				<div className="absolute left-0 top-0 h-full ">
+					<Image
+						src={IMAGE_URLS.HOW_IT_WORKS_PERSPECTIVE_GRID}
+						alt="Perspective Grid"
+						width={1000}
+						height={1000}
+						className="object-contain h-full w-full z-0"
+					/>
+				</div>
 				{/* Subtle grid background to match the screenshot vibe */}
 				<div
 					className="absolute inset-x-0 bottom-0 h-2/3 w-1/2 opacity-20 pointer-events-none"
@@ -172,7 +185,7 @@ const HowItWorks = () => {
 					}}
 				/>
 
-				<div className="max-w-7xl w-full h-full flex flex-col lg:flex-row items-center gap-10 lg:gap-24 relative z-10">
+				<div className="max-w-7xl w-full h-full flex flex-col lg:flex-row items-center gap-10 pt-[20%] sm:pt-[40%] xl:pt-0 lg:gap-24 relative z-10">
 					{/* LEFT: IMAGE STACK */}
 					<div className="left-section w-full lg:w-1/2 h-[50vh] lg:h-full relative flex items-center justify-center pt-20 lg:pt-0">
 						{steps.map((step, idx) => (
@@ -181,7 +194,7 @@ const HowItWorks = () => {
 								className={`absolute inset-0 transition-opacity duration-700 ease-in-out flex items-center justify-center lg:justify-start
                                     ${idx === activeStep ? "opacity-100 z-10" : "opacity-0 z-0"}`}
 							>
-								<div className="relative w-full max-w-[600px] aspect-square lg:aspect-4/3">
+								<div className="relative w-full max-w-[600px] aspect-square">
 									<DotLottieCanvas
 										src={step.lottie}
 										className="h-full w-full"
@@ -195,16 +208,16 @@ const HowItWorks = () => {
 					</div>
 
 					{/* RIGHT: CONTENT STACK */}
-					<div className="right-section w-full lg:w-1/2 h-full flex flex-col justify-center max-w-lg lg:pl-10">
+					<div className="right-section w-full lg:w-1/2 md:h-full flex flex-col justify-center max-w-lg lg:pl-10">
 						{/* ROMAN NUMERAL INDICATORS */}
-						<div className="flex gap-4 mb-10 w-full">
+						<div className="flex justify-center md:justify-start gap-4 mb-10 w-full">
 							{steps.map((step, idx) => {
 								const isActive = idx === activeStep;
 								const isPassed = idx < activeStep;
 								return (
 									<div
 										key={`ind-${step.id}`}
-										className={`w-14 h-14 lg:w-15 lg:h-15 rounded-[14px] flex items-center justify-center text-[16px] lg:text-[22px] font-medium transition-all duration-500
+										className={`w-12 h-12 lg:w-15 lg:h-15 rounded-[14px] flex items-center justify-center text-[16px] lg:text-[22px] font-medium transition-all duration-500
                                             ${isActive || isPassed ? "text-white" : "bg-[#18181B] text-[#71717A]"}`}
 										style={{
 											background: isActive || isPassed ? "linear-gradient(180deg, #7B09F8 0%, #F4464A 100%)" : "",
@@ -230,10 +243,13 @@ const HowItWorks = () => {
 																							: "opacity-0 translate-y-8"
 																				}`}
 								>
-									<h3 className="text-white text-[40px] lg:text-[52px] font-medium leading-[1.1] tracking-tight mb-6">
-										{step.title}
-									</h3>
-									<p className="text-white text-lg lg:text-[18px] leading-normal">{step.description}</p>
+									<h3
+										className="text-white text-[32px] text-center md:text-left sm:text-[40px] lg:text-[52px] font-medium leading-[1.1] tracking-tight mb-6"
+										dangerouslySetInnerHTML={{ __html: step.title }}
+									/>
+									<p className="text-white text-lg lg:text-[18px] text-center md:text-left leading-normal md:w-11/12">
+										{step.description}
+									</p>
 								</div>
 							))}
 						</div>

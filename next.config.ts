@@ -28,6 +28,7 @@ const connectSrcParts = [
 	"https://sandbox-cdn.paddle.com",
 	"https://*.paddle.com",
 	"https://unpkg.com",
+	"https://cdn.jsdelivr.net",
 	"https://vercel.live",
 	isDevelopment ? widgetPreviewOrigin : "",
 ].filter(Boolean);

@@ -5,7 +5,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const siteButtonBase =
-	"!rounded-full px-6 h-11 text-white font-medium bg-[linear-gradient(102.39deg,#7A08FA_-79.19%,#F4464B_130.72%)] hover:opacity-90";
+	"group siteButtonBase relative isolate overflow-hidden !rounded-full px-6 h-11 text-white font-medium bg-[linear-gradient(102.39deg,#7A08FA_-79.19%,#F4464B_130.72%)] hover:opacity-95";
 
 const siteButtonOutline =
 	"relative isolate overflow-hidden border border-white/75 bg-black/88 text-white shadow-[0_0_0_1px_rgba(255,255,255,0.06),0_14px_40px_rgba(121,8,251,0.12)] transition-[transform,box-shadow,border-color,background-color] duration-300 ease-out hover:border-white hover:bg-black hover:shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_22px_56px_rgba(121,8,251,0.2)] disabled:hover:translate-y-0 [&>*]:relative [&>*]:z-10 before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0))] before:content-['']";
@@ -56,19 +56,41 @@ export type ButtonProps = VariantProps<typeof buttonVariants> & {
 	asChild?: boolean;
 } & (AnchorProps | NativeButtonProps);
 
-function Button({ className, variant, size, asChild = false, href, ...props }: ButtonProps) {
+function Button({
+	className,
+	variant,
+	size,
+	asChild = false,
+	href,
+	children,
+	...props
+}: React.PropsWithChildren<ButtonProps>) {
 	const sharedProps = {
 		"data-slot": "button",
 		className: cn(buttonVariants({ variant, size, className })),
 	};
 
+	const content = <span className="relative z-10 inline-flex items-center justify-center gap-2">{children}</span>;
+
 	if (asChild) {
-		return <Slot {...sharedProps} {...(props as SlotProps)} />;
+		return (
+			<Slot {...sharedProps} {...(props as SlotProps)}>
+				{children}
+			</Slot>
+		);
 	}
 	if (href) {
-		return <a {...sharedProps} {...(props as AnchorPropsWithoutHref)} href={href} />;
+		return (
+			<a {...sharedProps} {...(props as AnchorPropsWithoutHref)} href={href}>
+				{content}
+			</a>
+		);
 	}
-	return <button {...sharedProps} {...(props as NativeButtonProps)} />;
+	return (
+		<button {...sharedProps} {...(props as NativeButtonProps)}>
+			{content}
+		</button>
+	);
 }
 
 export { Button, buttonVariants };

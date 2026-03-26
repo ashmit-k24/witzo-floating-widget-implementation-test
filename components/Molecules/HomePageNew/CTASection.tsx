@@ -38,20 +38,20 @@ const CTASection = () => {
 		>
 			{/* ── Gradient Border Frame (pure divs, no border css) ── */}
 			<div
-				className="absolute top-20 left-0 right-0 h-[1px] opacity-30"
+				className="absolute top-3 sm:top-20 left-0 right-0 h-[1px] opacity-30"
 				style={{
 					background: "linear-gradient(90deg, #A11CC3 0%, #F56260 100%)",
 				}}
 			/>
 
 			<div
-				className="absolute bottom-20 left-0 right-0 h-[1px] opacity-30!"
+				className="absolute bottom-0 sm:bottom-20 left-0 right-0 h-[1px] opacity-0 md:opacity-30"
 				style={{
 					background: "linear-gradient(90deg, #A11CC3 0%, #F56260 100%)",
 				}}
 			/>
 			<div
-				className="absolute top-0 bottom-0 left-[max(--spacing(8),calc((100%-1280px)/2))] w-[1px] opacity-30"
+				className="absolute top-0 bottom-0 left-2 md:left-[max(--spacing(8),calc((100%-1280px)/2))] w-[1px] opacity-30"
 				style={{
 					background: "linear-gradient(180deg, transparent 0%, #A11CC3 20%, #F56260 100%)",
 				}}
@@ -59,7 +59,7 @@ const CTASection = () => {
 
 			{/* Center vertical divider */}
 			<div
-				className="absolute top-0 bottom-0 left-1/2 w-px opacity-30"
+				className="absolute top-0 bottom-0 right-2 md:left-1/2 w-px opacity-30"
 				style={{
 					background: "linear-gradient(180deg, transparent 0%, #A11CC3 20%, #F56260 100%)",
 				}}
@@ -111,7 +111,7 @@ const CTASection = () => {
 							whileInView={{ opacity: 1, y: 0 }}
 							viewport={{ once: true }}
 							transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-							className="text-[40px] md:text-[48px] lg:text-[56px] font-semibold text-black leading-[1.1] mb-7.5"
+							className="text-[28px] sm:text-[40px] md:text-[48px] lg:text-[56px] font-semibold text-black leading-[1.1] mb-7.5"
 						>
 							Best{" "}
 							<span className="relative inline-block">
@@ -152,9 +152,9 @@ const CTASection = () => {
 						>
 							<Link
 								href="/sign-up"
-								className="inline-flex mt-10 items-center px-4 py-3 rounded-full font-semibold text-[16px] text-white bg-brand-gradient "
+								className="inline-flex starSweepHover mt-10 items-center px-6 py-3 rounded-full font-semibold text-[16px] text-white bg-brand-gradient "
 							>
-								Get started
+								Try For Free
 							</Link>
 						</motion.div>
 					</div>

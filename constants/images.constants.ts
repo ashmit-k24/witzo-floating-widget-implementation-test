@@ -261,6 +261,9 @@ export enum IMAGE_URLS {
 	INTEGRATE_GODADDY = "/assets/hero-section/integrate-section/go_daddy.png",
 	INTEGRATE_GOOGLE_DOCS = "/assets/hero-section/integrate-section/google-docs.png",
 	INTEGRATE_CUSTOM_HTML = "/assets/hero-section/integrate-section/custom-html.png",
+	INTEGRATE_NEXT_JS = "/assets/hero-section/integrate-section/next-js.png",
+	INTEGRATE_ANGULAR_JS = "/assets/hero-section/integrate-section/angular-js.png",
+	INTEGRATE_WEBFLOW = "/assets/hero-section/integrate-section/webflow.png",
 
 	// home page how it works section
 
@@ -292,4 +295,11 @@ export enum IMAGE_URLS {
 	WITZO_AVATAR_2 = "/assets/icons/avatar-2.png",
 
 	WITZO_BLACK_TEXT = "/assets/logo/witzo-black-text.png",
+
+	// buttons elements
+
+	BUTTON_HOVER_ELEMENT = "/assets/button-elements/button-hover-element.png",
+	BUTTON_STAR_ELEMENT = "/assets/button-elements/button-star-element.png",
+
+	HOW_IT_WORKS_PERSPECTIVE_GRID = "/assets/how-it-works/perspective-grid.png",
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -82,6 +82,7 @@ function PlanHighlights({ highlights, title }: { highlights: string[]; title: st
 export default function PricingPage() {
 	const { user } = useAuth();
 	const router = useRouter();
+	const [isMounted, setIsMounted] = useState(false);
 	const [plans, setPlans] = useState<BillingPlan[]>([]);
 	const [currentSubscription, setCurrentSubscription] = useState<CurrentSubscriptionData | null>(null);
 	const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
@@ -89,6 +90,10 @@ export default function PricingPage() {
 	const [plansError, setPlansError] = useState<string | null>(null);
 	const [actionPlanId, setActionPlanId] = useState<number | null>(null);
 	const [isTableExpanded, setIsTableExpanded] = useState(false);
+
+	useEffect(() => {
+		setIsMounted(true);
+	}, []);
 
 	useEffect(() => {
 		const load = async () => {
@@ -225,6 +230,10 @@ export default function PricingPage() {
 
 		router.push("/dashboard/invoices");
 	};
+
+	if (!isMounted) {
+		return null;
+	}
 
 	return (
 		<div className="bg-white text-black min-h-screen">
@@ -444,24 +453,16 @@ export default function PricingPage() {
 											<td className="px-8 py-5">{row.enterprise}</td>
 										</tr>
 									))}
-									<AnimatePresence>
-										{isTableExpanded &&
-											PRICING_COMPARISON_ROWS.slice(10).map((row) => (
-												<motion.tr
-													key={row.feature}
-													initial={{ opacity: 0, height: 0 }}
-													animate={{ opacity: 1, height: "auto" }}
-													exit={{ opacity: 0, height: 0 }}
-													className="hover:bg-[#F9FAFB]/50 transition-colors overflow-hidden"
-												>
-													<td className="px-8 py-5 font-semibold text-black">{row.feature}</td>
-													<td className="px-8 py-5">{row.free}</td>
-													<td className="px-8 py-5">{row.basic}</td>
-													<td className="px-8 py-5">{row.standard}</td>
-													<td className="px-8 py-5">{row.enterprise}</td>
-												</motion.tr>
-											))}
-									</AnimatePresence>
+									{isTableExpanded &&
+										PRICING_COMPARISON_ROWS.slice(10).map((row) => (
+											<tr key={row.feature} className="hover:bg-[#F9FAFB]/50 transition-colors">
+												<td className="px-8 py-5 font-semibold text-black">{row.feature}</td>
+												<td className="px-8 py-5">{row.free}</td>
+												<td className="px-8 py-5">{row.basic}</td>
+												<td className="px-8 py-5">{row.standard}</td>
+												<td className="px-8 py-5">{row.enterprise}</td>
+											</tr>
+										))}
 								</tbody>
 							</table>
 						</div>

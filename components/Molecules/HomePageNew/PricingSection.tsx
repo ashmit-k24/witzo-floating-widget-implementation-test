@@ -145,7 +145,7 @@ const PricingSection = () => {
 					<div className="inline-flex items-center p-1 bg-[#F4F4F5] rounded-full">
 						<button
 							onClick={() => setIsYearly(false)}
-							className={`px-6 py-2 rounded-full text-[14px] font-medium transition-all ${
+							className={`px-8 py-2.5 rounded-full text-[15px] font-medium transition-all ${
 								!isYearly ? "bg-white text-black shadow-sm" : "text-[#71717A] hover:text-black hover:bg-white/50"
 							}`}
 						>
@@ -153,17 +153,22 @@ const PricingSection = () => {
 						</button>
 						<button
 							onClick={() => setIsYearly(true)}
-							className={`px-6 py-2 flex items-center gap-1.5 rounded-full text-[14px] font-medium transition-all ${
+							className={`px-8 py-2.5 flex items-center gap-1.5 rounded-full text-[15px] font-medium transition-all ${
 								isYearly
 									? "bg-[#D92D92] text-white shadow-sm shadow-[#D92D92]/30"
 									: "text-[#71717A] hover:text-black hover:bg-white/50"
 							}`}
 						>
-							<span className="text-sm font-bold leading-none mt-[-1px] text-white/90">✦</span> Annually
+							<span
+								className={`text-sm font-bold leading-none -mt-px ${isYearly ? "text-white/90" : "text-[#D92D92]"}`}
+							>
+								✦
+							</span>
+							Annually
 						</button>
 					</div>
 
-					<div className="flex items-center gap-2 mt-5 font-medium text-[13px] text-[#10B981] bg-[#10B981]/10 px-3 py-1 rounded-full">
+					<div className="flex items-center gap-2 mt-5 font-medium text-[13px] text-[#10B981] bg-[#10B981]/10 px-4 py-1.5 rounded-full">
 						<CheckCircle2 size={14} className="text-[#10B981]" />
 						<span>Pay yearly. Save 20%</span>
 					</div>
@@ -174,20 +179,22 @@ const PricingSection = () => {
 						{pricingPlans.map((plan, idx) => (
 							<div
 								key={plan.id}
-								className={`flex flex-col pt-8 pb-10 px-8 bg-white border-b lg:border-b-0 
+								className={`flex flex-col pt-8 pb-10 px-3 md:px-8 bg-white border-b lg:border-b-0 
                                 ${plan.isPopular ? "lg:-mx-[2px] lg:border-x-[1.5px] lg:border-[#D63A8D] z-10 " : "lg:border-r border-[#E5E7EB]"} 
                                 ${idx === 3 ? "lg:border-r-0" : ""}`}
 							>
 								<div className="flex items-center justify-between mb-2">
-									<h3 className="text-[22px] font-medium text-black">{plan.title}</h3>
+									<h3 className="text-[28px] font-medium text-black">{plan.title}</h3>
 									{plan.isPopular && (
-										<span className="text-[10px] font-bold uppercase tracking-wider text-[#D92D92] bg-[#FDF2F8] px-2.5 py-1 rounded-full">
-											Popular
+										<span className="text-[12px] font-bold uppercase tracking-wider bg-[#FDF2F8] px-3 py-1 rounded-full">
+											<span className="bg-clip-text font-extrabold text-transparent bg-[linear-gradient(90deg,#AD23B2_0%,#DE3B6C_100%)]">
+												Popular
+											</span>
 										</span>
 									)}
 								</div>
 
-								<div className="mt-8 flex flex-col h-[60px] justify-end">
+								<div className="md:mt-8 flex flex-col h-13 sm:h-[70px] justify-end">
 									{plan.originalPrice && (
 										<div className="flex items-center gap-2 mb-1">
 											<span className="text-[16px] text-gray-400 line-through decoration-gray-300">
@@ -198,18 +205,24 @@ const PricingSection = () => {
 									)}
 									<div className="flex items-baseline gap-1">
 										<span
-											className={`font-semibold text-black leading-none ${plan.price === "$0" || plan.price === "Custom" ? "text-[28px]" : "text-[32px]"}`}
+											className={`font-bold leading-none ${
+												plan.price === "$0" || plan.price === "Custom" ? "text-[28px]" : "text-[32px]"
+											} ${
+												plan.price === "Custom"
+													? "bg-clip-text text-transparent bg-[linear-gradient(90deg,#AE23B0_0%,#DC3A6F_100%)]"
+													: "text-black"
+											}`}
 										>
 											{plan.price}
 										</span>
-										{plan.duration && <span className="text-[16px] text-[#A1A1AA] font-normal">{plan.duration}</span>}
+										{plan.duration && <span className="text-[16px] text-black/80 font-normal">{plan.duration}</span>}
 									</div>
 								</div>
 
-								<p className="text-[13px] text-[#A1A1AA] leading-[1.6] mt-5 min-h-[60px]">{plan.description}</p>
+								<p className="text-[14px] text-black/80 leading-[1.6] mt-6 min-h-[65px]">{plan.description}</p>
 
 								<button
-									className={`w-full py-3 mt-6 rounded-full font-medium text-[15px] transition-all ${
+									className={`w-full starSweepHover cursor-pointer py-3 mt-6 rounded-full font-medium text-[15px] transition-all ${
 										plan.isPopular
 											? "bg-[linear-gradient(242.44deg,rgba(217,45,146,0.9)_7.02%,rgba(247,73,69,0.9)_87.34%)] text-white shadow-md hover:opacity-90"
 											: "border border-[#D92D92] text-[#D92D92] bg-white hover:bg-pink-50"
@@ -219,12 +232,12 @@ const PricingSection = () => {
 								</button>
 
 								<div className="mt-10">
-									<h4 className="text-[14px] font-bold text-black mb-6">{plan.includedLabel || "Highlights"}</h4>
+									<h4 className="text-[14px] font-bold text-black mb-8">{plan.includedLabel || "Highlights"}</h4>
 									<ul className="flex flex-col gap-4">
 										{plan.features.map((feat, i) => (
 											<li key={i} className="flex items-start gap-3">
-												<Check size={16} className="text-white bg-[#00CF66] rounded-full p-0.5 shrink-0 mt-[2px]" />
-												<span className="text-[13px] text-[#71717A] leading-[1.4]">{feat}</span>
+												<Check strokeWidth={1.5} size={18} className="text-[#039c50] shrink-0 mt-[2px]" />
+												<span className="text-[14px] text-black/90 leading-normal">{feat}</span>
 											</li>
 										))}
 									</ul>
