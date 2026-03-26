@@ -26,7 +26,8 @@ export const PricingCard = ({ plan }: PricingCardProps) => {
 
 			<div className="mb-4 lg:mb-8 min-h-[150px] lg:min-h-[180px]">
 				<FadeInUp delay={0.3}>
-					<h3 className="text-[#F5F5F5] text-lg mb-6">{plan.title}</h3>
+					<h3 className="text-[#F5F5F5] text-lg mb-1">{plan.title}</h3>
+					<p className="text-white/40 text-[14px] font-normal mb-8 lowercase tracking-wide ">{plan.subTitle}</p>
 				</FadeInUp>
 				<FadeInUp delay={0.5}>
 					{plan.originalPrice && plan.discountBadge && (

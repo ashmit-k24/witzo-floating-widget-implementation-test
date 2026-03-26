@@ -147,15 +147,15 @@ const HowItWorks = () => {
 					</div>
 				</motion.div>
 				<motion.h2 variants={itemVariants} className="text-white text-[37.81px] lg:text-[64px] font-medium ">
-					How It
+					How it
 					<br className="block!" />
-					<span className="font-semibold text-[53.16px] md:text-[90px]">Works</span>
+					<span className="font-bold text-[53.16px] md:text-[90px] leading-none -mt-2 inline-block">works</span>
 				</motion.h2>
 				<motion.p
 					variants={itemVariants}
-					className="text-white/80 text-[16px] lg:text-[18px] font-medium max-w-[320px] leading-relaxed"
+					className="text-white/80 text-[16px] lg:text-[18px] font-medium max-w-[320px] mt-7.5 leading-relaxed"
 				>
-					A simple process to launch your AI chatbot.
+					A simple process to launch your AI chat agent.
 				</motion.p>
 			</motion.div>
 
@@ -210,7 +210,7 @@ const HowItWorks = () => {
 					{/* RIGHT: CONTENT STACK */}
 					<div className="right-section w-full lg:w-1/2 md:h-full flex flex-col justify-center max-w-lg lg:pl-10">
 						{/* ROMAN NUMERAL INDICATORS */}
-						<div className="flex justify-center md:justify-start gap-4 mb-10 w-full">
+						<div className="flex justify-center md:justify-start gap-4 mb-10 md:mb-15 w-full">
 							{steps.map((step, idx) => {
 								const isActive = idx === activeStep;
 								const isPassed = idx < activeStep;
@@ -244,7 +244,7 @@ const HowItWorks = () => {
 																				}`}
 								>
 									<h3
-										className="text-white text-[32px] text-center md:text-left sm:text-[40px] lg:text-[52px] font-medium leading-[1.1] tracking-tight mb-6"
+										className="text-white text-[32px] text-center md:text-left sm:text-[40px] lg:text-[52px] font-medium leading-[1.1] tracking-tight mb-6 md:mb-7.5"
 										dangerouslySetInnerHTML={{ __html: step.title }}
 									/>
 									<p className="text-white text-lg lg:text-[18px] text-center md:text-left leading-normal md:w-11/12">

@@ -32,19 +32,19 @@ const WhyChooseWitzo = () => {
 					whileInView={{ opacity: 1, y: 0 }}
 					viewport={{ once: true, amount: 0.5 }}
 					transition={{ duration: 0.7, ease: "easeOut" }}
-					className="top-section max-w-[506px] mx-auto text-center mb-12"
+					className="top-section max-w-[600px] mx-auto text-center mb-12"
 				>
 					<h2 className="section-title-h2 text-black">
-						Why Choose <span className="text-gradient">Witzo</span>
+						Why choose <span className="text-gradient">Witzo?</span>
 					</h2>
-					<p className="text-[#767676] mt-6 w-9/12 mx-auto">
-						Benefits designed to provide a secure, scalable, and efficient AI experience.
+					<p className="text-black/60 mt-6 text-[16px] md:text-[18px] w-9/12 mx-auto">
+						Built to help you capture more leads, scale effortlessly, and deliver smarter customer experiences.
 					</p>
 				</motion.div>
 
 				{/* Cards Grid */}
 				<motion.div
-					className="cards-section grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+					className="cards-section grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-15 md:mt-20"
 					variants={containerVariants}
 					initial="hidden"
 					whileInView="visible"
@@ -61,32 +61,35 @@ const WhyChooseWitzo = () => {
 								className="w-[60px] h-[60px] object-contain"
 							/>
 						</div>
-						<h3 className="text-[22px] font-semibold text-black">
+						<h3 className="text-[22px] font-semibold text-black mb-5">
 							<span className="bg-clip-text text-transparent bg-linear-to-r from-[#AD22B0] to-[#DE3B6C]">Smart</span>{" "}
 							Automation
 						</h3>
-						<p className="text-[#767676] mt-3">
-							Automates repetitive tasks and streamlines workflows to boost productivity.
-						</p>
+						<p className="text-black/60 mt-3">Let AI manage conversations, so you can focus on closing deals.</p>
 					</motion.div>
 
 					{/* Card 2 - Customer Engagement */}
-					<motion.div variants={cardVariants} className="bg-white rounded-xl p-6 text-left cursor-default">
-						<div className="img-container mb-1">
-							<Image
-								src={IMAGE_URLS.WHY_CHOOOSE_CUSTOMER_ENGAGEMENT}
-								alt="Customer Engagement"
-								width={70}
-								height={70}
-							/>
+					<motion.div
+						variants={cardVariants}
+						className="bg-white rounded-xl p-6 text-left flex flex-col justify-center cursor-default"
+					>
+						<div className="wrapper">
+							<div className="img-container mb-1">
+								<Image
+									src={IMAGE_URLS.WHY_CHOOOSE_CUSTOMER_ENGAGEMENT}
+									alt="Customer Engagement"
+									width={70}
+									height={70}
+								/>
+							</div>
+							<h4 className="text-[22px] font-semibold text-black mb-5 mt-1">
+								Customer
+								<br /> Engagement
+							</h4>
+							<p className="text-black/60 mb-0! w-11/12">
+								Respond to visitor queries instantly and capture inquiries anytime.
+							</p>
 						</div>
-						<h4 className="text-[22px] font-semibold text-black mt-1">
-							Customer
-							<br /> Engagement
-						</h4>
-						<p className="text-[#767676] mt-3 w-11/12">
-							Respond to visitor queries instantly and capture inquiries anytime.
-						</p>
 					</motion.div>
 
 					{/* Card 3 - Cost-Effective */}
@@ -95,7 +98,7 @@ const WhyChooseWitzo = () => {
 						className="bg-white rounded-xl p-6 text-center flex justify-center items-center cursor-default"
 					>
 						<div className="wrapper">
-							<p className="text-[18px] font-semibold text-black mb-1">Cost-Effective</p>
+							<p className="text-[18px] font-semibold text-black mb-1!">Cost-Effective</p>
 							<div className="flex justify-center mb-3">
 								<Image
 									src={IMAGE_URLS.WHY_CHOOOSE_COST_EFFECTIVE_GROWTH}
@@ -105,8 +108,8 @@ const WhyChooseWitzo = () => {
 									className="w-[160px] object-contain"
 								/>
 							</div>
-							<p className="text-[#767676] mt-3">
-								Reduce support workload while improving response speed and efficiency.
+							<p className="text-black/60 mt-5 mb-0!">
+								Lower support costs while delivering faster, more efficient customer interactions.
 							</p>
 						</div>
 					</motion.div>
@@ -116,7 +119,7 @@ const WhyChooseWitzo = () => {
 						variants={cardVariants}
 						className="bg-white flex items-center text-right rounded-xl p-6  cursor-default relative"
 					>
-						<div className="wrapper">
+						<div className="wrapper pr-10">
 							<h4 className="text-[22px] font-semibold text-black mb-1">Scalable</h4>
 							<Image
 								src={IMAGE_URLS.WHY_CHOOOSE_SCALABLE_CUSTOMIZABLE}
@@ -125,7 +128,9 @@ const WhyChooseWitzo = () => {
 								height={180}
 								className="w-10/12 ml-auto"
 							/>
-							<p className="text-[#767676] mt-3">Customize your AI assistant to match your business needs.</p>
+							<p className="text-black/60 mt-5 mb-0!">
+								Make the chat agent truly yours with full control over branding and design.
+							</p>
 						</div>
 					</motion.div>
 				</motion.div>

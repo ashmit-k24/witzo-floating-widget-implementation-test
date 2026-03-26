@@ -257,12 +257,16 @@ export default function SubscriptionDashboardPage() {
 
 		return MARKETING_PRICING_PLANS.filter((mp) => (PLAN_ORDER[mp.id] ?? 99) >= currentPlanRank).map((mp) => {
 			const livePlan = plansByName.get(mp.id.toLowerCase());
+			const billingDetails = billingCycle === "yearly" ? mp.annually : mp.monthly;
 			return {
 				...mp,
 				livePlan,
+				detailSummary: billingDetails.detailSummary,
+				originalPrice: billingDetails.originalPrice,
+				discountBadge: billingDetails.discount,
 			};
 		});
-	}, [plans, currentPlanRank]);
+	}, [plans, currentPlanRank, billingCycle]);
 
 	const toggleExpandPlan = (planId: number) => {
 		setExpandedPlans((prev) => ({ ...prev, [planId]: !prev[planId] }));
@@ -676,7 +680,7 @@ export default function SubscriptionDashboardPage() {
 													)}
 
 													<div className="mb-2">
-														<div className="flex items-center justify-between mb-2">
+														<div className="flex items-center justify-between mb-1">
 															<h3 className="text-xl capitalize dark:text-white leading-none">{plan.title}</h3>
 															{plan.isPopular && (
 																<span className="text-[10px] font-bold uppercase tracking-wider bg-[#FDF2F8] px-2 py-0.5 rounded-full">
@@ -686,6 +690,9 @@ export default function SubscriptionDashboardPage() {
 																</span>
 															)}
 														</div>
+														<p className="text-[14px] text-black/60 dark:text-white/40 font-normal mb-2">
+															{plan.subTitle}
+														</p>
 														<p className="text-sm dark:text-white/60 min-h-[80px] mt-5 leading-relaxed">
 															{plan.detailSummary}
 														</p>

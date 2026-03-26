@@ -1,6 +1,7 @@
 export type PricingPlan = {
 	id: string;
 	title: string;
+	subTitle?: string;
 	price: string;
 	originalPrice?: string;
 	discountBadge?: string;

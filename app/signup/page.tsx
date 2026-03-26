@@ -265,7 +265,7 @@ export default function SignupPage() {
 						</Button>
 					</div>
 
-					<p className="text-center text-[12px] text-[#767676]">
+					<p className="text-center text-[12px] text-black/60">
 						<span>By continuing, you confirm ownership of</span>{" "}
 						<span className="text-black font-semibold">{email}</span>.
 					</p>

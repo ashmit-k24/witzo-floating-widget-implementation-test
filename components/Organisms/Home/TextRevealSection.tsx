@@ -15,7 +15,7 @@ const TextRevealSection = () => {
 	const containerRef = useRef<HTMLDivElement>(null);
 
 	const sentences = [
-		"Launch an AI chatbot trained on your own content",
+		"Launch an AI chat agent trained on your own content in 3 steps",
 		"Scale your customer support with intelligent automation",
 	];
 
@@ -125,7 +125,7 @@ const TextRevealSection = () => {
 							className="reveal-item absolute inset-0 flex items-center justify-center text-center opacity-0 invisible"
 						>
 							<h2
-								className="reveal-text absolute text-[34px] md:text-[64px] font-medium leading-[1.1] tracking-tight select-none"
+								className="reveal-text absolute text-[34px] md:text-[64px] font-medium leading-[1.1] tracking-tight select-none pb-1"
 								style={{
 									background:
 										"linear-gradient(89.61deg, #7B09F8 0.34%, #C72992 29.24%, #F3464B 47.26%, #FBA18B 60.8%, rgba(251, 161, 139, 0.96) 72.11%)",
