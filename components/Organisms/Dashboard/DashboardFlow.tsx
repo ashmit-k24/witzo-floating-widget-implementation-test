@@ -9,6 +9,7 @@ import DashboardImage2 from "@/components/Molecules/DashBoardImageSection/Dashbo
 import DashboardImage3 from "@/components/Molecules/DashBoardImageSection/DashboardImage3";
 import ShinyText from "@/components/ShinyText";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import { clearOnboardingTransientState } from "@/lib/clientSessionCleanup";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
 import { useUpdateOnboarding } from "@/providers/onboarding";
@@ -85,11 +86,15 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 		try {
 			const updatedUser = await markStepAsync(4);
 			if (updatedUser) {
-				updateUser({ onboardingStep: 4 });
+				updateUser({
+					onboardingStep: 4,
+					onboardingCompleted: updatedUser.onboardingCompleted ?? true,
+				});
 			}
 		} catch {
 			// proceed to completion even if the API call fails
 		} finally {
+			clearOnboardingTransientState();
 			queryClient.invalidateQueries({ queryKey: ["widget"] });
 			onSetupComplete?.();
 		}

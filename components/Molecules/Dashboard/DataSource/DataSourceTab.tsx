@@ -1,6 +1,7 @@
 "use client";
 
 import UploadDropzone2 from "@/components/Atoms/UploadDropzone/UploadDropzone2";
+import ScrapeProgressCard from "@/components/Molecules/Dashboard/ScrapeProgressCard";
 import ScrapedWebsitesSection from "@/components/Molecules/Dashboard/DataSource/ScrapedWebsitesSection";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,6 +33,7 @@ import {
 	useDeletePage,
 	useDeleteSource,
 	useFetchSources,
+	useFetchScrapeProgress,
 	useScrapeWebsite,
 	useUploadDocuments,
 } from "@/providers/webScraper";
@@ -62,6 +64,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const [scrapeStartedAt, setScrapeStartedAt] = useState<number | null>(null);
 	const [hasContinueDelayElapsed, setHasContinueDelayElapsed] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
+	const handledTerminalProgressJobIdRef = useRef<string | null>(null);
 
 	// Hooks
 	const { user } = useAuth();
@@ -75,10 +78,50 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const { mutate: uploadDocuments, isPending: isUploading } = useUploadDocuments();
 	const sessionScrapeJob = getActiveScrapeSessionJob();
 	const sessionJobUrl = sessionScrapeJob && !isDeleteJobMode(sessionScrapeJob.mode) ? sessionScrapeJob.url : null;
+	const sessionProgressJobId =
+		sessionScrapeJob && !isDeleteJobMode(sessionScrapeJob.mode) && sessionScrapeJob.jobId !== "session-pending"
+			? sessionScrapeJob.jobId
+			: null;
 	const backendScrapeJob =
 		sourcesData?.scrapeJob && !isDeleteJobMode(sourcesData.scrapeJob.mode) ? sourcesData.scrapeJob : null;
 	const backendJobUrl = backendScrapeJob?.url ?? null;
 	const effectivePendingWebsiteUrl = pendingWebsiteUrl ?? sessionJobUrl ?? backendJobUrl;
+	const progressJobId = sessionProgressJobId ?? backendScrapeJob?.jobId ?? null;
+	const { data: scrapeProgressData } = useFetchScrapeProgress(progressJobId, Boolean(progressJobId));
+	const activeProgress =
+		scrapeProgressData &&
+		(scrapeProgressData.mode === "scrape" || scrapeProgressData.mode === "retrain") &&
+		["pending", "in_progress"].includes(scrapeProgressData.status) &&
+		websites.length === 0
+			? scrapeProgressData
+			: null;
+	const shouldShowPlaceholderProgress =
+		!activeProgress &&
+		websites.length === 0 &&
+		(isScrapingWeb ||
+			sessionScrapeJob?.jobId === "session-pending" ||
+			backendScrapeJob?.status === "pending" ||
+			backendScrapeJob?.status === "in_progress");
+	const placeholderProgress =
+		shouldShowPlaceholderProgress && effectivePendingWebsiteUrl
+			? {
+					jobId: progressJobId ?? "session-pending",
+					mode: "scrape" as const,
+					url: effectivePendingWebsiteUrl,
+					currentUrl: effectivePendingWebsiteUrl,
+					status: "pending" as const,
+					percent: 1,
+					stage: "queued",
+					stageLabel: "Training queued",
+					pageProgress: {
+						totalPages: 0,
+						scrapedPages: 0,
+						storedPages: 0,
+					},
+					milestones: [],
+					startedAt: new Date().toISOString(),
+				}
+			: null;
 	const activeSyncJob =
 		effectivePendingWebsiteUrl && websites.length === 0
 			? ({
@@ -103,6 +146,33 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 			}
 		}
 	}, [backendJobUrl, pendingWebsiteUrl, sessionJobUrl, websites.length]);
+
+	useEffect(() => {
+		const currentJobId = scrapeProgressData?.jobId ?? null;
+		const currentStatus = scrapeProgressData?.status;
+
+		if (!currentJobId || !currentStatus) {
+			return;
+		}
+
+		if (currentStatus === "pending" || currentStatus === "in_progress") {
+			if (handledTerminalProgressJobIdRef.current === currentJobId) {
+				handledTerminalProgressJobIdRef.current = null;
+			}
+			return;
+		}
+
+		if (handledTerminalProgressJobIdRef.current === currentJobId) {
+			return;
+		}
+
+		handledTerminalProgressJobIdRef.current = currentJobId;
+		clearSourcesRefreshSessionLock();
+		setPendingWebsiteUrl(null);
+		setScrapeStartedAt(null);
+		setHasContinueDelayElapsed(false);
+		void refetch();
+	}, [refetch, scrapeProgressData?.jobId, scrapeProgressData?.status]);
 
 	useEffect(() => {
 		if (mode === "wizard" && websites.length > 0 && !pendingWebsiteUrl) {
@@ -542,20 +612,13 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 								</Button>
 							</div>
 						</form>
-						{activeSyncJob && (
-							<div className="mt-4 rounded-[10px] border border-[#FB9C87]/30 bg-[#FB9C87]/8 p-4 dark:border-[#FB9C87]/40 dark:bg-[#1A0F0B]">
-								<div className="flex items-start gap-3">
-									<Loader2 className="h-4 w-4 animate-spin text-[#FB9C87] mt-0.5 shrink-0" />
-									<div className="min-w-0 flex-1">
-										<p className="mb-0 text-sm font-medium dark:text-white">Scraping pages in progress</p>
-
-										<p className="mt-1 mb-0 text-xs dark:text-white/65">
-											Training your widget (5-8 min). You can continue browsing.
-										</p>
-									</div>
-								</div>
-							</div>
-						)}
+						{activeSyncJob && (activeProgress || placeholderProgress) ? (
+							<ScrapeProgressCard
+								progress={activeProgress ?? placeholderProgress!}
+								url={effectivePendingWebsiteUrl}
+								className="mt-4"
+							/>
+						) : null}
 						{mode === "wizard" && pendingWebsiteUrl && (
 							<p className="mt-3 text-xs text-[#FB9C87]">
 								Website training continues in the background. You can move to the next step after a few seconds.

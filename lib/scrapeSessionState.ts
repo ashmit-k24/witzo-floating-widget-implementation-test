@@ -28,6 +28,10 @@ export const clearSourcesRefreshSessionLock = () => {
 	activeScrapeSessionJob = null;
 };
 
+export const clearPersistedPendingScrapeUrl = () => {
+	setPersistedPendingScrapeUrl(null);
+};
+
 export const isSourcesRefreshLockedForSession = () => sourceRefreshLocked;
 
 export const getActiveScrapeSessionJob = () => activeScrapeSessionJob;

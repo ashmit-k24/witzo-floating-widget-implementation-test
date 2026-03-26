@@ -1,11 +1,13 @@
 "use client";
 
+import ScrapeProgressCard from "@/components/Molecules/Dashboard/ScrapeProgressCard";
 import { Input } from "@/components/ui/input";
+import { getActiveScrapeSessionJob, getPersistedPendingScrapeUrl } from "@/lib/scrapeSessionState";
 import { useOverviewAnalytics } from "@/providers/overview";
+import { useFetchScrapeProgress, useFetchSources } from "@/providers/webScraper";
 import { useWidget } from "@/providers/widget";
 import { useLeads } from "@/providers/leads";
 import {
-	AlertTriangle,
 	BarChart3,
 	Blocks,
 	ChartScatter,
@@ -81,7 +83,36 @@ function MetricCard({
 export default function OverviewPanel() {
 	const { data: widget } = useWidget();
 	const { data: analytics, isLoading, isError } = useOverviewAnalytics();
+	const { data: sourcesData } = useFetchSources();
 	const { data: leadsData } = useLeads({ limit: 1 });
+	const sessionScrapeJob = getActiveScrapeSessionJob();
+	const sessionProgressJobId =
+		sessionScrapeJob &&
+		(sessionScrapeJob.mode === "scrape" || sessionScrapeJob.mode === "retrain") &&
+		sessionScrapeJob.jobId !== "session-pending"
+			? sessionScrapeJob.jobId
+			: null;
+	const pendingScrapeUrl =
+		getPersistedPendingScrapeUrl() ??
+		(sessionScrapeJob?.mode === "scrape" || sessionScrapeJob?.mode === "retrain" ? sessionScrapeJob?.url : null) ??
+		null;
+	const hasKnowledgeSourcesFromSources = Boolean(
+		(sourcesData?.websites?.length ?? 0) > 0 || (sourcesData?.documents?.length ?? 0) > 0,
+	);
+	const shouldFetchScrapeProgress = Boolean(
+		analytics &&
+		(analytics.knowledgeBase.totalPages || 0) === 0 &&
+		(analytics.knowledgeBase.totalDocuments || 0) === 0 &&
+		!hasKnowledgeSourcesFromSources,
+	);
+	const { data: scrapeProgress } = useFetchScrapeProgress(
+		sessionProgressJobId,
+		Boolean(shouldFetchScrapeProgress && sessionProgressJobId),
+	);
+	const { data: latestScrapeProgress } = useFetchScrapeProgress(
+		undefined,
+		shouldFetchScrapeProgress && !sessionProgressJobId,
+	);
 
 	const copyToClipboard = async (value: string, label: string) => {
 		try {
@@ -137,7 +168,36 @@ export default function OverviewPanel() {
 			: conversations.isApproachingLimit
 				? "bg-amber-500"
 				: "bg-linear-to-r from-[#6B0CDE] to-[#F74945]";
-	const hasKnowledgeSources = knowledgeBase.totalPages > 0 || knowledgeBase.totalDocuments > 0;
+	const hasKnowledgeSources =
+		knowledgeBase.totalPages > 0 || knowledgeBase.totalDocuments > 0 || hasKnowledgeSourcesFromSources;
+	const resolvedScrapeProgress = scrapeProgress ?? latestScrapeProgress ?? null;
+	const activeScrapeProgress =
+		resolvedScrapeProgress &&
+		(resolvedScrapeProgress.mode === "scrape" || resolvedScrapeProgress.mode === "retrain") &&
+		["pending", "in_progress"].includes(resolvedScrapeProgress.status) &&
+		!hasKnowledgeSources
+			? resolvedScrapeProgress
+			: null;
+	const placeholderScrapeProgress =
+		!activeScrapeProgress && !hasKnowledgeSources && pendingScrapeUrl
+			? {
+					jobId: sessionProgressJobId ?? "session-pending",
+					mode: "scrape" as const,
+					url: pendingScrapeUrl,
+					currentUrl: pendingScrapeUrl,
+					status: "pending" as const,
+					percent: 1,
+					stage: "queued",
+					stageLabel: "Training queued",
+					pageProgress: {
+						totalPages: 0,
+						scrapedPages: 0,
+						storedPages: 0,
+					},
+					milestones: [],
+					startedAt: new Date().toISOString(),
+				}
+			: null;
 
 	return (
 		<div className="OverflowPanel px-2">
@@ -187,30 +247,13 @@ export default function OverviewPanel() {
 					</div>
 				</div>
 
-				{!hasKnowledgeSources ? (
-					<div className="mt-6 rounded-[5px] border border-amber-500/30 bg-amber-500/8 p-5">
-						<div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-							<div className="flex items-start gap-3">
-								<div className="rounded-full bg-amber-500/15 p-2 text-amber-400">
-									<AlertTriangle className="h-5 w-5" />
-								</div>
-								<div>
-									<h2 className="text-[18px] font-semibold text-[#202224] dark:text-white">
-										No training data available
-									</h2>
-									<p className="mt-1 max-w-3xl text-sm leading-6 text-[#202224]/70 dark:text-white/65">
-										Your chatbot does not have any scraped pages or uploaded documents right now. Add a website or
-										upload documents so it has data to answer visitors correctly.
-									</p>
-								</div>
-							</div>
-							<Link
-								href="/dashboard/data-sources"
-								className="inline-flex h-11 items-center justify-center rounded-[5px] border border-amber-400/40 bg-amber-500/12 px-5 text-sm font-medium text-[#202224] transition-colors hover:bg-amber-500/18 dark:text-white"
-							>
-								Manage Data Sources
-							</Link>
-						</div>
+				{!hasKnowledgeSources && (activeScrapeProgress || placeholderScrapeProgress) ? (
+					<div className="mt-6">
+						<ScrapeProgressCard
+							progress={activeScrapeProgress ?? placeholderScrapeProgress!}
+							title="Training data is being prepared"
+							url={(activeScrapeProgress ?? placeholderScrapeProgress)?.url}
+						/>
 					</div>
 				) : null}
 

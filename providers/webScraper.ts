@@ -37,6 +37,42 @@ export interface ScrapeJob extends SessionScrapeJob {
 	mode?: "scrape" | "retrain" | "delete_source" | "delete_page" | "delete_all";
 }
 
+export interface ScrapeProgressMilestone {
+	key:
+		| "queued"
+		| "scraping_pages"
+		| "pinecone_upsert_started"
+		| "pinecone_embeddings_prepared"
+		| "pinecone_stale_chunk_cleanup_completed"
+		| "pinecone_upsert_completed"
+		| "scraper_primary_pinecone_upsert_completed"
+		| "hype_generation_started";
+	label: string;
+	percent: number;
+	completed: boolean;
+	completedAt?: string;
+}
+
+export interface ScrapeProgress {
+	jobId: string;
+	mode?: ScrapeJob["mode"];
+	url: string;
+	currentUrl?: string;
+	status: "pending" | "in_progress" | "completed" | "failed";
+	percent: number;
+	stage: string;
+	stageLabel: string;
+	pageProgress: {
+		totalPages: number;
+		scrapedPages: number;
+		storedPages: number;
+	};
+	milestones: ScrapeProgressMilestone[];
+	startedAt: string;
+	completedAt?: string;
+	error?: string;
+}
+
 function withFallbackJobMode(job: ScrapeJob | null | undefined, fallbackMode: ScrapeJob["mode"]): ScrapeJob | null {
 	if (!job) {
 		return null;
@@ -151,14 +187,24 @@ interface UploadDocumentsResponse {
 
 const getWebScraperApiErrorMessage = (
 	status: number,
-	data: { error?: string; message?: string; errors?: string[] } | undefined,
+	data:
+		| {
+				error?: string;
+				message?: string;
+				errors?: string[];
+		  }
+		| Record<string, unknown>
+		| undefined,
 	fallbackMessage: string,
 ): string => {
 	if (status === 429) {
 		return fallbackMessage;
 	}
 
-	return getValidationMessage(data) || data?.error || data?.message || fallbackMessage;
+	const errorMessage = typeof data?.error === "string" ? data.error : undefined;
+	const responseMessage = typeof data?.message === "string" ? data.message : undefined;
+
+	return getValidationMessage(data) || errorMessage || responseMessage || fallbackMessage;
 };
 
 /**
@@ -216,6 +262,45 @@ async function fetchSources(): Promise<SourcesData> {
 		scraperUsage: response.data?.data?.scraperUsage,
 		documentUsage: response.data?.data?.documentUsage,
 	};
+}
+
+async function fetchLatestScrapeProgress(): Promise<ScrapeProgress | null> {
+	const response = await frontendAxios.get<{ success: boolean; data?: ScrapeProgress | null }>("/scraper/progress", {
+		params: { _t: Date.now() },
+	});
+
+	if (response.status !== 200) {
+		const error = new Error(
+			getWebScraperApiErrorMessage(response.status, response.data, "Failed to fetch scrape progress"),
+		) as Error & {
+			status?: number;
+		};
+		error.status = response.status;
+		throw error;
+	}
+
+	return response.data?.data || null;
+}
+
+async function fetchScrapeProgress(jobId: string): Promise<ScrapeProgress | null> {
+	const response = await frontendAxios.get<{ success: boolean; data?: ScrapeProgress | null }>(
+		`/scraper/progress/${encodeURIComponent(jobId)}`,
+		{
+			params: { _t: Date.now() },
+		},
+	);
+
+	if (response.status !== 200) {
+		const error = new Error(
+			getWebScraperApiErrorMessage(response.status, response.data, "Failed to fetch scrape progress"),
+		) as Error & {
+			status?: number;
+		};
+		error.status = response.status;
+		throw error;
+	}
+
+	return response.data?.data || null;
 }
 
 /**
@@ -341,6 +426,26 @@ export function useFetchSources() {
 		retry: false,
 		refetchOnWindowFocus: false,
 		refetchOnReconnect: false,
+	});
+}
+
+export function useFetchScrapeProgress(jobId?: string | null, enabled: boolean = true) {
+	return useQuery({
+		queryKey: ["scrapeProgress", jobId ?? "latest"],
+		queryFn: () => (jobId ? fetchScrapeProgress(jobId) : fetchLatestScrapeProgress()),
+		enabled,
+		refetchOnWindowFocus: false,
+		refetchOnReconnect: false,
+		refetchInterval: (query) => {
+			const data = query.state.data as ScrapeProgress | null | undefined;
+			if (!enabled) {
+				return false;
+			}
+			if (!data) {
+				return 2000;
+			}
+			return data.status === "pending" || data.status === "in_progress" ? 1500 : false;
+		},
 	});
 }
 
