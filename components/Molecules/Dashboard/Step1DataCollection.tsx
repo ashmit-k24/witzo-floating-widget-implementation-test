@@ -41,6 +41,7 @@ interface Step1DataCollectionProps {
 }
 
 const ANIMATION_DURATION_MS = 15000;
+const MAX_SCRAPE_POLLING_ATTEMPTS = 300;
 
 const TRAINING_MESSAGES = [
 	{ label: "Starting scraper...", sub: "Connecting to your website" },
@@ -186,7 +187,7 @@ export default function Step1DataCollection({
 		}
 
 		const intervalId = setInterval(() => {
-			if (pollingAttemptsRef.current >= 40) {
+			if (pollingAttemptsRef.current >= MAX_SCRAPE_POLLING_ATTEMPTS) {
 				clearInterval(intervalId);
 				return;
 			}

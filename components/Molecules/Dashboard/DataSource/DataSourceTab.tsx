@@ -38,6 +38,7 @@ interface Step1DataCollectionProps {
 }
 
 const MIN_WIZARD_SCRAPE_WAIT_MS = 4000;
+const MAX_SCRAPE_POLLING_ATTEMPTS = 300;
 
 export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataCollectionProps) {
 	const [url, setUrl] = useState("");
@@ -165,8 +166,8 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 		}
 
 		const intervalId = setInterval(() => {
-			if (pollingAttemptsRef.current >= 40) {
-				// Safety stop after ~2 minutes (40 * 3s) to avoid hammering the API
+			if (pollingAttemptsRef.current >= MAX_SCRAPE_POLLING_ATTEMPTS) {
+				// Keep sync alive for longer-running Pinecone indexing jobs (~15 minutes max).
 				clearInterval(intervalId);
 				return;
 			}
