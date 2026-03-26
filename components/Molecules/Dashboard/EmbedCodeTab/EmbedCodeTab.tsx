@@ -75,6 +75,8 @@ export default function EmbedCodeTab({ onBack, onComplete, mode = "wizard" }: St
 		`  intro-secondary-button-background-color="${encodeAttr(cfg.introSecondaryButtonBackgroundColor || cfg.introSecondaryButtonColor || "#f3f4f6")}"`,
 		`  default-language="${encodeAttr(cfg.defaultLanguage || "en")}"`,
 		`  auto-open="${cfg.autoOpen ? "true" : "false"}"`,
+		`  show-quick-options="${cfg.showQuickOptions ? "true" : "false"}"`,
+		`  show-intro-screen="${cfg.showIntroScreen ? "true" : "false"}"`,
 	];
 
 	const manualEmbedCode = `<!-- Witzo Chat Widget -->

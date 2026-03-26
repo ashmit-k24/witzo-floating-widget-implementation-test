@@ -3,14 +3,14 @@ import { COOKIE_CONSENT_ACCEPTED, COOKIE_CONSENT_NAME } from "@/lib/cookieConsen
 import { AuthProvider } from "@/providers/AuthProvider";
 import { CSRFProvider } from "@/providers/CSRFProvider";
 import { QueryProvider } from "@/providers/QueryProvider";
+import SmoothScrollWrapper from "@/providers/SmoothScrollWrapper";
 import { User } from "@/types/auth";
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { Manrope, Plus_Jakarta_Sans } from "next/font/google";
+import { cookies } from "next/headers";
 import Script from "next/script";
 import { Toaster } from "sonner";
 import "./globals.css";
-import SmoothScrollWrapper from "@/providers/SmoothScrollWrapper";
 
 const manrope = Manrope({
 	subsets: ["latin"],

@@ -359,17 +359,30 @@ export default function DashboardImage2() {
 			widgetEl.toggleChat();
 		}
 
+		const introEnabled = widgetEl.config?.showIntroScreen !== false;
+		if (!introEnabled) {
+			widgetEl.hasStartedChat = true;
+			if (typeof widgetEl.showIntroScreen === "function") {
+				widgetEl.showIntroScreen(false, false);
+				return;
+			}
+			if (typeof widgetEl.startChatFromIntro === "function") {
+				widgetEl.startChatFromIntro();
+			}
+			return;
+		}
+
 		if (screen === "intro") {
 			widgetEl.hasStartedChat = false;
 			if (typeof widgetEl.showIntroScreen === "function") {
-				widgetEl.showIntroScreen(true);
+				widgetEl.showIntroScreen(true, false);
 			}
 			return;
 		}
 
 		widgetEl.hasStartedChat = true;
 		if (typeof widgetEl.showIntroScreen === "function") {
-			widgetEl.showIntroScreen(false);
+			widgetEl.showIntroScreen(false, false);
 			return;
 		}
 		if (typeof widgetEl.startChatFromIntro === "function") {
