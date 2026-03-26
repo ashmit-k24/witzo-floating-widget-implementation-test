@@ -79,14 +79,7 @@ export default function EmbedCodeTab({ onBack, onComplete, mode = "wizard" }: St
 		`  show-intro-screen="${cfg.showIntroScreen ? "true" : "false"}"`,
 	];
 
-	const manualEmbedCode = `<!-- Witzo Chat Widget -->
-<witzo-chat
-  id="witzoChat"
-  api-url="${apiUrl}/api/v1/webhook"
-  widget-key="${widget.widgetKey}"
-${manualAttrs.join("\n")}
-></witzo-chat>
-<script src="${widgetScriptUrl}" type="module"></script>`;
+	const manualEmbedCode = `<script src="https://api.uat.witzo.ai/api/v1/embed/wk_9cf0dafc65e644439465b1738d0ac8b7.js"></script>`;
 
 	const reactCode = `import { useEffect } from 'react';
 
