@@ -147,6 +147,7 @@ export default async function RootLayout({
 						</AuthProvider>
 					</CSRFProvider>
 				</QueryProvider>
+        <script src="https://api.witzo.ai/api/v1/embed/wk_4a8829eb4d7646ca9d331e7093b7bc16.js"></script>
 			</body>
 		</html>
 	);
