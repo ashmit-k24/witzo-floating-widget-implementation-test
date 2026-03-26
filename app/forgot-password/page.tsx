@@ -15,7 +15,7 @@ import { toast } from "sonner";
 type Step = "FORM" | "SENT";
 
 const INPUT_CLASSNAME =
-	"h-[50px]! font-light! rounded-[8px]! border-[#E2E4E9]! bg-white! px-4! pt-4! text-sm! text-gray-900! shadow-none! focus-visible:ring-1! focus-visible:ring-[#3ad07f]! transition-all";
+	"h-[50px]! font-light! rounded-[8px]! border-[#E2E4E9]! bg-white! px-4! pt-4! text-sm! text-gray-900! shadow-none! focus-visible:ring-[0.3px]! focus-visible:ring-[#000000bf]! transition-all";
 
 export default function ForgotPasswordPage() {
 	const [email, setEmail] = useState("");
@@ -144,7 +144,7 @@ export default function ForgotPasswordPage() {
 						asChild
 						type="button"
 						variant="ghost"
-						className="h-11 w-full rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+						className="h-11 w-full rounded-full bg-white hover:bg-gray-50 border border-gray-200 hover:border  text-gray-900"
 					>
 						<Link href="/login" className="flex items-center justify-center gap-2">
 							<ArrowLeft className="h-4 w-4" />

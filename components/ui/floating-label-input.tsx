@@ -34,7 +34,7 @@ const FloatingLabelInput = React.forwardRef<HTMLInputElement, FloatingLabelInput
 						"peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:scale-100",
 						"peer-focus:top-3 peer-focus:-translate-y-1/2 peer-focus:scale-85",
 						"peer-[:not(:placeholder-shown)]:top-3 peer-[:not(:placeholder-shown)]:-translate-y-1/2 peer-[:not(:placeholder-shown)]:scale-85",
-						"group-hover:text-[#3ad07f] peer-focus:text-[#3ad07f]",
+						" peer-focus:text-[#222222bf]",
 					)}
 				>
 					<span>{label}</span>

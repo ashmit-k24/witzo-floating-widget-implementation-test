@@ -108,7 +108,7 @@ export default function LoginPage() {
 							label="Business mail id"
 							value={email}
 							onChange={(event) => setEmail(event.target.value)}
-							className="h-[50px]! font-light! rounded-[8px]! border-[#E2E4E9]! bg-white! px-4! pt-4! text-sm! text-gray-900! shadow-[0px] focus-visible:ring-1! focus-visible:ring-[#3ad07f]! transition-all"
+							className="h-[50px]! font-light! rounded-[8px]! border-[#E2E4E9]! bg-white! px-4! pt-4! text-sm! text-gray-900! shadow-[0px] focus-visible:ring-[0.3px]! focus-visible:ring-[#000000bf]! transition-all"
 							disabled={isPending}
 						/>
 					</div>
@@ -121,7 +121,7 @@ export default function LoginPage() {
 								label="Password"
 								value={password}
 								onChange={(event) => setPassword(event.target.value)}
-								className="h-[50px]! font-light! rounded-[8px]! border-[#E2E4E9]! bg-white! px-4! pt-4! text-sm! text-gray-900! shadow-[0px] focus-visible:ring-1! focus-visible:ring-[#3ad07f]! transition-all pr-12!"
+								className="h-[50px]! font-light! rounded-[8px]!  border-[#E2E4E9]! bg-white! px-4! pt-4! text-sm! text-gray-900! shadow-[0px] focus-visible:ring-[0.3px]! focus-visible:ring-[#0000004D]! transition-all pr-12!"
 								disabled={isPending}
 							/>
 							<button
@@ -165,7 +165,7 @@ export default function LoginPage() {
 					type="button"
 					onClick={handleGoogleLogin}
 					variant="outline"
-					className="h-[50px] w-full rounded-full border-[1.5px] border-[#E2E4E9] bg-white text-gray-800 hover:bg-black focus-visible:ring-1 focus-visible:ring-gray-200 transition-all hover:text-white font-semibold text-sm shadow-none flex items-center justify-center gap-2"
+					className="h-[50px] w-full rounded-full border-[1.5px] border-[#E2E4E9] bg-white text-gray-800 hover:shadow-none! hover:border! hover:bg-gray-50! hover:border-gray-200 focus-visible:ring-1! focus-visible:ring-gray-200! transition-all hover:text-black! font-semibold! text-sm! shadow-none! flex items-center justify-center gap-2!"
 				>
 					<svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
 						<path
@@ -190,7 +190,14 @@ export default function LoginPage() {
 
 				<div className="mt-6 space-y-4">
 					<p className="text-center text-[12px] font-medium text-[#B3B3B3] max-w-[280px] mx-auto">
-						By signing in, you agree to our Terms & Conditions and Privacy Policy.
+						By signing in, you agree to our{" "}
+						<Link href={"/terms-and-conditions"} className="text-blue-500">
+							Terms & Conditions
+						</Link>{" "}
+						and{" "}
+						<Link href={"/privacy-policy"} className="text-blue-500">
+							Privacy Policy
+						</Link>
 					</p>
 
 					<p className="text-center text-[13px] text-black/60 font-medium">

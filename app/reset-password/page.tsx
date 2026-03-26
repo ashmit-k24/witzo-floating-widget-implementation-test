@@ -15,7 +15,7 @@ import { toast } from "sonner";
 type Step = "FORM" | "SUCCESS";
 
 const INPUT_CLASSNAME =
-	"h-[50px]! font-light! rounded-[8px]! border-[#E2E4E9]! bg-white! px-4! pt-4! text-sm! text-gray-900! shadow-none! focus-visible:ring-1! focus-visible:ring-[#3ad07f]! transition-all";
+	"h-[50px]! font-light! rounded-[8px]! border-[#E2E4E9]! bg-white! px-4! pt-4! text-sm! text-gray-900! shadow-none! focus-visible:ring-[0.3px]! focus-visible:ring-[#000000bf]! transition-all";
 
 const SPECIAL_CHARACTER_REGEX = /[^A-Za-z0-9]/;
 

@@ -9,6 +9,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import React, { useEffect, useRef } from "react";
 import { DotLottieCanvas } from "@/hooks/DotLottieCanvas";
+import Link from "next/link";
 
 const HeroSection = () => {
 	const sectionRef = useRef<HTMLElement>(null);
@@ -116,8 +117,8 @@ const HeroSection = () => {
 					</h1>
 
 					<p data-hero-animate className="w-8/12 mx-auto">
-						Witzo&apos;s AI agents learn from your content, engage every visitor, & handle support, leads, and
-						automation automatically in just 3 steps.
+						Witzo&apos;s AI agents learn from your content, engage every visitor, &<br /> handle support, leads, and
+						automation in just 3 steps.
 					</p>
 				</div>
 
@@ -130,7 +131,9 @@ const HeroSection = () => {
 							className="border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent placeholder:text-[#B3B3B3] placeholder:text-[14px] px-4 h-12"
 						/>
 
-						<Button className="bg-brand-gradient text-white rounded-full px-6 h-11">Start Training</Button>
+						<Link href={"/signup"}>
+							<Button className="bg-brand-gradient text-white rounded-full px-6 h-11">Start Training</Button>
+						</Link>
 					</div>
 
 					<p className="text-center bg-[linear-gradient(180deg,#7B09F8_-62%,#F44749_127.47%,#CC3283_127.47%)] bg-clip-text text-transparent text-[14px] font-bold">

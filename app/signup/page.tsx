@@ -19,7 +19,7 @@ import * as yup from "yup";
 type Step = "FORM" | "OTP";
 
 const INPUT_CLASSNAME =
-	"h-[50px]! font-light! rounded-[8px]! border-[#E2E4E9]! bg-white! px-4! pt-4! text-sm! text-gray-900! shadow-none! focus-visible:ring-1! focus-visible:ring-[#3ad07f]! transition-all";
+	"h-[50px]! font-light! rounded-[8px]! border-[#E2E4E9]! bg-white! px-4! pt-4! text-sm! text-gray-900! shadow-none! focus-visible:ring-[0.3px]! focus-visible:ring-[#000000bf]! transition-all";
 const SPECIAL_CHARACTER_REGEX = /[^A-Za-z0-9]/;
 const PASSWORD_VALIDATION_MESSAGE =
 	"Password must include 8+ characters, uppercase, lowercase, and a special character.";
@@ -302,7 +302,11 @@ export default function SignupPage() {
 									className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-gray-600 pt-1"
 									tabIndex={-1}
 								>
-									{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+									{showPassword ? (
+										<EyeOff size={17} className="text-[#0000004d]" />
+									) : (
+										<Eye size={17} className="text-[#0000004d]" />
+									)}
 								</button>
 							</div>
 							{password.length > 0 ? (
@@ -347,7 +351,11 @@ export default function SignupPage() {
 									className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-gray-600 pt-1"
 									tabIndex={-1}
 								>
-									{showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+									{showConfirmPassword ? (
+										<EyeOff size={17} className="text-[#0000004d]" />
+									) : (
+										<Eye size={17} className="text-[#0000004d]" />
+									)}
 								</button>
 							</div>
 						</div>
@@ -379,7 +387,7 @@ export default function SignupPage() {
 						type="button"
 						onClick={handleGoogleLogin}
 						variant="outline"
-						className="h-[50px] w-full rounded-full border-[1.5px] border-[#E2E4E9] bg-white text-gray-800 hover:bg-black hover:text-white focus-visible:ring-1 focus-visible:ring-gray-200 transition-all font-semibold text-sm shadow-none flex items-center justify-center gap-2"
+						className="h-[50px] w-full rounded-full border-[1.5px] border-[#E2E4E9] bg-white text-gray-800 hover:shadow-none! hover:border! hover:bg-gray-50! hover:border-gray-200 focus-visible:ring-1! focus-visible:ring-gray-200! transition-all hover:text-black! font-semibold! text-sm! shadow-none! flex items-center justify-center gap-2!"
 					>
 						<svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
 							<path
@@ -412,11 +420,11 @@ export default function SignupPage() {
 
 						<p className="text-center text-[11px] leading-5 text-gray-400 max-w-[280px] mx-auto">
 							By signing up, you agree to our{" "}
-							<Link href="/terms-and-conditions" target="_blank" className="text-black font-bold hover:text-black">
-								Terms & Conditions
+							<Link href="/terms-and-conditions" target="_blank" className="text-blue-500 font-semibold">
+								Terms & Conditions <br />
 							</Link>{" "}
 							and{" "}
-							<Link href="/privacy-policy" target="_blank" className="text-black font-bold hover:text-black">
+							<Link href="/privacy-policy" target="_blank" className="text-blue-500 font-semibold">
 								Privacy Policy
 							</Link>
 							.

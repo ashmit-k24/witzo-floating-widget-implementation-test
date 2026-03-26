@@ -167,8 +167,8 @@ export default function Navbar() {
 						}`}
 					>
 						<p className="text-white text-xs md:text-[14px] py-2.5 font-medium text-center mb-0!">
-							Get your AI support system live.{" "}
-							<Link href={"/login"} className="underline">
+							Get your AI support system live for free.{" "}
+							<Link href={"/signup"} className="underline">
 								Start Exploring
 							</Link>
 						</p>

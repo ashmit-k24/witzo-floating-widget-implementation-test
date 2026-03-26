@@ -293,7 +293,7 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 			/>
 
 			<div className="rounded-[10px] border border-dashed border-black/20 p-4">
-				<div className="flex items-start gap-4">
+				<div className="flex flex-col md:flex-row items-start gap-4">
 					<div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full shadow-sm ring-1 ring-slate-200">
 						{value ? (
 							// eslint-disable-next-line @next/next/no-img-element -- small user-uploaded preview; next/image not beneficial here
@@ -345,7 +345,7 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 			</div>
 
 			<Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
-				<DialogContent className="sm:max-w-4xl" showCloseButton={!isUploading}>
+				<DialogContent className="max-w-3xl" showCloseButton={!isUploading}>
 					<DialogHeader>
 						<DialogTitle>Crop Widget Icon</DialogTitle>
 						<DialogDescription>
@@ -397,7 +397,7 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 
 						<div className="space-y-5">
 							<div className="space-y-2">
-								<Label variant="auth" className="text-white">
+								<Label variant="auth" className="text-black">
 									Live Preview
 								</Label>
 								<div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-100 shadow-sm">
@@ -483,7 +483,7 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 							variant="outline"
 							onClick={() => setIsDialogOpen(false)}
 							disabled={isUploading}
-							className="border-slate-300 px-6! rounded-full hover:bg-gray-50 text-VariantBlack dark:text-white"
+							className="border-slate-300 px-6! rounded-full bg-white shadow-none! hover:bg-gray-50 text-VariantBlack dark:text-white"
 						>
 							Cancel
 						</Button>
