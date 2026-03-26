@@ -25,7 +25,7 @@ export const procedureSteps = {
 	},
 	integrationDevelopment: {
 		title: "Integration & Development",
-		desc: "Our conversational AI chatbot specialists integrate the AI agent in various channels of your business and develop it to match your brand’s tone and guidelines.",
+		desc: "Our conversational AI chat agent specialists integrate the AI agent in various channels of your business and develop it to match your brand’s tone and guidelines.",
 		background: "/assets/gradient-bg.webp",
 	},
 	deployment: {

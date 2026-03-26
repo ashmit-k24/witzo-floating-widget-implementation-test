@@ -22,7 +22,7 @@ const WidgetCustomizationSection = () => (
 			</p>
 			<h6>WITZO allows you to modify:</h6>
 			<div className="grid grid-cols-2 gap-4">
-				{["Widget color", "Chatbot name", "Logo or image", "Welcome message", "Positioning on the screen"].map(
+				{["Widget color", "Chat agent name", "Logo or image", "Welcome message", "Positioning on the screen"].map(
 					(item, i) => (
 						<div key={i} className="flex items-center gap-3 p-3 rounded-2xl border border-gray-100 bg-white shadow-sm">
 							<Check className="w-4 h-4 text-[#0f172a]" />

@@ -7,7 +7,7 @@ import { fadeInUp } from "@/components/Molecules/HelpPage/Overview/fadeInUp";
 const mistakes = [
 	{ title: "Irrelevant Pages", desc: "Training on irrelevant pages reduces answer precision." },
 	{ title: "Ignoring Fallback Data", desc: "Ignoring fallback data slows optimization." },
-	{ title: "Over-Customization", desc: "Over-customizing the welcome message can make the chatbot feel scripted." },
+	{ title: "Over-Customization", desc: "Over-customizing the welcome message can make the chat agent feel scripted." },
 	{ title: "Sales Alignment", desc: "Failing to align sales teams with AI-generated leads weakens the effort." },
 ];
 

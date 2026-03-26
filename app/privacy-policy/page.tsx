@@ -113,7 +113,7 @@ export default function PrivacyPolicyPage() {
 					<li>Knowledge sources used for training</li>
 					<li>Chat conversations</li>
 					<li>Usage analytics</li>
-					<li>Lead information captured through the chatbot</li>
+					<li>Lead information captured through the chat agent</li>
 				</ul>
 				<p className="mb-8">
 					Data storage infrastructure may include cloud databases and hosting services. The specific storage location

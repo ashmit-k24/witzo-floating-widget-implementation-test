@@ -198,7 +198,7 @@ export const helpSeoData = {
 		slug: "help/visitor-ratings",
 		title: "Visitor Ratings Help | Witzo Help Center",
 		description:
-			"See how visitor ratings work in Witzo and use feedback signals to improve chatbot quality and customer satisfaction.",
+			"See how visitor ratings work in Witzo and use feedback signals to improve chat agent quality and customer satisfaction.",
 	},
 	"what-is-conversation": {
 		slug: "help/what-is-conversation",

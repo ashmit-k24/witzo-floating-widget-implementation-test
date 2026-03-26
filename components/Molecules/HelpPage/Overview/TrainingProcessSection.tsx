@@ -29,7 +29,7 @@ const TrainingProcessSection = () => (
 				</p>
 
 				<a href="#" className="bg-VariantBlack py-2 px-5 rounded-2xl text-white">
-					structuring website content for chatbots
+					structuring website content for chat agents
 				</a>
 			</div>
 		</motion.div>

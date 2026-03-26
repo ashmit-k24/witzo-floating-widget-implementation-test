@@ -49,16 +49,12 @@ const ContactPage = () => {
 							<h2 className="mt-4 text-4xl font-semibold leading-tight text-black">
 								Pricing, Integration, <br /> and <span className="text-gradient">Rollout Planning</span>
 							</h2>
-							<p className="mt-4 text-base leading-relaxed text-black/80">
-								Use the form to tell us what you are building. If you already know your use case, add as much context as
-								possible and we&apos;ll make the response faster and more specific.
-							</p>
 
 							<div className="mt-10 space-y-3">
 								{reasonsToContact.map((reason) => (
 									<div
 										key={reason}
-										className="flex items-center gap-3 rounded-xl border border-[#F3F4F6] bg-white px-5 py-4 text-sm font-medium text-[#4B5563] shadow-sm transition-all hover:border-[#7B09F8]/30 hover:shadow-md"
+										className="flex items-center gap-3 rounded-xl  px-5 py-4 text-sm font-medium text-[#4B5563] shadow-sm transition-all hover:border-[#7B09F8]/30 hover:shadow-md"
 									>
 										<div className="h-1.5 w-1.5 rounded-full bg-brand-gradient" />
 										{reason}
