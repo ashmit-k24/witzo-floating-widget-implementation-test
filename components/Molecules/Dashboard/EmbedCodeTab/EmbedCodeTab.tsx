@@ -284,7 +284,7 @@ ${singleScriptCode}
 
 									<div className="relative">
 										<div className="border bg-[#3DB54A21] border-green-700 rounded-[5px] p-5 font-mono text-sm overflow-x-auto max-h-[400px]">
-											<pre className="whitespace-pre-wrap text-green-500 break-all leading-relaxed">
+											<pre className="whitespace-pre-wrap text-green-800 break-all leading-relaxed">
 												{platform.code}
 											</pre>
 										</div>

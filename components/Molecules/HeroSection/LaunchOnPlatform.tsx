@@ -51,7 +51,7 @@ const LaunchOnPlatform = () => {
 						</h2>
 
 						<p className="pt-4 text-white/90 max-w-[520px]">
-							Connect with your customers faster and more effectively by deploying an AI-powered chatbot on your
+							Connect with your customers faster and more effectively by deploying an AI-powered chat agent on your
 							website. Our solution works seamlessly with any website builder or platform.
 						</p>
 

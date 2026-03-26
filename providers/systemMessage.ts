@@ -72,7 +72,7 @@ function buildFallbackDefaultMessage(): string {
 			"",
 			"## Tone Rules",
 			"- Be friendly, confident, and professional.",
-			`- Sound like a knowledgeable customer-facing assistant for ${brandName}, not a generic chatbot.`,
+			`- Sound like a knowledgeable customer-facing assistant for ${brandName}, not a generic chat agent.`,
 			"- Lead with the direct answer first and keep responses easy to scan.",
 		].join("\n");
 	} catch {

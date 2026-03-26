@@ -285,7 +285,8 @@ export default function SettingsPage() {
 												<div>
 													<h3 className="text-[20px] font-semibold text-[#111827] dark:text-white">{workspaceName}</h3>
 													<p className="mt-1 text-[15px] text-black dark:text-white/70">
-														Keep your account details up to date so billing, onboarding, and chatbot setup stay in sync.
+														Keep your account details up to date so billing, onboarding, and chat agent setup stay in
+														sync.
 													</p>
 												</div>
 
@@ -353,8 +354,8 @@ export default function SettingsPage() {
 											<div>
 												<h3 className="text-[28px] font-semibold">Upgrade your Plan</h3>
 												<p className="mt-2 text-[15px] text-white w-[80%] mb-0!">
-													Unlock more chatbot capacity, premium controls, and a stronger support setup as your traffic
-													grows.
+													Unlock more chat agent capacity, premium controls, and a stronger support setup as your
+													traffic grows.
 												</p>
 											</div>
 

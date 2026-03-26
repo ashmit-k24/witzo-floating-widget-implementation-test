@@ -94,7 +94,7 @@ const CTASection = () => {
 						>
 							<Image
 								src={IMAGE_URLS.WITZO_CTA_LOGO}
-								alt="Witzo AI Chatbot"
+								alt="Witzo AI Chat agent"
 								width={280}
 								height={280}
 								className="w-[200px] md:w-[260px] lg:w-[300px] h-auto select-none"
