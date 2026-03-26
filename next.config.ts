@@ -6,7 +6,7 @@ const backendOrigin = backendApiEndpoint.replace(/\/api(?:\/v\d+)?\/?$/i, "").re
 const widgetPreviewOrigin = backendOrigin || (isDevelopment ? "http://localhost:3008" : "");
 
 const scriptSrcParts = [
-	"script-src 'self' 'unsafe-inline'",
+	"script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:",
 	isDevelopment ? "'unsafe-eval'" : "",
 	"https://www.googletagmanager.com",
 	"https://www.clarity.ms",
