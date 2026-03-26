@@ -240,6 +240,10 @@ export default function SubscriptionDashboardPage() {
 	const currentPlanRank = PLAN_ORDER[currentPlanName] ?? 1;
 	const subscription = current?.subscription ?? null;
 	const hasScheduledCancellation = Boolean(subscription?.cancelAtCycleEnd);
+	const scheduledCancellationLabel =
+		subscription?.cancelAtCycleEnd && subscription.nextBillingDate
+			? `Cancelled — active until ${formatDate(subscription.nextBillingDate)}`
+			: "Cancelled";
 	const isYearlyLocked = isBillingCycleLockedToYearly(current);
 
 	// User has an active Paddle-managed subscription
@@ -430,7 +434,7 @@ export default function SubscriptionDashboardPage() {
 									)}
 									{!loading && subscription && hasScheduledCancellation && (
 										<span className="text-xs font-medium text-amber-500 border border-amber-500/30 rounded-full px-3 py-1">
-											Cancellation Scheduled
+											{scheduledCancellationLabel}
 										</span>
 									)}
 								</div>

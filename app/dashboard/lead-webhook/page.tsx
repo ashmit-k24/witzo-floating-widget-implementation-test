@@ -20,7 +20,8 @@ function formatDate(value: string | null): string {
 
 export default function LeadWebhookPage() {
 	const { user } = useAuth();
-	const hasWebhookAccess = user?.plan_type === "standard" || user?.plan_type === "enterprise";
+	const hasWebhookAccess =
+		user?.plan_type === "basic" || user?.plan_type === "standard" || user?.plan_type === "enterprise";
 	const { data: config, isLoading } = useLeadWebhookConfig(hasWebhookAccess);
 	const { data: events = [], isLoading: isEventsLoading } = useLeadWebhookEvents(50, hasWebhookAccess);
 	const saveConfigMutation = useSaveLeadWebhookConfig();
@@ -67,7 +68,7 @@ export default function LeadWebhookPage() {
 		});
 	};
 
-	if (hasWebhookAccess) {
+	if (!hasWebhookAccess) {
 		return (
 			<div className="OverflowPanel px-2">
 				<div className="mx-auto bg-white dark:bg-[#0A0A0A] dark:border-[#2A2A2A] pb-7.5 px-5 rounded-[5px]">
@@ -76,7 +77,7 @@ export default function LeadWebhookPage() {
 							<div>
 								<h1 className="text-[36px]! font-normal! dark:text-white text-[#202224]">Lead Webhook</h1>
 								<p className="dark:text-white/60 text-base mb-0! mt-4">
-									This feature is available on the Standard and Enterprise plans.
+									This feature is available on the Basic, Standard, and Enterprise plans.
 								</p>
 							</div>
 						</div>
