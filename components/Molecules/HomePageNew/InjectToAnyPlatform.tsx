@@ -18,7 +18,7 @@ const InjectToAnyPlatform = () => {
 		<section className="InjectToAnyPlatform relative pt-30 pb-20 lg:pt-40 lg:pb-50 overflow-hidden bg-white">
 			{/* 1. OUTSIDE GRADIENT (COLOR SHOULD ONLY BE OUTSIDE) */}
 			<motion.div
-				className="absolute top-[80px] left-1/2 w-full md:w-10/12 aspect-square rounded-t-full z-0 pointer-events-none"
+				className="absolute top-[110px] left-1/2 w-[150%] md:w-10/12 aspect-square rounded-t-full z-0 pointer-events-none"
 				style={{ background: outsideGradient }}
 				initial={{
 					x: "-50%",
@@ -37,11 +37,11 @@ const InjectToAnyPlatform = () => {
 				viewport={sphereRiseViewport}
 				transition={{ duration: 1.8, ease: sphereRiseEase }}
 			/>
-			<div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-white/0 via-white/70 to-white z-10 pointer-events-none" />
+			<div className="absolute inset-x-0 bottom-0 h-56 md:h-40 bg-gradient-to-b from-white/0 via-white/82 md:via-white/70 to-white z-10 pointer-events-none" />
 
 			{/* 2. THE WHITE SHIELD / SPHERE (INSIDE IS PURE WHITE) */}
 			<motion.div
-				className="absolute top-[100px] left-1/2 w-full md:w-10/12 aspect-square rounded-t-full bg-white z-10 border border-gray-100 shadow-[0_-20px_80px_rgba(0,0,0,0.03)] pointer-events-none overflow-hidden"
+				className="absolute top-[128px] md:top-[100px] left-1/2 w-[150%] md:w-10/12 aspect-square rounded-t-full bg-white z-10 border border-gray-100 shadow-[0_-20px_80px_rgba(0,0,0,0.03)] pointer-events-none overflow-hidden"
 				initial={{ x: "-50%", y: sphereRiseDistance, opacity: 0.72 }}
 				whileInView={{ x: "-50%", y: 0, opacity: 1 }}
 				viewport={sphereRiseViewport}
@@ -53,14 +53,14 @@ const InjectToAnyPlatform = () => {
 
 			{/* 3. THE GRADIENT ARC BORDER ON TOP OF THE SPHERE */}
 			<motion.div
-				className="absolute top-[100px] left-1/2 w-full md:w-10/12 aspect-square rounded-t-full z-20 pointer-events-none"
+				className="absolute top-[128px] md:top-[100px] left-1/2 w-[150%] md:w-10/12 aspect-square rounded-t-full z-20 pointer-events-none"
 				initial={{ x: "-50%", y: sphereRiseDistance, opacity: 0.78 }}
 				whileInView={{ x: "-50%", y: 0, opacity: 1 }}
 				viewport={sphereRiseViewport}
 				transition={{ duration: 1.55, ease: sphereRiseEase, delay: 0.08 }}
 			>
 				<div
-					className="absolute inset-0 rounded-full border-[3px] border-transparent"
+					className="absolute inset-0 rounded-full border-[2px] md:border-[3px] border-transparent"
 					style={{
 						backgroundImage: `linear-gradient(white, white), linear-gradient(to right, #A11CC3, #F56260, #F8AD9A)`,
 						backgroundOrigin: "border-box",

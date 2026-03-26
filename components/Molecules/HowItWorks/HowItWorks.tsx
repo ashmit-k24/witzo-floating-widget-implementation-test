@@ -17,7 +17,7 @@ const steps = [
 	{
 		id: 1,
 		roman: "I",
-		title: "Let’s train your<br/> AI chat agent",
+		title: "Let’s train your<br/>AI chat agent",
 		description:
 			"Add your website URL. Your Agent  reads every page and learns your business  products, FAQs, policies, all of it.",
 		lottie: LOTTIE_URLS.LETS_TRAIN_YOUR_AGENT,
@@ -185,7 +185,7 @@ const HowItWorks = () => {
 					}}
 				/>
 
-				<div className="max-w-7xl w-full h-full flex flex-col lg:flex-row items-center gap-30 lg:gap-24 relative z-10">
+				<div className="max-w-7xl w-full h-full flex flex-col lg:flex-row items-center gap-10 pt-[20%] sm:pt-[40%] xl:pt-0 lg:gap-24 relative z-10">
 					{/* LEFT: IMAGE STACK */}
 					<div className="left-section w-full lg:w-1/2 h-[50vh] lg:h-full relative flex items-center justify-center pt-20 lg:pt-0">
 						{steps.map((step, idx) => (

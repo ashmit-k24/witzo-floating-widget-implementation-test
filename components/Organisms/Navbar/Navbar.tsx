@@ -11,17 +11,18 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-const navLinks = [
-	{
-		label: "Solutions",
-		href: "#",
-		dropdown: true,
-		submenu: [
-			{ icon: IMAGE_URLS.VOICE, label: "Voice Agents", href: "/ai-voice-agent" },
-			{ icon: IMAGE_URLS.CHATAGENT, label: "Chat Agents", href: "/ai-chat-agent" },
-			{ icon: IMAGE_URLS.E_COM, label: "E-commerce Ai Agent", href: "/ai-agent-ecommerce" },
-		],
-	},
+type NavLinkItem = {
+	label: string;
+	href: string;
+	dropdown?: boolean;
+	submenu?: Array<{
+		icon: string;
+		label: string;
+		href: string;
+	}>;
+};
+
+const navLinks: NavLinkItem[] = [
 	{ label: "Resources", href: "/blog" },
 	{ label: "Pricing", href: "/pricing" },
 	{ label: "Docs", href: "/help" },
@@ -31,6 +32,8 @@ export default function Navbar() {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 	const [showMenu, setShowMenu] = useState(false);
 	const [isWhiteBg, setIsWhiteBg] = useState(false);
+	const [isDesktopStickyVisible, setIsDesktopStickyVisible] = useState(true);
+	const [useDesktopFloatingNav, setUseDesktopFloatingNav] = useState(false);
 	const { isAuthenticated, logout, isLoading: isAuthLoading } = useAuth();
 	const router = useRouter();
 	const pathname = usePathname();
@@ -42,18 +45,48 @@ export default function Navbar() {
 	};
 
 	useEffect(() => {
+		let lastScrollY = window.scrollY;
+
 		const handleScroll = () => {
-			if (window.scrollY > 12) {
-				setIsWhiteBg(true);
-			} else {
-				setIsWhiteBg(false);
+			const currentScrollY = window.scrollY;
+			const isDesktop = window.innerWidth >= 1024;
+
+			setIsWhiteBg(currentScrollY > 12);
+
+			if (!isDesktop) {
+				setIsDesktopStickyVisible(true);
+				setUseDesktopFloatingNav(false);
+				lastScrollY = currentScrollY;
+				return;
 			}
+
+			if (currentScrollY <= 200) {
+				setUseDesktopFloatingNav(false);
+				setIsDesktopStickyVisible(true);
+				lastScrollY = currentScrollY;
+				return;
+			}
+
+			setUseDesktopFloatingNav(true);
+
+			if (currentScrollY <= 12) {
+				setIsDesktopStickyVisible(true);
+			} else if (currentScrollY < lastScrollY) {
+				setIsDesktopStickyVisible(true);
+			} else if (currentScrollY > lastScrollY) {
+				setIsDesktopStickyVisible(false);
+			}
+
+			lastScrollY = currentScrollY;
 		};
 
 		window.addEventListener("scroll", handleScroll);
-		// Initial check
+		window.addEventListener("resize", handleScroll);
 		handleScroll();
-		return () => window.removeEventListener("scroll", handleScroll);
+		return () => {
+			window.removeEventListener("scroll", handleScroll);
+			window.removeEventListener("resize", handleScroll);
+		};
 	}, []);
 
 	useEffect(() => {
@@ -91,8 +124,16 @@ export default function Navbar() {
 
 	return (
 		<>
-			<div className="sticky top-0 z-[999]">
-				<div className="top-label-section starSweepAuto bg-[linear-gradient(90deg,#7A08FA_-46.04%,#F4464B_137.5%)]">
+			<div
+				className={`${useDesktopFloatingNav ? "sticky lg:fixed" : "sticky lg:static"} top-0 left-0 right-0 z-[999] transition-transform duration-300 ease-out ${
+					isDesktopStickyVisible ? "translate-y-0" : "lg:-translate-y-full"
+				}`}
+			>
+				<div
+					className={`top-label-section starSweepAuto bg-[linear-gradient(90deg,#7A08FA_-46.04%,#F4464B_137.5%)] ${
+						useDesktopFloatingNav ? "lg:hidden" : ""
+					}`}
+				>
 					<p className="text-white text-xs md:text-[14px] py-2.5 font-medium text-center mb-0!">
 						Get chat + a full support solution with Witzo.{" "}
 						<Link href={"/"} className="underline">
@@ -109,7 +150,7 @@ export default function Navbar() {
 						<div className="flex gap-10 xl:gap-15 items-center">
 							<Link href="/" className="flex z-[9999] items-center gap-2" onClick={closeMenu}>
 								<Image
-									src={IMAGE_URLS.WITZO_LOGO_TEXT}
+									src={IMAGE_URLS.WITZO_BLACK_TEXT}
 									alt="WITZO Logo"
 									width={124}
 									height={46}
@@ -144,7 +185,7 @@ export default function Navbar() {
 											) : (
 												<Link
 													href={link.href}
-													className="flex items-center gap-1 rounded transition-colors hover:text-[#AA08FB]"
+													className="flex items-center gap-1 rounded transition-colors hover:text-[#AF2CB8]"
 												>
 													{link.label}
 												</Link>
@@ -243,7 +284,7 @@ export default function Navbar() {
 								aria-label="Close menu overlay"
 							></div>
 							<div
-								className={`fixed submenu top-18 origin-top-right px-5 right-5 w-[90%] border rounded-2xl flex flex-col items-center gap-4 pt-4 pb-6 lg:hidden z-[9999] bg-white border-gray-200 backdrop-blur-[20px] transition-all duration-500 transform
+								className={`fixed submenu top-25 origin-top-right px-5 right-5 w-[90%] border rounded-2xl flex flex-col items-center gap-4 pt-4 pb-6 lg:hidden z-[9999] bg-white border-gray-200 backdrop-blur-[20px] transition-all duration-500 transform
 			${isMenuOpen ? "opacity-100 scale-100 pointer-events-auto visible ease-out" : "opacity-0 invisible scale-[0.3] pointer-events-none ease-in"}`}
 							>
 								<ul className="flex flex-col gap-2 w-full">
@@ -300,22 +341,21 @@ export default function Navbar() {
 									{!isAuthLoading &&
 										(!isAuthenticated ? (
 											<>
-												<AnimatedButton
+												<Button
 													onClick={() => {
 														router.push("/signup");
 														closeMenu();
 													}}
-													variant="filled"
 												>
 													Start for free
-												</AnimatedButton>
+												</Button>
 												<AnimatedButton
 													onClick={() => {
 														router.push("/login");
 														closeMenu();
 													}}
 													variant="outline"
-													className="!bg-black text-white! w-[208px] justify-center"
+													className="!bg-white text-black! rounded-full !border shadow-none !border-black w-[208px] justify-center"
 												>
 													Login
 												</AnimatedButton>
