@@ -345,7 +345,7 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 			</div>
 
 			<Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
-				<DialogContent className="max-w-3xl px-0!" showCloseButton={!isUploading}>
+				<DialogContent className="sm:max-w-4xl px-0!" showCloseButton={!isUploading}>
 					<DialogHeader>
 						<DialogTitle>Crop Widget Icon</DialogTitle>
 						<DialogDescription>

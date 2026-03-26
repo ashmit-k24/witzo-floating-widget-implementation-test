@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 const faqs = [
 	{
 		q: "What is Witzo?",
-		a: "Witzo is an AI-powered chatbot platform that learns from your website content and uploaded documents to answer visitor questions automatically. It helps businesses automate customer interactions and capture leads.",
+		a: "Witzo is an AI-powered chat agent platform that learns from your website content and uploaded documents to answer visitor questions automatically. It helps businesses automate customer interactions and capture leads.",
 	},
 	{
 		q: "Can I control which pages the AI learns from?",
@@ -18,7 +18,7 @@ const faqs = [
 	},
 	{
 		q: "Does Witzo support human handoff?",
-		a: "Yes. The AI chatbot can transfer conversations to your team when human assistance is required.",
+		a: "Yes. The AI chat agent can transfer conversations to your team when human assistance is required.",
 	},
 	{
 		q: "Can I retrain the AI later?",
@@ -26,7 +26,7 @@ const faqs = [
 	},
 	{
 		q: "How does Witzo work?",
-		a: "You add your website URL, and Witzo crawls your public pages to build a knowledge base. You can customize the widget, copy the embed code, and deploy the AI chatbot on your website.",
+		a: "You add your website URL, and Witzo crawls your public pages to build a knowledge base. You can customize the widget, copy the embed code, and deploy the AI chat agent on your website.",
 	},
 ];
 
@@ -45,7 +45,7 @@ const FAQSection = () => {
 		<section className="FAQSection py-10 bg-[linear-gradient(180deg,#000_60%,#101010_100%)] overflow-hidden">
 			<div className="container">
 				{/* Outer single accordion — heading collapses/expands all Q&As */}
-				<Accordion type="single" collapsible defaultValue="faq-main" className="w-full">
+				<Accordion type="single" collapsible className="w-full">
 					<AccordionItem
 						value="faq-main"
 						className="!bg-transparent !shadow-none !rounded-none !border-0 !mt-0 !px-0 !py-0 border-b border-white/10"
@@ -53,11 +53,11 @@ const FAQSection = () => {
 						{/* Outer trigger */}
 						<AccordionTrigger className="hover:no-underline py-8 w-full flex-col items-center justify-center gap-3 [&>svg]:hidden [&>div:last-of-type]:hidden group">
 							<div className="flex items-center gap-3 justify-center w-full">
-								<span className="text-white text-[28px] lg:text-[30px] font-semibold tracking-tight mb-5">
+								<span className="text-white text-[28px] lg:text-[30px] font-semibold tracking-tight mb-7.5">
 									Your Questions, Answered
 								</span>
 								<svg
-									className="w-6 h-6 -translate-y-2 shrink-0 text-white/60 transition-transform duration-300 group-data-[state=open]:rotate-180"
+									className="w-6 h-6 -translate-y-3 shrink-0 text-white transition-transform duration-300 group-data-[state=open]:rotate-180"
 									viewBox="0 0 24 24"
 									fill="none"
 									stroke="currentColor"
@@ -68,7 +68,7 @@ const FAQSection = () => {
 									<path d="M18 15l-6-6-6 6" />
 								</svg>
 							</div>
-							<p className="text-white/70 text-[15px] md:text-[16px] font-normal mt-1 max-w-[520px] text-center">
+							<p className="text-white/70 text-[15px] md:text-[16px] font-normal mt-1 max-w-[720px] text-center">
 								Find everything you need to know about Witzo, from security to supported assets.
 							</p>
 						</AccordionTrigger>

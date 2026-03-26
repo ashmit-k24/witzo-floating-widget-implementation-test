@@ -142,6 +142,7 @@ const PlanComparison = () => {
 	const displayPlans = useMemo(() => {
 		return MARKETING_PRICING_PLANS.map((marketingPlan) => {
 			const livePlan = plansByName.get(marketingPlan.id);
+			const billingDetails = billingCycle === "yearly" ? marketingPlan.annually : marketingPlan.monthly;
 			const resolvedPrice = livePlan
 				? billingCycle === "monthly"
 					? livePlan.monthlyPrice
@@ -153,6 +154,7 @@ const PlanComparison = () => {
 
 			return {
 				...marketingPlan,
+				detailSummary: billingDetails.detailSummary,
 				livePlan,
 				isCurrent: currentPlanName === marketingPlan.id,
 				priceLabel: isFree
@@ -294,8 +296,9 @@ const PlanComparison = () => {
 										Most Popular
 									</div>
 								)}
-								<h2 className="text-2xl font-bold text-black">{plan.title}</h2>
-								<p className="mt-2 text-sm font-medium text-gray-500">{plan.detailSummary}</p>
+								<h2 className="text-2xl font-bold text-black leading-none">{plan.title}</h2>
+								<p className="text-[14px] text-black/60 font-normal mt-2.5 mb-1.5">{plan.subTitle}</p>
+								<p className="text-sm font-medium text-gray-500">{plan.detailSummary}</p>
 
 								<div className="mt-8 flex items-baseline gap-2">
 									<span className={`text-4xl font-bold ${plan.id === "enterprise" ? "text-purple-600" : "text-black"}`}>

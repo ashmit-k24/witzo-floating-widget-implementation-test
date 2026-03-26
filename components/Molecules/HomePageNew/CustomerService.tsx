@@ -17,7 +17,7 @@ const CustomerService = () => {
 						<br />
 						<span className="text-gradient">beyond basic chat</span>
 					</h2>
-					<p className="text-[#767676] mt-7.5 w-8/12 mx-auto">
+					<p className="text-black/60 mt-7.5 w-8/12 mx-auto">
 						Witzo AI chat agent will handle customer queries effortlessly while ensuring accurate, personalized, and
 						efficient responses every time.
 					</p>
@@ -37,7 +37,7 @@ const CustomerService = () => {
 					<div className="card flex flex-col">
 						<div className="h-[2px] w-full" style={{ background: BRAND_GRADIENT }} />
 						<h3 className="text-[22px] font-medium text-black mt-5 mb-2.5">Lead Capture</h3>
-						<p className="text-[#8B8B8B] text-[16px] leading-[1.6]">
+						<p className="text-black/60 text-[16px] leading-[1.6]">
 							Collect visitor information directly from conversations.
 						</p>
 					</div>
@@ -45,7 +45,7 @@ const CustomerService = () => {
 					<div className="card flex flex-col">
 						<div className="h-[2px] w-full" style={{ background: BRAND_GRADIENT }} />
 						<h3 className="text-[22px] font-medium text-[#1A1A1A] mt-6 mb-3">Human-Like </h3>
-						<p className="text-[#8B8B8B] text-[16px] leading-[1.6]">
+						<p className="text-black/60 text-[16px] leading-[1.6]">
 							Provide personalised responses that make every customer feel heard and valued.
 						</p>
 					</div>
@@ -53,7 +53,7 @@ const CustomerService = () => {
 					<div className="card flex flex-col">
 						<div className="h-[2px] w-full" style={{ background: BRAND_GRADIENT }} />
 						<h3 className="text-[22px] font-medium text-[#1A1A1A] mt-6 mb-3">Instant Responses</h3>
-						<p className="text-[#8B8B8B] text-[16px] leading-[1.6]">
+						<p className="text-black/60 text-[16px] leading-[1.6]">
 							Answer customer queries instantly with accurate, context-aware responses-24/7.
 						</p>
 					</div>
@@ -61,7 +61,7 @@ const CustomerService = () => {
 					<div className="card flex flex-col">
 						<div className="h-[2px] w-full" style={{ background: BRAND_GRADIENT }} />
 						<h3 className="text-[22px] font-medium text-[#1A1A1A] mt-6 mb-3">Book Meetings</h3>
-						<p className="text-[#8B8B8B] text-[16px] leading-[1.6]">
+						<p className="text-black/60 text-[16px] leading-[1.6]">
 							Let customers schedule meetings or appointments directly within the chat easily.
 						</p>
 					</div>
