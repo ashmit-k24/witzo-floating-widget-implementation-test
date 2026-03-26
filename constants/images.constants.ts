@@ -300,6 +300,7 @@ export enum IMAGE_URLS {
 
 	BUTTON_HOVER_ELEMENT = "/assets/button-elements/button-hover-element.png",
 	BUTTON_STAR_ELEMENT = "/assets/button-elements/button-star-element.png",
+	HEROSECTION_STAR = "/assets/button-elements/herosection-star.svg",
 
 	HOW_IT_WORKS_PERSPECTIVE_GRID = "/assets/how-it-works/perspective-grid.png",
 }

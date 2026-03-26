@@ -15,9 +15,9 @@ const CustomerService = () => {
 					<h2 className="section-title-h2">
 						AI agents that go
 						<br />
-						<span className="text-gradient">beyond basic chat</span>
+						<span className="text-gradient"> beyond basic chat</span>
 					</h2>
-					<p className="text-black/60 mt-7.5 w-8/12 mx-auto">
+					<p className="text-black/60 mt-7.5 md:w-8/12 mx-auto">
 						Witzo AI chat agent will handle customer queries effortlessly while ensuring accurate, personalized, and
 						efficient responses every time.
 					</p>

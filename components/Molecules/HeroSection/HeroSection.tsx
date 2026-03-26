@@ -103,11 +103,11 @@ const HeroSection = () => {
 						<span className="relative inline-block">
 							{/* Star pinned above the letter I */}
 							<Image
-								src={IMAGE_URLS.WITZO_STAR}
+								src={IMAGE_URLS.HEROSECTION_STAR}
 								alt="star"
 								width={20}
 								height={20}
-								className="absolute -top-6 -right-1 w-8 h-8 pointer-events-none"
+								className="absolute -top-6 -right-2 w-7 h-7 pointer-events-none"
 							/>
 							AI
 						</span>{" "}

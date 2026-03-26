@@ -4,11 +4,11 @@ import AnimatedButton from "@/components/Atoms/AnimatedButton/animatedButton";
 import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { useAuth } from "@/providers/AuthProvider";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 type NavLinkItem = {
@@ -30,6 +30,9 @@ export default function Navbar() {
 	const [isWhiteBg, setIsWhiteBg] = useState(false);
 	const [isDesktopStickyVisible, setIsDesktopStickyVisible] = useState(true);
 	const [useDesktopFloatingNav, setUseDesktopFloatingNav] = useState(false);
+	const [navbarHeight, setNavbarHeight] = useState(0);
+	const [isTopLabelVisible, setIsTopLabelVisible] = useState(true);
+	const navbarRef = useRef<HTMLDivElement>(null);
 	const { isAuthenticated, logout, isLoading: isAuthLoading } = useAuth();
 	const router = useRouter();
 	const pathname = usePathname();
@@ -46,6 +49,13 @@ export default function Navbar() {
 		const handleScroll = () => {
 			const currentScrollY = window.scrollY;
 			const isDesktop = window.innerWidth >= 1024;
+
+			if (navbarRef.current && currentScrollY <= 200) {
+				const height = navbarRef.current.offsetHeight;
+				if (height > 0) {
+					setNavbarHeight(height);
+				}
+			}
 
 			setIsWhiteBg(currentScrollY > 12);
 
@@ -78,12 +88,32 @@ export default function Navbar() {
 
 		window.addEventListener("scroll", handleScroll);
 		window.addEventListener("resize", handleScroll);
+		// Initial measurement
+		setTimeout(handleScroll, 100);
 		handleScroll();
 		return () => {
 			window.removeEventListener("scroll", handleScroll);
 			window.removeEventListener("resize", handleScroll);
 		};
 	}, []);
+
+	useEffect(() => {
+		const isDismissed = sessionStorage.getItem("top-label-dismissed");
+		if (isDismissed === "true") {
+			setIsTopLabelVisible(false);
+		}
+	}, []);
+
+	const handleCloseTopLabel = () => {
+		setIsTopLabelVisible(false);
+		sessionStorage.setItem("top-label-dismissed", "true");
+	};
+
+	useEffect(() => {
+		if (navbarRef.current && !useDesktopFloatingNav) {
+			setNavbarHeight(navbarRef.current.offsetHeight);
+		}
+	}, [isTopLabelVisible, useDesktopFloatingNav]);
 
 	useEffect(() => {
 		if (isMenuOpen) {
@@ -119,24 +149,38 @@ export default function Navbar() {
 	}, [pathname, router, searchParams]);
 
 	return (
-		<>
+		<div
+			style={{
+				height: useDesktopFloatingNav && window.innerWidth >= 1024 ? `${navbarHeight}px` : "auto",
+			}}
+		>
 			<div
+				ref={navbarRef}
 				className={`${useDesktopFloatingNav ? "sticky lg:fixed" : "sticky lg:static"} top-0 left-0 right-0 z-[999] transition-transform duration-300 ease-out ${
 					isDesktopStickyVisible ? "translate-y-0" : "lg:-translate-y-full"
 				}`}
 			>
-				<div
-					className={`top-label-section starSweepAuto bg-[linear-gradient(90deg,#7A08FA_-46.04%,#F4464B_137.5%)] ${
-						useDesktopFloatingNav ? "lg:hidden" : ""
-					}`}
-				>
-					<p className="text-white text-xs md:text-[14px] py-2.5 font-medium text-center mb-0!">
-						Get your AI support system live.{" "}
-						<Link href={"/login"} className="underline">
-							Start Exploring
-						</Link>
-					</p>
-				</div>
+				{isTopLabelVisible && (
+					<div
+						className={`top-label-section starSweepAuto bg-[linear-gradient(90deg,#7A08FA_-46.04%,#F4464B_137.5%)] relative ${
+							useDesktopFloatingNav ? "lg:hidden" : ""
+						}`}
+					>
+						<p className="text-white text-xs md:text-[14px] py-2.5 font-medium text-center mb-0!">
+							Get your AI support system live.{" "}
+							<Link href={"/login"} className="underline">
+								Start Exploring
+							</Link>
+						</p>
+						<button
+							onClick={handleCloseTopLabel}
+							className="absolute right-4 top-1/2 -translate-y-1/2 text-white/80 hover:text-white transition-colors"
+							aria-label="Close announcement"
+						>
+							<X size={18} strokeWidth={2.5} />
+						</button>
+					</div>
+				)}
 				<div
 					className={`w-full z-[999] transition-all duration-500 ease-in-out ${isWhiteBg ? "shadow-[0_14px_40px_rgba(0,0,0,0.08)]" : ""}`}
 				>
@@ -150,7 +194,7 @@ export default function Navbar() {
 									alt="WITZO Logo"
 									width={124}
 									height={46}
-									className="w-[100px] md:w-[150px]"
+									className="w-[100px] object-contain md:w-[130px]"
 								/>
 							</Link>
 
@@ -263,7 +307,6 @@ export default function Navbar() {
 							aria-expanded={isMenuOpen}
 							onClick={toggleMenu}
 						>
-							Menu
 							<button className="flex flex-col justify-center items-start" aria-label="Toggle menu">
 								<span
 									className={`block w-4 h-[1px] mb-[5px] transition-transform bg-black ${isMenuOpen ? "rotate-45 translate-y-1.5 w-6" : ""}`}
@@ -353,16 +396,15 @@ export default function Navbar() {
 												>
 													Start For Free
 												</Button>
-												<AnimatedButton
-													onClick={() => {
-														router.push("/login");
-														closeMenu();
-													}}
-													variant="outline"
-													className="!bg-white text-black! rounded-full !border shadow-none !border-black h-[46px] justify-center"
-												>
-													Log In
-												</AnimatedButton>
+												<div className="p-[1px] rounded-full scale-[0.93] bg-gradient-to-b from-[#AE22AF] to-[#DD3B6D] inline-block">
+													<Button
+														onClick={() => router.push("/login")}
+														variant="link"
+														className="font-semibold rounded-full bg-white text-[#AE22AF]"
+													>
+														Log In
+													</Button>
+												</div>
 											</>
 										) : (
 											<>
@@ -387,6 +429,6 @@ export default function Navbar() {
 					</div>
 				</div>
 			</div>
-		</>
+		</div>
 	);
 }

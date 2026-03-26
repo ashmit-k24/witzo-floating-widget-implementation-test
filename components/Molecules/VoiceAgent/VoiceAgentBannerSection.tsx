@@ -1,7 +1,7 @@
 "use client";
 import FadeInUp from "@/components/Animations/FadeInUp";
 import { useEffect, useState } from "react";
-import Lottie from "react-lottie-player";
+import { DotLottieCanvas } from "@/hooks/DotLottieCanvas";
 import ContactForm from "../ContactForm/ContactForm";
 
 export interface VoiceAgentBannerSectionData {
@@ -15,8 +15,8 @@ interface VoiceAgentBannerSectionProps {
 }
 
 const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data }) => {
-	const [lottieData, setLottieData] = useState(null);
-
+	// Manual fetch not needed with DotLottieCanvas
+	/*
 	useEffect(() => {
 		if (data.lottie_image) {
 			fetch(data.lottie_image)
@@ -25,6 +25,7 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 				.catch((err) => console.error("Error loading Lottie file:", err));
 		}
 	}, [data.lottie_image]);
+	*/
 
 	return (
 		<section className="VoiceAgentBannerSection sec-padding relative z-20">
@@ -32,11 +33,11 @@ const VoiceAgentBannerSection: React.FC<VoiceAgentBannerSectionProps> = ({ data 
 				<div className="flex flex-wrap lg:flex-nowrap gap-10 lg:gap-16">
 					<div className="w-full lg:w-7/12">
 						<div className="content pt-10 md:pt-10 lg:pt-16">
-							{lottieData && (
-								<Lottie
+							{data.lottie_image && (
+								<DotLottieCanvas
+									src={data.lottie_image}
 									loop
-									animationData={lottieData}
-									play
+									autoplay
 									className="h-[110px] w-[110px] object-contain transition"
 								/>
 							)}
