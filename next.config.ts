@@ -6,14 +6,15 @@ const backendOrigin = backendApiEndpoint.replace(/\/api(?:\/v\d+)?\/?$/i, "").re
 const widgetPreviewOrigin = backendOrigin || (isDevelopment ? "http://localhost:3008" : "");
 
 const scriptSrcParts = [
-	"script-src 'self' 'unsafe-inline'",
+	"script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:",
 	isDevelopment ? "'unsafe-eval'" : "",
 	"https://www.googletagmanager.com",
 	"https://www.clarity.ms",
 	"https://scripts.clarity.ms",
-	"https://checkout.razorpay.com",
+	"https://cdn.paddle.com",
+	"https://sandbox-cdn.paddle.com",
 	"https://vercel.live",
-	isDevelopment ? widgetPreviewOrigin : "",
+	widgetPreviewOrigin,
 ].filter(Boolean);
 
 const connectSrcParts = [
@@ -23,26 +24,42 @@ const connectSrcParts = [
 	"https://www.googletagmanager.com",
 	"https://www.clarity.ms",
 	"https://*.clarity.ms",
-	"https://checkout.razorpay.com",
-	"https://api.razorpay.com",
+	"https://cdn.paddle.com",
+	"https://sandbox-cdn.paddle.com",
+	"https://*.paddle.com",
+	"https://unpkg.com",
+	"https://cdn.jsdelivr.net",
 	"https://vercel.live",
-	isDevelopment ? widgetPreviewOrigin : "",
+	widgetPreviewOrigin,
 ].filter(Boolean);
 
-const frameSrcParts = ["frame-src 'self'", "https://checkout.razorpay.com", "https://api.razorpay.com"].filter(Boolean);
+const frameSrcParts = [
+	"frame-src 'self'",
+	"https://cdn.paddle.com",
+	"https://sandbox-cdn.paddle.com",
+	"https://*.paddle.com",
+].filter(Boolean);
+
+const workerSrcParts = ["worker-src 'self' blob:"].filter(Boolean);
 
 const websiteContentSecurityPolicy = [
 	"default-src 'self'",
 	"base-uri 'self'",
-	"frame-ancestors 'self' https://checkout.razorpay.com https://api.razorpay.com",
+	"frame-ancestors 'self' https://*.paddle.com",
 	"object-src 'none'",
 	"form-action 'self'",
-	["img-src 'self' data: blob: https:", isDevelopment ? widgetPreviewOrigin : ""].filter(Boolean).join(" "),
+	["img-src 'self' data: blob: https:", widgetPreviewOrigin].filter(Boolean).join(" "),
 	"font-src 'self' data: https:",
 	scriptSrcParts.join(" "),
-	["style-src 'self' 'unsafe-inline'", "https://fonts.googleapis.com"].join(" "),
+	[
+		"style-src 'self' 'unsafe-inline'",
+		"https://fonts.googleapis.com",
+		"https://cdn.paddle.com",
+		"https://sandbox-cdn.paddle.com",
+	].join(" "),
 	connectSrcParts.join(" "),
 	frameSrcParts.join(" "),
+	workerSrcParts.join(" "),
 ].join("; ");
 
 const securityHeaders = [

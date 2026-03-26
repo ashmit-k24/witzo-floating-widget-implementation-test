@@ -3,24 +3,27 @@ import { COOKIE_CONSENT_ACCEPTED, COOKIE_CONSENT_NAME } from "@/lib/cookieConsen
 import { AuthProvider } from "@/providers/AuthProvider";
 import { CSRFProvider } from "@/providers/CSRFProvider";
 import { QueryProvider } from "@/providers/QueryProvider";
+import SmoothScrollWrapper from "@/providers/SmoothScrollWrapper";
 import { User } from "@/types/auth";
 import type { Metadata } from "next";
+import { Manrope, Plus_Jakarta_Sans } from "next/font/google";
 import { cookies } from "next/headers";
-import { DM_Sans, Nunito } from "next/font/google";
 import Script from "next/script";
 import { Toaster } from "sonner";
 import "./globals.css";
 
-const nunito = Nunito({
+const manrope = Manrope({
 	subsets: ["latin"],
-	weight: ["200", "300", "400", "500", "600", "700", "800", "900"],
-	variable: "--font-nunito",
+	weight: ["400", "500", "600", "700", "800"],
+	variable: "--font-manrope",
+	display: "swap",
 });
 
-const dmSans = DM_Sans({
+const plusJakartaSans = Plus_Jakarta_Sans({
 	subsets: ["latin"],
-	weight: ["400", "500", "700", "900"],
-	variable: "--font-dm-sans",
+	weight: ["400", "500", "600", "700", "800"],
+	variable: "--font-plus-jakarta-sans",
+	display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -103,7 +106,7 @@ export default async function RootLayout({
 	const clarityProjectId = appEnv === "prod" || appEnv === "production" ? "vquys5qk6f" : "vqv1dstp0c";
 
 	return (
-		<html lang="en">
+		<html lang="en" suppressHydrationWarning>
 			<head>
 				{canLoadTrackingScripts ? (
 					<>
@@ -131,14 +134,16 @@ export default async function RootLayout({
 			</head>
 
 			<body
-				cz-shortcut-listen="true"
-				className={`${nunito.className} ${dmSans.className} antialiased xl:overflow-hidden`}
+				className={`${manrope.variable} ${plusJakartaSans.variable} antialiased xl:overflow-hidden`}
+				suppressHydrationWarning
 			>
 				<QueryProvider>
 					<CSRFProvider>
 						<AuthProvider initialUser={initialAuth.user} initialAuthResolved={initialAuth.resolved}>
-							<Toaster position="top-center" richColors />
-							<LayoutShell>{children}</LayoutShell>
+							<SmoothScrollWrapper>
+								<Toaster position="top-center" richColors />
+								<LayoutShell>{children}</LayoutShell>
+							</SmoothScrollWrapper>
 						</AuthProvider>
 					</CSRFProvider>
 				</QueryProvider>

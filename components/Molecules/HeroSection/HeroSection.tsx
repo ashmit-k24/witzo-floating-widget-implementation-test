@@ -1,129 +1,160 @@
 "use client";
 
-import FadeInUp from "@/components/Animations/FadeInUp";
-import ShinyText from "@/components/ShinyText";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import { LOTTIE_URLS } from "@/constants/lotties.constants";
+import gsap from "gsap";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import React, { useEffect, useRef } from "react";
+import { DotLottieCanvas } from "@/hooks/DotLottieCanvas";
+import Link from "next/link";
 
-import { useMediaQuery } from "react-responsive";
-export default function HeroSection() {
-	const isMobile = useMediaQuery({ query: "(max-width: 768px)" });
-	const router = useRouter();
+const HeroSection = () => {
+	const sectionRef = useRef<HTMLElement>(null);
 
-	const shiny_text = `AI Chatbot for Websites \n That Learns From Your Content`;
-	const shiny_text_mobile = `AI Chatbot for Websites That Learns From Your Content`;
+	useEffect(() => {
+		if (!sectionRef.current) return;
+
+		const sectionElement = sectionRef.current;
+
+		let observer: IntersectionObserver | null = null;
+
+		const ctx = gsap.context(() => {
+			const animatedItems = sectionElement.querySelectorAll("[data-hero-animate]");
+			if (!animatedItems?.length) return;
+
+			gsap.set(animatedItems, {
+				y: 42,
+				opacity: 0,
+				filter: "blur(5px)",
+			});
+
+			observer = new IntersectionObserver(
+				(entries) => {
+					const [entry] = entries;
+					if (!entry?.isIntersecting) return;
+
+					gsap.to(animatedItems, {
+						y: 0,
+						opacity: 1,
+						filter: "blur(0px)",
+						duration: 1,
+						stagger: 0.14,
+						ease: "power3.out",
+						clearProps: "filter",
+					});
+
+					observer?.disconnect();
+				},
+				{ threshold: 0.2 },
+			);
+
+			observer.observe(sectionElement);
+		}, sectionElement);
+
+		return () => {
+			observer?.disconnect();
+			ctx.revert();
+		};
+	}, []);
+
 	return (
-		<>
-			<section className="HeroSection sec-padding w-full relative overflow-hidden bg-VariantBlack">
-				<div className="wrapper pt-15 md:pt-4">
-					<div className="container relative z-10">
-						<div className="w-full">
-							<FadeInUp delay={0.2}>
-								<span className="mx-auto">
-									<Image
-										src={IMAGE_URLS.ANGRY_LOGO}
-										alt="Hero Emoji"
-										width={70}
-										height={70}
-										className="mx-auto mb-5 lg:mb-2 w-[70px] h-17.5 md:w-[70px] md:h-17.5"
-									/>
-								</span>
-							</FadeInUp>
-							<FadeInUp delay={0.3}>
-								<h1 className="sm:section-title-h1 mt-2 text-center font-[700] w-full md:w-[80%] mx-auto lg:w-full">
-									<ShinyText
-										text={isMobile ? shiny_text_mobile : shiny_text}
-										direction="right"
-										speed={2.2}
-										spread={120}
-										yoyo={false}
-										pauseOnHover={false}
-										color="#FFFFFF"
-										shineColor="#8F8F8F"
-										className="shiny-inline whitespace-pre-line font-medium"
-									/>
-								</h1>
-							</FadeInUp>
-							{/* <FadeInUp delay={0.3}>
-							<h6 className="text-center text-white text-[20px] md:text-[24px] font-[400] w-[100%] lg:w-[68%] xl:w-[55%] mx-auto">
-								More Than Chat.
-							</h6>
-							<h6 className="text-center text-white text-[20px] md:text-[24px] font-[400] w-[100%] lg:w-[68%] xl:w-[55%] mx-auto">
-								An AI Agent Trained on Your Website.
-							</h6>
-							</FadeInUp> */}
-							<FadeInUp delay={0.5}>
-								<p className="pt-6 text-center text-white text-base md:text-[16px] font-[400] w-[100%] lg:w-[68%] xl:w-[45%] mx-auto">
-									Train an AI agent on your website in minutes. Witzo learns from your website pages and documents to
-									answer visitor questions automatically.
-								</p>
-							</FadeInUp>
-							<FadeInUp delay={0.7}>
-								<div className="buttons-section flex flex-wrap items-center justify-center gap-6 md:gap-7 mt-10 md:mt-16">
-									<Button
-										variant="premium"
-										size="premium"
-										className="font-medium text-base py-2 px-8"
-										onClick={() => router.push("/signup")}
-									>
-										Start Free
-									</Button>
-									<Button variant="link" className="text-white/60 font-normal cursor-default">
-										<span className="pr-2">
-											<Image src={IMAGE_URLS.CREDIT_CARD_LOGO} alt="Hero Section Image" width={22} height={19} />
-										</span>
-										No credit card required
-									</Button>
-								</div>
-							</FadeInUp>
-						</div>
-
-						<div className="w-full mt-[70px] md:mt-[160px] relative">
-							{/* Main Glow Aura */}
-							<motion.div
-								initial={{ scaleX: 0, opacity: 0 }}
-								animate={{ scaleX: 1, opacity: 1 }}
-								transition={{ duration: 1.5, delay: 0.5, ease: "easeOut" }}
-								className="absolute top-[-20px] left-1/2 -translate-x-1/2 w-[90%] md:w-[80%] h-[40px] bg-[#D946EF]/45 blur-[45px] z-20 origin-center"
-							></motion.div>
-
-							{/* Secondary Glow (more concentrated) */}
-							<motion.div
-								initial={{ scaleX: 0, opacity: 0 }}
-								animate={{ scaleX: 1, opacity: 1 }}
-								transition={{ duration: 1.2, delay: 0.8, ease: "easeOut" }}
-								className="absolute top-[-5px] left-1/2 -translate-x-1/2 w-[90%] md:w-[65%] h-[15px] bg-[#D946EF]/40 blur-[12px] z-10 origin-center"
-							></motion.div>
-
-							{/* The "Hot" Edge Line */}
-							<motion.div
-								initial={{ width: 0, opacity: 0 }}
-								animate={{ width: "40%", opacity: 0.9 }}
-								transition={{ duration: 1, delay: 1.2, ease: "circOut" }}
-								className="absolute top-0 left-1/2 -translate-x-1/2 h-[1px] bg-linear-to-r from-transparent via-white to-transparent z-30"
-							></motion.div>
-							<motion.div
-								initial={{ width: 0, opacity: 0 }}
-								animate={{ width: "55%", opacity: 1 }}
-								transition={{ duration: 1, delay: 1.2, ease: "circOut" }}
-								className="absolute top-0 left-1/2 -translate-x-1/2 h-[1px] bg-linear-to-r from-transparent via-[#D946EF] to-transparent shadow-[0_0_10px_rgba(217,70,239,1)] z-20"
-							></motion.div>
+		<section
+			ref={sectionRef}
+			className="HeroSection relative md:min-h-screen overflow-hidden pt-15 pb-10 bg-[linear-gradient(360deg,rgba(123,9,248,0.14)_0%,rgba(243,70,75,0.1)_49.39%,rgba(250,189,167,0)_100%)]"
+		>
+			<div className="pointer-events-none absolute inset-0 z-0">
+				<motion.div
+					className="hero-bg-left absolute bottom-0 left-0 h-[280px] w-[220px] md:h-[380px] md:w-[280px] lg:h-[520px] lg:w-[360px]"
+					initial={{ opacity: 0, x: -50, scale: 0.9 }}
+					whileInView={{ opacity: 1, x: 0, scale: 1 }}
+					viewport={{ once: true, amount: 0.3 }}
+					transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+				>
+					<Image
+						src={IMAGE_URLS.HEROSECTION_LEFT_BG_ELEMENTS}
+						alt=""
+						fill
+						sizes="(max-width: 767px) 220px, (max-width: 1024px) 280px, 360px"
+						className="object-contain object-left-bottom"
+					/>
+				</motion.div>
+				<motion.div
+					className="hero-bg-right absolute right-0 bottom-0  w-[220px] h-full md:w-[300px]  lg:w-[420px]"
+					initial={{ opacity: 0, x: 50, scale: 0.96 }}
+					whileInView={{ opacity: 1, x: 0, scale: 1 }}
+					viewport={{ once: true, amount: 0.3 }}
+					transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.05 }}
+				>
+					<Image
+						src={IMAGE_URLS.HEROSECTION_RIGHT_BG_ELEMENTS}
+						alt=""
+						fill
+						sizes="(max-width: 767px) 220px, (max-width: 1024px) 300px, 420px"
+						className="object-contain object-right-bottom"
+					/>
+				</motion.div>
+			</div>
+			<div className="container relative z-10">
+				{/* TOP */}
+				<div className="top-section mx-auto text-center max-w-235">
+					<h1 data-hero-animate className="section-title-h1 mb-5">
+						<span className="relative inline-block">
+							{/* Star pinned above the letter I */}
 							<Image
-								src={IMAGE_URLS.HERO_SECTION}
-								alt="Dashboard Image"
-								width={1184}
-								height={728}
-								className="mx-auto w-full h-auto object-contain relative z-10"
+								src={IMAGE_URLS.HEROSECTION_STAR}
+								alt="star"
+								width={20}
+								height={20}
+								className="absolute -top-6 -right-2 w-7 h-7 pointer-events-none"
 							/>
-							{/* Bottom Overlay Fade */}
-							{/* <div className="absolute -bottom-0 left-0 right-0 h-[40px] md:h-[400px] bg-gradient-to-t from-VariantBlack via-VariantBlack/40 to-transparent z-20" /> */}
-						</div>
-					</div>
+							AI
+						</span>{" "}
+						chat agent that turns
+						<br /> website <span className="bg-brand-gradient bg-clip-text text-transparent"> visitors into leads</span>
+					</h1>
+
+					<p data-hero-animate className="w-8/12 mx-auto">
+						Witzo&apos;s AI agents learn from your content, engage every visitor, &<br /> handle support, leads, and
+						automation in just 3 steps.
+					</p>
 				</div>
-			</section>
-		</>
+
+				{/* CTA */}
+				<div data-hero-animate className="cta-section mt-8 flex flex-col items-center gap-3">
+					<div className="flex items-center w-full max-w-[420px] rounded-full bg-white backdrop-blur-md p-1 border border-white/40">
+						<Input
+							type="email"
+							placeholder="Enter your website URL"
+							className="border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent placeholder:text-[#B3B3B3] placeholder:text-[14px] px-4 h-12"
+						/>
+
+						<Link href={"/signup"}>
+							<Button className="bg-brand-gradient text-white rounded-full px-6 h-11">Start Training</Button>
+						</Link>
+					</div>
+
+					<p className="text-center bg-[linear-gradient(180deg,#7B09F8_-62%,#F44749_127.47%,#CC3283_127.47%)] bg-clip-text text-transparent text-[14px] font-bold">
+						Try free for 30 days
+					</p>
+				</div>
+
+				{/* VISUAL */}
+				<div className="bottom-section pt-10 relative flex justify-center">
+					{/* MAIN CHAT */}
+					<DotLottieCanvas
+						src={LOTTIE_URLS.HEROSECTION_LOTTIE}
+						className="mx-auto hero-main w-full h-[250px] md:h-[450px]"
+						width={700}
+						height={620}
+						aria-label="Hero chatbot animation"
+					/>
+				</div>
+			</div>
+		</section>
 	);
-}
+};
+
+export default HeroSection;

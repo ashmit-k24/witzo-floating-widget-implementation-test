@@ -1,3 +1,4 @@
+import axios from "axios";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function DELETE(req: NextRequest) {
@@ -10,10 +11,12 @@ export async function DELETE(req: NextRequest) {
 		}
 
 		const cookies = req.headers.get("cookie") || "";
-		const csrfToken = cookies
-			.split(";")
-			.find((c) => c.trim().startsWith("csrf_token="))
-			?.split("=")[1];
+		const csrfToken =
+			req.headers.get("x-csrf-token") ||
+			cookies
+				.split(";")
+				.find((c) => c.trim().startsWith("csrf_token="))
+				?.split("=")[1];
 
 		if (!csrfToken) {
 			return NextResponse.json({ error: "CSRF token not found" }, { status: 401 });
@@ -24,23 +27,25 @@ export async function DELETE(req: NextRequest) {
 			return NextResponse.json({ error: "Backend URL not configured" }, { status: 500 });
 		}
 
-		const response = await fetch(`${backendUrl}/auth/scraper/delete`, {
+		const response = await axios({
 			method: "DELETE",
+			url: `${backendUrl.replace(/\/+$/, "")}/auth/scraper/delete`,
 			headers: {
 				"Content-Type": "application/json",
-				Cookie: cookies,
+				cookie: cookies,
 				"x-csrf-token": csrfToken,
+				"user-agent": req.headers.get("user-agent") || undefined,
 			},
-			body: JSON.stringify({ url }),
+			data: { url },
+			validateStatus: () => true,
+			timeout: 5 * 60 * 1000,
 		});
 
-		const data = await response.json();
-
-		if (!response.ok) {
-			return NextResponse.json(data, { status: response.status });
+		if (response.status < 200 || response.status >= 300) {
+			return NextResponse.json(response.data, { status: response.status });
 		}
 
-		return NextResponse.json(data, { status: 200 });
+		return NextResponse.json(response.data, { status: 200 });
 	} catch (error) {
 		console.error("[Delete Source] Error:", error);
 		return NextResponse.json(

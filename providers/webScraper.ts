@@ -1,6 +1,12 @@
 import { frontendAxios, scraperAxios } from "@/config/axios";
 import { splitSupportedDocumentFiles, UNSUPPORTED_DOCUMENT_TYPE_MESSAGE } from "@/lib/documentUpload";
 import { isValidHttpUrl, normalizeHttpUrl } from "@/lib/inputSecurity";
+import {
+	clearSourcesRefreshSessionLock,
+	isSourcesRefreshLockedForSession,
+	lockSourcesRefreshForSession,
+	SessionScrapeJob,
+} from "@/lib/scrapeSessionState";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 interface ScrapeWebsiteRequest {
@@ -8,7 +14,6 @@ interface ScrapeWebsiteRequest {
 }
 
 const SCRAPER_DEFAULT_MAX_DEPTH = 3;
-const SCRAPER_MAX_PAGES = 300;
 
 function getValidationMessage(responseData: any): string | null {
 	const errors = responseData?.errors;
@@ -28,20 +33,34 @@ interface ScrapeWebsiteResponse {
 	error?: string;
 }
 
-export interface ScrapeJob {
-	jobId: string;
-	url: string;
-	mode?: "scrape" | "retrain";
-	status?: "pending" | "in_progress" | "completed" | "failed";
-	progress?: {
-		totalPages?: number;
-		scrapedPages?: number;
-		storedPages?: number;
+export interface ScrapeJob extends SessionScrapeJob {
+	mode?: "scrape" | "retrain" | "delete_source" | "delete_page" | "delete_all";
+}
+
+function withFallbackJobMode(job: ScrapeJob | null | undefined, fallbackMode: ScrapeJob["mode"]): ScrapeJob | null {
+	if (!job) {
+		return null;
+	}
+
+	return {
+		...job,
+		mode: job.mode ?? fallbackMode,
 	};
-	startedAt?: string;
-	completedAt?: string;
-	currentUrl?: string;
-	error?: string;
+}
+
+function createPendingScrapeJob(url: string, mode: ScrapeJob["mode"]): ScrapeJob {
+	return {
+		jobId: "session-pending",
+		url: normalizeHttpUrl(url),
+		mode,
+		status: "in_progress",
+		progress: {
+			totalPages: 0,
+			scrapedPages: 0,
+			storedPages: 0,
+		},
+		startedAt: new Date().toISOString(),
+	};
 }
 
 export interface Page {
@@ -96,6 +115,9 @@ export interface SourcesData {
 interface DeleteResponse {
 	success: boolean;
 	message?: string;
+	data?: {
+		job?: ScrapeJob;
+	};
 	error?: string;
 }
 
@@ -150,7 +172,6 @@ async function scrapeWebsite(url: string): Promise<ScrapeWebsiteResponse> {
 	const response = await scraperAxios.post<ScrapeWebsiteResponse>("/scraper/scrape", {
 		url: normalizedUrl,
 		maxDepth: SCRAPER_DEFAULT_MAX_DEPTH,
-		maxPages: SCRAPER_MAX_PAGES,
 	});
 
 	if (response.status !== 200 && response.status !== 202) {
@@ -190,7 +211,7 @@ async function fetchSources(): Promise<SourcesData> {
 	return {
 		websites,
 		documents,
-		scrapeJob: response.data?.data?.scrapeJob || null,
+		scrapeJob: withFallbackJobMode(response.data?.data?.scrapeJob || null, "scrape"),
 		summary: response.data?.data?.summary,
 		scraperUsage: response.data?.data?.scraperUsage,
 		documentUsage: response.data?.data?.documentUsage,
@@ -209,7 +230,7 @@ async function deleteSource(url: string): Promise<DeleteResponse> {
 		data: { url: normalizedUrl },
 	});
 
-	if (response.status !== 200) {
+	if (response.status !== 200 && response.status !== 202) {
 		throw new Error(getWebScraperApiErrorMessage(response.status, response.data, "Failed to delete source"));
 	}
 
@@ -228,7 +249,7 @@ async function deletePage(url: string): Promise<DeleteResponse> {
 		data: { url: normalizedUrl },
 	});
 
-	if (response.status !== 200) {
+	if (response.status !== 200 && response.status !== 202) {
 		throw new Error(getWebScraperApiErrorMessage(response.status, response.data, "Failed to delete page"));
 	}
 
@@ -241,7 +262,7 @@ async function deletePage(url: string): Promise<DeleteResponse> {
 async function deleteAllSources(): Promise<DeleteResponse> {
 	const response = await frontendAxios.delete<DeleteResponse>("/scraper/delete-all");
 
-	if (response.status !== 200) {
+	if (response.status !== 200 && response.status !== 202) {
 		throw new Error(getWebScraperApiErrorMessage(response.status, response.data, "Failed to delete all sources"));
 	}
 
@@ -259,7 +280,6 @@ async function retrainWebsite(url: string): Promise<ScrapeWebsiteResponse> {
 	const response = await scraperAxios.post<ScrapeWebsiteResponse>("/scraper/retrain", {
 		url: normalizedUrl,
 		maxDepth: SCRAPER_DEFAULT_MAX_DEPTH,
-		maxPages: SCRAPER_MAX_PAGES,
 	});
 
 	if (response.status !== 200 && response.status !== 202) {
@@ -287,6 +307,7 @@ async function uploadDocuments(files: File[]): Promise<UploadDocumentsResponse> 
 		headers: {
 			"Content-Type": "multipart/form-data",
 		},
+		timeout: 5 * 60 * 1000,
 	});
 
 	if (response.status !== 200) {
@@ -297,14 +318,16 @@ async function uploadDocuments(files: File[]): Promise<UploadDocumentsResponse> 
 }
 
 export function useScrapeWebsite() {
-	const queryClient = useQueryClient();
-
 	return useMutation({
 		mutationFn: (request: ScrapeWebsiteRequest) => scrapeWebsite(request.url),
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["sources"] });
+		onMutate: async (request) => {
+			lockSourcesRefreshForSession(createPendingScrapeJob(request.url, "scrape"));
+		},
+		onSuccess: (response) => {
+			lockSourcesRefreshForSession(withFallbackJobMode(response.data?.job ?? null, "scrape"));
 		},
 		onError: (error: Error) => {
+			clearSourcesRefreshSessionLock();
 			console.error("Scraping error:", error);
 		},
 	});
@@ -314,6 +337,7 @@ export function useFetchSources() {
 	return useQuery({
 		queryKey: ["sources"],
 		queryFn: fetchSources,
+		enabled: !isSourcesRefreshLockedForSession(),
 		retry: false,
 		refetchOnWindowFocus: false,
 		refetchOnReconnect: false,
@@ -354,16 +378,7 @@ export function useDeleteAllSources() {
 	return useMutation({
 		mutationFn: deleteAllSources,
 		onSuccess: () => {
-			queryClient.setQueryData(["sources"], {
-				websites: [],
-				documents: [],
-				summary: {
-					totalWebsites: 0,
-					totalPages: 0,
-					totalChunks: 0,
-					totalDocuments: 0,
-				},
-			});
+			queryClient.invalidateQueries({ queryKey: ["sources"] });
 		},
 		onError: (error: Error) => {
 			console.error("Delete all sources error:", error);
@@ -372,14 +387,16 @@ export function useDeleteAllSources() {
 }
 
 export function useRetrainWebsite() {
-	const queryClient = useQueryClient();
-
 	return useMutation({
 		mutationFn: (url: string) => retrainWebsite(url),
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["sources"] });
+		onMutate: async (url) => {
+			lockSourcesRefreshForSession(createPendingScrapeJob(url, "retrain"));
+		},
+		onSuccess: (response) => {
+			lockSourcesRefreshForSession(withFallbackJobMode(response.data?.job ?? null, "retrain"));
 		},
 		onError: (error: Error) => {
+			clearSourcesRefreshSessionLock();
 			console.error("Retrain website error:", error);
 		},
 	});

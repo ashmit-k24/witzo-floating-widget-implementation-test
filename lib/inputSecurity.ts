@@ -41,5 +41,30 @@ export function normalizeHttpUrl(url: string): string {
 	const sanitized = sanitizeString(url);
 	if (!sanitized) return sanitized;
 	if (/^https?:\/\//i.test(sanitized)) return sanitized;
-	return `https://${sanitized}`;
+	// Strip leading // (protocol-relative) before adding https
+	const stripped = sanitized.replace(/^\/\//, "");
+	return `https://${stripped}`;
+}
+
+function normalizeComparableWebsiteRoot(url: string): string | null {
+	try {
+		const parsed = new URL(normalizeHttpUrl(url));
+		const hostname = parsed.hostname.toLowerCase().replace(/^www\./, "");
+		const pathname = parsed.pathname === "/" ? "" : parsed.pathname.replace(/\/+$/, "");
+
+		return `${hostname}${pathname}`;
+	} catch {
+		return null;
+	}
+}
+
+export function areEquivalentWebsiteRootUrls(firstUrl?: string | null, secondUrl?: string | null): boolean {
+	if (!firstUrl || !secondUrl) {
+		return false;
+	}
+
+	const firstComparable = normalizeComparableWebsiteRoot(firstUrl);
+	const secondComparable = normalizeComparableWebsiteRoot(secondUrl);
+
+	return firstComparable !== null && firstComparable === secondComparable;
 }

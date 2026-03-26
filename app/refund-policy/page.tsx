@@ -9,114 +9,100 @@ export const metadata: Metadata = {
 
 export default function RefundPolicyPage() {
 	return (
-		<LegalDocument title="Refund Policy">
-			<p className="mb-2">
-				<strong>Last Updated:</strong> March 2026
-			</p>
-			<p>
-				Payments for Witzo subscriptions are processed by Paddle, which acts as the Merchant of Record for all
-				transactions. Paddle handles billing, payment processing, tax collection, and refunds for purchases made through
-				the platform.
-			</p>
+		<LegalDocument title="Refund Policy" lastUpdated="March 2026">
 			<p className="mb-8">
-				By purchasing Witzo through Paddle, you agree to Paddle&apos;s consumer terms:{" "}
+				At Witzo, we aim to keep things simple and transparent when it comes to payments and refunds.
+			</p>
+			<p className="">
+				All payments on our platform are securely processed by{" "}
 				<a
-					href="https://www.paddle.com/legal/invoiced-consumer-terms"
+					href="https://www.paddle.com/"
 					target="_blank"
 					rel="noopener noreferrer"
-					className="text-blue-400 underline"
+					className="text-blue-500 hover:underline"
 				>
-					https://www.paddle.com/legal/invoiced-consumer-terms
+					Paddle
 				</a>
+				, our trusted payment partner and Merchant of Record. This means that when you make a purchase, Paddle manages
+				the transaction, billing, and any refund requests.
 			</p>
 
-			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">Merchant of Record</h2>
-				<p className="mb-4">
-					All purchases of Witzo subscriptions are made through Paddle.com Market Limited or Paddle.com Inc., depending
-					on your location.
+			<h2 className="mb-4 mt-10 text-2xl font-semibold text-black/80">Refunds</h2>
+			<div className="space-y-4">
+				<p>
+					If you are a consumer, you may be eligible to request a refund within
+					<b> 14 days of your purchase or subscription</b>
+					renewal, in line with applicable consumer protection laws.
 				</p>
-				<p className="mb-4">Paddle is the official Merchant of Record for these transactions. This means:</p>
-				<ul className="mb-8 list-disc space-y-3 pl-6">
-					<li>Paddle manages payment processing and invoicing.</li>
-					<li>Paddle collects and remits applicable taxes.</li>
-					<li>Paddle processes refund requests.</li>
+				<p>
+					All refund requests are handled directly by Paddle. They review each request in accordance with their Buyer
+					Terms and determine the outcome, including eligibility and timelines.
+				</p>
+				<p>Witzo does not process or make decisions regarding refunds.</p>
+			</div>
+
+			<h2 className="mb-4 mt-10 text-2xl font-semibold text-black/80">How to Request a Refund</h2>
+			<div className="space-y-4">
+				<p>To request a refund or get help with a payment, please contact Paddle directly:</p>
+				<ul className="mb-8 list-disc space-y-2 pl-6 ">
 					<li>
-						Your bank or card statement may show the payment as being made to Paddle rather than directly to Witzo.
+						Visit:{" "}
+						<a
+							href="https://paddle.net"
+							target="_blank"
+							rel="noopener noreferrer"
+							className="text-blue-500 hover:underline"
+						>
+							https://paddle.net
+						</a>
 					</li>
+					<li>Use the support link provided in your purchase confirmation email</li>
 				</ul>
-			</section>
+				<p>Paddle’s support team will review your request and process any eligible refund.</p>
+			</div>
 
-			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">30-Day Money-Back Guarantee</h2>
-				<p className="mb-4">Witzo offers a 30-day money-back guarantee for purchases made through Paddle.</p>
-				<p className="mb-4">
-					If you are not satisfied with the service, you may request a refund within 30 days from the original purchase
-					date.
+			<h2 className="mb-4 mt-10 text-2xl font-semibold text-black/80">Need Help?</h2>
+			<div className="space-y-4">
+				<p>
+					If you have any questions about your purchase or need assistance, you can always reach out to the Witzo
+					support team at{" "}
+					<a href="mailto:info@witzo.ai" className="text-blue-500 hover:underline">
+						info@witzo.ai
+					</a>{" "}
+					or visit our{" "}
+					<a href="/contact-us" className="text-blue-500 hover:underline">
+						Contact Us
+					</a>{" "}
+					page.
 				</p>
-				<p className="mb-4">
-					Refund requests submitted within this period will be processed in accordance with Paddle&apos;s refund
-					procedures.
+				<p>
+					We’re happy to help guide you and point you in the right direction. However, please note that all refund
+					requests and payment-related decisions are handled directly by Paddle.
 				</p>
-				<p className="mb-8">Approved refunds will be issued to the original payment method used during checkout.</p>
-			</section>
+			</div>
 
-			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">Requesting a Refund</h2>
-				<p className="mb-4">Refund requests can be submitted through Paddle or by contacting Witzo support.</p>
-				<p className="mb-4">
-					You can contact Paddle directly at:{" "}
-					<a href="https://paddle.net" target="_blank" rel="noopener noreferrer" className="text-blue-400 underline">
-						https://paddle.net
-					</a>
-				</p>
-				<p className="mb-4">When requesting a refund, you may be asked to provide:</p>
-				<ul className="mb-4 list-disc space-y-3 pl-6">
-					<li>The email address used for the purchase.</li>
-					<li>The Paddle transaction receipt or invoice.</li>
-					<li>The purchase date.</li>
+			<h2 className="mb-4 mt-10 text-2xl font-semibold text-black/80 flex items-center gap-2">Subscriptions</h2>
+			<div className="space-y-4">
+				<p>You’re in full control of your subscription:</p>
+				<ul className="mb-8 list-disc space-y-2 pl-6 ">
+					<li>You can cancel your subscription at any time</li>
+					<li>Cancellation will stop future billing</li>
+					<li>You’ll continue to have access until the end of your current billing period</li>
 				</ul>
-				<p className="mb-8">
-					Paddle will review the request and process the refund if it meets the applicable refund policy requirements.
-				</p>
-			</section>
+				<p>Any refund requests related to subscriptions are handled by Paddle as per their terms.</p>
+			</div>
 
-			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">Refund Processing</h2>
-				<p className="mb-4">If a refund is approved:</p>
-				<ul className="mb-4 list-disc space-y-3 pl-6">
-					<li>The refund will be issued to the original payment method used for the purchase.</li>
-					<li>Processing times depend on the bank or card provider.</li>
-					<li>Most refunds are completed within 5 to 10 business days.</li>
-				</ul>
-			</section>
+			<h2 className="mb-4 mt-10 text-2xl font-semibold text-black/80">Processing Time</h2>
+			<p className="mb-8 ">
+				If a refund is approved, it will be issued to your original payment method. The time it takes to reflect in your
+				account may vary depending on your payment provider.
+			</p>
 
-			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">Subscription Billing</h2>
-				<p className="mb-4">Witzo subscriptions may be billed on a recurring basis depending on the selected plan.</p>
-				<p className="mb-4">
-					Subscriptions renew automatically at the end of each billing period unless cancelled before the renewal date.
-				</p>
-				<p className="mb-4">You may cancel your subscription at any time to stop future billing.</p>
-				<p className="mb-8">Cancellation will prevent future charges but does not affect the current billing period.</p>
-			</section>
-
-			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">Payment Disputes</h2>
-				<p className="mb-8">
-					If you experience a billing issue, we recommend contacting Paddle support first to resolve the matter.
-					Initiating a chargeback through your bank without contacting Paddle may delay resolution and could temporarily
-					restrict access to the service while the dispute is reviewed.
-				</p>
-			</section>
-
-			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">Policy Updates</h2>
-				<p className="mb-8">
-					This refund policy may be updated from time to time to reflect changes in payment processing policies or legal
-					requirements. The most recent version will always be available on this page.
-				</p>
-			</section>
+			<h2 className="mb-4 mt-10 text-2xl font-semibold text-black/80">A Quick Note</h2>
+			<p className="mb-8 ">
+				Since Paddle manages all transactions on our behalf, we rely on their policies and processes to ensure refunds
+				are handled fairly and securely for all customers.
+			</p>
 		</LegalDocument>
 	);
 }

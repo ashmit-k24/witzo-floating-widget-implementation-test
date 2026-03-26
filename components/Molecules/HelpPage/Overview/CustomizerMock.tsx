@@ -25,7 +25,7 @@ const CustomizerMock = () => (
 						</div>
 					</div>
 					<div className="space-y-2">
-						<div className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Chatbot Name</div>
+						<div className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Chat Agent Name</div>
 						<div className="h-10 w-full bg-gray-50 rounded-xl border border-gray-100 px-4 flex items-center">
 							<span className="text-xs text-gray-700 font-bold">Witzo Assistant</span>
 						</div>

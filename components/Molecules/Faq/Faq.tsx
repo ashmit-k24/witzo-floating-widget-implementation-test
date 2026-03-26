@@ -10,13 +10,13 @@ const faqData = [
 		value: "item-1",
 		question: "What is Witzo?",
 		answer:
-			"Witzo is an AI-powered chatbot platform that learns from your website content and uploaded documents to answer visitor questions automatically. It helps businesses automate customer interactions and capture leads.",
+			"Witzo is an AI-powered chat agent platform that learns from your website content and uploaded documents to answer visitor questions automatically. It helps businesses automate customer interactions and capture leads.",
 	},
 	{
 		value: "item-2",
 		question: "How does Witzo work?",
 		answer:
-			"You add your website URL, and Witzo crawls your public pages to build a knowledge base. You can customize the widget, copy the embed code, and deploy the AI chatbot on your website.",
+			"You add your website URL, and Witzo crawls your public pages to build a knowledge base. You can customize the widget, copy the embed code, and deploy the AI chat agent on your website.",
 	},
 	{
 		value: "item-3",
@@ -42,11 +42,11 @@ const faqData = [
 	{
 		value: "item-7",
 		question: "Does Witzo support human handoff?",
-		answer: "Yes. The AI chatbot can transfer conversations to your team when human assistance is required.",
+		answer: "Yes. The AI chat agent can transfer conversations to your team when human assistance is required.",
 	},
 	{
 		value: "item-8",
-		question: "Can I customize the AI chatbot?",
+		question: "Can I customize the AI chat agent?",
 		answer:
 			"Yes. You can customize widget colors, assistant name, welcome message, and placement to match your website branding.",
 	},

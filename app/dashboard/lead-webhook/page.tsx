@@ -1,6 +1,5 @@
 "use client";
 
-import SidebarToggle from "@/components/Organisms/Dashboard/SidebarToggle";
 import { useAuth } from "@/providers/AuthProvider";
 import {
 	useLeadWebhookConfig,
@@ -21,7 +20,8 @@ function formatDate(value: string | null): string {
 
 export default function LeadWebhookPage() {
 	const { user } = useAuth();
-	const hasWebhookAccess = user?.plan_type === "standard" || user?.plan_type === "enterprise";
+	const hasWebhookAccess =
+		user?.plan_type === "basic" || user?.plan_type === "standard" || user?.plan_type === "enterprise";
 	const { data: config, isLoading } = useLeadWebhookConfig(hasWebhookAccess);
 	const { data: events = [], isLoading: isEventsLoading } = useLeadWebhookEvents(50, hasWebhookAccess);
 	const saveConfigMutation = useSaveLeadWebhookConfig();
@@ -72,14 +72,12 @@ export default function LeadWebhookPage() {
 		return (
 			<div className="OverflowPanel px-2">
 				<div className="mx-auto bg-white dark:bg-[#0A0A0A] dark:border-[#2A2A2A] pb-7.5 px-5 rounded-[5px]">
-					<SidebarToggle />
-
-					<div className="mx-auto pt-7.5">
+					<div className="mx-auto pt-3">
 						<div className="flex items-end justify-between gap-4 mb-6">
 							<div>
-								<h1 className="text-[36px]! !font-normal dark:text-white text-[#202224]">Lead Webhook</h1>
-								<p className="dark:text-white/60 text-base !mb-0 mt-4">
-									This feature is available on the Standard and Enterprise plans.
+								<h1 className="text-[36px]! font-normal! dark:text-white text-[#202224]">Lead Webhook</h1>
+								<p className="dark:text-white/60 text-base mb-0! mt-4">
+									This feature is available on the Basic, Standard, and Enterprise plans.
 								</p>
 							</div>
 						</div>
@@ -93,7 +91,6 @@ export default function LeadWebhookPage() {
 		return (
 			<div className="OverflowPanel px-2">
 				<div className="mx-auto bg-white dark:bg-[#0A0A0A] dark:border-[#2A2A2A] pb-7.5 px-5 rounded-[5px]">
-					<SidebarToggle />
 					<div className="pt-7.5 text-gray-500 dark:text-white/50">Loading webhook settings...</div>
 				</div>
 			</div>
@@ -102,14 +99,12 @@ export default function LeadWebhookPage() {
 
 	return (
 		<div className="OverflowPanel px-2">
-			<div className="mx-auto bg-white dark:bg-[#0A0A0A]  dark:border-[#2A2A2A]  pb-7.5 pb-7.5 px-5 rounded-[5px]">
-				<SidebarToggle />
-
-				<div className="mx-auto pt-7.5">
+			<div className="mx-auto bg-white dark:bg-[#0A0A0A]  dark:border-[#2A2A2A]  pb-7.5 px-5 rounded-[5px]">
+				<div className="mx-auto pt-3">
 					<div className="flex items-end justify-between gap-4 mb-6">
 						<div>
-							<h1 className="text-[36px]! !font-normal dark:text-white text-[#202224]">Lead Webhook</h1>
-							<p className="dark:text-white/60 text-base !mb-0">
+							<h1 className="text-[36px]! font-normal! dark:text-white text-[#202224]">Lead Webhook</h1>
+							<p className="dark:text-white/60 text-base mb-0!">
 								Deliver all lead events to your CRM endpoint with signed payloads.
 							</p>
 						</div>
@@ -142,14 +137,14 @@ export default function LeadWebhookPage() {
 							<button
 								onClick={onSave}
 								disabled={saveConfigMutation.isPending}
-								className="bg-black text-white px-6 !py-4 border border-[#222222] rounded-[5px] text-sm disabled:opacity-60"
+								className="bg-black text-white px-6 py-4! cursor-pointer border border-[#222222] rounded-[5px] text-sm disabled:opacity-60"
 							>
 								{saveConfigMutation.isPending ? "Saving..." : "Save Settings"}
 							</button>
 							<button
 								onClick={onSendTest}
 								disabled={testMutation.isPending}
-								className="rounded-[5px] border border-[#222222]  px-4 py-2 text-sm font-semibold dark:text-white disabled:opacity-60"
+								className="rounded-[5px] border border-[#222222] cursor-pointer px-4 py-2 text-sm font-semibold dark:text-white disabled:opacity-60"
 							>
 								{testMutation.isPending ? "Sending..." : "Send Test Event"}
 							</button>
@@ -162,14 +157,14 @@ export default function LeadWebhookPage() {
 						<div className="mt-4 px-7 overflow-x-auto">
 							<table className="min-w-full text-sm">
 								<thead className="bg-[#F3F4F8] dark:bg-[#121212]">
-									<tr className="text-left dark:text-white">
-										<th className="py-3 font-normal pl-5">Created</th>
-										<th className="py-3 font-normal pr-3">Event</th>
-										<th className="py-3 font-normal pr-3">Status</th>
-										<th className="py-3 font-normal pr-3">Attempts</th>
-										<th className="py-3 font-normal pr-3">HTTP</th>
-										<th className="py-3 font-normal pr-3">Last Error</th>
-										<th className="py-3 font-normal">Action</th>
+									<tr className="text-left  dark:text-white">
+										<th className="py-3 font-semibold pl-5">Created</th>
+										<th className="py-3 font-semibold pr-3">Event</th>
+										<th className="py-3 font-semibold pr-3">Status</th>
+										<th className="py-3 font-semibold pr-3">Attempts</th>
+										<th className="py-3 font-semibold pr-3">HTTP</th>
+										<th className="py-3 font-semibold pr-3">Last Error</th>
+										<th className="py-3 font-semibold">Action</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -195,7 +190,9 @@ export default function LeadWebhookPage() {
 													{event.attempts} / {event.maxAttempts}
 												</td>
 												<td className="py-2 pr-3 dark:text-white">{event.responseStatus ?? "-"}</td>
-												<td className="py-2 pr-3 max-w-[340px] break-words text-red-600">{event.lastError ?? "-"}</td>
+												<td className="py-2 pr-3 max-w-[340px] wrap-break-word text-red-600">
+													{event.lastError ?? "-"}
+												</td>
 												<td className="py-2">
 													{event.status !== "delivered" ? (
 														<button

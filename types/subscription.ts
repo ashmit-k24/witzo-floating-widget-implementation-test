@@ -6,8 +6,8 @@ export type BillingPlan = {
 	description: string | null;
 	monthlyPrice: number;
 	yearlyPrice: number;
-	razorpayMonthlyPlanId: string | null;
-	razorpayYearlyPlanId: string | null;
+	paddleMonthlyPriceId: string | null;
+	paddleYearlyPriceId: string | null;
 	features: unknown;
 	isActive: boolean;
 	createdAt: string;
@@ -20,7 +20,8 @@ export type SubscriptionSummary = {
 	planName: string;
 	planDescription: string | null;
 	billingCycle: BillingCycle;
-	razorpaySubscriptionId: string;
+	paddleSubscriptionId: string | null;
+	paddleCustomerId: string | null;
 	status: string;
 	startDate: string | null;
 	endDate: string | null;
@@ -34,4 +35,26 @@ export type SubscriptionSummary = {
 export type CurrentSubscriptionData = {
 	currentPlan: BillingPlan | null;
 	subscription: SubscriptionSummary | null;
+};
+
+export type PaymentStatusData = {
+	transactionId: string;
+	transactionStatus: string;
+	paymentStatus: "success" | "pending" | "failed";
+	planName: string | null;
+	billingCycle: BillingCycle | null;
+	amount: number | null;
+	currency: string | null;
+	subscriptionStatus: string | null;
+	nextBillingDate: string | null;
+	invoiceUrl: string | null;
+};
+
+export type UpgradeInfo = {
+	currentPlanName: string;
+	currentBillingCycle: BillingCycle;
+	targetPlan: BillingPlan;
+	targetBillingCycle: BillingCycle;
+	isUpgrade: boolean; // true = charge now (prorated), false = change at next billing
+	effectiveDate: string | null; // null = immediate
 };

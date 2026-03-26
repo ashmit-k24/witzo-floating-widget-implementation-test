@@ -9,29 +9,76 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function SmoothScrollWrapper({ children }: { children: React.ReactNode }) {
 	const lenisRef = useRef<Lenis | null>(null);
+	const rafIdRef = useRef<number | null>(null);
 
 	useEffect(() => {
-		const lenis = new Lenis({
-			lerp: 0.12,
-		});
+		let initialized = false;
 
-		lenisRef.current = lenis;
+		const initLenis = () => {
+			if (initialized) return;
 
-		let animationFrame: number;
+			const lenis = new Lenis({
+				lerp: 0.1,
 
-		const raf = (time: number) => {
-			lenis.raf(time);
-			animationFrame = requestAnimationFrame(raf);
+				/**
+				 * 🔑 KEY FIX
+				 * Ignore wheel/touch events inside overflow containers
+				 */
+				prevent: (node) => !!node.closest("[data-lenis-prevent]"),
+			});
+
+			lenisRef.current = lenis;
+
+			const raf = (time: number) => {
+				lenis.raf(time);
+				rafIdRef.current = requestAnimationFrame(raf);
+			};
+
+			rafIdRef.current = requestAnimationFrame(raf);
+
+			lenis.on("scroll", ScrollTrigger.update);
+
+			initialized = true;
 		};
 
-		animationFrame = requestAnimationFrame(raf);
+		const destroyLenis = () => {
+			if (!initialized) return;
 
-		// Only update ScrollTrigger when needed
-		lenis.on("scroll", ScrollTrigger.update);
+			lenisRef.current?.destroy();
+
+			if (rafIdRef.current !== null) {
+				cancelAnimationFrame(rafIdRef.current);
+				rafIdRef.current = null;
+			}
+
+			lenisRef.current = null;
+			initialized = false;
+		};
+
+		// Initial state
+		if (document.body.getAttribute("data-scroll-locked") !== "1") {
+			initLenis();
+		}
+
+		// Observe scroll lock changes
+		const observer = new MutationObserver(() => {
+			const locked = document.body.getAttribute("data-scroll-locked") === "1";
+
+			if (locked) {
+				destroyLenis();
+			} else {
+				initLenis();
+			}
+		});
+
+		observer.observe(document.body, {
+			attributes: true,
+			attributeFilter: ["data-scroll-locked"],
+		});
 
 		return () => {
-			lenis.destroy();
-			cancelAnimationFrame(animationFrame);
+			destroyLenis();
+			observer.disconnect();
 		};
 	}, []);
 

@@ -52,7 +52,7 @@ export default function EmbedCodeTab({ onBack, onComplete, mode = "wizard" }: St
 	const cfg = widget.widgetConfig || {};
 	const manualAttrs = [
 		`  header-title="${encodeAttr(cfg.headerTitle || "Text Support")}"`,
-		`  welcome-message="${encodeAttr(cfg.welcomeMessage || "**Hello! To assist you better**, may i have your full name ?")}"`,
+		`  welcome-message="${encodeAttr(cfg.welcomeMessage || "Hi! What can I help you with today?")}"`,
 		`  header-title-color="${encodeAttr(cfg.bannerTextColor || "#ffffff")}"`,
 		`  header-background-color="${encodeAttr(cfg.primaryColor || cfg.bannerColor || "#212121")}"`,
 		`  send-button-color="${encodeAttr(cfg.accentColor || cfg.sendColor || "#471791")}"`,
@@ -75,16 +75,11 @@ export default function EmbedCodeTab({ onBack, onComplete, mode = "wizard" }: St
 		`  intro-secondary-button-background-color="${encodeAttr(cfg.introSecondaryButtonBackgroundColor || cfg.introSecondaryButtonColor || "#f3f4f6")}"`,
 		`  default-language="${encodeAttr(cfg.defaultLanguage || "en")}"`,
 		`  auto-open="${cfg.autoOpen ? "true" : "false"}"`,
+		`  show-quick-options="${cfg.showQuickOptions ? "true" : "false"}"`,
+		`  show-intro-screen="${cfg.showIntroScreen ? "true" : "false"}"`,
 	];
 
-	const manualEmbedCode = `<!-- Witzo Chat Widget -->
-<witzo-chat
-  id="witzoChat"
-  api-url="${apiUrl}/api/v1/webhook"
-  widget-key="${widget.widgetKey}"
-${manualAttrs.join("\n")}
-></witzo-chat>
-<script src="${widgetScriptUrl}" type="module"></script>`;
+	const manualEmbedCode = `<script src="https://api.uat.witzo.ai/api/v1/embed/wk_9cf0dafc65e644439465b1738d0ac8b7.js"></script>`;
 
 	const reactCode = `import { useEffect } from 'react';
 
@@ -289,7 +284,7 @@ ${singleScriptCode}
 
 									<div className="relative">
 										<div className="border bg-[#3DB54A21] border-green-700 rounded-[5px] p-5 font-mono text-sm overflow-x-auto max-h-[400px]">
-											<pre className="whitespace-pre-wrap text-green-500 break-all leading-relaxed">
+											<pre className="whitespace-pre-wrap text-green-800 break-all leading-relaxed">
 												{platform.code}
 											</pre>
 										</div>

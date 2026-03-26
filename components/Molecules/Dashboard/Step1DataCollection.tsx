@@ -18,8 +18,11 @@ import {
 	splitSupportedDocumentFiles,
 	UNSUPPORTED_DOCUMENT_TYPE_MESSAGE,
 } from "@/lib/documentUpload";
+import { areEquivalentWebsiteRootUrls, isValidHttpUrl, normalizeHttpUrl } from "@/lib/inputSecurity";
+import { getActiveScrapeSessionJob } from "@/lib/scrapeSessionState";
 import { useAuth } from "@/providers/AuthProvider";
 import {
+	type ScrapeJob,
 	useDeleteAllSources,
 	useDeletePage,
 	useDeleteSource,
@@ -31,6 +34,7 @@ import {
 import { ChevronDown, ChevronRight, FileText, Globe, Loader2, RefreshCw, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { IMAGE_URLS } from "@/constants/images.constants";
 
 interface Step1DataCollectionProps {
 	onNext?: () => void;
@@ -38,9 +42,13 @@ interface Step1DataCollectionProps {
 	onScrapeStatusChange?: (status: ScrapeStatusSnapshot) => void;
 }
 
-const MIN_WIZARD_SCRAPE_WAIT_MS = 4000;
+const ANIMATION_DURATION_MS = 15000;
+const MAX_SCRAPE_POLLING_ATTEMPTS = 300;
+const DELETE_JOB_MODES = new Set<ScrapeJob["mode"]>(["delete_source", "delete_page", "delete_all"]);
+const SCRAPE_JOB_MODES = new Set<ScrapeJob["mode"]>(["scrape", "retrain"]);
 
-const ANIMATION_DURATION_MS = 9500;
+const isDeleteJobMode = (mode?: ScrapeJob["mode"]) => DELETE_JOB_MODES.has(mode);
+const isScrapeJobMode = (mode?: ScrapeJob["mode"]) => SCRAPE_JOB_MODES.has(mode);
 
 const TRAINING_MESSAGES = [
 	{ label: "Starting scraper...", sub: "Connecting to your website" },
@@ -75,11 +83,15 @@ export default function Step1DataCollection({
 	const [scrapePhase, setScrapePhase] = useState<ScrapePhase>("idle");
 	const [isScrapeConfirmOpen, setIsScrapeConfirmOpen] = useState(false);
 	const [pendingScrapeUrl, setPendingScrapeUrl] = useState<string | null>(null);
-	const [activeScrapeJobId, setActiveScrapeJobId] = useState<string | null>(null);
-	const [scrapeStartedAt, setScrapeStartedAt] = useState<number | null>(null);
-	const [hasContinueDelayElapsed, setHasContinueDelayElapsed] = useState(false);
+	const [sessionScrapeJob, setSessionScrapeJob] = useState<ScrapeJob | null>(() => getActiveScrapeSessionJob());
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const progressResetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const onNextRef = useRef(onNext);
+	const hasAutoAdvancedRef = useRef(false);
+	const animationStartedAtRef = useRef<number | null>(null);
+	useEffect(() => {
+		onNextRef.current = onNext;
+	}, [onNext]);
 	const [isAnimating, setIsAnimating] = useState(false);
 	const [animationProgress, setAnimationProgress] = useState(0);
 	const [animationMessageIndex, setAnimationMessageIndex] = useState(0);
@@ -89,8 +101,8 @@ export default function Step1DataCollection({
 	const { user } = useAuth();
 	const { mutate: scrapeWebsite, isPending: isScrapingWeb } = useScrapeWebsite();
 	const { data: sourcesData, isLoading: isLoadingSources, refetch } = useFetchSources();
-	const { mutate: deleteSource, isPending: isDeletingSource } = useDeleteSource();
-	const { mutate: deletePageMutation, isPending: isDeletingPage } = useDeletePage();
+	const { mutateAsync: deleteSourceAsync, isPending: isDeletingSource } = useDeleteSource();
+	const { mutateAsync: deletePageAsync, isPending: isDeletingPage } = useDeletePage();
 	const { isPending: isDeletingAll } = useDeleteAllSources();
 	const { mutate: retrainWebsiteMutation, isPending: isRetreining } = useRetrainWebsite();
 	const { mutate: uploadDocuments, isPending: isUploading } = useUploadDocuments();
@@ -103,9 +115,6 @@ export default function Step1DataCollection({
 	);
 	const planType = normalizeDocumentPlanType(sourcesData?.documentUsage?.planType ?? user?.plan_type);
 	const websitePageLimit = sourcesData?.scraperUsage?.pagesLimit ?? WEBSITE_PAGE_LIMITS[planType];
-	const websitePagesUsed =
-		sourcesData?.scraperUsage?.pagesUsed ?? websites.reduce((sum, website) => sum + website.pages.length, 0);
-	const websitePagesRemaining = websitePageLimit === null ? null : Math.max(0, websitePageLimit - websitePagesUsed);
 	const uploadedDocumentsCount = sourcesData?.documentUsage?.documentsUsed ?? documents.length;
 	const documentLimit = sourcesData?.documentUsage?.documentsLimit ?? getDocumentPlanLimit(planType);
 	const documentsRemaining = documentLimit === null ? null : Math.max(0, documentLimit - uploadedDocumentsCount);
@@ -115,26 +124,35 @@ export default function Step1DataCollection({
 		websitePageLimit === null
 			? `We'll start training your website on the ${planLabel} plan. You can review and manage all trained pages from the dashboard after training.`
 			: `We'll train up to ${websitePageLimit} website page${websitePageLimit === 1 ? "" : "s"} on your ${planLabel} plan. You can review and manage all trained pages from the dashboard after training.`;
-	const latestScrapeJob = sourcesData?.scrapeJob ?? null;
+	const normalizedSessionScrapeJob =
+		sessionScrapeJob && !sessionScrapeJob.mode
+			? ({
+					...sessionScrapeJob,
+					mode: "scrape",
+				} satisfies ScrapeJob)
+			: sessionScrapeJob;
+	const latestScrapeJob = normalizedSessionScrapeJob ?? sourcesData?.scrapeJob ?? null;
+	const latestScrapeMode = latestScrapeJob?.mode;
+	const jobWebsite =
+		latestScrapeJob && latestScrapeJob.url && isScrapeJobMode(latestScrapeMode)
+			? websites.find((w) => areEquivalentWebsiteRootUrls(w.rootUrl, latestScrapeJob.url))
+			: null;
+	const hasMaterializedPages = Boolean(jobWebsite && (jobWebsite.pages?.length || jobWebsite.totalChunks));
 	const isBackgroundScrapeRunning =
-		!!latestScrapeJob && ["pending", "in_progress"].includes(latestScrapeJob.status || "");
-	const hasWaitingPeriodElapsed = websites.length > 0 || hasContinueDelayElapsed;
+		!!latestScrapeJob &&
+		isScrapeJobMode(latestScrapeMode) &&
+		(["pending", "in_progress"].includes(latestScrapeJob.status || "") ||
+			(latestScrapeJob.status === "completed" && !hasMaterializedPages));
 
 	// Wizard mode: derive locked URL from first scraped website
 	const lockedUrl = mode === "wizard" ? (pendingWebsiteUrl ?? websites[0]?.rootUrl ?? null) : null;
-	const hasWebsiteTraining = mode === "wizard" && (websites.length > 0 || !!pendingWebsiteUrl);
 	const isUrlLocked = mode === "wizard" && !!lockedUrl;
-	const isTrainingDone = mode === "wizard" && websites.length > 0;
-	const isNavigationBlocked = isDeletingSource || isDeletingAll || isUploading || isDeletingPage;
-	const canProceed =
-		mode === "wizard" &&
-		(websites.length > 0 || (!!pendingWebsiteUrl && hasWaitingPeriodElapsed)) &&
-		!isNavigationBlocked;
+	const isTrainingDone = mode === "wizard" && websites.length > 0 && !isBackgroundScrapeRunning;
 
 	const validateUrl = (urlString: string): boolean => {
 		try {
-			const urlObj = new URL(urlString);
-			return ["http:", "https:"].includes(urlObj.protocol) && !!urlObj.hostname;
+			const normalized = normalizeHttpUrl(urlString.trim());
+			return isValidHttpUrl(normalized);
 		} catch {
 			return false;
 		}
@@ -151,50 +169,14 @@ export default function Step1DataCollection({
 	}, [isScrapingWeb]);
 
 	useEffect(() => {
-		if (!pendingWebsiteUrl || scrapeStartedAt === null) {
-			setHasContinueDelayElapsed(false);
-			return;
-		}
-
-		const remainingDelay = Math.max(0, MIN_WIZARD_SCRAPE_WAIT_MS - (Date.now() - scrapeStartedAt));
-		if (remainingDelay === 0) {
-			setHasContinueDelayElapsed(true);
-			return;
-		}
-
-		setHasContinueDelayElapsed(false);
-		const timeoutId = setTimeout(() => {
-			setHasContinueDelayElapsed(true);
-		}, remainingDelay);
-
-		return () => clearTimeout(timeoutId);
-	}, [pendingWebsiteUrl, scrapeStartedAt]);
-
-	useEffect(() => {
-		if (!latestScrapeJob || mode !== "wizard") {
+		if (!latestScrapeJob || mode !== "wizard" || !isScrapeJobMode(latestScrapeJob.mode)) {
 			return;
 		}
 
 		if (latestScrapeJob.url) {
 			setPendingWebsiteUrl((prev) => prev ?? latestScrapeJob.url);
 		}
-
-		if (latestScrapeJob.startedAt) {
-			const startedAt = Date.parse(latestScrapeJob.startedAt);
-			if (Number.isFinite(startedAt)) {
-				setScrapeStartedAt((prev) => prev ?? startedAt);
-			}
-		}
-
-		if (latestScrapeJob.status === "pending" || latestScrapeJob.status === "in_progress") {
-			setActiveScrapeJobId(latestScrapeJob.jobId);
-			return;
-		}
-
-		if (latestScrapeJob.status === "completed" || latestScrapeJob.status === "failed") {
-			setActiveScrapeJobId(null);
-		}
-	}, [latestScrapeJob, mode]);
+	}, [latestScrapeJob, mode, websites]);
 
 	useEffect(() => {
 		if (scrapeProgress === scrapeProgressTarget) {
@@ -231,47 +213,54 @@ export default function Step1DataCollection({
 		onScrapeStatusChange?.({
 			phase: scrapePhase,
 			progress: scrapeProgress,
-			isScraping: isScrapingWeb || !!activeScrapeJobId,
+			isScraping: isScrapingWeb || isBackgroundScrapeRunning,
 			isTrainingDone,
 		});
-	}, [activeScrapeJobId, isScrapingWeb, isTrainingDone, onScrapeStatusChange, scrapePhase, scrapeProgress]);
+	}, [isBackgroundScrapeRunning, isScrapingWeb, isTrainingDone, onScrapeStatusChange, scrapePhase, scrapeProgress]);
 
 	useEffect(() => {
 		if (mode !== "wizard") {
 			return;
 		}
 
-		if (pendingWebsiteUrl && websites.some((website) => website.rootUrl === pendingWebsiteUrl)) {
+		if (
+			pendingWebsiteUrl &&
+			!isBackgroundScrapeRunning &&
+			websites.some((website) => areEquivalentWebsiteRootUrls(website.rootUrl, pendingWebsiteUrl))
+		) {
 			setPendingWebsiteUrl(null);
-			setScrapeStartedAt(null);
-			setHasContinueDelayElapsed(false);
 		}
 
 		if (hasPendingDocumentTraining && documents.length > 0) {
 			setHasPendingDocumentTraining(false);
 		}
-	}, [documents.length, hasPendingDocumentTraining, mode, pendingWebsiteUrl, websites]);
+	}, [documents.length, hasPendingDocumentTraining, isBackgroundScrapeRunning, mode, pendingWebsiteUrl, websites]);
 
 	useEffect(() => {
 		if (!isAnimating) return;
-		const startTime = Date.now();
-		const interval = setInterval(() => {
+
+		const startTime = animationStartedAtRef.current ?? Date.now();
+		animationStartedAtRef.current = startTime;
+
+		const tick = () => {
 			const elapsed = Date.now() - startTime;
-			const progress = Math.min((elapsed / ANIMATION_DURATION_MS) * 100, 100);
-			setAnimationProgress(progress);
-			setAnimationMessageIndex(
-				Math.min(
-					Math.floor((elapsed / ANIMATION_DURATION_MS) * TRAINING_MESSAGES.length),
-					TRAINING_MESSAGES.length - 1,
-				),
-			);
-			if (elapsed >= ANIMATION_DURATION_MS) {
-				clearInterval(interval);
-				onNext?.();
+			const clamped = Math.min(elapsed / ANIMATION_DURATION_MS, 1);
+
+			setAnimationProgress(clamped * 100);
+			setAnimationMessageIndex(Math.min(Math.floor(clamped * TRAINING_MESSAGES.length), TRAINING_MESSAGES.length - 1));
+
+			if (clamped >= 1 && !hasAutoAdvancedRef.current) {
+				hasAutoAdvancedRef.current = true;
+				setTimeout(() => {
+					onNextRef.current?.();
+				}, 450);
 			}
-		}, 50);
+		};
+
+		tick();
+		const interval = setInterval(tick, 50);
 		return () => clearInterval(interval);
-	}, [isAnimating, onNext]);
+	}, [isAnimating]); // onNext is accessed via ref — prevents progress reset on parent re-renders
 
 	useEffect(() => {
 		if (animationMessageIndex === displayedMessageIndex) return;
@@ -309,23 +298,72 @@ export default function Step1DataCollection({
 		return false;
 	};
 
+	const waitForDeleteCompletion = async (jobId: string | undefined, matches: (data: typeof sourcesData) => boolean) => {
+		if (!jobId) {
+			return waitForSourcesConsistency(matches);
+		}
+
+		for (let attempt = 0; attempt < MAX_SCRAPE_POLLING_ATTEMPTS; attempt += 1) {
+			const result = await refetch();
+			if (result.error) {
+				const status = getErrorStatus(result.error);
+				if (status === 429) {
+					return false;
+				}
+				throw result.error instanceof Error ? result.error : new Error("Failed to refresh delete status");
+			}
+
+			if (matches(result.data)) {
+				return true;
+			}
+
+			const currentJob = result.data?.scrapeJob;
+			if (currentJob?.jobId === jobId && currentJob.status === "failed") {
+				throw new Error(currentJob.error || "Delete failed");
+			}
+
+			await new Promise((resolve) => setTimeout(resolve, 1000));
+		}
+
+		return false;
+	};
+
 	const startScrape = (trainingUrl: string) => {
 		setIsScrapeConfirmOpen(false);
 		setPendingScrapeUrl(null);
-		setScrapeStartedAt(Date.now());
 		setScrapeProgress(1);
 		setScrapeProgressTarget(6);
 		setScrapePhase("starting");
+		hasAutoAdvancedRef.current = false;
+		animationStartedAtRef.current = Date.now();
+		setPendingWebsiteUrl(trainingUrl);
+		setSessionScrapeJob({
+			jobId: "session-pending",
+			url: trainingUrl,
+			mode: "scrape",
+			status: "in_progress",
+			progress: {
+				totalPages: 0,
+				scrapedPages: 0,
+				storedPages: 0,
+			},
+			startedAt: new Date().toISOString(),
+		});
 
 		scrapeWebsite(
 			{ url: trainingUrl },
 			{
 				onSuccess: (response) => {
 					const normalizedUrl = trainingUrl;
-					const startedAt = response.data?.job?.startedAt ? Date.parse(response.data.job.startedAt) : Date.now();
 					setPendingWebsiteUrl(normalizedUrl);
-					setActiveScrapeJobId(response.data?.job?.jobId ?? null);
-					setScrapeStartedAt(Number.isFinite(startedAt) ? startedAt : Date.now());
+					setSessionScrapeJob(
+						response.data?.job
+							? {
+									...response.data.job,
+									mode: response.data.job.mode ?? "scrape",
+								}
+							: null,
+					);
 					if (mode === "wizard") {
 						setUrl(normalizedUrl);
 					} else {
@@ -334,12 +372,14 @@ export default function Step1DataCollection({
 				},
 				onError: (error) => {
 					toast.error(error.message || "Something went wrong while scraping");
-					setActiveScrapeJobId(null);
-					setScrapeStartedAt(null);
-					setHasContinueDelayElapsed(false);
+					setSessionScrapeJob(null);
+					setPendingWebsiteUrl(null);
 					setScrapeProgress(0);
 					setScrapeProgressTarget(0);
 					setScrapePhase("idle");
+					setIsAnimating(false);
+					hasAutoAdvancedRef.current = false;
+					animationStartedAtRef.current = null;
 				},
 			},
 		);
@@ -348,21 +388,23 @@ export default function Step1DataCollection({
 	const handleScrape = async (e: React.FormEvent) => {
 		e.preventDefault();
 
-		const normalizedUrl = url.trim();
-		if (!normalizedUrl) {
+		const trimmed = url.trim();
+		if (!trimmed) {
 			toast.error("Please enter a URL");
 			return;
 		}
-		if (!validateUrl(normalizedUrl)) {
+		if (!validateUrl(trimmed)) {
 			toast.error("Please enter a valid URL (e.g., https://example.com)");
 			return;
 		}
+		const normalizedUrl = normalizeHttpUrl(trimmed);
 
 		if (mode === "wizard") {
 			// Fire scraping in background immediately, then show animation
 			startScrape(normalizedUrl);
 			setAnimationProgress(0);
 			setAnimationMessageIndex(0);
+			setDisplayedMessageIndex(0);
 			setIsAnimating(true);
 			return;
 		}
@@ -371,32 +413,48 @@ export default function Step1DataCollection({
 		setIsScrapeConfirmOpen(true);
 	};
 
-	const handleDeleteWebsite = (rootUrl: string) => {
+	const handleDeleteWebsite = async (rootUrl: string) => {
 		setDeletingWebsiteUrl(rootUrl);
-		deleteSource(rootUrl, {
-			onSuccess: () => {
+		try {
+			const response = await deleteSourceAsync(rootUrl);
+			toast.success(response.message || "Website deletion started");
+			const isDeleted = await waitForDeleteCompletion(response.data?.job?.jobId, (data) => {
+				const currentWebsites = data?.websites || [];
+				return !currentWebsites.some((website) => normalizeHttpUrl(website.rootUrl) === normalizeHttpUrl(rootUrl));
+			});
+			if (isDeleted) {
 				toast.success("Website deleted successfully");
-				setDeletingWebsiteUrl(null);
-			},
-			onError: (error) => {
-				toast.error(error.message || "Failed to delete website");
-				setDeletingWebsiteUrl(null);
-			},
-		});
+			} else {
+				toast.success("Website deletion is still running in the background.");
+			}
+		} catch (error) {
+			toast.error(error instanceof Error ? error.message : "Failed to delete website");
+		} finally {
+			setDeletingWebsiteUrl(null);
+		}
 	};
 
-	const handleDeletePage = (pageUrl: string) => {
+	const handleDeletePage = async (pageUrl: string) => {
 		setDeletingPageUrl(pageUrl);
-		deletePageMutation(pageUrl, {
-			onSuccess: () => {
+		try {
+			const response = await deletePageAsync(pageUrl);
+			toast.success(response.message || "Page deletion started");
+			const isDeleted = await waitForDeleteCompletion(response.data?.job?.jobId, (data) => {
+				const currentWebsites = data?.websites || [];
+				return !currentWebsites.some((website) =>
+					website.pages?.some((page) => normalizeHttpUrl(page.url) === normalizeHttpUrl(pageUrl)),
+				);
+			});
+			if (isDeleted) {
 				toast.success("Page deleted successfully");
-				setDeletingPageUrl(null);
-			},
-			onError: (error) => {
-				toast.error(error.message || "Failed to delete page");
-				setDeletingPageUrl(null);
-			},
-		});
+			} else {
+				toast.success("Page deletion is still running in the background.");
+			}
+		} catch (error) {
+			toast.error(error instanceof Error ? error.message : "Failed to delete page");
+		} finally {
+			setDeletingPageUrl(null);
+		}
 	};
 
 	const handleRetrain = (rootUrl: string) => {
@@ -413,15 +471,22 @@ export default function Step1DataCollection({
 		});
 	};
 
-	const handleDeleteDocument = (docUrl: string) => {
-		deleteSource(docUrl, {
-			onSuccess: () => {
+	const handleDeleteDocument = async (docUrl: string) => {
+		try {
+			const response = await deleteSourceAsync(docUrl);
+			toast.success(response.message || "Document deletion started");
+			const isDeleted = await waitForDeleteCompletion(response.data?.job?.jobId, (data) => {
+				const currentDocuments = data?.documents || [];
+				return !currentDocuments.some((document) => document.url === docUrl);
+			});
+			if (isDeleted) {
 				toast.success("Document deleted successfully");
-			},
-			onError: (error) => {
-				toast.error(error.message || "Failed to delete document");
-			},
-		});
+			} else {
+				toast.success("Document deletion is still running in the background.");
+			}
+		} catch (error) {
+			toast.error(error instanceof Error ? error.message : "Failed to delete document");
+		}
 	};
 
 	const toggleWebsite = (rootUrl: string) => {
@@ -531,7 +596,18 @@ export default function Step1DataCollection({
 		});
 	};
 
-	const isPending = isScrapingWeb || isDeletingSource || isDeletingAll || isUploading || isRetreining || isDeletingPage;
+	const isPending =
+		isScrapingWeb ||
+		!!(
+			latestScrapeJob &&
+			isDeleteJobMode(latestScrapeMode) &&
+			["pending", "in_progress"].includes(latestScrapeJob.status || "")
+		) ||
+		isDeletingSource ||
+		isDeletingAll ||
+		isUploading ||
+		isRetreining ||
+		isDeletingPage;
 
 	if (isLoadingSources) {
 		return (
@@ -545,28 +621,21 @@ export default function Step1DataCollection({
 	if (mode === "wizard") {
 		if (isAnimating) {
 			return (
-				<div className="fixed inset-0 z-50 flex flex-col bg-[#08070E] overflow-hidden">
-					{/* Background glow blobs */}
-					<div className="absolute inset-0 overflow-hidden pointer-events-none">
-						<div
-							className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full opacity-15"
-							style={{ background: "radial-gradient(circle, #7908fb 0%, transparent 65%)" }}
-						/>
-						<div
-							className="absolute bottom-0 right-0 w-96 h-96 rounded-full opacity-10"
-							style={{ background: "radial-gradient(circle, #fe4d3a 0%, transparent 70%)" }}
-						/>
-					</div>
-
+				<div
+					className="fixed inset-0 z-50 flex flex-col bg-no-repeat bg-cover bg-center overflow-hidden"
+					style={{ backgroundImage: `url(${IMAGE_URLS.STEP_BG})` }}
+				>
 					{/* Content */}
 					<div className="relative z-10 flex flex-col items-center justify-center flex-1 px-8">
 						{/* Static label */}
-						<p className="text-white/30 text-sm tracking-[0.2em] uppercase mb-16 text-center">Training your AI agent</p>
+						<p className="text-black text-sm font-semibold tracking-[0.2em] uppercase mb-16 text-center">
+							Training your AI agent
+						</p>
 
 						{/* Single big cycling message */}
 						<div className="h-28 flex items-center justify-center mb-16">
 							<h2
-								className="text-white text-5xl md:text-6xl font-bold text-center leading-tight"
+								className="bg-clip-text text-transparent bg-linear-to-r from-[#7B09F8] to-[#F3464B] text-5xl md:text-6xl font-bold text-center leading-tight"
 								style={{ opacity: isTextVisible ? 1 : 0, transition: "opacity 0.35s ease" }}
 							>
 								{TRAINING_MESSAGES[displayedMessageIndex].label}
@@ -581,12 +650,12 @@ export default function Step1DataCollection({
 									style={{
 										width: `${animationProgress}%`,
 										background: "linear-gradient(90deg, #7908fb, #bd23a1, #fe4d3a)",
-										transition: "width 0.5s ease-out",
+										transition: "width 0.08s linear",
 									}}
 								/>
 							</div>
 							<p
-								className="text-white/25 text-xs mt-5 text-center tracking-wide"
+								className="text-black text-xs mt-5 text-center tracking-wide"
 								style={{ opacity: isTextVisible ? 1 : 0, transition: "opacity 0.35s ease" }}
 							>
 								{TRAINING_MESSAGES[displayedMessageIndex].sub}
@@ -600,19 +669,19 @@ export default function Step1DataCollection({
 		// Simple URL form (wizard, pre-submit)
 		return (
 			<div className="w-full flex-1 min-h-full flex flex-col gap-4 pb-6">
-				<form onSubmit={handleScrape} className="w-full">
+				<form onSubmit={handleScrape} noValidate className="w-full">
 					<div className="flex md:flex-row flex-col items-start w-full gap-2 justify-between">
 						<div className="w-full">
 							<Input
-								type="url"
+								type="text"
 								placeholder="https://www.yourwebsite.com"
 								value={url}
 								onChange={(e) => setUrl(e.target.value)}
 								disabled={isScrapingWeb}
-								className="h-11 border border-gray-medium placeholder:text-gray-medium/40 text-white"
+								className="h-11 pl-5 rounded-full border border-gray-medium focus:shadow-[0px] placeholder:text-black/60 text-black"
 							/>
 						</div>
-						<Button type="submit" variant="step_button" disabled={isScrapingWeb} className="h-11 md:min-w-[194px]">
+						<Button type="submit" variant="default" disabled={isScrapingWeb} className="h-11 md:min-w-[194px]">
 							{isScrapingWeb ? (
 								<>
 									<Loader2 className="mr-2 h-5 w-5 animate-spin" />
@@ -623,11 +692,6 @@ export default function Step1DataCollection({
 							)}
 						</Button>
 					</div>
-					<p className="mt-2 text-xs text-gray-medium">
-						{websitePagesRemaining === null
-							? `${planLabel} plan: unlimited website pages`
-							: `${websitePagesUsed}/${websitePageLimit} pages trained, ${websitePagesRemaining} remaining on ${planType} plan`}
-					</p>
 				</form>
 			</div>
 		);
@@ -671,12 +735,12 @@ export default function Step1DataCollection({
 			</Dialog>
 
 			{/* Web Scraper Input */}
-			<form onSubmit={handleScrape} className="w-full">
+			<form onSubmit={handleScrape} noValidate className="w-full">
 				<div className="flex md:flex-row flex-col items-start w-full gap-2 justify-between">
 					<div className="w-full">
 						<Input
 							id="scrape-url"
-							type="url"
+							type="text"
 							variant="auth"
 							placeholder="https://www.yourwebsite.com"
 							value={url}
@@ -687,7 +751,7 @@ export default function Step1DataCollection({
 					</div>
 					<Button
 						type="submit"
-						variant="step_button"
+						variant="default"
 						disabled={isPending || isUrlLocked}
 						className={`h-11 md:min-w-[194px] ${isUrlLocked ? "bg-green-600 hover:bg-green-600" : ""}`}
 					>
@@ -703,11 +767,6 @@ export default function Step1DataCollection({
 						)}
 					</Button>
 				</div>
-				<p className="mt-2 text-xs text-gray-medium">
-					{websitePagesRemaining === null
-						? `${planLabel} plan: unlimited website pages`
-						: `${websitePagesUsed}/${websitePageLimit} pages trained, ${websitePagesRemaining} remaining on ${planType} plan`}
-				</p>
 			</form>
 
 			{/* {(!isScrapingWeb || scrapeProgress > 0) && (

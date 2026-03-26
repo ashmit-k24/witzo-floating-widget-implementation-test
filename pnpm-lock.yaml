@@ -7,6 +7,12 @@ settings:
 importers:
   .:
     dependencies:
+      "@gsap/react":
+        specifier: ^2.1.2
+        version: 2.1.2(gsap@3.14.2)(react@19.2.1)
+      "@lottiefiles/dotlottie-web":
+        specifier: ^0.67.0
+        version: 0.67.0
       "@radix-ui/react-accordion":
         specifier: ^1.2.11
         version: 1.2.12(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
@@ -56,7 +62,7 @@ importers:
         specifier: ^12.23.0
         version: 12.35.0(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
       gsap:
-        specifier: ^3.13.0
+        specifier: ^3.14.2
         version: 3.14.2
       input-otp:
         specifier: ^1.4.2
@@ -106,9 +112,15 @@ importers:
       react-select-country-list:
         specifier: ^2.2.3
         version: 2.2.3
+      react-tooltip:
+        specifier: ^5.30.0
+        version: 5.30.0(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
       sonner:
         specifier: ^2.0.7
         version: 2.0.7(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
+      split-type:
+        specifier: ^0.3.4
+        version: 0.3.4
       swiper:
         specifier: ^11.2.8
         version: 11.2.10
@@ -387,6 +399,13 @@ packages:
     resolution:
       { integrity: sha512-RiB/yIh78pcIxl6lLMG0CgBXAZ2Y0eVHqMPYugu+9U0AeT6YBeiJpf7lbdJNIugFP5SIjwNRgo4DhR1Qxi26Gg== }
 
+  "@gsap/react@2.1.2":
+    resolution:
+      { integrity: sha512-JqliybO1837UcgH2hVOM4VO+38APk3ECNrsuSM4MuXp+rbf+/2IG2K1YJiqfTcXQHH7XlA0m3ykniFYstfq0Iw== }
+    peerDependencies:
+      gsap: ^3.12.5
+      react: ">=17"
+
   "@humanfs/core@0.19.1":
     resolution:
       { integrity: sha512-5DyQ4+1JEUzejeK1JGICcideyfUbGixgS9jNgex5nqkW+cY7WZhxBigmieN5Qnw9ZosSNVC9KQKyb+GUaGyKUA== }
@@ -589,6 +608,10 @@ packages:
   "@jridgewell/trace-mapping@0.3.31":
     resolution:
       { integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw== }
+
+  "@lottiefiles/dotlottie-web@0.67.0":
+    resolution:
+      { integrity: sha512-XdMbVQAKqI8NLGqwN1RYQv0eGDM74JhISJFOovBf7k2Uh5B3QJwMOYhMqz8L0UZAs+LzXYdP/wZR7s8hh0uo2g== }
 
   "@mediapipe/tasks-vision@0.10.17":
     resolution:
@@ -2172,6 +2195,10 @@ packages:
   class-variance-authority@0.7.1:
     resolution:
       { integrity: sha512-Ka+9Trutv7G8M6WT6SeiRWz792K5qEqIGEGzXKhAE6xOWAY6pPH8U+9IY3oCMv6kqTmLsv7Xh/2w2RigkePMsg== }
+
+  classnames@2.5.1:
+    resolution:
+      { integrity: sha512-saHYOzhIQs6wy2sVxTM6bUDsQO4F50V9RQ22qBpEdCW+I+/Wmke2HOl6lS6dTpdxVhb88/I6+Hs+438c3lfUow== }
 
   cli-cursor@5.0.0:
     resolution:
@@ -3898,6 +3925,13 @@ packages:
       "@types/react":
         optional: true
 
+  react-tooltip@5.30.0:
+    resolution:
+      { integrity: sha512-Yn8PfbgQ/wmqnL7oBpz1QiDaLKrzZMdSUUdk7nVeGTwzbxCAJiJzR4VSYW+eIO42F1INt57sPUmpgKv0KwJKtg== }
+    peerDependencies:
+      react: ">=16.14.0"
+      react-dom: ">=16.14.0"
+
   react-use-measure@2.1.7:
     resolution:
       { integrity: sha512-KrvcAo13I/60HpwGO5jpW7E9DfusKyLPLvuHlUyP5zqnmAPhNc6qTRjUQrdTADl0lpPpDVU2/Gg51UlOGHXbdg== }
@@ -4093,6 +4127,10 @@ packages:
     resolution:
       { integrity: sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA== }
     engines: { node: ">=0.10.0" }
+
+  split-type@0.3.4:
+    resolution:
+      { integrity: sha512-otEk9vnD8qwfLsk3Lx0gz+qRkNIJCx0mlyL47ImP/DjMuV39d75Lpfwjn9fHteDRz0aoOblSzQjSNT9+Sswxcg== }
 
   split2@4.2.0:
     resolution:
@@ -4764,6 +4802,11 @@ snapshots:
 
   "@floating-ui/utils@0.2.11": {}
 
+  "@gsap/react@2.1.2(gsap@3.14.2)(react@19.2.1)":
+    dependencies:
+      gsap: 3.14.2
+      react: 19.2.1
+
   "@humanfs/core@0.19.1": {}
 
   "@humanfs/node@0.16.7":
@@ -4890,6 +4933,8 @@ snapshots:
     dependencies:
       "@jridgewell/resolve-uri": 3.1.2
       "@jridgewell/sourcemap-codec": 1.5.5
+
+  "@lottiefiles/dotlottie-web@0.67.0": {}
 
   "@mediapipe/tasks-vision@0.10.17": {}
 
@@ -6320,6 +6365,8 @@ snapshots:
   class-variance-authority@0.7.1:
     dependencies:
       clsx: 2.1.1
+
+  classnames@2.5.1: {}
 
   cli-cursor@5.0.0:
     dependencies:
@@ -7807,6 +7854,13 @@ snapshots:
     optionalDependencies:
       "@types/react": 19.2.14
 
+  react-tooltip@5.30.0(react-dom@19.2.1(react@19.2.1))(react@19.2.1):
+    dependencies:
+      "@floating-ui/dom": 1.7.6
+      classnames: 2.5.1
+      react: 19.2.1
+      react-dom: 19.2.1(react@19.2.1)
+
   react-use-measure@2.1.7(react-dom@19.2.1(react@19.2.1))(react@19.2.1):
     dependencies:
       react: 19.2.1
@@ -8011,6 +8065,8 @@ snapshots:
       react-dom: 19.2.1(react@19.2.1)
 
   source-map-js@1.2.1: {}
+
+  split-type@0.3.4: {}
 
   split2@4.2.0: {}
 

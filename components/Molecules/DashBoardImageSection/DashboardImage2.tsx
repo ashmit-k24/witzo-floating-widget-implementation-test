@@ -91,10 +91,7 @@ export default function DashboardImage2() {
 			liveConfig.floatingBtn ||
 			"#121212";
 		const headerTitle = liveConfig.headerTitle || liveConfig.bannerText || "Text Support";
-		const welcomeMessage =
-			liveConfig.welcomeMessage ||
-			liveConfig.primaryText ||
-			"**Hello! To assist you better**, may i have your full name ?";
+		const welcomeMessage = liveConfig.welcomeMessage || liveConfig.primaryText || "Hi! What can I help you with today?";
 		return {
 			apiUrl: widget?.apiBaseUrl || "",
 			apiBaseUrl: widget?.apiBaseUrl || "",
@@ -362,17 +359,30 @@ export default function DashboardImage2() {
 			widgetEl.toggleChat();
 		}
 
+		const introEnabled = widgetEl.config?.showIntroScreen !== false;
+		if (!introEnabled) {
+			widgetEl.hasStartedChat = true;
+			if (typeof widgetEl.showIntroScreen === "function") {
+				widgetEl.showIntroScreen(false, false);
+				return;
+			}
+			if (typeof widgetEl.startChatFromIntro === "function") {
+				widgetEl.startChatFromIntro();
+			}
+			return;
+		}
+
 		if (screen === "intro") {
 			widgetEl.hasStartedChat = false;
 			if (typeof widgetEl.showIntroScreen === "function") {
-				widgetEl.showIntroScreen(true);
+				widgetEl.showIntroScreen(true, false);
 			}
 			return;
 		}
 
 		widgetEl.hasStartedChat = true;
 		if (typeof widgetEl.showIntroScreen === "function") {
-			widgetEl.showIntroScreen(false);
+			widgetEl.showIntroScreen(false, false);
 			return;
 		}
 		if (typeof widgetEl.startChatFromIntro === "function") {
@@ -527,21 +537,15 @@ export default function DashboardImage2() {
 
 	return (
 		<>
-			<div className="w-full border border-border-gray relative top-0 h-screen min-h-[500px]">
-				<Image
-					src={IMAGE_URLS.DASHBOARD_BG_ELEMENT}
-					alt="Dashboard Background"
-					fill
-					priority
-					className="object-cover"
-				/>
-				<Image
+			<div className="w-full relative top-0 h-screen min-h-[500px]">
+				<Image src={IMAGE_URLS.CUSTOMIZED_BG} alt="Dashboard Background" fill priority className="object-cover" />
+				{/* <Image
 					src={IMAGE_URLS.DASHBOARD_STEP_BG_ELEMENT}
 					alt="Dashboard Background"
 					fill
 					priority
 					className="float-rotate object-cover z-10 opacity-80"
-				/>
+				/> */}
 
 				<div
 					ref={previewHostRef}

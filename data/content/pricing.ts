@@ -1,10 +1,18 @@
 export type PricingPlanId = "free" | "basic" | "standard" | "enterprise";
 
+export type BillingCycleDetails = {
+	homeSummary: string;
+	detailSummary: string;
+	originalPrice?: string;
+	discount?: string;
+};
+
 export type MarketingPricingPlan = {
 	id: PricingPlanId;
 	title: string;
-	homeSummary: string;
-	detailSummary: string;
+	subTitle: string;
+	monthly: BillingCycleDetails;
+	annually: BillingCycleDetails;
 	homeHighlights: string[];
 	detailHighlights: string[];
 	homeCtaHref: string;
@@ -15,28 +23,27 @@ export type MarketingPricingPlan = {
 export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 	{
 		id: "free",
-		title: "Free",
-		homeSummary: "15 website pages, 4 documents, and 100 AI conversations",
-		detailSummary: "Best for testing Witzo",
-		homeHighlights: [
-			"15 website pages",
-			"4 documents",
-			"100 AI conversations",
-			"3 chat history and leads",
-			"Basic widget customization",
-		],
+		title: "Starter",
+		subTitle: "Anyone can try",
+		monthly: {
+			homeSummary: "Free",
+			detailSummary: "Free",
+		},
+		annually: {
+			homeSummary: "Free",
+			detailSummary: "Free",
+		},
+		homeHighlights: ["4 documents", "100 AI conversations", "3 chat history and leads", "Basic widget customization"],
 		detailHighlights: [
-			"15 website pages",
 			"4 documents",
-			"100 AI conversations",
-			"3 chat history",
-			"3 leads storage",
+			"100 AI conversations / month",
+			"5 chat history",
+			"5 leads storage",
 			"Basic widget customization",
-			"Conversation summaries",
-			"Basic analytics dashboard",
 			"1 team member",
-			"1 supported website",
+			"1 website",
 			"1 widget instance",
+			"Witzo branding",
 			"Email support",
 		],
 		homeCtaHref: "/pricing",
@@ -45,32 +52,40 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 	{
 		id: "basic",
 		title: "Basic",
-		homeSummary: "30 website pages, 10 documents, and 1,000 monthly conversations",
-		detailSummary: "Best for small businesses",
+		subTitle: "For solo entrepreneurs",
+		monthly: {
+			homeSummary: "Billed monthly",
+			detailSummary: "Billed monthly",
+			originalPrice: "$20",
+			discount: "Save 20% off",
+		},
+		annually: {
+			homeSummary: "₹ 10,000 billed annually",
+			detailSummary: "₹ 10,000 billed annually",
+			originalPrice: "$20",
+			discount: "Save 20% off",
+		},
 		homeHighlights: [
 			"1,000 AI conversations / month",
 			"10 chat history",
 			"10 leads storage",
-			"Fallback lead form",
+			"Chat Limit Fallback Form (keep capturing leads even after chat credits are exhausted)",
 			"Auto follow-up email",
 		],
 		detailHighlights: [
-			"30 website pages",
 			"10 documents",
 			"1,000 AI conversations / month",
-			"Conversation reset every month",
-			"10 chat history",
-			"10 leads storage",
+			"50 chat history",
+			"50 leads storage",
 			"Standard widget customization",
-			"Witzo branding",
-			"Fallback lead form",
-			"Visitor chat rating",
-			"Auto follow-up email",
-			"Standard analytics dashboard",
 			"2 team members",
-			"1 supported website",
+			"1 website",
 			"1 widget instance",
-			"Priority email support",
+			"Witzo branding",
+			"Priority email support (Skip the queue and get faster help when you need it.)",
+			"Chat Limit Fallback Form (keep capturing leads even after chat credits are exhausted)",
+			"Visitor chat rating",
+			"Real-time lead notifications",
 		],
 		homeCtaHref: "/pricing",
 		includedLabel: "Everything in Free +",
@@ -79,8 +94,19 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 	{
 		id: "standard",
 		title: "Standard",
-		homeSummary: "100 website pages, 50 documents, and 5,000 monthly conversations",
-		detailSummary: "Best for growing teams",
+		subTitle: "For SME",
+		monthly: {
+			homeSummary: "Billed monthly",
+			detailSummary: "Billed monthly",
+			originalPrice: "$30",
+			discount: "Save 20% off",
+		},
+		annually: {
+			homeSummary: "₹ 10,000 billed annually",
+			detailSummary: "₹ 10,000 billed annually",
+			originalPrice: "$30",
+			discount: "Save 20% off",
+		},
 		homeHighlights: [
 			"5,000 AI conversations / month",
 			"Full chat history",
@@ -89,26 +115,23 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 			"Advanced analytics",
 		],
 		detailHighlights: [
-			"100 website pages",
 			"50 documents",
 			"5,000 AI conversations / month",
-			"Conversation reset every month",
 			"Full chat history",
 			"Unlimited leads",
 			"Advanced widget customization",
+			"5 team members",
+			"3 websites",
+			"3 widget instances",
 			"Witzo branding",
-			"Fallback lead form",
+			"Priority Email support (Skip the queue and get faster help when you need it.)",
+			"Chat Limit Fallback Form (keep capturing leads even after chat credits are exhausted)",
 			"Visitor chat rating",
-			"Auto follow-up email",
+			"Real-time lead notifications",
 			"CRM integrations",
-			"HubSpot, Zoho, Salesforce, SAP ERP, and webhooks",
 			"Advanced analytics",
 			"Multi-language support",
 			"Onboarding assistance",
-			"5 team members",
-			"3 supported websites",
-			"3 widget instances",
-			"Priority support",
 		],
 		homeCtaHref: "/pricing",
 		includedLabel: "Everything in Basic +",
@@ -116,8 +139,15 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 	{
 		id: "enterprise",
 		title: "Enterprise",
-		homeSummary: "Unlimited sources with custom conversation limits and advanced controls",
-		detailSummary: "Built for scaling businesses",
+		subTitle: "For large scale",
+		monthly: {
+			homeSummary: "",
+			detailSummary: "",
+		},
+		annually: {
+			homeSummary: "",
+			detailSummary: "",
+		},
 		homeHighlights: [
 			"Custom conversation limits",
 			"Unlimited websites and documents",
@@ -126,27 +156,25 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 			"API access",
 		],
 		detailHighlights: [
-			"Unlimited website pages",
 			"Unlimited documents",
 			"Custom conversation limits",
-			"Custom conversation reset",
 			"Unlimited chat history",
 			"Unlimited leads",
 			"Advanced widget customization",
-			"No Witzo branding",
-			"Fallback lead form",
+			"Unlimited team members",
+			"Unlimited websites",
+			"Unlimited widget instances",
+			"White Labeling",
+			"Dedicated support (Access a dedicated team for faster, more personalized assistance.)",
+			"Chat Limit Fallback Form (keep capturing leads even after chat credits are exhausted)",
 			"Visitor chat rating",
-			"Auto follow-up email",
-			"Advanced CRM integrations",
+			"Real-time lead notifications",
+			"Custom CRM integrations",
+			"Advanced analytics",
 			"API access",
-			"White-label",
 			"Custom AI behavior",
 			"Multi-language support",
 			"Dedicated onboarding",
-			"Unlimited team members",
-			"Unlimited supported websites",
-			"Unlimited widget instances",
-			"Dedicated support",
 		],
 		homeCtaHref: "/contact-us",
 		includedLabel: "Everything in Standard +",

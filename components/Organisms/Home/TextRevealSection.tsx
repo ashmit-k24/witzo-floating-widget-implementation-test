@@ -1,140 +1,147 @@
 "use client";
 
+import React, { useRef } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useEffect, useRef } from "react";
+import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
+import SplitType from "split-type";
+import useIsomorphicLayoutEffect from "@/hooks/useIsomorphicLayoutEffect";
 
-// Register ScrollTrigger outside the component to ensure it's only registered once
 if (typeof window !== "undefined") {
 	gsap.registerPlugin(ScrollTrigger);
 }
 
 const TextRevealSection = () => {
-	const sectionRef = useRef<HTMLDivElement>(null);
+	const sectionRef = useRef<HTMLElement>(null);
 	const containerRef = useRef<HTMLDivElement>(null);
 
-	const texts = [
-		"Launch an AI chatbot trained on your own content.",
-		"Control what it learns, customize the widget, and go live instantly.",
-		"Built for modern websites and growing businesses.",
+	const sentences = [
+		"Launch an AI chat agent trained on your own content in 3 steps",
+		"Scale your customer support with intelligent automation",
 	];
 
-	useEffect(() => {
-		const section = sectionRef.current;
-		const container = containerRef.current;
-		if (!section || !container) return;
+	useIsomorphicLayoutEffect(() => {
+		if (!containerRef.current || !sectionRef.current) return;
 
-		const ctx = gsap.context(() => {
-			const textBlocks = container.querySelectorAll(".text-block");
-			if (textBlocks.length === 0) return;
+		const splits: SplitType[] = [];
+		let masterTl: gsap.core.Timeline | null = null;
+		let hasInitialized = false;
 
-			gsap.set(textBlocks, {
-				opacity: 0,
-				y: 16,
-			});
+		const initializeGsap = () => {
+			if (hasInitialized || !containerRef.current || !sectionRef.current) return;
+			hasInitialized = true;
 
-			gsap.set(textBlocks[0], {
-				opacity: 1,
-				y: 0,
-			});
+			const revealItems = containerRef.current.querySelectorAll(".reveal-item");
 
-			textBlocks.forEach((block, blockIndex) => {
-				const words = block.querySelectorAll(".word");
-				gsap.set(words, {
-					opacity: blockIndex === 0 ? 0.24 : 0.18,
-					y: 4,
-					filter: "blur(5px)",
-				});
-			});
-
-			const tl = gsap.timeline({
+			const timeline = gsap.timeline({
 				scrollTrigger: {
-					trigger: section,
+					trigger: sectionRef.current,
 					start: "top top",
-					end: "+=300%",
-					scrub: 2,
+					end: `+=${sentences.length * 200}%`,
 					pin: true,
-					pinSpacing: true,
-					anticipatePin: 1,
-					// markers: true, // Set to true for debugging if needed
+					scrub: 1,
 				},
 			});
+			masterTl = timeline;
 
-			textBlocks.forEach((block, blockIndex) => {
-				const words = block.querySelectorAll(".word");
+			revealItems.forEach((item, index) => {
+				const textElement = item.querySelector(".reveal-text") as HTMLElement;
+				if (!textElement) return;
 
-				if (blockIndex > 0) {
-					tl.to(
-						block,
-						{
-							opacity: 1,
-							y: 0,
-							duration: 0.6,
-							ease: "power2.out",
-						},
-						">",
-					);
-				}
+				const split = new SplitType(textElement, { types: "words,chars" });
+				splits.push(split);
 
-				tl.to(words, {
+				gsap.set(split.chars, {
+					color: "#f5f5f5",
+					WebkitTextFillColor: "#f5f5f5",
 					opacity: 1,
-					y: 0,
-					filter: "blur(0px)",
-					stagger: 0.07,
-					duration: 0.55,
-					ease: "power2.out",
 				});
 
-				if (blockIndex < textBlocks.length - 1) {
-					tl.to(
-						block,
-						{
-							opacity: 0,
-							y: -20,
-							filter: "blur(2px)",
-							duration: 0.7,
-							ease: "power2.inOut",
-						},
-						"+=0.45",
-					);
+				if (index === 0) {
+					timeline.set(item, { autoAlpha: 1, y: 0 }, 0);
+				} else {
+					timeline.to(item, {
+						autoAlpha: 1,
+						duration: 0.8,
+						ease: "power2.out",
+					});
+				}
+
+				timeline.to(split.chars, {
+					color: "transparent",
+					WebkitTextFillColor: "transparent",
+					textShadow: "0 0 0px transparent",
+					stagger: 0.1,
+					duration: 1.5,
+					ease: "none",
+				});
+
+				timeline.to({}, { duration: 1.5 });
+
+				if (index < sentences.length - 1) {
+					timeline.to(item, {
+						autoAlpha: 0,
+						y: -30,
+						duration: 1,
+						ease: "sine.in",
+					});
 				}
 			});
-		}, sectionRef);
+		};
 
-		// Refresh ScrollTrigger to ensure correct positions
-		setTimeout(() => {
-			ScrollTrigger.refresh();
-		}, 100);
+		const observer = new IntersectionObserver(
+			(entries) => {
+				const [entry] = entries;
+				if (!entry?.isIntersecting) return;
+				initializeGsap();
+				observer.disconnect();
+			},
+			{ root: null, threshold: 0.15, rootMargin: "0px 0px -10% 0px" },
+		);
+
+		observer.observe(sectionRef.current);
 
 		return () => {
-			if (ctx) ctx.revert();
+			observer.disconnect();
+			masterTl?.scrollTrigger?.kill();
+			masterTl?.kill();
+			splits.forEach((split) => {
+				try {
+					split.revert();
+				} catch (error) {
+					// SplitType mutates the DOM; on route changes the node can already be gone.
+					console.warn("Skipping SplitType cleanup after DOM removal", error);
+				}
+			});
 		};
-	}, []);
+	}, [sentences.length]);
 
 	return (
-		<section
-			ref={sectionRef}
-			className="bg-VariantBlack min-h-screen flex items-center justify-center relative overflow-hidden"
-		>
-			<div
-				ref={containerRef}
-				className="lg:max-w-[60%] mx-auto px-4 md:px-6 relative w-full h-screen flex items-center justify-center"
-			>
-				{texts.map((text, tIndex) => (
-					<h2
-						key={tIndex}
-						className="text-block text-4xl px-2 lg:text-5xl xl:text-[54px] !font-normal !leading-[1.1] md:leading-[1.3] text-center absolute"
-						style={{
-							opacity: tIndex === 0 ? 1 : 0,
-						}}
-					>
-						{text.split(" ").map((word, wIndex) => (
-							<span key={wIndex} className="word inline-block mr-[0.28em] text-white">
-								{word}
-							</span>
-						))}
-					</h2>
-				))}
+		<section ref={sectionRef} className="relative bg-white overflow-hidden min-h-screen">
+			<div className="container mx-auto px-4 h-screen flex items-center justify-center">
+				<div ref={containerRef} className="relative w-full max-w-6xl h-[450px] flex items-center justify-center">
+					{sentences.map((text, i) => (
+						<div
+							key={i}
+							className="reveal-item absolute inset-0 flex items-center justify-center text-center opacity-0 invisible"
+						>
+							<h2
+								className="reveal-text absolute text-[34px] md:text-[64px] font-medium leading-[1.1] tracking-tight select-none pb-1"
+								style={{
+									background:
+										"linear-gradient(89.61deg, #7B09F8 0.34%, #C72992 29.24%, #F3464B 47.26%, #FBA18B 60.8%, rgba(251, 161, 139, 0.96) 72.11%)",
+									WebkitBackgroundClip: "text",
+									backgroundClip: "text",
+									// Patch with multiple shadows to cover any magenta bleed
+									textShadow: "0 0 0.5px #f5f5f5, 0 0 0.2px #f5f5f5",
+									WebkitTextFillColor: "#f5f5f5",
+									color: "#f5f5f5",
+								}}
+							>
+								{text}
+							</h2>
+						</div>
+					))}
+				</div>
 			</div>
 		</section>
 	);

@@ -13,10 +13,9 @@ type PaymentStatusModalProps = {
 };
 
 const statusLabel: Record<SubscriptionCheckoutStatus, string> = {
-	creating_subscription: "Processing",
+	loading_checkout: "Processing",
 	checkout_opening: "Processing",
 	checkout_opened: "Processing",
-	verifying_payment: "Verifying",
 	activation_pending: "Activation Pending",
 	completed: "Success",
 	cancelled: "Cancelled",
@@ -24,10 +23,9 @@ const statusLabel: Record<SubscriptionCheckoutStatus, string> = {
 };
 
 const statusColorClass: Record<SubscriptionCheckoutStatus, string> = {
-	creating_subscription: "text-blue-600",
+	loading_checkout: "text-blue-600",
 	checkout_opening: "text-blue-600",
 	checkout_opened: "text-blue-600",
-	verifying_payment: "text-blue-600",
 	activation_pending: "text-amber-600",
 	completed: "text-emerald-600",
 	cancelled: "text-gray-600",

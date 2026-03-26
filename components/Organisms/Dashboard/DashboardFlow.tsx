@@ -5,7 +5,6 @@ import Step1DataCollection from "@/components/Molecules/Dashboard/Step1DataColle
 import Step2WidgetCustomization from "@/components/Molecules/Dashboard/Step2WidgetCustomization";
 import Step3WidgetCode from "@/components/Molecules/Dashboard/Step3WidgetCode";
 import SystemMessagePanel from "@/components/Molecules/Dashboard/SystemMessage/SystemMessagePanel";
-import DashboardImage1 from "@/components/Molecules/DashBoardImageSection/DashboardImage1";
 import DashboardImage2 from "@/components/Molecules/DashBoardImageSection/DashboardImage2";
 import DashboardImage3 from "@/components/Molecules/DashBoardImageSection/DashboardImage3";
 import ShinyText from "@/components/ShinyText";
@@ -37,15 +36,14 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 	const steps = [
 		{
 			number: 1,
-			title: "Let's train your Witzo",
-			description:
-				"Add your website link so Witzo can learn from your public pages, or upload your own FAQs and documents to train it manually.",
+			title: "Let's train your AI Agent",
+			description: "Add your website link so your AI Agent can learn from your public pages.",
 			completed: currentStep > 1,
 		},
 		{
 			number: 2,
 			title: "Customize Widget",
-			description: "Design your chatbot widget to match your brand and website style.",
+			description: "Design your Chat agent widget to match your brand and website style.",
 			completed: currentStep > 2,
 		},
 		{
@@ -100,10 +98,12 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 	const isStep1 = currentStep === 1;
 
 	return (
-		<div className={`${currentStep === 2 ? "h-screen overflow-auto" : "min-h-screen"} bg-black sm:px-13 sm:py-6`}>
-			<div
-				className={`flex flex-col items-stretch border border-border-gray ${isSystemMessageStep ? "" : "lg:flex-row"}`}
-			>
+		<div
+			className={cn(currentStep === 2 ? "h-screen overflow-auto" : "min-h-screen", "bg-no-repeat bg-cover bg-center")}
+			style={{ backgroundImage: `url(${IMAGE_URLS.STEP_BG})` }}
+			data-lenis-prevent
+		>
+			<div className={`flex flex-col items-stretch ${isSystemMessageStep ? "" : "lg:flex-row"}`}>
 				<div
 					className={cn(
 						"relative z-30 w-full px-6 py-6 md:px-10",
@@ -115,7 +115,7 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 					{/* Logo — pinned top-left on step 1 */}
 					<div className={cn(isStep1 ? "absolute top-6 left-6 md:left-10" : "")}>
 						<Image
-							src={IMAGE_URLS.WITZO_WHITE_LOGO_V2}
+							src={IMAGE_URLS.BLACK_LOGO}
 							alt="Witzo"
 							width={162}
 							height={57}
@@ -130,11 +130,11 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 								<ShinyText
 									text={activeStep?.title ?? ""}
 									className="section-title-h2 mb-1 font-bold"
-									color="#ffffff"
-									shineColor="#8F8F8F"
+									color="#000000"
+									shineColor="#000001"
 									speed={3}
 								/>
-								<p className="mt-1 text-white-60-opacity">{activeStep?.description}</p>
+								<p className="mt-1 text-black">{activeStep?.description}</p>
 							</div>
 							<Step1DataCollection onNext={handleNext} mode="wizard" onScrapeStatusChange={setScrapeStatus} />
 						</div>
@@ -146,11 +146,11 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 										<ShinyText
 											text={activeStep.title}
 											className="section-title-h2 mb-1 font-bold"
-											color="#ffffff"
-											shineColor="#8F8F8F"
+											color="#000000"
+											shineColor="#000001"
 											speed={3}
 										/>
-										<p className="mt-1 text-white-60-opacity">{activeStep.description}</p>
+										<p className="mt-1 text-black">{activeStep.description}</p>
 									</div>
 								) : null}
 							</div>
@@ -178,7 +178,7 @@ export default function DashboardFlow({ onSetupComplete, initialStep = 1 }: Dash
 				{!isSystemMessageStep && !isStep1 ? (
 					<div
 						className={`w-full xl:w-6/12 ${currentStep === 2 ? "sticky top-0 h-full" : ""} ${
-							currentStep >= 3 ? "min-h-[80vh] overflow-hidden md:min-h-[91vh]" : ""
+							currentStep >= 3 ? "min-h-[80vh] overflow-hidden md:min-h-screen" : ""
 						}`}
 					>
 						{currentStep === 2 ? <DashboardImage2 /> : null}

@@ -2,25 +2,45 @@
 
 import AuthSplitShell from "@/components/Organisms/Auth/AuthSplitShell";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { useAuth } from "@/providers/AuthProvider";
 import { getCurrentUser } from "@/providers/getCurrentUser";
 import { useRegister } from "@/providers/register";
 import { useVerifyOtp } from "@/providers/verifyOtp";
+import { getStrongPasswordValidationError } from "@/validations/password.validation";
 import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import * as yup from "yup";
 
 type Step = "FORM" | "OTP";
 
 const INPUT_CLASSNAME =
-	"!h-11 !rounded-[14px] !border-white/12 !bg-white/[0.03] !px-4 !text-sm !text-white !shadow-none placeholder:!text-white/32 focus-visible:!border-[#b975ff] focus-visible:!ring-2 focus-visible:!ring-[#a43a7f]/20";
+	"h-[50px]! font-light! rounded-[8px]! border-[#E2E4E9]! bg-white! px-4! pt-4! text-sm! text-gray-900! shadow-none! focus-visible:ring-[0.3px]! focus-visible:ring-[#000000bf]! transition-all";
+const SPECIAL_CHARACTER_REGEX = /[^A-Za-z0-9]/;
+const PASSWORD_VALIDATION_MESSAGE =
+	"Password must include 8+ characters, uppercase, lowercase, and a special character.";
+const signupValidationSchema = yup.object({
+	email: yup.string().required("Please fill in all fields").email("Please enter a valid email address"),
+	password: yup
+		.string()
+		.required("Please fill in all fields")
+		.min(8, PASSWORD_VALIDATION_MESSAGE)
+		.matches(/[A-Z]/, PASSWORD_VALIDATION_MESSAGE)
+		.matches(/[a-z]/, PASSWORD_VALIDATION_MESSAGE)
+		.matches(SPECIAL_CHARACTER_REGEX, PASSWORD_VALIDATION_MESSAGE),
+	confirmPassword: yup
+		.string()
+		.required("Please fill in all fields")
+		.oneOf([yup.ref("password")], "Passwords do not match"),
+});
 
 export default function SignupPage() {
 	const [step, setStep] = useState<Step>("FORM");
+	const isOtpStep = step === "OTP";
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [confirmPassword, setConfirmPassword] = useState("");
@@ -28,17 +48,68 @@ export default function SignupPage() {
 	const [showPassword, setShowPassword] = useState(false);
 	const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 	const router = useRouter();
+	const searchParams = useSearchParams();
 	const { login, isAuthenticated, isLoading: isAuthLoading } = useAuth();
 	const { mutate: register, isPending: isRegistering } = useRegister();
 	const { mutate: verifyOtp, isPending: isVerifyingOtp } = useVerifyOtp();
+	const hasMinLength = password.length >= 8;
+	const hasUppercase = /[A-Z]/.test(password);
+	const hasLowercase = /[a-z]/.test(password);
+	const hasSpecialCharacter = SPECIAL_CHARACTER_REGEX.test(password);
+	const passwordStrengthScore = [hasMinLength, hasUppercase, hasLowercase, hasSpecialCharacter].filter(Boolean).length;
+	const strengthFillColor =
+		passwordStrengthScore <= 0
+			? "bg-white/15"
+			: passwordStrengthScore === 1
+				? "bg-red-500/80"
+				: passwordStrengthScore === 2
+					? "bg-orange-500/80"
+					: passwordStrengthScore === 3
+						? "bg-yellow-400/80"
+						: "bg-green-500/80";
+
+	const [isMounted, setIsMounted] = useState(false);
 
 	useEffect(() => {
-		if (!isAuthLoading && isAuthenticated) {
+		setIsMounted(true);
+	}, []);
+
+	useEffect(() => {
+		if (isMounted && !isAuthLoading && isAuthenticated) {
 			router.replace("/dashboard");
 		}
-	}, [isAuthLoading, isAuthenticated, router]);
+	}, [isMounted, isAuthLoading, isAuthenticated, router]);
 
-	if (!isAuthLoading && isAuthenticated) return null;
+	useEffect(() => {
+		const resumeEmail = (searchParams.get("email") || "").trim();
+		const shouldShowOtp = searchParams.get("otp") === "1";
+
+		if (!resumeEmail) {
+			return;
+		}
+
+		setEmail(resumeEmail);
+		if (shouldShowOtp) {
+			setStep("OTP");
+		}
+	}, [searchParams]);
+
+	// Prevent hydration mismatch: only return null after component has mounted on the client
+	// and we are certain about the auth state.
+	// Let the useEffect handle the redirect. Returning null abruptly here can cause
+	// "removeChild" errors if browser extensions have modified the DOM.
+
+	// Stabilize the card title to avoid hydration issues between string and fragment
+	const stableCardTitle = useMemo(() => {
+		if (isOtpStep) {
+			return (
+				<span>
+					Enter your <br /> verification code
+				</span>
+			);
+		}
+		return <span>Create your account</span>;
+	}, [isOtpStep]);
 
 	const handleGoogleLogin = () => {
 		window.location.href = "/api/auth/google";
@@ -58,8 +129,9 @@ export default function SignupPage() {
 			return;
 		}
 
-		if (password.length < 8) {
-			toast.error("Password must be at least 8 characters");
+		const passwordError = getStrongPasswordValidationError(password);
+		if (passwordError) {
+			toast.error(passwordError);
 			return;
 		}
 
@@ -76,7 +148,7 @@ export default function SignupPage() {
 						toast.error(data?.message || "Failed to create account");
 						return;
 					}
-					toast.success("Verification code sent to your email");
+					toast.success(data?.message || "Verification code sent to your email");
 					setStep("OTP");
 				},
 				onError: (error: Error) => {
@@ -124,10 +196,11 @@ export default function SignupPage() {
 		);
 	};
 
-	const isOtpStep = step === "OTP";
+	// Moved up
 
 	return (
 		<AuthSplitShell
+			key="signup-page-shell"
 			sideEyebrow={isOtpStep ? "Final step" : "Create your workspace"}
 			sideTitle={
 				isOtpStep
@@ -139,58 +212,48 @@ export default function SignupPage() {
 					? "We sent a verification code to your inbox. Confirm the code to unlock your workspace, start training on your website content, and move into launch without friction."
 					: "Create your Witzo account to train on your website, capture leads, and launch a polished AI assistant that feels like part of your brand."
 			}
-			cardTitle={isOtpStep ? "Enter your verification code" : "Create your free account"}
+			cardTitle={stableCardTitle}
 			cardDescription={
-				isOtpStep
-					? `Use the 6-digit code sent to ${email}. Once verified, your account will be ready immediately.`
-					: undefined
-			}
-			stats={
-				isOtpStep
-					? [
-							{ value: "6-digit", label: "secure verification" },
-							{ value: "1 step", label: "left to finish" },
-							{ value: "Instant", label: "dashboard access" },
-						]
-					: [
-							{ value: "24/7", label: "visitor coverage" },
-							{ value: "Minutes", label: "to first launch" },
-							{ value: "1 line", label: "to embed on site" },
-						]
+				isOtpStep ? (
+					<span>
+						Use the 6-digit code sent to <span className="font-semibold">{email}</span>. Once verified, your account
+						will be ready immediately.
+					</span>
+				) : undefined
 			}
 		>
 			{isOtpStep ? (
 				<form onSubmit={handleVerifyOtp} className="space-y-4">
 					<div className="space-y-2">
-						<label className="text-[13px] font-medium text-white/84">Verification code</label>
+						<label className="text-sm font-medium text-black">Verification code</label>
 						<InputOTP
 							value={otp}
 							onChange={(value) => setOtp(value.replace(/\D/g, ""))}
 							maxLength={6}
 							disabled={isVerifyingOtp}
 							autoFocus
-							containerClassName="w-full"
+							containerClassName="w-full mt-3"
 						>
 							<InputOTPGroup className="w-full justify-between gap-2">
 								{[0, 1, 2, 3, 4, 5].map((index) => (
 									<InputOTPSlot
 										key={index}
 										index={index}
-										className="!h-11 !w-10 rounded-[12px] !border !border-white/12 !bg-white/[0.03] !text-sm !text-white !shadow-none first:!rounded-[12px] first:!border-l last:!rounded-[12px] data-[active=true]:!border-[#b975ff] data-[active=true]:!ring-2 data-[active=true]:!ring-[#a43a7f]/20 sm:!w-12"
+										className="h-[50px]! w-10! rounded-[8px] border! border-[#E2E4E9]! bg-white! text-sm! text-gray-900! shadow-none! first:rounded-[8px]! first:border-l last:rounded-[8px]! data-[active=true]:border-[#b975ff]! data-[active=true]:ring-2! data-[active=true]:ring-[#a43a7f]/20! sm:w-12!"
 									/>
 								))}
 							</InputOTPGroup>
 						</InputOTP>
-						<p className="text-[11px] leading-5 text-white/46">
-							Didn&apos;t get it? Check spam or go back and update your email address.
+						<p className="text-[12px] text-[#353535]">
+							<span>Didn&apos;t get it?</span> <br /> <span>Check spam or go back and update your email address.</span>
 						</p>
 					</div>
 
-					<div className="flex flex-col gap-2.5 sm:flex-row">
+					<div className="flex flex-col gap-2 sm:flex-row">
 						<Button
 							type="button"
 							variant="outline"
-							className="h-11 flex-1 rounded-[14px] !border-white/12 !bg-white/[0.03] !text-white hover:!bg-white/[0.06]"
+							className="h-[50px]  rounded-full border-[1.5px] border-[#E2E4E9] bg-white text-gray-800 hover:bg-black hover:text-white"
 							onClick={() => {
 								setStep("FORM");
 								setOtp("");
@@ -201,37 +264,35 @@ export default function SignupPage() {
 						<Button
 							type="submit"
 							disabled={isVerifyingOtp}
-							className="h-11 flex-1 rounded-[14px] !border-white !bg-white !text-black hover:!bg-white/92"
+							className="h-[50px] flex-1 rounded-full border-0 bg-linear-to-r from-[#C32B9B] to-[#E3416F] text-white font-medium"
 						>
 							{isVerifyingOtp ? (
 								<>
-									<Loader2 className="h-4 w-4 animate-spin" />
+									<Loader2 className="h-3 w-3 animate-spin" />
 									Verifying...
 								</>
 							) : (
 								<>
-									<ShieldCheck className="h-4 w-4" />
+									<ShieldCheck className="h-3 w-3" />
 									Verify and continue
 								</>
 							)}
 						</Button>
 					</div>
 
-					<p className="text-center text-[11px] leading-5 text-white/44">
-						By continuing, you confirm ownership of <span className="text-white/76">{email}</span>.
+					<p className="text-center text-[12px] text-black/60">
+						<span>By continuing, you confirm ownership of</span>{" "}
+						<span className="text-black font-semibold">{email}</span>.
 					</p>
 				</form>
 			) : (
 				<>
-					<form onSubmit={handleSubmit} className="space-y-3">
-						<div className="space-y-1.5">
-							<label htmlFor="signup-email" className="text-[13px] font-medium text-white/84">
-								Work email
-							</label>
-							<Input
+					<form onSubmit={handleSubmit} className="space-y-2 pt-3">
+						<div className="space-y-1">
+							<FloatingLabelInput
 								id="signup-email"
 								type="email"
-								placeholder="name@company.com"
+								label="Work email"
 								value={email}
 								onChange={(event) => setEmail(event.target.value)}
 								className={INPUT_CLASSNAME}
@@ -239,60 +300,86 @@ export default function SignupPage() {
 							/>
 						</div>
 
-						<div className="space-y-1.5">
-							<label htmlFor="signup-password" className="text-[13px] font-medium text-white/84">
-								Password <span className="text-[11px] font-normal text-white/36">min. 8 characters</span>
-							</label>
+						<div className="space-y-1">
 							<div className="relative">
-								<Input
+								<FloatingLabelInput
 									id="signup-password"
 									type={showPassword ? "text" : "password"}
-									placeholder="At least 8 characters"
+									label="Password"
 									value={password}
 									onChange={(event) => setPassword(event.target.value)}
-									className={`${INPUT_CLASSNAME} !pr-12`}
+									className={`${INPUT_CLASSNAME} pr-12!`}
 									disabled={isRegistering}
 								/>
 								<button
 									type="button"
 									onClick={() => setShowPassword((value) => !value)}
-									className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 transition hover:text-white/80"
+									className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-gray-600 pt-1"
 									tabIndex={-1}
 								>
-									{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+									{showPassword ? (
+										<EyeOff size={17} className="text-[#0000004d]" />
+									) : (
+										<Eye size={17} className="text-[#0000004d]" />
+									)}
 								</button>
 							</div>
+							{password.length > 0 ? (
+								<div className="space-y-2 pt-1.5">
+									<div className="space-y-1">
+										<div className="flex items-center justify-between">
+											<p className="text-[11px] text-black mb-0!">Password strength</p>
+											<p className="text-[11px] text-[#AE23B0] mb-0!">{passwordStrengthScore}/4</p>
+										</div>
+										<div className="grid grid-cols-4 gap-1.5">
+											{[0, 1, 2, 3].map((index) => (
+												<div
+													key={index}
+													className={`h-1.5 rounded-full transition-colors ${
+														index < passwordStrengthScore ? strengthFillColor : "bg-white/15"
+													}`}
+												/>
+											))}
+										</div>
+									</div>
+									<p className="mb-0! text-[11px] text-black/80">
+										Use uppercase, lowercase, special character, and at least 8 characters.
+									</p>
+								</div>
+							) : null}
 						</div>
 
-						<div className="space-y-1.5">
-							<label htmlFor="signup-confirm-password" className="text-[13px] font-medium text-white/84">
-								Confirm password
-							</label>
+						<div className="space-y-1">
 							<div className="relative">
-								<Input
+								<FloatingLabelInput
 									id="signup-confirm-password"
 									type={showConfirmPassword ? "text" : "password"}
-									placeholder="Re-enter your password"
+									label="Confirm password"
 									value={confirmPassword}
 									onChange={(event) => setConfirmPassword(event.target.value)}
-									className={`${INPUT_CLASSNAME} !pr-12`}
+									className={`${INPUT_CLASSNAME} pr-12!`}
 									disabled={isRegistering}
 								/>
 								<button
 									type="button"
 									onClick={() => setShowConfirmPassword((value) => !value)}
-									className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 transition hover:text-white/80"
+									className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-gray-600 pt-1"
 									tabIndex={-1}
 								>
-									{showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+									{showConfirmPassword ? (
+										<EyeOff size={17} className="text-[#0000004d]" />
+									) : (
+										<Eye size={17} className="text-[#0000004d]" />
+									)}
 								</button>
 							</div>
 						</div>
 
 						<Button
 							type="submit"
+							variant="default"
 							disabled={isRegistering}
-							className="h-11 w-full rounded-[14px] !border-white !bg-white !text-black hover:!bg-white/92"
+							className="h-[50px] w-full rounded-full border-0 text-white font-medium text-base mt-2!"
 						>
 							{isRegistering ? (
 								<>
@@ -300,22 +387,22 @@ export default function SignupPage() {
 									Creating account...
 								</>
 							) : (
-								"Create free account"
+								"Register"
 							)}
 						</Button>
 					</form>
 
-					<div className="my-3 flex items-center gap-3">
-						<div className="h-px flex-1 bg-white/10" />
-						<span className="text-[10px] uppercase tracking-[0.2em] text-white/36">or</span>
-						<div className="h-px flex-1 bg-white/10" />
+					<div className="my-4 flex items-center gap-3">
+						<div className="h-px flex-1 bg-gray-100" />
+						<span className="text-[10px] uppercase tracking-[0.2em] text-gray-400">or</span>
+						<div className="h-px flex-1 bg-gray-100" />
 					</div>
 
 					<Button
 						type="button"
 						onClick={handleGoogleLogin}
 						variant="outline"
-						className="h-11 w-full rounded-[14px] !border-white/12 !bg-white/[0.03] !text-white hover:!bg-white/[0.06]"
+						className="h-[50px] w-full rounded-full border-[1.5px] border-[#E2E4E9] bg-white text-gray-800 hover:shadow-none! hover:border! hover:bg-gray-50! hover:border-gray-200 focus-visible:ring-1! focus-visible:ring-gray-200! transition-all hover:text-black! font-semibold! text-sm! shadow-none! flex items-center justify-center gap-2!"
 					>
 						<svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
 							<path
@@ -338,21 +425,21 @@ export default function SignupPage() {
 						Continue with Google
 					</Button>
 
-					<div className="mt-3.5 space-y-2">
-						<p className="text-center text-sm text-white/56">
+					<div className="mt-6 space-y-4">
+						<p className="text-center text-sm text-gray-500">
 							Already have an account?{" "}
-							<Link href="/login" className="font-semibold text-white hover:text-[#d8c0ff]">
+							<Link href="/login" className="font-bold text-black hover:text-black">
 								Log in
 							</Link>
 						</p>
 
-						<p className="text-center text-[10px] leading-5 text-white/40">
+						<p className="text-center text-[11px] leading-5 text-gray-400 max-w-[280px] mx-auto">
 							By signing up, you agree to our{" "}
-							<Link href="/terms-and-conditions" target="_blank" className="text-white/72 hover:text-white">
-								Terms & Conditions
+							<Link href="/terms-and-conditions" target="_blank" className="text-blue-500 font-semibold">
+								Terms & Conditions <br />
 							</Link>{" "}
 							and{" "}
-							<Link href="/privacy-policy" target="_blank" className="text-white/72 hover:text-white">
+							<Link href="/privacy-policy" target="_blank" className="text-blue-500 font-semibold">
 								Privacy Policy
 							</Link>
 							.

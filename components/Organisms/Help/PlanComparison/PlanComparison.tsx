@@ -16,79 +16,21 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import PaymentStatusModal from "@/components/Molecules/Payments/PaymentStatusModal";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MARKETING_PRICING_PLANS, PricingPlanId } from "@/data/content/pricing";
 import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
+import { getBillingCycleTransitionMessage, isBillingCycleLockedToYearly } from "@/lib/subscriptionTransitions";
 import { useAuth } from "@/providers/AuthProvider";
-import {
-	fetchBillingPlans,
-	fetchCurrentSubscription,
-	startSubscriptionCheckout,
-	SubscriptionCheckoutStatus,
-	SubscriptionCheckoutStatusPayload,
-} from "@/providers/subscription";
+import { fetchBillingPlans, fetchCurrentSubscription, startSubscriptionCheckout } from "@/providers/subscription";
 import { BillingCycle, BillingPlan, CurrentSubscriptionData } from "@/types/subscription";
 
 const formatCurrency = (amount: number): string => `$${amount.toLocaleString("en-US")}`;
 
-type PaymentUiState = {
-	open: boolean;
-	status: SubscriptionCheckoutStatus;
-	title: string;
-	message: string;
-};
-
-type LatestPaymentStatus = {
-	status: SubscriptionCheckoutStatus;
-	message: string;
-	updatedAt: string;
-};
-
-const STATUS_TITLES: Record<SubscriptionCheckoutStatus, string> = {
-	creating_subscription: "Preparing Checkout",
-	checkout_opening: "Opening Checkout",
-	checkout_opened: "Awaiting Payment",
-	verifying_payment: "Verifying Payment",
-	activation_pending: "Activating Subscription",
-	completed: "Payment Successful",
-	cancelled: "Payment Cancelled",
-	failed: "Payment Failed",
-};
-
-const INITIAL_PAYMENT_UI_STATE: PaymentUiState = {
-	open: false,
-	status: "creating_subscription",
-	title: STATUS_TITLES.creating_subscription,
-	message: "Preparing your subscription...",
-};
-
-const FINAL_PAYMENT_STATES: SubscriptionCheckoutStatus[] = ["completed", "cancelled", "failed"];
-
-const STATUS_TEXT_CLASSES: Record<SubscriptionCheckoutStatus, string> = {
-	creating_subscription: "text-blue-600",
-	checkout_opening: "text-blue-600",
-	checkout_opened: "text-blue-600",
-	verifying_payment: "text-blue-600",
-	activation_pending: "text-amber-600",
-	completed: "text-emerald-600",
-	cancelled: "text-gray-600",
-	failed: "text-rose-600",
-};
 const CONTACT_TEAM_MESSAGE = "Please contact the team to activate this plan.";
 
-function mapEventToUi(payload: SubscriptionCheckoutStatusPayload): PaymentUiState {
-	return {
-		open: true,
-		status: payload.status,
-		title: STATUS_TITLES[payload.status],
-		message: payload.message,
-	};
-}
-
 function hasProviderPlanForCycle(plan: BillingPlan, billingCycle: BillingCycle): boolean {
-	const providerPlanId = billingCycle === "monthly" ? plan.razorpayMonthlyPlanId : plan.razorpayYearlyPlanId;
+	const providerPlanId = billingCycle === "monthly" ? plan.paddleMonthlyPriceId : plan.paddleYearlyPriceId;
 	return typeof providerPlanId === "string" && providerPlanId.trim().length > 0;
 }
 
@@ -165,8 +107,6 @@ const PlanComparison = () => {
 	const [loading, setLoading] = useState(true);
 	const [plansError, setPlansError] = useState<string | null>(null);
 	const [actionPlanId, setActionPlanId] = useState<number | null>(null);
-	const [paymentUi, setPaymentUi] = useState<PaymentUiState>(INITIAL_PAYMENT_UI_STATE);
-	const [latestPaymentStatus, setLatestPaymentStatus] = useState<LatestPaymentStatus | null>(null);
 	useEffect(() => {
 		const load = async () => {
 			try {
@@ -191,10 +131,18 @@ const PlanComparison = () => {
 	}, [plans]);
 
 	const currentPlanName = currentSubscription?.currentPlan?.name ?? user?.plan_type ?? "free";
+	const isYearlyLocked = isBillingCycleLockedToYearly(currentSubscription);
+
+	useEffect(() => {
+		if (isYearlyLocked && billingCycle !== "yearly") {
+			setBillingCycle("yearly");
+		}
+	}, [billingCycle, isYearlyLocked]);
 
 	const displayPlans = useMemo(() => {
 		return MARKETING_PRICING_PLANS.map((marketingPlan) => {
 			const livePlan = plansByName.get(marketingPlan.id);
+			const billingDetails = billingCycle === "yearly" ? marketingPlan.annually : marketingPlan.monthly;
 			const resolvedPrice = livePlan
 				? billingCycle === "monthly"
 					? livePlan.monthlyPrice
@@ -206,6 +154,7 @@ const PlanComparison = () => {
 
 			return {
 				...marketingPlan,
+				detailSummary: billingDetails.detailSummary,
 				livePlan,
 				isCurrent: currentPlanName === marketingPlan.id,
 				priceLabel: isFree
@@ -234,51 +183,15 @@ const PlanComparison = () => {
 		}
 
 		try {
-			setActionPlanId(plan.id);
-			setPaymentUi({
-				open: true,
-				status: "creating_subscription",
-				title: STATUS_TITLES.creating_subscription,
-				message: "Preparing your subscription...",
-			});
-
-			const verified = await startSubscriptionCheckout({
+			await startSubscriptionCheckout({
 				planId: plan.id,
 				billingCycle,
-				user,
-				cancelCurrent: true,
-				onStatusChange: (payload) => {
-					setPaymentUi(mapEventToUi(payload));
-					setLatestPaymentStatus({
-						status: payload.status,
-						message: payload.message,
-						updatedAt: new Date().toISOString(),
-					});
-				},
+				planName: plan.name,
+				onLoading: () => setActionPlanId(plan.id),
+				onCancel: () => setActionPlanId(null),
 			});
-
-			toast.success(`Subscription activated: ${verified.subscription.planName}`);
-
-			const refreshed = await fetchCurrentSubscription();
-			setCurrentSubscription(refreshed);
 		} catch (error) {
-			const fallbackMessage = error instanceof Error ? error.message : "Failed to complete checkout.";
-			const lowered = fallbackMessage.toLowerCase();
-			const mappedStatus: SubscriptionCheckoutStatus = lowered.includes("cancel") ? "cancelled" : "failed";
-			if (!FINAL_PAYMENT_STATES.includes(paymentUi.status)) {
-				setPaymentUi({
-					open: true,
-					status: mappedStatus,
-					title: STATUS_TITLES[mappedStatus],
-					message: fallbackMessage,
-				});
-			}
-			setLatestPaymentStatus({
-				status: mappedStatus,
-				message: fallbackMessage,
-				updatedAt: new Date().toISOString(),
-			});
-			toast.error(fallbackMessage);
+			toast.error(error instanceof Error ? error.message : "Failed to complete checkout.");
 		} finally {
 			setActionPlanId(null);
 		}
@@ -323,12 +236,6 @@ const PlanComparison = () => {
 				<p className="text-gray-600 text-lg leading-relaxed !mb-0">
 					Compare plan limits and capabilities at a glance to choose the right setup for your business.
 				</p>
-				{latestPaymentStatus ? (
-					<p className={`mt-5 text-xs font-semibold ${STATUS_TEXT_CLASSES[latestPaymentStatus.status]}`}>
-						Latest payment: {STATUS_TITLES[latestPaymentStatus.status]} (
-						{new Date(latestPaymentStatus.updatedAt).toLocaleTimeString()})
-					</p>
-				) : null}
 				{plansError ? <p className="mt-4 text-sm text-red-600 font-medium">{plansError}</p> : null}
 			</motion.div>
 
@@ -338,12 +245,17 @@ const PlanComparison = () => {
 					<div className="inline-flex items-center gap-2">
 						<button
 							type="button"
-							onClick={() => setBillingCycle("monthly")}
+							onClick={() => {
+								if (!isYearlyLocked) {
+									setBillingCycle("monthly");
+								}
+							}}
 							className={`rounded-xl px-6 py-2.5 text-sm font-bold cursor-pointer transition-all ${
 								billingCycle === "monthly"
 									? "bg-white text-black shadow-sm border border-gray-200/50"
 									: "text-gray-500 hover:text-black"
-							}`}
+							} ${isYearlyLocked ? "cursor-not-allowed opacity-40" : ""}`}
+							disabled={isYearlyLocked}
 						>
 							Monthly
 						</button>
@@ -360,6 +272,11 @@ const PlanComparison = () => {
 						</button>
 					</div>
 				</div>
+				{isYearlyLocked ? (
+					<p className="mt-3 text-center text-sm font-medium text-amber-700">
+						{getBillingCycleTransitionMessage(currentSubscription)}
+					</p>
+				) : null}
 			</motion.div>
 
 			{/* Pricing Cards Section */}
@@ -379,8 +296,9 @@ const PlanComparison = () => {
 										Most Popular
 									</div>
 								)}
-								<h2 className="text-2xl font-bold text-black">{plan.title}</h2>
-								<p className="mt-2 text-sm font-medium text-gray-500">{plan.detailSummary}</p>
+								<h2 className="text-2xl font-bold text-black leading-none">{plan.title}</h2>
+								<p className="text-[14px] text-black/60 font-normal mt-2.5 mb-1.5">{plan.subTitle}</p>
+								<p className="text-sm font-medium text-gray-500">{plan.detailSummary}</p>
 
 								<div className="mt-8 flex items-baseline gap-2">
 									<span className={`text-4xl font-bold ${plan.id === "enterprise" ? "text-purple-600" : "text-black"}`}>
@@ -543,19 +461,6 @@ const PlanComparison = () => {
 					))}
 				</div>
 			</motion.section>
-
-			<PaymentStatusModal
-				open={paymentUi.open}
-				status={paymentUi.status}
-				title={paymentUi.title}
-				message={paymentUi.message}
-				onClose={() =>
-					setPaymentUi((prev) => ({
-						...prev,
-						open: false,
-					}))
-				}
-			/>
 		</div>
 	);
 };

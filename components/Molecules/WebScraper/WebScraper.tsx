@@ -71,7 +71,7 @@ export default function WebScraper() {
 					<p className="text-gray-600">Enter a website URL to scrape its content</p>
 				</div>
 
-				<form onSubmit={handleScrape} className="space-y-4">
+				<form onSubmit={handleScrape} noValidate className="space-y-4">
 					<div className="space-y-2">
 						<label htmlFor="scrape-url" className="text-sm font-medium text-gray-700">
 							Website URL
@@ -80,7 +80,7 @@ export default function WebScraper() {
 							<Globe className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
 							<Input
 								id="scrape-url"
-								type="url"
+								type="text"
 								placeholder="https://example.com"
 								value={url}
 								onChange={(e) => setUrl(e.target.value)}

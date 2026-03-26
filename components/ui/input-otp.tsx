@@ -47,7 +47,7 @@ function InputOTPSlot({
 			)}
 			{...props}
 		>
-			{char}
+			<span className="relative">{char}</span>
 			{hasFakeCaret && (
 				<div className="pointer-events-none absolute inset-0 flex items-center justify-center">
 					<div className="h-4 w-px animate-caret-blink bg-current duration-1000" />

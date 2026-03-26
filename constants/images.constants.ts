@@ -238,4 +238,69 @@ export enum IMAGE_URLS {
 
 	LOGIN_PAGE = "/assets/dashboard/login.webp",
 	SIGNUP_PAGE = "/assets/dashboard/sign-up.webp",
+
+	// herosection new design images
+
+	HEROSECTION_WITZO_CHAT_WINDOW = "/assets/hero-section/witzo-chat-window.webp",
+	HEROSECTION_PROFILE_ELEMENT_1 = "/assets/hero-section/herosection-profile-element-1.webp",
+	HEROSECTION_PROFILE_ELEMENT_2 = "/assets/hero-section/herosection-profile-element-2.webp",
+	CALENDAR_DESIGN = "/assets/hero-section/calender-window.svg",
+	WITZO_HEROSECTION_STAR_LOGO = "/assets/hero-section/witzo-herosection-star-logo.svg",
+
+	HEROSECTION_RIGHT_BG_ELEMENTS = "/assets/hero-section/herosection-right-bg-elements.webp",
+	HEROSECTION_LEFT_BG_ELEMENTS = "/assets/hero-section/herosection-left-bg-elements.webp",
+
+	// integrate section
+
+	INTEGRATE_BLOGGER = "/assets/hero-section/integrate-section/blogger.png",
+	INTEGRATE_SHOPIFY = "/assets/hero-section/integrate-section/shopify_logo.png",
+	INTEGRATE_WIX = "/assets/hero-section/integrate-section/wix_logo.png",
+	INTEGRATE_WORDPRESS = "/assets/hero-section/integrate-section/wordpress_logo.png",
+	INTEGRATE_FLUTTER = "/assets/hero-section/integrate-section/flutter.png",
+	INTEGRATE_WOOCOMMERCE = "/assets/hero-section/integrate-section/woocommerce.png",
+	INTEGRATE_GODADDY = "/assets/hero-section/integrate-section/go_daddy.png",
+	INTEGRATE_GOOGLE_DOCS = "/assets/hero-section/integrate-section/google-docs.png",
+	INTEGRATE_CUSTOM_HTML = "/assets/hero-section/integrate-section/custom-html.png",
+	INTEGRATE_NEXT_JS = "/assets/hero-section/integrate-section/next-js.png",
+	INTEGRATE_ANGULAR_JS = "/assets/hero-section/integrate-section/angular-js.png",
+	INTEGRATE_WEBFLOW = "/assets/hero-section/integrate-section/webflow.png",
+
+	// home page how it works section
+
+	STEP1_LETS_TRAIN = "/assets/hero-section/how-it-works/step1-lets-train.webp",
+	STEP2_CUSTOMIZE_THE_WIDGET = "/assets/hero-section/how-it-works/step2-customize-widget.webp",
+	STEP3_GET_YOUR_EMBEDDED_CODE = "/assets/hero-section/how-it-works/step3-get-embedded-code.webp",
+
+	// why chooose witzo
+
+	WHY_CHOOOSE_CUSTOMER_ENGAGEMENT = "/assets/home-page/why-choose-witzo/customer-engagement.svg",
+	WHY_CHOOOSE_COST_EFFECTIVE_GROWTH = "/assets/home-page/why-choose-witzo/growth.svg",
+	WHY_CHOOOSE_SCALABLE_CUSTOMIZABLE = "/assets/home-page/why-choose-witzo/customizable.svg",
+	WHY_CHOOOSE_SMART_AUTOMATION = "/assets/home-page/why-choose-witzo/smart-automation.svg",
+	LOGIN_BG = "/assets/bg_login.webp",
+	LOGIN_LOGO = "/assets/login-logo.svg",
+	LOGIN_GIRL = "/assets/login_girl.png",
+	STEP_BG = "/assets/step-bg-1.webp",
+	BLACK_LOGO = "/assets/black-logo.svg",
+
+	WITZO_STAR = "/assets/icons/witzo-star.svg",
+	CUSTOMIZED_BG = "/assets/customized-bg-1.webp",
+	WITZO_CTA_LOGO = "/assets/logo/witzo-cta-logo.png",
+
+	PLATFORMS_PODIUM = "/assets/home-page/inject-into-any-software/platforms-podium.webp",
+
+	// GET A CREW CTA SECTION
+	WITZO_LOGO_CTA = "/assets/icons/witzo-logo-cta.png",
+	WITZO_AVATAR_1 = "/assets/icons/avatar-1.png",
+	WITZO_AVATAR_2 = "/assets/icons/avatar-2.png",
+
+	WITZO_BLACK_TEXT = "/assets/logo/witzo-black-text.png",
+
+	// buttons elements
+
+	BUTTON_HOVER_ELEMENT = "/assets/button-elements/button-hover-element.png",
+	BUTTON_STAR_ELEMENT = "/assets/button-elements/button-star-element.png",
+	HEROSECTION_STAR = "/assets/button-elements/herosection-star.svg",
+
+	HOW_IT_WORKS_PERSPECTIVE_GRID = "/assets/how-it-works/perspective-grid.png",
 }
