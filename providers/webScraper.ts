@@ -1,6 +1,12 @@
 import { frontendAxios, scraperAxios } from "@/config/axios";
 import { splitSupportedDocumentFiles, UNSUPPORTED_DOCUMENT_TYPE_MESSAGE } from "@/lib/documentUpload";
 import { isValidHttpUrl, normalizeHttpUrl } from "@/lib/inputSecurity";
+import {
+	clearSourcesRefreshSessionLock,
+	isSourcesRefreshLockedForSession,
+	lockSourcesRefreshForSession,
+	SessionScrapeJob,
+} from "@/lib/scrapeSessionState";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 interface ScrapeWebsiteRequest {
@@ -27,20 +33,8 @@ interface ScrapeWebsiteResponse {
 	error?: string;
 }
 
-export interface ScrapeJob {
-	jobId: string;
-	url: string;
-	mode?: "scrape" | "retrain";
-	status?: "pending" | "in_progress" | "completed" | "failed";
-	progress?: {
-		totalPages?: number;
-		scrapedPages?: number;
-		storedPages?: number;
-	};
-	startedAt?: string;
-	completedAt?: string;
-	currentUrl?: string;
-	error?: string;
+export interface ScrapeJob extends SessionScrapeJob {
+	mode?: "scrape" | "retrain" | "delete_source" | "delete_page" | "delete_all";
 }
 
 export interface Page {
@@ -95,6 +89,9 @@ export interface SourcesData {
 interface DeleteResponse {
 	success: boolean;
 	message?: string;
+	data?: {
+		job?: ScrapeJob;
+	};
 	error?: string;
 }
 
@@ -207,7 +204,7 @@ async function deleteSource(url: string): Promise<DeleteResponse> {
 		data: { url: normalizedUrl },
 	});
 
-	if (response.status !== 200) {
+	if (response.status !== 200 && response.status !== 202) {
 		throw new Error(getWebScraperApiErrorMessage(response.status, response.data, "Failed to delete source"));
 	}
 
@@ -226,7 +223,7 @@ async function deletePage(url: string): Promise<DeleteResponse> {
 		data: { url: normalizedUrl },
 	});
 
-	if (response.status !== 200) {
+	if (response.status !== 200 && response.status !== 202) {
 		throw new Error(getWebScraperApiErrorMessage(response.status, response.data, "Failed to delete page"));
 	}
 
@@ -239,7 +236,7 @@ async function deletePage(url: string): Promise<DeleteResponse> {
 async function deleteAllSources(): Promise<DeleteResponse> {
 	const response = await frontendAxios.delete<DeleteResponse>("/scraper/delete-all");
 
-	if (response.status !== 200) {
+	if (response.status !== 200 && response.status !== 202) {
 		throw new Error(getWebScraperApiErrorMessage(response.status, response.data, "Failed to delete all sources"));
 	}
 
@@ -295,14 +292,13 @@ async function uploadDocuments(files: File[]): Promise<UploadDocumentsResponse> 
 }
 
 export function useScrapeWebsite() {
-	const queryClient = useQueryClient();
-
 	return useMutation({
 		mutationFn: (request: ScrapeWebsiteRequest) => scrapeWebsite(request.url),
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["sources"] });
+		onSuccess: (response) => {
+			lockSourcesRefreshForSession(response.data?.job ?? null);
 		},
 		onError: (error: Error) => {
+			clearSourcesRefreshSessionLock();
 			console.error("Scraping error:", error);
 		},
 	});
@@ -312,6 +308,7 @@ export function useFetchSources() {
 	return useQuery({
 		queryKey: ["sources"],
 		queryFn: fetchSources,
+		enabled: !isSourcesRefreshLockedForSession(),
 		retry: false,
 		refetchOnWindowFocus: false,
 		refetchOnReconnect: false,
@@ -352,16 +349,7 @@ export function useDeleteAllSources() {
 	return useMutation({
 		mutationFn: deleteAllSources,
 		onSuccess: () => {
-			queryClient.setQueryData(["sources"], {
-				websites: [],
-				documents: [],
-				summary: {
-					totalWebsites: 0,
-					totalPages: 0,
-					totalChunks: 0,
-					totalDocuments: 0,
-				},
-			});
+			queryClient.invalidateQueries({ queryKey: ["sources"] });
 		},
 		onError: (error: Error) => {
 			console.error("Delete all sources error:", error);
@@ -370,14 +358,13 @@ export function useDeleteAllSources() {
 }
 
 export function useRetrainWebsite() {
-	const queryClient = useQueryClient();
-
 	return useMutation({
 		mutationFn: (url: string) => retrainWebsite(url),
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["sources"] });
+		onSuccess: (response) => {
+			lockSourcesRefreshForSession(response.data?.job ?? null);
 		},
 		onError: (error: Error) => {
+			clearSourcesRefreshSessionLock();
 			console.error("Retrain website error:", error);
 		},
 	});

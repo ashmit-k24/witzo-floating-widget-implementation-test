@@ -14,7 +14,7 @@ const scriptSrcParts = [
 	"https://cdn.paddle.com",
 	"https://sandbox-cdn.paddle.com",
 	"https://vercel.live",
-	isDevelopment ? widgetPreviewOrigin : "",
+	widgetPreviewOrigin,
 ].filter(Boolean);
 
 const connectSrcParts = [
@@ -30,7 +30,7 @@ const connectSrcParts = [
 	"https://unpkg.com",
 	"https://cdn.jsdelivr.net",
 	"https://vercel.live",
-	isDevelopment ? widgetPreviewOrigin : "",
+	widgetPreviewOrigin,
 ].filter(Boolean);
 
 const frameSrcParts = [
@@ -48,7 +48,7 @@ const websiteContentSecurityPolicy = [
 	"frame-ancestors 'self' https://*.paddle.com",
 	"object-src 'none'",
 	"form-action 'self'",
-	["img-src 'self' data: blob: https:", isDevelopment ? widgetPreviewOrigin : ""].filter(Boolean).join(" "),
+	["img-src 'self' data: blob: https:", widgetPreviewOrigin].filter(Boolean).join(" "),
 	"font-src 'self' data: https:",
 	scriptSrcParts.join(" "),
 	[

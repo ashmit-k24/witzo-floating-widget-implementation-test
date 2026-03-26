@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import { DotLottieWorker, type LoadErrorEvent } from "@lottiefiles/dotlottie-web";
+import { DotLottie, type LoadErrorEvent } from "@lottiefiles/dotlottie-web";
 import useIsomorphicLayoutEffect from "./useIsomorphicLayoutEffect";
 
 interface DotLottieCanvasProps extends React.CanvasHTMLAttributes<HTMLCanvasElement> {
@@ -10,7 +10,7 @@ interface DotLottieCanvasProps extends React.CanvasHTMLAttributes<HTMLCanvasElem
 
 export const DotLottieCanvas: React.FC<DotLottieCanvasProps> = ({ src, style, ...props }) => {
 	const ref = useRef<HTMLCanvasElement>(null);
-	const playerRef = useRef<DotLottieWorker | null>(null);
+	const playerRef = useRef<DotLottie | null>(null);
 	const activeSrcRef = useRef<string | null>(null);
 	const destroyTimeoutRef = useRef<number | null>(null);
 
@@ -30,19 +30,9 @@ export const DotLottieCanvas: React.FC<DotLottieCanvasProps> = ({ src, style, ..
 			freezeOnOffscreen: true,
 		};
 
-		const supportsWorkerCanvas =
-			typeof window !== "undefined" &&
-			typeof Worker !== "undefined" &&
-			typeof canvas.transferControlToOffscreen === "function";
-
-		if (!supportsWorkerCanvas) {
-			console.error("DotLottieWorker requires OffscreenCanvas support in this browser.");
-			return;
-		}
-
 		let player = playerRef.current;
 		if (!player) {
-			player = new DotLottieWorker({
+			player = new DotLottie({
 				canvas,
 				src: resolvedSrc,
 				autoplay: true,
@@ -72,7 +62,10 @@ export const DotLottieCanvas: React.FC<DotLottieCanvasProps> = ({ src, style, ..
 		};
 
 		const handleLoadError = (event: LoadErrorEvent) => {
-			console.error("DotLottie load error", event);
+			console.error("DotLottie load error", {
+				src: resolvedSrc,
+				error: event,
+			});
 		};
 
 		const resizeObserver = new ResizeObserver(() => {

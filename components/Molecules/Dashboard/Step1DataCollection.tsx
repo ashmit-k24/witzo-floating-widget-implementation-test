@@ -19,8 +19,10 @@ import {
 	UNSUPPORTED_DOCUMENT_TYPE_MESSAGE,
 } from "@/lib/documentUpload";
 import { isValidHttpUrl, normalizeHttpUrl } from "@/lib/inputSecurity";
+import { getActiveScrapeSessionJob } from "@/lib/scrapeSessionState";
 import { useAuth } from "@/providers/AuthProvider";
 import {
+	type ScrapeJob,
 	useDeleteAllSources,
 	useDeletePage,
 	useDeleteSource,
@@ -42,6 +44,11 @@ interface Step1DataCollectionProps {
 
 const ANIMATION_DURATION_MS = 15000;
 const MAX_SCRAPE_POLLING_ATTEMPTS = 300;
+const DELETE_JOB_MODES = new Set<ScrapeJob["mode"]>(["delete_source", "delete_page", "delete_all"]);
+const SCRAPE_JOB_MODES = new Set<ScrapeJob["mode"]>(["scrape", "retrain"]);
+
+const isDeleteJobMode = (mode?: ScrapeJob["mode"]) => DELETE_JOB_MODES.has(mode);
+const isScrapeJobMode = (mode?: ScrapeJob["mode"]) => SCRAPE_JOB_MODES.has(mode);
 
 const TRAINING_MESSAGES = [
 	{ label: "Starting scraper...", sub: "Connecting to your website" },
@@ -76,8 +83,7 @@ export default function Step1DataCollection({
 	const [scrapePhase, setScrapePhase] = useState<ScrapePhase>("idle");
 	const [isScrapeConfirmOpen, setIsScrapeConfirmOpen] = useState(false);
 	const [pendingScrapeUrl, setPendingScrapeUrl] = useState<string | null>(null);
-	const [activeScrapeJobId, setActiveScrapeJobId] = useState<string | null>(null);
-	const pollingAttemptsRef = useRef(0);
+	const [sessionScrapeJob, setSessionScrapeJob] = useState<ScrapeJob | null>(() => getActiveScrapeSessionJob());
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const progressResetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const onNextRef = useRef(onNext);
@@ -94,9 +100,9 @@ export default function Step1DataCollection({
 
 	const { user } = useAuth();
 	const { mutate: scrapeWebsite, isPending: isScrapingWeb } = useScrapeWebsite();
-	const { data: sourcesData, isLoading: isLoadingSources, error: sourcesError, refetch } = useFetchSources();
-	const { mutate: deleteSource, isPending: isDeletingSource } = useDeleteSource();
-	const { mutate: deletePageMutation, isPending: isDeletingPage } = useDeletePage();
+	const { data: sourcesData, isLoading: isLoadingSources, refetch } = useFetchSources();
+	const { mutateAsync: deleteSourceAsync, isPending: isDeletingSource } = useDeleteSource();
+	const { mutateAsync: deletePageAsync, isPending: isDeletingPage } = useDeletePage();
 	const { isPending: isDeletingAll } = useDeleteAllSources();
 	const { mutate: retrainWebsiteMutation, isPending: isRetreining } = useRetrainWebsite();
 	const { mutate: uploadDocuments, isPending: isUploading } = useUploadDocuments();
@@ -118,14 +124,16 @@ export default function Step1DataCollection({
 		websitePageLimit === null
 			? `We'll start training your website on the ${planLabel} plan. You can review and manage all trained pages from the dashboard after training.`
 			: `We'll train up to ${websitePageLimit} website page${websitePageLimit === 1 ? "" : "s"} on your ${planLabel} plan. You can review and manage all trained pages from the dashboard after training.`;
-	const latestScrapeJob = sourcesData?.scrapeJob ?? null;
+	const latestScrapeJob = sessionScrapeJob ?? sourcesData?.scrapeJob ?? null;
+	const latestScrapeMode = latestScrapeJob?.mode;
 	const jobWebsite =
-		latestScrapeJob && latestScrapeJob.url
+		latestScrapeJob && latestScrapeJob.url && isScrapeJobMode(latestScrapeMode)
 			? websites.find((w) => normalizeHttpUrl(w.rootUrl) === normalizeHttpUrl(latestScrapeJob.url))
 			: null;
 	const hasMaterializedPages = Boolean(jobWebsite && (jobWebsite.pages?.length || jobWebsite.totalChunks));
 	const isBackgroundScrapeRunning =
 		!!latestScrapeJob &&
+		isScrapeJobMode(latestScrapeMode) &&
 		(["pending", "in_progress"].includes(latestScrapeJob.status || "") ||
 			(latestScrapeJob.status === "completed" && !hasMaterializedPages));
 
@@ -154,57 +162,14 @@ export default function Step1DataCollection({
 	}, [isScrapingWeb]);
 
 	useEffect(() => {
-		if (!latestScrapeJob || mode !== "wizard") {
+		if (!latestScrapeJob || mode !== "wizard" || !isScrapeJobMode(latestScrapeJob.mode)) {
 			return;
 		}
 
 		if (latestScrapeJob.url) {
 			setPendingWebsiteUrl((prev) => prev ?? latestScrapeJob.url);
 		}
-
-		const websiteExists =
-			latestScrapeJob.url &&
-			websites.some((w) => normalizeHttpUrl(w.rootUrl) === normalizeHttpUrl(latestScrapeJob.url || ""));
-
-		if (
-			latestScrapeJob.status === "pending" ||
-			latestScrapeJob.status === "in_progress" ||
-			(latestScrapeJob.status === "completed" && !websiteExists)
-		) {
-			setActiveScrapeJobId(latestScrapeJob.jobId);
-			return;
-		}
-
-		if (latestScrapeJob.status === "completed" || latestScrapeJob.status === "failed") {
-			setActiveScrapeJobId(null);
-		}
 	}, [latestScrapeJob, mode, websites]);
-
-	useEffect(() => {
-		if (!activeScrapeJobId || mode === "wizard") {
-			pollingAttemptsRef.current = 0;
-			return;
-		}
-
-		const intervalId = setInterval(() => {
-			if (pollingAttemptsRef.current >= MAX_SCRAPE_POLLING_ATTEMPTS) {
-				clearInterval(intervalId);
-				return;
-			}
-			pollingAttemptsRef.current += 1;
-			void refetch();
-		}, 3000);
-
-		return () => clearInterval(intervalId);
-	}, [activeScrapeJobId, mode, refetch]);
-
-	// If the sources endpoint returns auth errors, stop polling to avoid refresh loops
-	useEffect(() => {
-		const status = getErrorStatus(sourcesError as unknown);
-		if (status === 401 || status === 403) {
-			setActiveScrapeJobId(null);
-		}
-	}, [sourcesError]);
 
 	useEffect(() => {
 		if (scrapeProgress === scrapeProgressTarget) {
@@ -241,10 +206,10 @@ export default function Step1DataCollection({
 		onScrapeStatusChange?.({
 			phase: scrapePhase,
 			progress: scrapeProgress,
-			isScraping: isScrapingWeb || !!activeScrapeJobId,
+			isScraping: isScrapingWeb || isBackgroundScrapeRunning,
 			isTrainingDone,
 		});
-	}, [activeScrapeJobId, isScrapingWeb, isTrainingDone, onScrapeStatusChange, scrapePhase, scrapeProgress]);
+	}, [isBackgroundScrapeRunning, isScrapingWeb, isTrainingDone, onScrapeStatusChange, scrapePhase, scrapeProgress]);
 
 	useEffect(() => {
 		if (mode !== "wizard") {
@@ -326,6 +291,36 @@ export default function Step1DataCollection({
 		return false;
 	};
 
+	const waitForDeleteCompletion = async (jobId: string | undefined, matches: (data: typeof sourcesData) => boolean) => {
+		if (!jobId) {
+			return waitForSourcesConsistency(matches);
+		}
+
+		for (let attempt = 0; attempt < MAX_SCRAPE_POLLING_ATTEMPTS; attempt += 1) {
+			const result = await refetch();
+			if (result.error) {
+				const status = getErrorStatus(result.error);
+				if (status === 429) {
+					return false;
+				}
+				throw result.error instanceof Error ? result.error : new Error("Failed to refresh delete status");
+			}
+
+			if (matches(result.data)) {
+				return true;
+			}
+
+			const currentJob = result.data?.scrapeJob;
+			if (currentJob?.jobId === jobId && currentJob.status === "failed") {
+				throw new Error(currentJob.error || "Delete failed");
+			}
+
+			await new Promise((resolve) => setTimeout(resolve, 1000));
+		}
+
+		return false;
+	};
+
 	const startScrape = (trainingUrl: string) => {
 		setIsScrapeConfirmOpen(false);
 		setPendingScrapeUrl(null);
@@ -341,7 +336,7 @@ export default function Step1DataCollection({
 				onSuccess: (response) => {
 					const normalizedUrl = trainingUrl;
 					setPendingWebsiteUrl(normalizedUrl);
-					setActiveScrapeJobId(response.data?.job?.jobId ?? null);
+					setSessionScrapeJob(response.data?.job ?? null);
 					if (mode === "wizard") {
 						setUrl(normalizedUrl);
 					} else {
@@ -350,7 +345,7 @@ export default function Step1DataCollection({
 				},
 				onError: (error) => {
 					toast.error(error.message || "Something went wrong while scraping");
-					setActiveScrapeJobId(null);
+					setSessionScrapeJob(null);
 					setScrapeProgress(0);
 					setScrapeProgressTarget(0);
 					setScrapePhase("idle");
@@ -390,32 +385,48 @@ export default function Step1DataCollection({
 		setIsScrapeConfirmOpen(true);
 	};
 
-	const handleDeleteWebsite = (rootUrl: string) => {
+	const handleDeleteWebsite = async (rootUrl: string) => {
 		setDeletingWebsiteUrl(rootUrl);
-		deleteSource(rootUrl, {
-			onSuccess: () => {
+		try {
+			const response = await deleteSourceAsync(rootUrl);
+			toast.success(response.message || "Website deletion started");
+			const isDeleted = await waitForDeleteCompletion(response.data?.job?.jobId, (data) => {
+				const currentWebsites = data?.websites || [];
+				return !currentWebsites.some((website) => normalizeHttpUrl(website.rootUrl) === normalizeHttpUrl(rootUrl));
+			});
+			if (isDeleted) {
 				toast.success("Website deleted successfully");
-				setDeletingWebsiteUrl(null);
-			},
-			onError: (error) => {
-				toast.error(error.message || "Failed to delete website");
-				setDeletingWebsiteUrl(null);
-			},
-		});
+			} else {
+				toast.success("Website deletion is still running in the background.");
+			}
+		} catch (error) {
+			toast.error(error instanceof Error ? error.message : "Failed to delete website");
+		} finally {
+			setDeletingWebsiteUrl(null);
+		}
 	};
 
-	const handleDeletePage = (pageUrl: string) => {
+	const handleDeletePage = async (pageUrl: string) => {
 		setDeletingPageUrl(pageUrl);
-		deletePageMutation(pageUrl, {
-			onSuccess: () => {
+		try {
+			const response = await deletePageAsync(pageUrl);
+			toast.success(response.message || "Page deletion started");
+			const isDeleted = await waitForDeleteCompletion(response.data?.job?.jobId, (data) => {
+				const currentWebsites = data?.websites || [];
+				return !currentWebsites.some((website) =>
+					website.pages?.some((page) => normalizeHttpUrl(page.url) === normalizeHttpUrl(pageUrl)),
+				);
+			});
+			if (isDeleted) {
 				toast.success("Page deleted successfully");
-				setDeletingPageUrl(null);
-			},
-			onError: (error) => {
-				toast.error(error.message || "Failed to delete page");
-				setDeletingPageUrl(null);
-			},
-		});
+			} else {
+				toast.success("Page deletion is still running in the background.");
+			}
+		} catch (error) {
+			toast.error(error instanceof Error ? error.message : "Failed to delete page");
+		} finally {
+			setDeletingPageUrl(null);
+		}
 	};
 
 	const handleRetrain = (rootUrl: string) => {
@@ -432,15 +443,22 @@ export default function Step1DataCollection({
 		});
 	};
 
-	const handleDeleteDocument = (docUrl: string) => {
-		deleteSource(docUrl, {
-			onSuccess: () => {
+	const handleDeleteDocument = async (docUrl: string) => {
+		try {
+			const response = await deleteSourceAsync(docUrl);
+			toast.success(response.message || "Document deletion started");
+			const isDeleted = await waitForDeleteCompletion(response.data?.job?.jobId, (data) => {
+				const currentDocuments = data?.documents || [];
+				return !currentDocuments.some((document) => document.url === docUrl);
+			});
+			if (isDeleted) {
 				toast.success("Document deleted successfully");
-			},
-			onError: (error) => {
-				toast.error(error.message || "Failed to delete document");
-			},
-		});
+			} else {
+				toast.success("Document deletion is still running in the background.");
+			}
+		} catch (error) {
+			toast.error(error instanceof Error ? error.message : "Failed to delete document");
+		}
 	};
 
 	const toggleWebsite = (rootUrl: string) => {
@@ -550,7 +568,18 @@ export default function Step1DataCollection({
 		});
 	};
 
-	const isPending = isScrapingWeb || isDeletingSource || isDeletingAll || isUploading || isRetreining || isDeletingPage;
+	const isPending =
+		isScrapingWeb ||
+		!!(
+			latestScrapeJob &&
+			isDeleteJobMode(latestScrapeMode) &&
+			["pending", "in_progress"].includes(latestScrapeJob.status || "")
+		) ||
+		isDeletingSource ||
+		isDeletingAll ||
+		isUploading ||
+		isRetreining ||
+		isDeletingPage;
 
 	if (isLoadingSources) {
 		return (
