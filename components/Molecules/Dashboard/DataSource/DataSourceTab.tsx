@@ -44,7 +44,6 @@ interface Step1DataCollectionProps {
 }
 
 const MIN_WIZARD_SCRAPE_WAIT_MS = 4000;
-const MAX_SCRAPE_POLLING_ATTEMPTS = 300;
 const DELETE_JOB_MODES = new Set<ScrapeJob["mode"]>(["delete_source", "delete_page", "delete_all"]);
 
 const isDeleteJobMode = (mode?: ScrapeJob["mode"]) => DELETE_JOB_MODES.has(mode);
@@ -54,11 +53,12 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 	const [pendingWebsiteUrl, setPendingWebsiteUrl] = useState<string | null>(() => getPersistedPendingScrapeUrl());
 	const [hasPendingDocumentTraining, setHasPendingDocumentTraining] = useState(false);
-	const [deletingWebsiteUrl, setDeletingWebsiteUrl] = useState<string | null>(null);
-	const [deletingPageUrl, setDeletingPageUrl] = useState<string | null>(null);
-	const [deletingDocumentUrl, setDeletingDocumentUrl] = useState<string | null>(null);
+	const [deletingWebsiteUrls, setDeletingWebsiteUrls] = useState<string[]>([]);
+	const [deletingPageUrls, setDeletingPageUrls] = useState<string[]>([]);
+	const [deletingDocumentUrls, setDeletingDocumentUrls] = useState<string[]>([]);
 	const [isDeleteAllModalOpen, setIsDeleteAllModalOpen] = useState(false);
 	const [isDeleteAllSyncing, setIsDeleteAllSyncing] = useState(false);
+	const [isDeleteAllBackgroundPending, setIsDeleteAllBackgroundPending] = useState(false);
 	const [scrapeStartedAt, setScrapeStartedAt] = useState<number | null>(null);
 	const [hasContinueDelayElapsed, setHasContinueDelayElapsed] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
@@ -69,12 +69,15 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	const { data: sourcesData, isLoading: isLoadingSources, refetch } = useFetchSources();
 	const websites = useMemo(() => sourcesData?.websites || [], [sourcesData]);
 	const documents = useMemo(() => sourcesData?.documents || [], [sourcesData]);
-	const { mutateAsync: deleteSourceAsync, isPending: isDeletingSource } = useDeleteSource();
-	const { mutateAsync: deletePageAsync, isPending: isDeletingPage } = useDeletePage();
+	const { mutateAsync: deleteSourceAsync } = useDeleteSource();
+	const { mutateAsync: deletePageAsync } = useDeletePage();
 	const { mutateAsync: deleteAllSourcesAsync, isPending: isDeletingAll } = useDeleteAllSources();
 	const { mutate: uploadDocuments, isPending: isUploading } = useUploadDocuments();
-	const sessionJobUrl = getActiveScrapeSessionJob()?.url ?? null;
-	const backendJobUrl = sourcesData?.scrapeJob?.url ?? null;
+	const sessionScrapeJob = getActiveScrapeSessionJob();
+	const sessionJobUrl = sessionScrapeJob && !isDeleteJobMode(sessionScrapeJob.mode) ? sessionScrapeJob.url : null;
+	const backendScrapeJob =
+		sourcesData?.scrapeJob && !isDeleteJobMode(sourcesData.scrapeJob.mode) ? sourcesData.scrapeJob : null;
+	const backendJobUrl = backendScrapeJob?.url ?? null;
 	const effectivePendingWebsiteUrl = pendingWebsiteUrl ?? sessionJobUrl ?? backendJobUrl;
 	const activeSyncJob =
 		effectivePendingWebsiteUrl && websites.length === 0
@@ -85,13 +88,6 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 					status: "in_progress",
 				} satisfies ScrapeJob)
 			: null;
-	const activeDeleteJob =
-		sourcesData?.scrapeJob &&
-		isDeleteJobMode(sourcesData.scrapeJob.mode) &&
-		["pending", "in_progress"].includes(sourcesData.scrapeJob.status || "")
-			? sourcesData.scrapeJob
-			: null;
-
 	useEffect(() => {
 		const restoredPendingUrl = getPersistedPendingScrapeUrl() ?? getActiveScrapeSessionJob()?.url ?? null;
 		if (restoredPendingUrl) {
@@ -132,7 +128,17 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 		if (hasPendingDocumentTraining && documents.length > 0) {
 			setHasPendingDocumentTraining(false);
 		}
-	}, [documents.length, effectivePendingWebsiteUrl, hasPendingDocumentTraining, websites.length]);
+
+		if (isDeleteAllBackgroundPending && websites.length === 0 && documents.length === 0) {
+			setIsDeleteAllBackgroundPending(false);
+		}
+	}, [
+		documents.length,
+		effectivePendingWebsiteUrl,
+		hasPendingDocumentTraining,
+		isDeleteAllBackgroundPending,
+		websites.length,
+	]);
 
 	useEffect(() => {
 		if (!effectivePendingWebsiteUrl || scrapeStartedAt === null) {
@@ -162,6 +168,11 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 		return typeof status === "number" ? status : undefined;
 	};
 
+	const addUniqueValue = (values: string[], nextValue: string) =>
+		values.includes(nextValue) ? values : [...values, nextValue];
+
+	const removeValue = (values: string[], targetValue: string) => values.filter((value) => value !== targetValue);
+
 	const waitForSourcesConsistency = async (matches: (data: typeof sourcesData) => boolean) => {
 		for (let attempt = 0; attempt < 6; attempt += 1) {
 			const result = await refetch();
@@ -176,36 +187,6 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 				return true;
 			}
 			await new Promise((resolve) => setTimeout(resolve, 500));
-		}
-
-		return false;
-	};
-
-	const waitForDeleteCompletion = async (jobId: string | undefined, matches: (data: typeof sourcesData) => boolean) => {
-		if (!jobId) {
-			return waitForSourcesConsistency(matches);
-		}
-
-		for (let attempt = 0; attempt < MAX_SCRAPE_POLLING_ATTEMPTS; attempt += 1) {
-			const result = await refetch();
-			if (result.error) {
-				const status = getErrorStatus(result.error);
-				if (status === 429) {
-					return false;
-				}
-				throw result.error instanceof Error ? result.error : new Error("Failed to refresh delete status");
-			}
-
-			if (matches(result.data)) {
-				return true;
-			}
-
-			const currentJob = result.data?.scrapeJob;
-			if (currentJob?.jobId === jobId && currentJob.status === "failed") {
-				throw new Error(currentJob.error || "Delete failed");
-			}
-
-			await new Promise((resolve) => setTimeout(resolve, 1000));
 		}
 
 		return false;
@@ -351,18 +332,36 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 	};
 
 	const isScraping = isScrapingWeb || !!activeSyncJob;
-	const visibleWebsites = useMemo(() => (isDeleteAllSyncing ? [] : websites), [isDeleteAllSyncing, websites]);
+	const visibleWebsites = useMemo(() => {
+		if (isDeleteAllSyncing || isDeleteAllBackgroundPending) {
+			return [];
+		}
+
+		return websites
+			.filter(
+				(website) =>
+					!deletingWebsiteUrls.some(
+						(deletingUrl) => normalizeHttpUrl(deletingUrl) === normalizeHttpUrl(website.rootUrl),
+					),
+			)
+			.map((website) => ({
+				...website,
+				pages: (website.pages || []).filter(
+					(page) =>
+						!deletingPageUrls.some((deletingUrl) => normalizeHttpUrl(deletingUrl) === normalizeHttpUrl(page.url)),
+				),
+			}));
+	}, [deletingPageUrls, deletingWebsiteUrls, isDeleteAllBackgroundPending, isDeleteAllSyncing, websites]);
 	const isUrlBlocked = mode !== "wizard" && (visibleWebsites.length > 0 || !!effectivePendingWebsiteUrl);
-	const visibleDocuments = useMemo(() => (isDeleteAllSyncing ? [] : documents), [isDeleteAllSyncing, documents]);
-	const isPending =
-		isScraping ||
-		!!activeDeleteJob ||
-		isDeletingSource ||
-		isDeletingPage ||
-		isDeletingAll ||
-		isUploading ||
-		isDeleteAllSyncing;
-	const isNavigationBlocked = isDeletingSource || isDeletingPage || isDeletingAll || isUploading || isDeleteAllSyncing;
+	const visibleDocuments = useMemo(() => {
+		if (isDeleteAllSyncing || isDeleteAllBackgroundPending) {
+			return [];
+		}
+
+		return documents.filter((document) => !deletingDocumentUrls.includes(document.url));
+	}, [deletingDocumentUrls, documents, isDeleteAllBackgroundPending, isDeleteAllSyncing]);
+	const isPending = isScraping || isUploading || isDeleteAllSyncing;
+	const isNavigationBlocked = isUploading || isDeleteAllSyncing;
 	const hasWebsiteTraining = mode === "wizard" && (visibleWebsites.length > 0 || !!pendingWebsiteUrl);
 	const isTrainingDone = mode === "wizard" && visibleWebsites.length > 0;
 	const hasWaitingPeriodElapsed = websites.length > 0 || hasContinueDelayElapsed;
@@ -392,67 +391,38 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 		if (!window.confirm("Delete this entire website and all its pages?")) {
 			return;
 		}
-		setDeletingWebsiteUrl(websiteUrl);
+		setDeletingWebsiteUrls((prev) => addUniqueValue(prev, websiteUrl));
 		try {
 			const response = await deleteSourceAsync(websiteUrl);
 			toast.success(response.message || "Website deletion started");
-			const isDeleted = await waitForDeleteCompletion(response.data?.job?.jobId, (data) => {
-				const currentWebsites = data?.websites || [];
-				return !currentWebsites.some((website) => normalizeHttpUrl(website.rootUrl) === normalizeHttpUrl(websiteUrl));
-			});
-			if (isDeleted) {
-				toast.success("Website deleted successfully");
-			} else {
-				toast.success("Website deletion is still running in the background.");
-			}
+			void response;
 		} catch (error) {
+			setDeletingWebsiteUrls((prev) => removeValue(prev, websiteUrl));
 			toast.error(error instanceof Error ? error.message : "Failed to delete website");
-		} finally {
-			setDeletingWebsiteUrl(null);
 		}
 	};
 
 	const handleDeletePage = async (pageUrl: string) => {
-		setDeletingPageUrl(pageUrl);
+		setDeletingPageUrls((prev) => addUniqueValue(prev, pageUrl));
 		try {
 			const response = await deletePageAsync(pageUrl);
 			toast.success(response.message || "Page deletion started");
-			const isDeleted = await waitForDeleteCompletion(response.data?.job?.jobId, (data) => {
-				const currentWebsites = data?.websites || [];
-				return !currentWebsites.some((website) =>
-					website.pages?.some((page) => normalizeHttpUrl(page.url) === normalizeHttpUrl(pageUrl)),
-				);
-			});
-			if (isDeleted) {
-				toast.success("Page deleted successfully");
-			} else {
-				toast.success("Page deletion is still running in the background.");
-			}
+			void response;
 		} catch (error) {
+			setDeletingPageUrls((prev) => removeValue(prev, pageUrl));
 			toast.error(error instanceof Error ? error.message : "Failed to delete page");
-		} finally {
-			setDeletingPageUrl(null);
 		}
 	};
 
 	const handleDeleteDocument = async (docUrl: string) => {
-		setDeletingDocumentUrl(docUrl);
+		setDeletingDocumentUrls((prev) => addUniqueValue(prev, docUrl));
 		try {
 			const response = await deleteSourceAsync(docUrl);
 			toast.success(response.message || "Document deletion started");
-			const isDeleted = await waitForDeleteCompletion(response.data?.job?.jobId, (data) => {
-				const currentDocuments = data?.documents || [];
-				return !currentDocuments.some((document) => document.url === docUrl);
-			});
-			if (isDeleted) {
-				toast.success("Document deleted successfully");
-			} else {
-				toast.success("Document deletion is still running in the background.");
-			}
+			void response;
 		} catch (error) {
+			setDeletingDocumentUrls((prev) => removeValue(prev, docUrl));
 			toast.error(error instanceof Error ? error.message : "Failed to delete document");
-		} finally {
-			setDeletingDocumentUrl(null);
 		}
 	};
 
@@ -470,20 +440,16 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 			const response = await deleteAllSourcesAsync();
 			setPendingWebsiteUrl(null);
 			setHasPendingDocumentTraining(false);
+			setPersistedPendingScrapeUrl(null);
+			clearSourcesRefreshSessionLock();
+			setDeletingWebsiteUrls([]);
+			setDeletingPageUrls([]);
+			setDeletingDocumentUrls([]);
+			setIsDeleteAllBackgroundPending(true);
 			setIsDeleteAllModalOpen(false);
-			toast.success(response.message || "Deletion started for all data sources");
-			const isConsistent = await waitForDeleteCompletion(response.data?.job?.jobId, (data) => {
-				const currentWebsites = data?.websites || [];
-				const currentDocuments = data?.documents || [];
-				return currentWebsites.length === 0 && currentDocuments.length === 0;
-			});
-			setIsDeleteAllModalOpen(false);
-			if (isConsistent) {
-				toast.success("All data sources deleted");
-			} else {
-				toast.success("Delete is still running in the background.");
-			}
+			toast.success(response.message || "Deleting all data sources in the background");
 		} catch (error) {
+			setIsDeleteAllBackgroundPending(false);
 			toast.error(error instanceof Error ? error.message : "Failed to delete all data sources");
 		} finally {
 			setIsDeleteAllSyncing(false);
@@ -499,18 +465,12 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 		}
 		try {
 			for (const doc of sortedDocuments) {
-				setDeletingDocumentUrl(doc.url);
-				const response = await deleteSourceAsync(doc.url);
-				await waitForDeleteCompletion(response.data?.job?.jobId, (data) => {
-					const currentDocuments = data?.documents || [];
-					return !currentDocuments.some((document) => document.url === doc.url);
-				});
+				setDeletingDocumentUrls((prev) => addUniqueValue(prev, doc.url));
+				await deleteSourceAsync(doc.url);
 			}
-			toast.success("All documents deleted");
+			toast.success("Deleting all documents in the background");
 		} catch (error) {
 			toast.error(error instanceof Error ? error.message : "Failed to delete all documents");
-		} finally {
-			setDeletingDocumentUrl(null);
 		}
 	};
 
@@ -608,6 +568,15 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 							</p>
 						)}
 
+						{mode !== "wizard" && isDeleteAllBackgroundPending && !effectivePendingWebsiteUrl && (
+							<div className="mt-4 rounded-[5px] border border-[#FB9C87] bg-[#FB9C87]/8 p-4 text-sm text-[#202224] dark:text-white">
+								<p className="mb-0 font-medium">Deleting previous data in the background.</p>
+								<p className="mb-0 mt-1 opacity-80">
+									You can enter a new website URL now. We&apos;ll finish clearing the old data in the background.
+								</p>
+							</div>
+						)}
+
 						{/* Document Upload Section */}
 						<div className="mt-5">
 							<label htmlFor="upload-documents" className="text-[16px] font-medium leading-6 mb-2 inline-block">
@@ -687,9 +656,9 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 
 						<ScrapedWebsitesSection
 							websites={sortedWebsites}
-							isPending={isPending}
-							deletingWebsiteUrl={deletingWebsiteUrl}
-							deletingPageUrl={deletingPageUrl}
+							isPending={isScraping || isUploading}
+							deletingWebsiteUrls={deletingWebsiteUrls}
+							deletingPageUrls={deletingPageUrls}
 							activeTrainingRootUrl={activeSyncJob?.url ?? null}
 							activeSyncJob={activeSyncJob}
 							onDeleteAll={handleDeleteAllData}
@@ -708,7 +677,7 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 										variant="outline"
 										size="sm"
 										onClick={handleDeleteAllDocuments}
-										disabled={isPending}
+										disabled={isScraping || isUploading}
 										className="text-red-600 border-red-200 hover:bg-red-50"
 									>
 										<Trash2 className="h-4 w-4 mr-1" />
@@ -735,10 +704,10 @@ export default function DataSourceTab({ onNext, mode = "wizard" }: Step1DataColl
 												variant="ghost"
 												size="sm"
 												onClick={() => handleDeleteDocument(doc.url)}
-												disabled={isPending}
+												disabled={isScraping || isUploading}
 												className="text-red-600 hover:bg-red-50"
 											>
-												{deletingDocumentUrl === doc.url ? (
+												{deletingDocumentUrls.includes(doc.url) ? (
 													<Loader2 className="h-4 w-4 animate-spin" />
 												) : (
 													<Trash2 className="h-4 w-4" />

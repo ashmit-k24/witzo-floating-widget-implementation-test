@@ -28,8 +28,8 @@ interface ActiveSyncJob {
 interface ScrapedWebsitesSectionProps {
 	websites: ScrapedWebsite[];
 	isPending: boolean;
-	deletingWebsiteUrl: string | null;
-	deletingPageUrl: string | null;
+	deletingWebsiteUrls: string[];
+	deletingPageUrls: string[];
 	activeTrainingRootUrl?: string | null;
 	activeSyncJob?: ActiveSyncJob | null;
 	onDeleteAll: () => void;
@@ -40,8 +40,8 @@ interface ScrapedWebsitesSectionProps {
 export default function ScrapedWebsitesSection({
 	websites,
 	isPending,
-	deletingWebsiteUrl,
-	deletingPageUrl,
+	deletingWebsiteUrls,
+	deletingPageUrls,
 	activeTrainingRootUrl,
 	activeSyncJob,
 	onDeleteAll,
@@ -120,7 +120,7 @@ export default function ScrapedWebsitesSection({
 										disabled={isPending}
 										className="text-red-600 hover:bg-red-50"
 									>
-										{deletingWebsiteUrl === website.rootUrl ? (
+										{deletingWebsiteUrls.includes(website.rootUrl) ? (
 											<Loader2 className="h-4 w-4 animate-spin" />
 										) : (
 											<Trash2 className="h-4 w-4" />
@@ -148,7 +148,7 @@ export default function ScrapedWebsitesSection({
 													disabled={isPending}
 													className="text-red-600 hover:bg-red-50"
 												>
-													{deletingPageUrl === page.url ? (
+													{deletingPageUrls.includes(page.url) ? (
 														<Loader2 className="h-4 w-4 animate-spin" />
 													) : (
 														<Trash2 className="h-4 w-4" />
