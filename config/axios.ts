@@ -1,4 +1,5 @@
 import { getCSRFTokenFromCookie } from "@/lib/csrf";
+import { handleExpiredOrDeletedSession } from "@/lib/clientSessionCleanup";
 import { sanitizeValue } from "@/lib/inputSecurity";
 import { tokenRefreshManager } from "@/lib/tokenRefreshManager";
 import { refreshToken } from "@/providers/refreshToken";
@@ -144,6 +145,7 @@ frontendAxios.interceptors.response.use(
 			response.data?.message === "Refresh token not found" ||
 			response.data?.message === "Not authenticated"
 		) {
+			handleExpiredOrDeletedSession();
 			return response;
 		}
 
@@ -178,6 +180,7 @@ frontendAxios.interceptors.response.use(
 						if (isDev) {
 							console.error("[Axios] Token refresh failed:", data.message);
 						}
+						handleExpiredOrDeletedSession();
 						processQueue(new Error("Refresh failed"), null);
 						resolve(response);
 					}
@@ -186,6 +189,7 @@ frontendAxios.interceptors.response.use(
 					if (isDev) {
 						console.error("[Axios] Token refresh error:", err);
 					}
+					handleExpiredOrDeletedSession();
 					processQueue(err, null);
 					resolve(response);
 				})

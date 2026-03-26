@@ -66,6 +66,11 @@ interface WidgetIconUploadData {
 	size: number;
 }
 
+export interface WidgetFaviconData {
+	websiteUrl: string;
+	iconUrl: string | null;
+}
+
 export interface CreateWidgetRequest {
 	widgetName: string;
 	allowedDomains?: string[];
@@ -124,6 +129,13 @@ interface WidgetIconUploadResponse {
 	success: boolean;
 	message?: string;
 	data?: WidgetIconUploadData;
+	error?: string;
+}
+
+interface WidgetFaviconResponse {
+	success: boolean;
+	message?: string;
+	data?: WidgetFaviconData;
 	error?: string;
 }
 
@@ -373,6 +385,23 @@ async function uploadWidgetIcon(file: File): Promise<WidgetIconUploadData> {
 	return response.data.data;
 }
 
+async function getWidgetFavicon(url: string): Promise<WidgetFaviconData | null> {
+	const normalizedUrl = normalizeHttpUrl(url);
+	if (!isValidHttpUrl(normalizedUrl)) {
+		throw new Error("Invalid website URL");
+	}
+
+	const response = await frontendAxios.get<WidgetFaviconResponse>("/widget/favicon", {
+		params: { url: normalizedUrl },
+	});
+
+	if (response.status !== 200) {
+		throw new Error(getWidgetApiErrorMessage(response.status, response.data, "Failed to resolve widget favicon"));
+	}
+
+	return response.data?.data || null;
+}
+
 // ============================================
 // React Query Hooks
 // ============================================
@@ -480,5 +509,17 @@ export function useUploadWidgetIcon() {
 		onError: (error: Error) => {
 			console.error("Upload widget icon error:", error);
 		},
+	});
+}
+
+export function useWidgetFavicon(url?: string | null, enabled: boolean = true) {
+	return useQuery({
+		queryKey: ["widget-favicon", url ?? ""],
+		queryFn: () => getWidgetFavicon(url || ""),
+		enabled: Boolean(enabled && url),
+		staleTime: 10 * 60 * 1000,
+		refetchOnWindowFocus: false,
+		refetchOnReconnect: false,
+		retry: false,
 	});
 }
