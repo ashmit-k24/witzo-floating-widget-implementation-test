@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 import SplitType from "split-type";
+import useIsomorphicLayoutEffect from "@/hooks/useIsomorphicLayoutEffect";
 
 if (typeof window !== "undefined") {
 	gsap.registerPlugin(ScrollTrigger);
@@ -18,7 +19,7 @@ const TextRevealSection = () => {
 		"Scale your customer support with intelligent automation",
 	];
 
-	useEffect(() => {
+	useIsomorphicLayoutEffect(() => {
 		if (!containerRef.current || !sectionRef.current) return;
 
 		const splits: SplitType[] = [];
