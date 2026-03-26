@@ -359,7 +359,7 @@ export default function Navbar() {
 														closeMenu();
 													}}
 													variant="outline"
-													className="!bg-white text-black! rounded-full !border shadow-none !border-black w-[208px] justify-center"
+													className="!bg-white text-black! rounded-full !border shadow-none !border-black h-[46px] justify-center"
 												>
 													Log In
 												</AnimatedButton>

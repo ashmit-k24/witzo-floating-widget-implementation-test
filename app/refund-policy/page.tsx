@@ -31,7 +31,7 @@ export default function RefundPolicyPage() {
 			<div className="space-y-4">
 				<p>
 					If you are a consumer, you may be eligible to request a refund within
-					<b>14 days of your purchase or subscription</b>
+					<b> 14 days of your purchase or subscription</b>
 					renewal, in line with applicable consumer protection laws.
 				</p>
 				<p>

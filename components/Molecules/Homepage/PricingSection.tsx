@@ -71,10 +71,14 @@ const PricingSection = () => {
 
 		return MARKETING_PRICING_PLANS.map((marketingPlan) => {
 			const livePlan = plansByName.get(marketingPlan.id);
+			const billingDetails = isYearly ? marketingPlan.annually : marketingPlan.monthly;
+
 			const fallbackAmount =
 				marketingPlan.id === "enterprise"
 					? null
-					: FALLBACK_PLAN_PRICES[marketingPlan.id][isYearly ? "yearly" : "monthly"];
+					: FALLBACK_PLAN_PRICES[marketingPlan.id as keyof typeof FALLBACK_PLAN_PRICES][
+							isYearly ? "yearly" : "monthly"
+						];
 			const resolvedAmount = livePlan ? (isYearly ? livePlan.yearlyPrice : livePlan.monthlyPrice) : fallbackAmount;
 			const amount = getHardcodedPlanPrice(
 				livePlan?.name ?? marketingPlan.id,
@@ -109,6 +113,7 @@ const PricingSection = () => {
 			return {
 				id: marketingPlan.id,
 				title: marketingPlan.title,
+				subTitle: marketingPlan.subTitle,
 				price: isFree
 					? "Free"
 					: isEnterprise
@@ -116,13 +121,10 @@ const PricingSection = () => {
 						: displayAmount !== null
 							? formatPrice(displayAmount)
 							: "Pricing unavailable",
-				originalPrice: showDiscount ? formatPrice(originalMonthlyAmount!) : undefined,
-				discountBadge: showDiscount ? `Save ${discountPercent}%` : undefined,
+				originalPrice: billingDetails.originalPrice || (showDiscount ? formatPrice(originalMonthlyAmount!) : undefined),
+				discountBadge: billingDetails.discount || (showDiscount ? `Save ${discountPercent}%` : undefined),
 				duration: !isFree && !isEnterprise && displayAmount !== null ? `/month` : "",
-				description:
-					isYearly && !isFree && !isEnterprise
-						? `Billed annually. ${marketingPlan.homeSummary}`
-						: marketingPlan.homeSummary,
+				description: billingDetails.homeSummary,
 				cta: isEnterprise ? "Contact Sales" : "Get Started",
 				isPopular: marketingPlan.isPopular,
 				features: marketingPlan.homeHighlights,

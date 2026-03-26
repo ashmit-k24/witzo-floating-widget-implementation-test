@@ -199,7 +199,7 @@ export default function Footer() {
 						<p className="text-[34px] font-medium italic leading-[1.5] tracking-[-0.03em] text-white sm:text-[40px] lg:text-[46px]">
 							Witzo is an AI agent platform that enables
 							<br />
-							businesses to build, deploy, chat agents,
+							businesses to build and deploy chat agents
 							<br /> to automate{" "}
 							<span className="relative inline-flex min-w-[15ch] align-baseline [perspective:900px]">
 								<motion.span

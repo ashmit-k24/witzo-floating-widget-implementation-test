@@ -1,10 +1,18 @@
 export type PricingPlanId = "free" | "basic" | "standard" | "enterprise";
 
+export type BillingCycleDetails = {
+	homeSummary: string;
+	detailSummary: string;
+	originalPrice?: string;
+	discount?: string;
+};
+
 export type MarketingPricingPlan = {
 	id: PricingPlanId;
 	title: string;
-	homeSummary: string;
-	detailSummary: string;
+	subTitle: string;
+	monthly: BillingCycleDetails;
+	annually: BillingCycleDetails;
 	homeHighlights: string[];
 	detailHighlights: string[];
 	homeCtaHref: string;
@@ -15,9 +23,16 @@ export type MarketingPricingPlan = {
 export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 	{
 		id: "free",
-		title: "Free",
-		homeSummary: "15 website pages, 4 documents, and 100 AI conversations",
-		detailSummary: "15 website pages, 4 documents, and 100 AI conversations",
+		title: "Starter",
+		subTitle: "Anyone can try",
+		monthly: {
+			homeSummary: "Free",
+			detailSummary: "Free",
+		},
+		annually: {
+			homeSummary: "Free",
+			detailSummary: "Free",
+		},
 		homeHighlights: ["4 documents", "100 AI conversations", "3 chat history and leads", "Basic widget customization"],
 		detailHighlights: [
 			"4 documents",
@@ -37,8 +52,19 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 	{
 		id: "basic",
 		title: "Basic",
-		homeSummary: "30 website pages, 10 documents, and 1,000 monthly conversations",
-		detailSummary: "30 website pages, 10 documents, and 1,000 monthly conversations",
+		subTitle: "For solo entrepreneurs",
+		monthly: {
+			homeSummary: "Billed monthly",
+			detailSummary: "Billed monthly",
+			originalPrice: "$20",
+			discount: "Save 20% off",
+		},
+		annually: {
+			homeSummary: "₹ 10,000 billed annually",
+			detailSummary: "₹ 10,000 billed annually",
+			originalPrice: "$20",
+			discount: "Save 20% off",
+		},
 		homeHighlights: [
 			"1,000 AI conversations / month",
 			"10 chat history",
@@ -68,8 +94,19 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 	{
 		id: "standard",
 		title: "Standard",
-		homeSummary: "100 website pages, 50 documents, and 5,000 monthly conversations",
-		detailSummary: "100 website pages, 50 documents, and 5,000 monthly conversations",
+		subTitle: "For SME",
+		monthly: {
+			homeSummary: "Billed monthly",
+			detailSummary: "Billed monthly",
+			originalPrice: "$30",
+			discount: "Save 20% off",
+		},
+		annually: {
+			homeSummary: "₹ 10,000 billed annually",
+			detailSummary: "₹ 10,000 billed annually",
+			originalPrice: "$30",
+			discount: "Save 20% off",
+		},
 		homeHighlights: [
 			"5,000 AI conversations / month",
 			"Full chat history",
@@ -102,8 +139,15 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 	{
 		id: "enterprise",
 		title: "Enterprise",
-		homeSummary: "Unlimited sources with custom conversation limits and advanced controls",
-		detailSummary: "Unlimited sources with custom conversation limits and advanced controls",
+		subTitle: "For large scale",
+		monthly: {
+			homeSummary: "",
+			detailSummary: "",
+		},
+		annually: {
+			homeSummary: "",
+			detailSummary: "",
+		},
 		homeHighlights: [
 			"Custom conversation limits",
 			"Unlimited websites and documents",

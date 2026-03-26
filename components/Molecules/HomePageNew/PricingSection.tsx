@@ -4,7 +4,7 @@ import { fetchBillingPlans } from "@/providers/subscription";
 import { BillingPlan } from "@/types/subscription";
 import { MARKETING_PRICING_PLANS } from "@/data/content/pricing";
 import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
-import { Check, CheckCircle2 } from "lucide-react";
+import { Check, ChevronDown, ChevronUp } from "lucide-react";
 
 const FALLBACK_PLAN_PRICES: Record<"free" | "basic" | "standard", { monthly: number; yearly: number }> = {
 	free: { monthly: 0, yearly: 0 },
@@ -20,6 +20,54 @@ const PLAN_DISPLAY_ORDER: Record<string, number> = {
 };
 
 const formatPrice = (amount: number): string => `$${amount.toLocaleString("en-US")}`;
+
+function PlanHighlights({ highlights, title }: { highlights: string[]; title: string }) {
+	const [isExpanded, setIsExpanded] = useState(false);
+	const [isMobile, setIsMobile] = useState(false);
+	const LIMIT = 6;
+
+	useEffect(() => {
+		const checkMobile = () => setIsMobile(window.innerWidth < 1280);
+		checkMobile();
+		window.addEventListener("resize", checkMobile);
+		return () => window.removeEventListener("resize", checkMobile);
+	}, []);
+
+	const shouldTruncate = isMobile && highlights.length > LIMIT;
+	const visibleHighlights =
+		isMobile || (window.innerWidth >= 1280 && highlights.length > 5) ? highlights.slice(0, 5) : highlights;
+
+	return (
+		<div className="mt-10 xl:mt-12">
+			<h4 className="text-[14px] font-bold text-black mb-6 xl:mb-8">{title}</h4>
+			<ul className="flex flex-col gap-4">
+				{visibleHighlights.map((feat, i) => (
+					<li key={i} className="flex items-start gap-3">
+						<Check strokeWidth={1.5} size={18} className="text-[#039c50] shrink-0 mt-[2px]" />
+						<span className="text-[14px] text-black/90 leading-normal">{feat}</span>
+					</li>
+				))}
+			</ul>
+			{shouldTruncate && (
+				<button
+					onClick={() => setIsExpanded(!isExpanded)}
+					className="mt-6 text-[14px] font-semibold text-[#D92D92] flex items-center gap-1.5 hover:opacity-80 transition-opacity cursor-pointer group"
+				>
+					{isExpanded ? (
+						<>
+							Show less <ChevronUp size={16} className="transition-transform group-hover:-translate-y-0.5" />
+						</>
+					) : (
+						<>
+							Show more ({highlights.length - LIMIT} more)
+							<ChevronDown size={16} className="transition-transform group-hover:translate-y-0.5" />
+						</>
+					)}
+				</button>
+			)}
+		</div>
+	);
+}
 
 const PricingSection = () => {
 	const [isYearly, setIsYearly] = useState(false);
@@ -64,8 +112,10 @@ const PricingSection = () => {
 				.map((plan) => [plan.name, plan] as const),
 		);
 
-		return MARKETING_PRICING_PLANS.map((marketingPlan) => {
+		return MARKETING_PRICING_PLANS.map((marketingPlan, idx) => {
 			const livePlan = plansByName.get(marketingPlan.id);
+			const billingDetails = isYearly ? marketingPlan.annually : marketingPlan.monthly;
+
 			const fallbackAmount =
 				marketingPlan.id === "enterprise"
 					? null
@@ -106,6 +156,7 @@ const PricingSection = () => {
 			return {
 				id: marketingPlan.id,
 				title: marketingPlan.title,
+				subTitle: marketingPlan.subTitle,
 				price: isFree
 					? "$0"
 					: isEnterprise
@@ -113,16 +164,13 @@ const PricingSection = () => {
 						: displayAmount !== null
 							? formatPrice(displayAmount)
 							: "Pricing unavailable",
-				originalPrice: showDiscount ? formatPrice(originalMonthlyAmount!) : undefined,
-				discountBadge: showDiscount ? `Save ${discountPercent}% off` : undefined,
+				originalPrice: billingDetails.originalPrice || (showDiscount ? formatPrice(originalMonthlyAmount!) : undefined),
+				discountBadge: billingDetails.discount || (showDiscount ? `Save ${discountPercent}% off` : undefined),
 				duration: !isFree && !isEnterprise && displayAmount !== null ? `/mo` : "",
-				description:
-					isYearly && !isFree && !isEnterprise
-						? `Billed annually. ${marketingPlan.homeSummary}`
-						: marketingPlan.homeSummary,
-				cta: "Select plan",
+				description: billingDetails.homeSummary,
+				cta: idx === 0 ? "Star For Free" : "Select Plan",
 				isPopular: marketingPlan.isPopular,
-				features: marketingPlan.homeHighlights,
+				features: marketingPlan.detailHighlights,
 				includedLabel: marketingPlan.includedLabel,
 				href: marketingPlan.homeCtaHref,
 			};
@@ -196,16 +244,16 @@ const PricingSection = () => {
 				</div>
 
 				<div className="max-w-[1200px] mx-auto mt-16 pb-12">
-					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 relative mt-15 md:mt-20">
+					<div className="flex md:grid overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar md:grid-cols-2 lg:grid-cols-4 relative px-0 md:px-0 scroll-p-4 mt-15 md:mt-20">
 						{pricingPlans.map((plan, idx) => (
 							<div
 								key={plan.id}
-								className={`flex flex-col pt-8 pb-10 px-3 md:px-8 bg-white border-b lg:border-b-0 
-                                ${plan.isPopular ? "lg:-mx-[2px] lg:border-x-[1.5px] lg:border-[#D63A8D] z-10 " : "lg:border-r border-[#E5E7EB]"} 
-                                ${idx === 3 ? "lg:border-r-0" : ""}`}
+								className={`flex flex-col shrink-0 w-[75vw] sm:w-[320px] md:w-auto snap-center pt-5 xl:pt-10 pb-5 xl:pb-12 px-4 xl:px-6 bg-white border rounded-2xl mx-2 md:mx-0 md:rounded-none md:border-0 md:border-b lg:border-b-0
+								${plan.isPopular ? "border-[#D92D92] border-2 md:border-x-[1.5px] md:border-[#D63A8D] z-10" : "border-[#E5E7EB] md:border-r"}
+								${idx === 3 ? "lg:border-r-0" : ""}`}
 							>
-								<div className="flex items-center justify-between mb-2">
-									<h3 className="text-[28px] font-medium text-black">{plan.title}</h3>
+								<div className="flex items-center justify-between mb-1">
+									<h3 className="text-[28px] font-medium text-black mb-1">{plan.title}</h3>
 									{plan.isPopular && (
 										<span className="text-[12px] font-bold uppercase tracking-wider bg-[#FDF2F8] px-3 py-1 rounded-full">
 											<span className="bg-clip-text font-extrabold text-transparent bg-[linear-gradient(90deg,#AD23B2_0%,#DE3B6C_100%)]">
@@ -214,14 +262,15 @@ const PricingSection = () => {
 										</span>
 									)}
 								</div>
+								<p className="text-[14px] text-black/60 font-normal mb-2">{plan.subTitle}</p>
 
-								<div className="md:mt-8 flex flex-col h-13 sm:h-[70px] justify-end">
+								<div className="md:mt-8 flex flex-col h-[70px] justify-end">
 									{plan.originalPrice && (
 										<div className="flex items-center gap-2 mb-1">
 											<span className="text-[16px] text-gray-400 line-through decoration-gray-300">
 												{plan.originalPrice}
 											</span>
-											<span className="text-[13px] font-semibold text-[#10B981]">{plan.discountBadge}</span>
+											<span className="text-[14px] font-semibold text-[#10B981]">{plan.discountBadge}</span>
 										</div>
 									)}
 									<div className="flex items-baseline gap-1">
@@ -240,29 +289,22 @@ const PricingSection = () => {
 									</div>
 								</div>
 
-								<p className="text-[14px] text-black/80 leading-[1.6] mt-6 min-h-[65px]">{plan.description}</p>
+								<p className="text-[14px] text-black/60 leading-[1.6] mt-6 min-h-[30px]">{plan.description}</p>
 
 								<button
-									className={`w-full starSweepHover cursor-pointer py-3 mt-6 rounded-full font-medium text-[15px] transition-all ${
+									className={`w-full starSweepHover cursor-pointer py-3.5 mt-6 md:mt-8 rounded-full font-semibold text-[15px] transition-all ${
 										plan.isPopular
-											? "bg-[linear-gradient(242.44deg,rgba(217,45,146,0.9)_7.02%,rgba(247,73,69,0.9)_87.34%)] text-white shadow-md hover:opacity-90"
-											: "border border-[#D92D92] text-[#D92D92] bg-white hover:bg-pink-50"
+											? "bg-[linear-gradient(102.39deg,#7A08FA_-79.19%,#F4464B_130.72%)] text-white shadow-lg shadow-purple-200 hover:opacity-90"
+											: "border-[1.5px] border-[#D92D92] text-[#D92D92] bg-white hover:text-white hover:bg-[linear-gradient(102.39deg,#7A08FA_-79.19%,#F4464B_130.72%)]"
 									}`}
 								>
 									{plan.cta}
 								</button>
 
-								<div className="mt-10">
-									<h4 className="text-[14px] font-bold text-black mb-8">{plan.includedLabel || "Highlights"}</h4>
-									<ul className="flex flex-col gap-4">
-										{plan.features.map((feat, i) => (
-											<li key={i} className="flex items-start gap-3">
-												<Check strokeWidth={1.5} size={18} className="text-[#039c50] shrink-0 mt-[2px]" />
-												<span className="text-[14px] text-black/90 leading-normal">{feat}</span>
-											</li>
-										))}
-									</ul>
-								</div>
+								<PlanHighlights
+									highlights={plan.features}
+									title={plan.includedLabel || (idx === 0 ? "Highlights" : "Everything in previous +")}
+								/>
 							</div>
 						))}
 					</div>

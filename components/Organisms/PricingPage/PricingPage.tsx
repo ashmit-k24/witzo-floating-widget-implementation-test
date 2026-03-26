@@ -130,6 +130,7 @@ export default function PricingPage() {
 	const displayPlans = useMemo(() => {
 		return MARKETING_PRICING_PLANS.map((marketingPlan) => {
 			const livePlan = plansByName.get(marketingPlan.id);
+			const billingDetails = billingCycle === "yearly" ? marketingPlan.annually : marketingPlan.monthly;
 			const isFree = marketingPlan.id === "free";
 			const isEnterprise = marketingPlan.id === "enterprise";
 
@@ -169,10 +170,7 @@ export default function PricingPage() {
 
 			return {
 				...marketingPlan,
-				detailSummary:
-					billingCycle === "yearly" && !isFree && !isEnterprise
-						? `Billed annually. ${marketingPlan.detailSummary}`
-						: marketingPlan.detailSummary,
+				detailSummary: billingDetails.detailSummary,
 				livePlan,
 				isCurrent: currentPlanName === marketingPlan.id,
 				isEnterprise,
@@ -183,8 +181,9 @@ export default function PricingPage() {
 						: displayAmount !== null
 							? formatCurrency(displayAmount)
 							: "Pricing unavailable",
-				originalPrice: showDiscount ? formatCurrency(originalMonthlyAmount!) : undefined,
-				discountBadge: showDiscount ? `Save ${discountPercent}% off` : undefined,
+				originalPrice:
+					billingDetails.originalPrice || (showDiscount ? formatCurrency(originalMonthlyAmount!) : undefined),
+				discountBadge: billingDetails.discount || (showDiscount ? `Save ${discountPercent}% off` : undefined),
 				durationLabel: !isFree && !isEnterprise && displayAmount !== null ? `/mo` : "",
 				actionLabel: isEnterprise ? "Contact Sales" : isFree ? "Start Free" : "Select plan",
 				checkoutAvailable: livePlan ? hasProviderPlanForCycle(livePlan, billingCycle) : false,
@@ -263,7 +262,7 @@ export default function PricingPage() {
 							<button
 								onClick={() => !isYearlyLocked && setBillingCycle("monthly")}
 								disabled={isYearlyLocked}
-								className={`px-8 py-2 rounded-full text-[15px] font-medium transition-all ${
+								className={`px-6 py-2 rounded-full text-[15px] font-medium transition-all ${
 									billingCycle === "monthly"
 										? "bg-white text-black shadow-sm"
 										: isYearlyLocked
@@ -343,6 +342,7 @@ export default function PricingPage() {
 												</span>
 											)}
 										</div>
+										<p className="text-[14px] text-black/60 font-normal mb-2">{plan.subTitle}</p>
 
 										<div className="md:mt-8 flex flex-col h-[70px] justify-end">
 											{plan.originalPrice && (
@@ -350,7 +350,7 @@ export default function PricingPage() {
 													<span className="text-[16px] text-gray-400 line-through decoration-gray-300">
 														{plan.originalPrice}
 													</span>
-													<span className="text-[13px] font-semibold text-[#10B981]">{plan.discountBadge}</span>
+													<span className="text-[14px] font-semibold text-[#10B981]">{plan.discountBadge}</span>
 												</div>
 											)}
 											<div className="flex items-baseline gap-1">
@@ -371,7 +371,7 @@ export default function PricingPage() {
 											</div>
 										</div>
 
-										<p className="text-[14px] text-black/80 leading-[1.6] mt-6 min-h-[65px]">{plan.detailSummary}</p>
+										<p className="text-[14px] text-black/60 leading-[1.6] mt-6 min-h-[30px]">{plan.detailSummary}</p>
 
 										<button
 											onClick={() => void handlePlanAction(plan.id)}
