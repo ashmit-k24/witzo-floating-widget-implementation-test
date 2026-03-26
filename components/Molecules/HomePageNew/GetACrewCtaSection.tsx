@@ -4,6 +4,7 @@ import Image from "next/image";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 const crewItems = [
 	{
@@ -129,7 +130,9 @@ const GetACrewCtaSection = () => {
 					transition={{ duration: 0.6, delay: 0.4 }}
 					className="flex justify-center"
 				>
-					<Button className="mt-10">Chat with Experts</Button>
+					<Link href={"/contact-us"}>
+						<Button className="mt-10">Chat with Experts</Button>
+					</Link>
 				</motion.div>
 			</div>
 		</section>

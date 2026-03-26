@@ -3,16 +3,116 @@
 import React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { Plus } from "lucide-react";
+import Link from "next/link";
+
+const FLOATING_OFFSET = 30;
+const enableTwoWayTravel = false;
 
 const InjectToAnyPlatform = () => {
+	const sourceButtonRef = React.useRef<HTMLDivElement | null>(null);
+	const hasStartedTravelRef = React.useRef(false);
+	const hasDockedRef = React.useRef(false);
+	const [isClient, setIsClient] = React.useState(false);
+	const [isFloating, setIsFloating] = React.useState(false);
+	const [isDocked, setIsDocked] = React.useState(false);
+	const [floatingRect, setFloatingRect] = React.useState({ width: 0, top: 0 });
+	const [targetElement, setTargetElement] = React.useState<Element | null>(null);
 	const mainGradientText = "linear-gradient(90deg, #A11CC3 0%, #C72992 44.67%, #F56260 100%)";
 	const outsideGradient = "radial-gradient(ellipse at 50% 0%, #A11CC3 0%, #F56260 40%, #F8AD9A 80%)";
 	const sphereRiseDistance = 50;
 	const sphereRiseViewport = { once: true, amount: 0.35 };
 	const sphereRiseEase: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+	React.useEffect(() => {
+		setIsClient(true);
+	}, []);
+
+	React.useEffect(() => {
+		if (!isClient) return;
+
+		let frameId = 0;
+
+		const updateButtonPosition = () => {
+			const sourceButtonEl = sourceButtonRef.current;
+			const targetEl = document.querySelector(".CustomerService .target-create-acc-cta");
+
+			if (!sourceButtonEl || !targetEl) {
+				setTargetElement(targetEl);
+				return;
+			}
+
+			const sourceRect = sourceButtonEl.getBoundingClientRect();
+			const targetRect = targetEl.getBoundingClientRect();
+			const buttonHeight = sourceRect.height || 46;
+			const stickyTop = window.innerHeight - FLOATING_OFFSET - buttonHeight;
+			const sourceTop = sourceRect.top + window.scrollY;
+			const targetTop = targetRect.top + window.scrollY;
+			const startFloatingAt = sourceTop - stickyTop;
+			const dockAt = targetTop - stickyTop;
+			const hasReachedFloating = window.scrollY >= startFloatingAt;
+			const hasReachedDock = window.scrollY >= dockAt;
+
+			if (enableTwoWayTravel) {
+				hasStartedTravelRef.current = hasReachedFloating;
+				hasDockedRef.current = hasReachedDock;
+			} else {
+				if (hasReachedFloating) {
+					hasStartedTravelRef.current = true;
+				}
+				if (hasReachedDock) {
+					hasDockedRef.current = true;
+				}
+			}
+
+			const nextDocked = hasDockedRef.current;
+			const nextFloating = hasStartedTravelRef.current && !nextDocked;
+
+			setTargetElement(targetEl);
+			setFloatingRect({
+				width: sourceRect.width,
+				top: stickyTop,
+			});
+			setIsFloating(nextFloating);
+			setIsDocked(nextDocked);
+		};
+
+		const scheduleUpdate = () => {
+			if (frameId) {
+				cancelAnimationFrame(frameId);
+			}
+
+			frameId = window.requestAnimationFrame(() => {
+				updateButtonPosition();
+				frameId = 0;
+			});
+		};
+
+		scheduleUpdate();
+		window.addEventListener("scroll", scheduleUpdate, { passive: true });
+		window.addEventListener("resize", scheduleUpdate);
+
+		return () => {
+			if (frameId) {
+				cancelAnimationFrame(frameId);
+			}
+
+			window.removeEventListener("scroll", scheduleUpdate);
+			window.removeEventListener("resize", scheduleUpdate);
+		};
+	}, [isClient]);
+
+	const ctaButton = (
+		<Link href={"/sign-up"}>
+			<Button className="create-acc-cta">
+				Create account now
+				<Plus size={22} />
+			</Button>
+		</Link>
+	);
 
 	return (
 		<section className="InjectToAnyPlatform relative pt-30 pb-20 lg:pt-40 lg:pb-50 overflow-hidden bg-white">
@@ -161,14 +261,53 @@ const InjectToAnyPlatform = () => {
 								</p>
 							</div>
 
-							<Button className="create-acc-cta">
-								Create account now
-								<Plus size={22} />
-							</Button>
+							<div
+								className={`${isFloating || isDocked ? "opacity-0 pointer-events-none invisible" : "opacity-100 visible"}`}
+							>
+								<div ref={sourceButtonRef}>
+									<Link href={"/sign-up"}>
+										<Button className="create-acc-cta">
+											Create account now
+											<Plus size={22} />
+										</Button>
+									</Link>
+								</div>
+							</div>
 						</div>
 					</div>
 				</div>
 			</div>
+
+			{isClient && isFloating ? (
+				<motion.div
+					className="fixed left-1/2 -translate-x-1/2 flex justify-center z-[120] transition-[top,width] duration-200 ease-out"
+					style={{
+						top: floatingRect.top,
+						width: floatingRect.width,
+					}}
+					initial={{ scale: 0.93 }}
+					animate={{ y: [0, 16, -6, 0], scale: [0.93, 1.03, 0.985, 1] }}
+					transition={{
+						duration: 0.78,
+						ease: [0.22, 1, 0.36, 1],
+					}}
+				>
+					{ctaButton}
+				</motion.div>
+			) : null}
+
+			{isClient && isDocked && targetElement
+				? createPortal(
+						<motion.div
+							initial={{ scale: 0.95 }}
+							animate={{ y: [0, 12, -4, 0], scale: [0.95, 1.02, 0.99, 1] }}
+							transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+						>
+							{ctaButton}
+						</motion.div>,
+						targetElement,
+					)
+				: null}
 		</section>
 	);
 };

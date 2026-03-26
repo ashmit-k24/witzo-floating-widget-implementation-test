@@ -1,11 +1,15 @@
+"use client";
+
 import Image from "next/image";
-import React from "react";
+import React, { useRef } from "react";
 
 const BRAND_GRADIENT = "linear-gradient(90deg, #7A09F9 0.35%, #F3464B 100%)";
 
 const CustomerService = () => {
+	const targetRef = useRef<HTMLDivElement | null>(null);
+
 	return (
-		<section className="CustomerService sec-padding relative">
+		<section className="CustomerService sec-padding relative pb-38">
 			<div className="container">
 				<div className="top-section max-w-[774px] mx-auto text-center">
 					<h2 className="section-title-h2">
@@ -62,6 +66,8 @@ const CustomerService = () => {
 						</p>
 					</div>
 				</div>
+
+				<div ref={targetRef} className="target-create-acc-cta mt-16 flex h-[46px] w-full items-center justify-center" />
 			</div>
 		</section>
 	);

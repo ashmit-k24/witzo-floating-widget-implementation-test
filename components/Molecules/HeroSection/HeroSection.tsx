@@ -4,14 +4,66 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { LOTTIE_URLS } from "@/constants/lotties.constants";
+import gsap from "gsap";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { DotLottieCanvas } from "@/hooks/DotLottieCanvas";
 
 const HeroSection = () => {
+	const sectionRef = useRef<HTMLElement>(null);
+
+	useEffect(() => {
+		if (!sectionRef.current) return;
+
+		const sectionElement = sectionRef.current;
+
+		let observer: IntersectionObserver | null = null;
+
+		const ctx = gsap.context(() => {
+			const animatedItems = sectionElement.querySelectorAll("[data-hero-animate]");
+			if (!animatedItems?.length) return;
+
+			gsap.set(animatedItems, {
+				y: 42,
+				opacity: 0,
+				filter: "blur(5px)",
+			});
+
+			observer = new IntersectionObserver(
+				(entries) => {
+					const [entry] = entries;
+					if (!entry?.isIntersecting) return;
+
+					gsap.to(animatedItems, {
+						y: 0,
+						opacity: 1,
+						filter: "blur(0px)",
+						duration: 1,
+						stagger: 0.14,
+						ease: "power3.out",
+						clearProps: "filter",
+					});
+
+					observer?.disconnect();
+				},
+				{ threshold: 0.2 },
+			);
+
+			observer.observe(sectionElement);
+		}, sectionElement);
+
+		return () => {
+			observer?.disconnect();
+			ctx.revert();
+		};
+	}, []);
+
 	return (
-		<section className="HeroSection relative md:min-h-screen overflow-hidden pt-12 pb-10 bg-[linear-gradient(360deg,rgba(123,9,248,0.14)_0%,rgba(243,70,75,0.1)_49.39%,rgba(250,189,167,0)_100%)]">
+		<section
+			ref={sectionRef}
+			className="HeroSection relative md:min-h-screen overflow-hidden pt-12 pb-10 bg-[linear-gradient(360deg,rgba(123,9,248,0.14)_0%,rgba(243,70,75,0.1)_49.39%,rgba(250,189,167,0)_100%)]"
+		>
 			<div className="pointer-events-none absolute inset-0 z-0">
 				<motion.div
 					className="hero-bg-left absolute bottom-0 left-0 h-[280px] w-[220px] md:h-[380px] md:w-[280px] lg:h-[520px] lg:w-[360px]"
@@ -47,19 +99,30 @@ const HeroSection = () => {
 			<div className="container relative z-10">
 				{/* TOP */}
 				<div className="top-section mx-auto text-center max-w-235">
-					<h1 className="section-title-h1 mb-5">
-						AI chat agent that turns
+					<h1 data-hero-animate className="section-title-h1 mb-5">
+						<span className="relative inline-block">
+							{/* Star pinned above the letter I */}
+							<Image
+								src={IMAGE_URLS.WITZO_STAR}
+								alt="star"
+								width={20}
+								height={20}
+								className="absolute -top-6 -right-1 w-8 h-8 pointer-events-none"
+							/>
+							AI
+						</span>{" "}
+						chat agent that turns
 						<br /> website <span className="bg-brand-gradient bg-clip-text text-transparent"> visitors into leads</span>
 					</h1>
 
-					<p className="w-10/12 mx-auto">
+					<p data-hero-animate className="w-10/12 mx-auto">
 						Witzo&apos;s AI agents learn from your content, engage every visitor, & handle support, leads, and
 						automation automatically in just 3 steps.
 					</p>
 				</div>
 
 				{/* CTA */}
-				<div className="cta-section mt-8 flex flex-col items-center gap-3">
+				<div data-hero-animate className="cta-section mt-8 flex flex-col items-center gap-3">
 					<div className="flex items-center w-full max-w-[420px] rounded-full bg-white backdrop-blur-md p-1 border border-white/40">
 						<Input
 							type="email"
