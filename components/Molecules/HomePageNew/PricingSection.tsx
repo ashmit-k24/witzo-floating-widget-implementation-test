@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { fetchBillingPlans } from "@/providers/subscription";
 import { BillingPlan } from "@/types/subscription";
-import { MARKETING_PRICING_PLANS } from "@/data/content/pricing";
+import { formatPricingFeatureLabel, MARKETING_PRICING_PLANS } from "@/data/content/pricing";
 import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 
@@ -43,14 +43,17 @@ function PlanHighlights({ highlights, title }: { highlights: string[]; title: st
 				{visibleHighlights.map((feat, i) => (
 					<li key={i} className="flex items-start gap-3">
 						<Check strokeWidth={1.5} size={18} className="text-[#039c50] shrink-0 mt-[2px]" />
-						<span className="text-[14px] text-black/90 leading-normal">{feat}</span>
+						<span
+							className="text-[14px] text-black/90 leading-normal"
+							dangerouslySetInnerHTML={{ __html: formatPricingFeatureLabel(feat) }}
+						/>
 					</li>
 				))}
 			</ul>
 			{shouldTruncate && (
 				<button
 					onClick={() => setIsExpanded(!isExpanded)}
-					className="mt-6 text-[14px] font-semibold text-[#D92D92] flex items-center gap-1.5 hover:opacity-80 transition-opacity cursor-pointer group"
+					className="mt-6 text-[14px] hidden lg:flex font-semibold text-[#D92D92]  items-center gap-1.5 hover:opacity-80 transition-opacity cursor-pointer group"
 				>
 					{isExpanded ? (
 						<>
@@ -167,7 +170,7 @@ const PricingSection = () => {
 				discountBadge: billingDetails.discount || (showDiscount ? `Save ${discountPercent}% off` : undefined),
 				duration: !isFree && !isEnterprise && displayAmount !== null ? `/mo` : "",
 				description: billingDetails.homeSummary,
-				cta: idx === 0 ? "Star For Free" : "Select Plan",
+				cta: idx === 0 ? "Star For Free" : idx === 3 ? "Contact Sales" : "Start Trial",
 				isPopular: marketingPlan.isPopular,
 				features: marketingPlan.detailHighlights,
 				includedLabel: marketingPlan.includedLabel,
@@ -302,7 +305,7 @@ const PricingSection = () => {
 
 								<PlanHighlights
 									highlights={plan.features}
-									title={plan.includedLabel || (idx === 0 ? "Highlights" : "Everything in previous +")}
+									title={plan.includedLabel || (idx === 0 ? "Features" : "Everything in previous +")}
 								/>
 							</div>
 						))}
