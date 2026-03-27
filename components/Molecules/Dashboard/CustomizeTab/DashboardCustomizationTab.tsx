@@ -610,12 +610,20 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 				const renderedMessage =
 					typeof widgetEl.parseMarkdown === "function" ? widgetEl.parseMarkdown(nextMessage) : nextMessage;
 
-				if (!nextMessage && firstBotWrapper) {
-					firstBotWrapper.remove();
-				} else if (firstBotMessage) {
-					firstBotMessage.innerHTML = renderedMessage;
-				} else if (messagesContainer && nextMessage && typeof widgetEl.displayDefaultMessage === "function") {
-					widgetEl.displayDefaultMessage();
+				if (messagesContainer) {
+					const allBotMessages = messagesContainer.querySelectorAll(".chat-bubble-ai .md-content");
+					if (allBotMessages.length > 0) {
+						// Update first one
+						(allBotMessages[0] as HTMLElement).innerHTML = renderedMessage;
+						// Remove others
+						for (let i = 1; i < allBotMessages.length; i++) {
+							const wrapper = allBotMessages[i].closest(".chat-message") as HTMLElement | null;
+							if (wrapper) wrapper.remove();
+							else allBotMessages[i].remove();
+						}
+					} else if (nextMessage && typeof widgetEl.displayDefaultMessage === "function") {
+						widgetEl.displayDefaultMessage();
+					}
 				}
 			}
 			if (patch.showQuickOptions != null) {
@@ -763,7 +771,8 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		host.appendChild(el);
 		previewWidgetRef.current = el;
 		previewConfigRef.current = {};
-		applyPreviewPatch(el, initialPreviewConfig);
+		const { welcomeMessage: _, ...initialPatch } = initialPreviewConfig;
+		applyPreviewPatch(el, initialPatch as Record<string, unknown>);
 		previewConfigRef.current = initialPreviewConfig;
 		setIsPreviewBooting(false);
 	}, [widget, applyPreviewPatch]);

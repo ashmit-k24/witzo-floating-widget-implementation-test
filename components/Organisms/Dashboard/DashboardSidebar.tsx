@@ -210,8 +210,8 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenSettings }: Da
 							<Image
 								src={IMAGE_URLS.DASHBOARD_LOGO}
 								alt="Witzo"
-								width={30}
-								height={30}
+								width={60}
+								height={60}
 								className="h-[30px] w-[30px] rounded-lg object-cover"
 							/>
 						</Link>
