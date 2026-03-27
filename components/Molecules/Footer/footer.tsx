@@ -78,7 +78,7 @@ const SOCIAL_LINKS = [
 	},
 	{
 		label: "Facebook",
-		href: "#",
+		href: "https://www.facebook.com/witzoai",
 		icon: (
 			<>
 				<svg xmlns="http://www.w3.org/2000/svg" width="10" height="18" viewBox="0 0 10 18" fill="none">
