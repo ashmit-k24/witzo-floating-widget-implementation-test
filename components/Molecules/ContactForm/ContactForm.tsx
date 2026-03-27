@@ -10,6 +10,8 @@ import { ErrorMessage, Field, Form, Formik } from "formik";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import PhoneInput from "react-country-phone-input";
+import "react-country-phone-input/lib/style.css";
 
 interface FormValues {
 	fullName: string;
@@ -60,7 +62,7 @@ const ContactForm = ({ variant = "dark" }: ContactFormProps) => {
 				}
 			}}
 		>
-			{({ isSubmitting, errors, touched, setFieldValue }) => (
+			{({ isSubmitting, errors, touched, setFieldValue, values }) => (
 				<Form noValidate>
 					<div className="form-group flex flex-col gap-2 mb-[20px]">
 						<Label htmlFor="fullName" className={cn("text-sm font-medium", isLight ? "text-black" : "text-white/80")}>
@@ -91,7 +93,7 @@ const ContactForm = ({ variant = "dark" }: ContactFormProps) => {
 					<div className="form-group flex flex-col md:flex-row gap-5 mb-[20px]">
 						<div className="w-full md:w-1/2 flex flex-col gap-2">
 							<Label htmlFor="email" className={cn("text-sm font-medium", isLight ? "text-black" : "text-white/80")}>
-								Email<span className="text-xs">(Business Email Id)</span> *
+								Work Email *
 							</Label>
 							<Field
 								id="email"
@@ -114,32 +116,40 @@ const ContactForm = ({ variant = "dark" }: ContactFormProps) => {
 							<Label htmlFor="phone" className={cn("text-sm font-medium", isLight ? "text-black" : "text-white/80")}>
 								Phone *
 							</Label>
-							<Field
-								id="phone"
-								name="phone"
-								type="tel"
-								as={Input}
-								onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-									const value = e.target.value.replace(/[^0-9+]/g, "");
-									setFieldValue("phone", value);
-								}}
-								className={cn(
-									"py-6 px-3.5 text-[15px] transition-colors",
-									isLight
-										? "bg-[#F9FAFB] text-[#111827] placeholder:text-[#9CA3AF] border-[#E5E7EB] focus-visible:border-[#D1D5DB] focus-visible:ring-[#F3F4F6]"
-										: "bg-white/5 text-white placeholder:text-white/70 border-white/20 focus-visible:border-white/40",
-									errors.phone && touched.phone
-										? "border-red-500/50 focus-visible:border-red-500 focus-visible:ring-red-500/20"
-										: "",
-								)}
-							/>
+							<div className="relative">
+								<PhoneInput
+									country={"in"}
+									value={values.phone}
+									onChange={(phone) => setFieldValue("phone", phone)}
+									containerClass={cn(
+										"!w-full !rounded-md transition-colors",
+										isLight ? "light-phone-input" : "dark-phone-input",
+									)}
+									inputClass={cn(
+										"!w-full !h-[50px] !text-[15px] !pl-12 !border !rounded-md !transition-colors",
+										isLight
+											? "!bg-[#F9FAFB] !text-[#111827] !border-[#E5E7EB] focus:!border-[#D1D5DB]"
+											: "!bg-white/5 !text-white !border-white/20 focus:!border-white/40",
+										errors.phone && touched.phone ? "!border-red-500/50" : "",
+									)}
+									buttonClass={cn(
+										"!bg-transparent !border-0 !rounded-l-md hover:!bg-white/5",
+										isLight ? "hover:!bg-black/5" : "hover:!bg-white/5",
+									)}
+									dropdownClass={cn(
+										"!bg-[#111827] !text-white !border-white/10",
+										isLight ? "!bg-white !text-black !border-gray-200" : "",
+									)}
+									searchClass={cn("!bg-[#1f2937] !text-white", isLight ? "!bg-gray-50 !text-black" : "")}
+								/>
+							</div>
 							<ErrorMessage name="phone" component="div" className="text-red-500 text-sm" />
 						</div>
 					</div>
 
 					<div className="form-group mb-4 flex flex-col gap-2">
 						<Label htmlFor="message" className={cn("text-sm font-medium", isLight ? "text-black" : "text-white/80")}>
-							Message *
+							Tell us what you need *
 						</Label>
 						<Field
 							id="message"

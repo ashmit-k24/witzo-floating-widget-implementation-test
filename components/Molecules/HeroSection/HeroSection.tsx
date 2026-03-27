@@ -3,12 +3,11 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { IMAGE_URLS } from "@/constants/images.constants";
-import { LOTTIE_URLS } from "@/constants/lotties.constants";
+import { VIDEO_URLS } from "@/constants/videos.constants";
 import gsap from "gsap";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import React, { useEffect, useRef } from "react";
-import { DotLottieCanvas } from "@/hooks/DotLottieCanvas";
 import Link from "next/link";
 
 const HeroSection = () => {
@@ -144,11 +143,13 @@ const HeroSection = () => {
 				{/* VISUAL */}
 				<div className="bottom-section pt-10 relative flex justify-center">
 					{/* MAIN CHAT */}
-					<DotLottieCanvas
-						src={LOTTIE_URLS.HEROSECTION_LOTTIE}
-						className="mx-auto hero-main w-full h-[250px] md:h-[450px]"
-						width={700}
-						height={620}
+					<video
+						src={VIDEO_URLS.HERO_SECTION}
+						autoPlay
+						loop
+						muted
+						playsInline
+						className="mx-auto hero-main w-full h-[250px] md:h-[450px] object-contain"
 						aria-label="Hero chatbot animation"
 					/>
 				</div>
