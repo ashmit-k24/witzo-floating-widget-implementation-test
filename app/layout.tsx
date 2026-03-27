@@ -137,6 +137,7 @@ export default async function RootLayout({
 				className={`${manrope.variable} ${plusJakartaSans.variable} antialiased xl:overflow-hidden`}
 				suppressHydrationWarning
 			>
+				
 				<QueryProvider>
 					<CSRFProvider>
 						<AuthProvider initialUser={initialAuth.user} initialAuthResolved={initialAuth.resolved}>
