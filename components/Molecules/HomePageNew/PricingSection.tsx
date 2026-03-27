@@ -34,8 +34,7 @@ function PlanHighlights({ highlights, title }: { highlights: string[]; title: st
 	}, []);
 
 	const shouldTruncate = isMobile && highlights.length > LIMIT;
-	const visibleHighlights =
-		isMobile || (window.innerWidth >= 1280 && highlights.length > 5) ? highlights.slice(0, 5) : highlights;
+	const visibleHighlights = shouldTruncate && !isExpanded ? highlights.slice(0, LIMIT) : highlights;
 
 	return (
 		<div className="mt-10 xl:mt-12">

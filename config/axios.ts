@@ -125,6 +125,7 @@ frontendAxios.interceptors.response.use(
 
 		const skipRefreshPaths = [
 			"/auth/me",
+			"/auth/login-password",
 			"/auth/forgot-password",
 			"/auth/request-code",
 			"/auth/reset-password",
