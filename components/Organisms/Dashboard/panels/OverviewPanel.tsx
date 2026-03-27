@@ -268,7 +268,7 @@ export default function OverviewPanel() {
 					/>
 					<MetricCard
 						title="Messages"
-						value={widgetStats.totalMessages}
+						value={widgetStats.totalMessages * 2}
 						description="Total chat messages sent"
 						icon={<MessageCircle strokeWidth={1} className="h-[30px] p-[2px] w-[30px] text-green-600" />}
 						accentClass="bg-[#4AD991]/11"

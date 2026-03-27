@@ -97,6 +97,7 @@ interface WitzoChatElement extends HTMLElement {
 		defaultLanguage?: string | null;
 		showQuickOptions?: boolean;
 		showIntroScreen?: boolean;
+		primaryText?: string | null;
 	};
 	selectedLanguage?: string;
 	hasStartedChat?: boolean;
@@ -106,6 +107,8 @@ interface WitzoChatElement extends HTMLElement {
 	updateFloatingType?: (type: string) => void;
 	showIntroScreen?: (visible: boolean, animate?: boolean) => void;
 	startChatFromIntro?: () => void;
+	displayDefaultMessage?: () => void;
+	parseMarkdown?: (text: string) => string;
 }
 
 const getDefaultPreviewIconUrl = () => "/api/widget/preview-icon";
@@ -594,6 +597,25 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 						const item = node as HTMLElement;
 						item.classList.toggle("active", item.getAttribute("data-code") === nextLanguage);
 					});
+				}
+			}
+			if (patch.welcomeMessage != null) {
+				const nextMessage = String(patch.welcomeMessage || "");
+				if (widgetEl.config) {
+					widgetEl.config.primaryText = nextMessage;
+				}
+				const messagesContainer = shadow.getElementById("textMessagesArea") as HTMLElement | null;
+				const firstBotMessage = messagesContainer?.querySelector(".chat-bubble-ai .md-content") as HTMLElement | null;
+				const firstBotWrapper = messagesContainer?.querySelector(".chat-message") as HTMLElement | null;
+				const renderedMessage =
+					typeof widgetEl.parseMarkdown === "function" ? widgetEl.parseMarkdown(nextMessage) : nextMessage;
+
+				if (!nextMessage && firstBotWrapper) {
+					firstBotWrapper.remove();
+				} else if (firstBotMessage) {
+					firstBotMessage.innerHTML = renderedMessage;
+				} else if (messagesContainer && nextMessage && typeof widgetEl.displayDefaultMessage === "function") {
+					widgetEl.displayDefaultMessage();
 				}
 			}
 			if (patch.showQuickOptions != null) {
@@ -1503,7 +1525,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 						</div>
 					</div>
 
-					<div className="w-full h-[calc(100%-57px)] relative p-2">
+					<div className="w-full h-[calc(90%-57px)] z-50 relative p-2">
 						<div ref={previewHostRef} className="w-full h-full relative rounded-xl overflow-hidden" />
 
 						{isPreviewBooting && (

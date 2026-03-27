@@ -22,6 +22,8 @@ export default function LoginPage() {
 	const router = useRouter();
 	const { login, isAuthenticated, isLoading: isAuthLoading } = useAuth();
 	const { mutate: loginWithPassword, isPending } = useLoginPassword();
+	const [emailError, setEmailError] = useState("");
+	const [passwordError, setPasswordError] = useState("");
 
 	const [isMounted, setIsMounted] = useState(false);
 
@@ -45,22 +47,31 @@ export default function LoginPage() {
 	const handleSubmit = async (event: React.FormEvent) => {
 		event.preventDefault();
 
-		if (!email || !password) {
-			toast.error("Please enter your email and password");
-			return;
+		let hasError = false;
+
+		if (!email) {
+			setEmailError("Enter your work email");
+			hasError = true;
+		} else {
+			const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+			if (!emailRegex.test(email)) {
+				setEmailError("Enter a valid email address");
+				hasError = true;
+			}
 		}
 
-		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-		if (!emailRegex.test(email)) {
-			toast.error("Please enter a valid email address");
-			return;
+		if (!password) {
+			setPasswordError("Enter your password");
+			hasError = true;
+		} else {
+			const passwordErr = getExistingPasswordValidationError(password);
+			if (passwordErr) {
+				setPasswordError(passwordErr);
+				hasError = true;
+			}
 		}
 
-		const passwordError = getExistingPasswordValidationError(password);
-		if (passwordError) {
-			toast.error(passwordError);
-			return;
-		}
+		if (hasError) return;
 
 		loginWithPassword(
 			{ email, password },
@@ -117,12 +128,16 @@ export default function LoginPage() {
 						<FloatingLabelInput
 							id="login-email"
 							type="email"
-							label="Business mail id"
+							label="Work email"
 							value={email}
-							onChange={(event) => setEmail(event.target.value)}
+							onChange={(event) => {
+								setEmail(event.target.value);
+								if (emailError) setEmailError("");
+							}}
 							className="h-[50px]! font-light! rounded-[8px]! border-[#E2E4E9]! bg-white! px-4! pt-4! text-sm! text-gray-900! shadow-[0px] focus-visible:ring-[0.3px]! focus-visible:ring-[#000000bf]! transition-all"
 							disabled={isPending}
 						/>
+						{emailError && <p className="mt-1.5 ml-1 text-xs text-red-500 font-medium">{emailError}</p>}
 					</div>
 
 					<div className="space-y-1">
@@ -132,7 +147,10 @@ export default function LoginPage() {
 								type={showPassword ? "text" : "password"}
 								label="Password"
 								value={password}
-								onChange={(event) => setPassword(event.target.value)}
+								onChange={(event) => {
+									setPassword(event.target.value);
+									if (passwordError) setPasswordError("");
+								}}
 								className="h-[50px]! font-light! rounded-[8px]!  border-[#E2E4E9]! bg-white! px-4! pt-4! text-sm! text-gray-900! shadow-[0px] focus-visible:ring-[0.3px]! focus-visible:ring-[#0000004D]! transition-all pr-12!"
 								disabled={isPending}
 							/>
@@ -145,6 +163,7 @@ export default function LoginPage() {
 								{showPassword ? <EyeOff size={20} strokeWidth={1.5} /> : <Eye size={20} strokeWidth={1.5} />}
 							</button>
 						</div>
+						{passwordError && <p className="mt-1.5 ml-1 text-xs text-red-500 font-medium">{passwordError}</p>}
 						<div className="flex justify-end items-start pt-1">
 							<Link href="/forgot-password" className="text-[12px] font-semibold text-[#AE23B0]">
 								Forgot password?
@@ -155,8 +174,8 @@ export default function LoginPage() {
 					<Button
 						type="submit"
 						variant="default"
-						disabled={isPending}
-						className="h-[50px] w-full rounded-full border-0 text-white font-medium text-base mt-4!"
+						disabled={isPending || !email || !password}
+						className="h-[50px] w-full rounded-full border-0 text-white font-medium text-base mt-4! disabled:opacity-50 disabled:cursor-not-allowed"
 					>
 						{isPending ? (
 							<>
