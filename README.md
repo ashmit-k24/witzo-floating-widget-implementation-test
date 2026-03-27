@@ -13,12 +13,14 @@ Before proceeding, ensure you have the following:
    git clone <repository-url>
    cd witzo/Backend
    ```
+
    
 ## Steps to Run the Application
 
 ### 1. Build the Docker Image
 
 Ensure the `Dockerfile` is present in the root of the `Backend` directory, then build the Docker image:
+
 
 ```bash
 docker build -t witzo .
