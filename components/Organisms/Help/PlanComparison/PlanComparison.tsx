@@ -18,7 +18,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MARKETING_PRICING_PLANS, PricingPlanId } from "@/data/content/pricing";
+import { formatPricingFeatureLabel, MARKETING_PRICING_PLANS, PricingPlanId } from "@/data/content/pricing";
 import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
 import { getBillingCycleTransitionMessage, isBillingCycleLockedToYearly } from "@/lib/subscriptionTransitions";
 import { useAuth } from "@/providers/AuthProvider";
@@ -324,7 +324,10 @@ const PlanComparison = () => {
 									{plan.detailHighlights.map((feature) => (
 										<li key={feature} className="flex items-start gap-4">
 											<div className="w-1.5 h-1.5 rounded-full bg-black shrink-0 mt-[7px]" />
-											<span className="text-sm font-medium text-gray-700 leading-tight">{feature}</span>
+											<span
+												className="text-sm font-medium text-gray-700 leading-tight"
+												dangerouslySetInnerHTML={{ __html: formatPricingFeatureLabel(feature) }}
+											/>
 										</li>
 									))}
 								</ul>

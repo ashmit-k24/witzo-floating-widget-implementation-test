@@ -1,6 +1,6 @@
 "use client";
 
-import { MARKETING_PRICING_PLANS } from "@/data/content/pricing";
+import { formatPricingFeatureLabel, MARKETING_PRICING_PLANS } from "@/data/content/pricing";
 import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
 import {
 	canSelectBillingCycle,
@@ -181,7 +181,10 @@ function PlanFeatures({ features, limit = 8 }: { features: string[]; limit?: num
 					<div className="flex items-center justify-center">
 						<Check strokeWidth={1.5} size={18} className="text-[#039c50] shrink-0 mt-[2px]" />
 					</div>
-					<span className="text-sm text-black/80 dark:text-white/70">{feature}</span>
+					<span
+						className="text-sm text-black/80 dark:text-white/70"
+						dangerouslySetInnerHTML={{ __html: formatPricingFeatureLabel(feature) }}
+					/>
 				</div>
 			))}
 			{shouldTruncate && (

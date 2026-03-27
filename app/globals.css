@@ -187,6 +187,19 @@ body {
 	background-image: var(--background-brand-gradient);
 }
 
+.pricing-coming-soon {
+	display: inline-flex;
+	align-items: center;
+	margin-left: 0.1rem;
+	padding: 0.15rem 0.55rem;
+	border-radius: 999px;
+	color: #d92d92;
+	font-size: 0.78em;
+	font-weight: 700;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
 .sec-padding {
 	padding: 100px 0;
 
