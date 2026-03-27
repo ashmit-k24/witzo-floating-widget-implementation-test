@@ -2,12 +2,11 @@
 import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import { IMAGE_URLS } from "@/constants/images.constants";
-import { LOTTIE_URLS } from "@/constants/lotties.constants";
+import { VIDEO_URLS } from "@/constants/videos.constants";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { motion, Variants } from "framer-motion";
-import { DotLottieCanvas } from "@/hooks/DotLottieCanvas";
 
 if (typeof window !== "undefined") {
 	gsap.registerPlugin(ScrollTrigger);
@@ -20,21 +19,21 @@ const steps = [
 		title: "Let’s train your<br/>AI chat agent",
 		description:
 			"Add your website URL. Your Agent  reads every page and learns your business  products, FAQs, policies, all of it.",
-		lottie: LOTTIE_URLS.LETS_TRAIN_YOUR_AGENT,
+		video: VIDEO_URLS.LETS_TRAIN_AGENT,
 	},
 	{
 		id: 2,
 		roman: "II",
 		title: "Customize your<br/> chat widget",
 		description: "Adjust size, placement, colors, and branding to match your website perfectly.",
-		lottie: LOTTIE_URLS.CUSTOM_WIDGETS,
+		video: VIDEO_URLS.CUSTOMIZE_WIDGET_VIDEO,
 	},
 	{
 		id: 3,
 		roman: "III",
 		title: "Go live with your<br/> AI chat agent",
 		description: "Copy and paste a simple script into your website, and your AI chat agent is live instantly.",
-		lottie: LOTTIE_URLS.EMBED_CODE_WITZO,
+		video: VIDEO_URLS.EMBED_CODE,
 	},
 ];
 
@@ -198,11 +197,13 @@ const HowItWorks = () => {
                                     ${idx === activeStep ? "opacity-100 z-10" : "opacity-0 z-0"}`}
 							>
 								<div className="relative w-full max-w-[600px] aspect-square">
-									<DotLottieCanvas
-										src={step.lottie}
-										className="h-full w-full"
-										width={600}
-										height={450}
+									<video
+										src={step.video}
+										autoPlay
+										loop
+										muted
+										playsInline
+										className="h-full w-full object-contain"
 										aria-label={step.title}
 									/>
 								</div>

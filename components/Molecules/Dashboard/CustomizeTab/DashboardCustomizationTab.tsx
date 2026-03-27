@@ -25,6 +25,7 @@ import {
 } from "@/providers/widget";
 import {
 	ArrowLeft,
+	ChevronDown,
 	Eye,
 	Languages,
 	Layout,
@@ -610,12 +611,20 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 				const renderedMessage =
 					typeof widgetEl.parseMarkdown === "function" ? widgetEl.parseMarkdown(nextMessage) : nextMessage;
 
-				if (!nextMessage && firstBotWrapper) {
-					firstBotWrapper.remove();
-				} else if (firstBotMessage) {
-					firstBotMessage.innerHTML = renderedMessage;
-				} else if (messagesContainer && nextMessage && typeof widgetEl.displayDefaultMessage === "function") {
-					widgetEl.displayDefaultMessage();
+				if (messagesContainer) {
+					const allBotMessages = messagesContainer.querySelectorAll(".chat-bubble-ai .md-content");
+					if (allBotMessages.length > 0) {
+						// Update first one
+						(allBotMessages[0] as HTMLElement).innerHTML = renderedMessage;
+						// Remove others
+						for (let i = 1; i < allBotMessages.length; i++) {
+							const wrapper = allBotMessages[i].closest(".chat-message") as HTMLElement | null;
+							if (wrapper) wrapper.remove();
+							else allBotMessages[i].remove();
+						}
+					} else if (nextMessage && typeof widgetEl.displayDefaultMessage === "function") {
+						widgetEl.displayDefaultMessage();
+					}
 				}
 			}
 			if (patch.showQuickOptions != null) {
@@ -763,7 +772,8 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 		host.appendChild(el);
 		previewWidgetRef.current = el;
 		previewConfigRef.current = {};
-		applyPreviewPatch(el, initialPreviewConfig);
+		const { welcomeMessage: _, ...initialPatch } = initialPreviewConfig;
+		applyPreviewPatch(el, initialPatch as Record<string, unknown>);
 		previewConfigRef.current = initialPreviewConfig;
 		setIsPreviewBooting(false);
 	}, [widget, applyPreviewPatch]);
@@ -1055,11 +1065,12 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 											</Label>
 											<div className="relative">
 												<Languages className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+												<ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
 												<select
 													id="defaultLanguage"
 													value={config.defaultLanguage || "en"}
 													onChange={(e) => handleConfigChange("defaultLanguage", e.target.value)}
-													className="pl-9 h-11 border border-gray-200 dark:border-[#2A2A2A] w-full rounded-md bg-white dark:bg-[#0A0A0A] text-sm focus:outline-none dark:text-white appearance-none"
+													className="pl-9 pr-10 h-11 border border-gray-200 dark:border-[#2A2A2A] w-full rounded-md bg-white dark:bg-[#0A0A0A] text-sm focus:outline-none dark:text-white appearance-none"
 												>
 													{SUPPORTED_CHAT_LANGUAGES.map((language) => (
 														<option key={language.code} value={language.code}>
@@ -1512,7 +1523,7 @@ export default function DashboardCustomizationTab({ onBack, onNext, mode = "wiza
 				</div>
 
 				{/* Live Preview Panel */}
-				<div className="lg:sticky lg:top-1 h-[750px] border border-gray-200 dark:border-[#2A2A2A] rounded-2xl overflow-hidden bg-[#F6F7FB] dark:bg-[#050505] transition-all duration-300 group">
+				<div className="lg:sticky lg:top-1 h-[750px] border border-gray-200 dark:border-[#2A2A2A] rounded-2xl overflow-hidden bg-[#F6F7FB] dark:bg-[#050505] min-h-screen transition-all duration-300 group">
 					<div className="p-4 w-full bg-white dark:bg-[#121212] border-b border-gray-100 dark:border-[#2A2A2A] flex items-center justify-between">
 						<div className="flex w-1/2 justify-start gap-1.5">
 							<div className="w-2.5 h-2.5 rounded-full bg-[#FF5F57]" />

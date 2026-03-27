@@ -63,7 +63,7 @@ export default function ScrapedWebsitesSection({
 					size="sm"
 					onClick={onDeleteAll}
 					disabled={isPending}
-					className="text-red-600 border-red-200 hover:bg-red-50"
+					className="text-red-600 bg-white dark:bg-DashboardBlack border-red-200 hover:bg-white"
 				>
 					<Trash2 className="h-4 w-4 mr-1" />
 					Delete All
@@ -83,7 +83,7 @@ export default function ScrapedWebsitesSection({
 							value={website.rootUrl}
 							className="!mt-0 !rounded-[5px] !bg-transparent border dark:border-[#484848] dark:text-white !px-4 !pb-3 !pt-1 shadow-none! hover:shadow-none!"
 						>
-							<AccordionTrigger className="!text-base dark:text-white [&_div:nth-child(2)]:shadow-none! [&_div:nth-child(2)]:!bg-transparent dark:[&_svg_path]:!stroke-white">
+							<AccordionTrigger className="!text-base dark:text-white [&_div:nth-child(2)]:shadow-none! [&_div:nth-child(2)]:!bg-transparent [&_svg_path]:!stroke-black dark:[&_svg_path]:!stroke-white">
 								<div className="w-full pr-2">
 									<div className="flex items-center justify-between gap-3">
 										<div className="flex min-w-0 items-center gap-3 flex-wrap">
