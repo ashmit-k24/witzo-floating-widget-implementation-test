@@ -33,7 +33,7 @@ const EXPORT_SIZE = 512;
 const ZOOM_MIN = 1;
 const ZOOM_MAX = 3;
 const ZOOM_STEP = 0.05;
-const DEFAULT_ZOOM = 1.12;
+const DEFAULT_ZOOM = 1;
 const MAX_UPLOAD_SIZE_BYTES = 1024 * 1024;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));

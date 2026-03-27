@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 const QUICK_LINKS = [
 	{ label: "Pricing", href: "/pricing" },
 	{ label: "Contact Us", href: "/contact-us" },
+	{ label: "Docs", href: "/help" },
 ];
 
 const RESOURCES = [
