@@ -33,7 +33,7 @@ const EXPORT_SIZE = 512;
 const ZOOM_MIN = 1;
 const ZOOM_MAX = 3;
 const ZOOM_STEP = 0.05;
-const DEFAULT_ZOOM = 1.12;
+const DEFAULT_ZOOM = 1;
 const MAX_UPLOAD_SIZE_BYTES = 1024 * 1024;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -311,8 +311,8 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 								Upload one image. It will be used for the launcher, header, intro card, and bot avatar.
 							</p>
 							<p className="text-sm text-[#202224] dark:text-white/80 pt-1">
-								<span className="text-purple-300/80">Recommended:</span> Use 40px x 40px & 1:1 aspect ratio image up to
-								1MB.
+								<span className="text-purple-800 dark:text-purple-300/80">Recommended:</span> Use 40px x 40px & 1:1
+								aspect ratio image up to 1MB.
 							</p>
 						</div>
 						<div className="flex flex-wrap gap-2">
@@ -345,7 +345,7 @@ export default function WidgetIconUploader({ value, onChange, disabled = false }
 			</div>
 
 			<Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
-				<DialogContent className="max-w-3xl px-0!" showCloseButton={!isUploading}>
+				<DialogContent className="max-w-3xl" showCloseButton={!isUploading}>
 					<DialogHeader>
 						<DialogTitle>Crop Widget Icon</DialogTitle>
 						<DialogDescription>
