@@ -216,7 +216,7 @@ const InjectToAnyPlatform = () => {
 								const scale = item.isCenter ? 1.2 : 1.1;
 
 								return (
-									<div key={idx} className="relative">
+									<div key={idx} className="relative" style={{ zIndex: arr.length - distanceFromCenter }}>
 										{/* Static shadow on shelf */}
 										<div
 											className="absolute bottom-[-10px] left-1/2 -translate-x-1/2 w-8 h-2 bg-black/5 blur-sm opacity-60"

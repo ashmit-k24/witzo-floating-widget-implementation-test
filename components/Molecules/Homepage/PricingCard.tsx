@@ -1,5 +1,6 @@
 import FadeInUp from "@/components/Animations/FadeInUp";
 import { Button } from "@/components/ui/button";
+import { formatPricingFeatureLabel } from "@/data/content/pricing";
 import { CheckIcon, MoveUpRight } from "lucide-react";
 import Link from "next/link";
 import { PricingCardProps } from "./Pricing_plan";
@@ -106,7 +107,10 @@ export const PricingCard = ({ plan }: PricingCardProps) => {
 						<FadeInUp key={i} delay={0.9}>
 							<li className="flex gap-2 lg:gap-3 items-start text-[#D5D5D5]">
 								<CheckIcon size={18} className="mt-1 shrink-0 text-white" />
-								<span className="text-[14px] lg:text-[15px] ">{feature}</span>
+								<span
+									className="text-[14px] lg:text-[15px] "
+									dangerouslySetInnerHTML={{ __html: formatPricingFeatureLabel(feature) }}
+								/>
 							</li>
 						</FadeInUp>
 					))}

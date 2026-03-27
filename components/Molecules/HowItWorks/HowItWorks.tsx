@@ -138,7 +138,7 @@ const HowItWorks = () => {
 				<motion.div variants={itemVariants} className="mb-8 mx-auto md:ml-[initial]">
 					<div className="mx-auto">
 						<Image
-							src={IMAGE_URLS.ANGRY_LOGO}
+							src={IMAGE_URLS.HOW_IT_WORKS_FACE}
 							alt="How It Works Logo"
 							width={64}
 							height={64}
@@ -146,7 +146,10 @@ const HowItWorks = () => {
 						/>
 					</div>
 				</motion.div>
-				<motion.h2 variants={itemVariants} className="text-white text-[37.81px] lg:text-[64px] font-medium ">
+				<motion.h2
+					variants={itemVariants}
+					className="text-white text-[37.81px] lg:text-[64px] font-medium mx-auto md:mx-[initial] "
+				>
 					How it
 					<br className="block!" />
 					<span className="font-bold text-[53.16px] md:text-[90px] leading-none -mt-2 inline-block">works</span>

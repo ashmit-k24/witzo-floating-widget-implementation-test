@@ -247,8 +247,8 @@ export enum IMAGE_URLS {
 	CALENDAR_DESIGN = "/assets/hero-section/calender-window.svg",
 	WITZO_HEROSECTION_STAR_LOGO = "/assets/hero-section/witzo-herosection-star-logo.svg",
 
-	HEROSECTION_RIGHT_BG_ELEMENTS = "/assets/hero-section/herosection-right-bg-elements.webp",
-	HEROSECTION_LEFT_BG_ELEMENTS = "/assets/hero-section/herosection-left-bg-elements.webp",
+	HEROSECTION_RIGHT_BG_ELEMENTS = "/assets/hero-section/herosection-grid-top.png",
+	HEROSECTION_LEFT_BG_ELEMENTS = "/assets/hero-section/herosection-grid-left.png",
 
 	// integrate section
 
@@ -302,5 +302,6 @@ export enum IMAGE_URLS {
 	BUTTON_STAR_ELEMENT = "/assets/button-elements/button-star-element.png",
 	HEROSECTION_STAR = "/assets/button-elements/herosection-star.svg",
 
-	HOW_IT_WORKS_PERSPECTIVE_GRID = "/assets/how-it-works/perspective-grid.png",
+	HOW_IT_WORKS_PERSPECTIVE_GRID = "/assets/how-it-works/how-it-works-perspective-grid.png",
+	HOW_IT_WORKS_FACE = "/assets/how-it-works/how-it-works-face.png",
 }

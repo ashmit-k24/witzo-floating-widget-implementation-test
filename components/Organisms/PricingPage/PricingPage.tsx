@@ -8,7 +8,12 @@ import { toast } from "sonner";
 import FadeInUp from "@/components/Animations/FadeInUp";
 import { Button } from "@/components/ui/button";
 import { IMAGE_URLS } from "@/constants/images.constants";
-import { MARKETING_PRICING_PLANS, PRICING_COMPARISON_ROWS, PricingPlanId } from "@/data/content/pricing";
+import {
+	formatPricingFeatureLabel,
+	MARKETING_PRICING_PLANS,
+	PRICING_COMPARISON_ROWS,
+	PricingPlanId,
+} from "@/data/content/pricing";
 import { getHardcodedPlanPrice } from "@/lib/pricingDisplay";
 import { getBillingCycleTransitionMessage, isBillingCycleLockedToYearly } from "@/lib/subscriptionTransitions";
 import { useAuth } from "@/providers/AuthProvider";
@@ -54,7 +59,10 @@ function PlanHighlights({ highlights, title }: { highlights: string[]; title: st
 				{visibleHighlights.map((feat, i) => (
 					<li key={i} className="flex items-start gap-3">
 						<Check strokeWidth={1.5} size={18} className="text-[#039c50] shrink-0 mt-[2px]" />
-						<span className="text-[14px] text-black/90 leading-normal">{feat}</span>
+						<span
+							className="text-[14px] text-black/90 leading-normal"
+							dangerouslySetInnerHTML={{ __html: formatPricingFeatureLabel(feat) }}
+						/>
 					</li>
 				))}
 			</ul>
@@ -185,7 +193,7 @@ export default function PricingPage() {
 					billingDetails.originalPrice || (showDiscount ? formatCurrency(originalMonthlyAmount!) : undefined),
 				discountBadge: billingDetails.discount || (showDiscount ? `Save ${discountPercent}% off` : undefined),
 				durationLabel: !isFree && !isEnterprise && displayAmount !== null ? `/mo` : "",
-				actionLabel: isEnterprise ? "Contact Sales" : isFree ? "Start Free" : "Select plan",
+				actionLabel: isEnterprise ? "Contact Sales" : isFree ? "Start Free" : "Start Trial",
 				checkoutAvailable: livePlan ? hasProviderPlanForCycle(livePlan, billingCycle) : false,
 			};
 		});
@@ -376,7 +384,7 @@ export default function PricingPage() {
 										<button
 											onClick={() => void handlePlanAction(plan.id)}
 											disabled={isDisabled}
-											className={`w-full py-3.5 md:mt-8 rounded-full cursor-pointer font-semibold text-[15px] transition-all flex items-center justify-center gap-2 ${
+											className={`w-full starSweepHover py-3.5 md:mt-8 rounded-full cursor-pointer font-semibold text-[15px] transition-all flex items-center justify-center gap-2 ${
 												isDisabled
 													? "border-[1.5px] border-[#D92D92] text-[#D92D92] hover:text-white bg-white hover:bg-[linear-gradient(102.39deg,#7A08FA_-79.19%,#F4464B_130.72%)]"
 													: plan.isPopular
@@ -389,7 +397,7 @@ export default function PricingPage() {
 
 										<PlanHighlights
 											highlights={plan.detailHighlights}
-											title={plan.includedLabel || (idx === 0 ? "Highlights" : "Everything in previous +")}
+											title={plan.includedLabel || (idx === 0 ? "Features" : "Everything in previous +")}
 										/>
 									</div>
 								);

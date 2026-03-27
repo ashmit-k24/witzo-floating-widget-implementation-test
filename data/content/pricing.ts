@@ -20,6 +20,9 @@ export type MarketingPricingPlan = {
 	isPopular?: boolean;
 };
 
+export const formatPricingFeatureLabel = (feature: string) =>
+	feature.replace(/<span>/g, '<span class="pricing-coming-soon">');
+
 export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 	{
 		id: "free",
@@ -47,7 +50,7 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 			"Email support",
 		],
 		homeCtaHref: "/pricing",
-		includedLabel: "Highlights",
+		includedLabel: "Features",
 	},
 	{
 		id: "basic",
@@ -111,7 +114,7 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 			"5,000 AI conversations / month",
 			"Full chat history",
 			"Unlimited leads",
-			"CRM integrations",
+			"CRM integrations <span>(Coming soon)</span>",
 			"Advanced analytics",
 		],
 		detailHighlights: [
@@ -128,7 +131,7 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 			"Chat Limit Fallback Form (keep capturing leads even after chat credits are exhausted)",
 			"Visitor chat rating",
 			"Real-time lead notifications",
-			"CRM integrations",
+			"CRM integrations <span>(Coming soon)</span>",
 			"Advanced analytics",
 			"Multi-language support",
 			"Onboarding assistance",
@@ -151,7 +154,7 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 		homeHighlights: [
 			"Custom conversation limits",
 			"Unlimited websites and documents",
-			"Advanced CRM integrations",
+			"Advanced CRM integrations <span>(Coming soon)</span>",
 			"White-label",
 			"API access",
 		],
@@ -182,25 +185,18 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 ];
 
 export const PRICING_COMPARISON_ROWS = [
-	{ feature: "Website Pages", free: "15", basic: "30", standard: "100", enterprise: "Unlimited" },
 	{ feature: "Document Uploads", free: "4", basic: "10", standard: "50", enterprise: "Unlimited" },
 	{ feature: "AI Conversations", free: "100", basic: "1,000 / month", standard: "5,000 / month", enterprise: "Custom" },
-	{ feature: "Conversation Reset", free: "-", basic: "Monthly", standard: "Monthly", enterprise: "Custom" },
-	{ feature: "Chat History", free: "3", basic: "10", standard: "Full", enterprise: "Unlimited" },
-	{ feature: "Lead Storage", free: "3", basic: "10", standard: "Unlimited", enterprise: "Unlimited" },
+	{ feature: "Chat History", free: "5", basic: "50", standard: "Full", enterprise: "Unlimited" },
+	{ feature: "Lead Storage", free: "5", basic: "50", standard: "Unlimited", enterprise: "Unlimited" },
 	{ feature: "Widget Customization", free: "Basic", basic: "Standard", standard: "Advanced", enterprise: "Advanced" },
 	{ feature: "Witzo Branding", free: "Yes", basic: "Yes", standard: "Yes", enterprise: "No" },
-	{ feature: "Fallback Lead Form", free: "No", basic: "Yes", standard: "Yes", enterprise: "Yes" },
+	{ feature: "Chat Limit Fallback Form", free: "No", basic: "Yes", standard: "Yes", enterprise: "Yes" },
 	{ feature: "Visitor Chat Rating", free: "No", basic: "Yes", standard: "Yes", enterprise: "Yes" },
 	{ feature: "Auto Follow-up Email", free: "No", basic: "Yes", standard: "Yes", enterprise: "Yes" },
-	{ feature: "Conversation Summaries", free: "Yes", basic: "Yes", standard: "Yes", enterprise: "Yes" },
-	{ feature: "Analytics Dashboard", free: "Basic", basic: "Standard", standard: "Advanced", enterprise: "Advanced" },
-	{ feature: "CRM Integrations", free: "No", basic: "No", standard: "Yes", enterprise: "Yes" },
-	{ feature: "HubSpot Integration", free: "No", basic: "No", standard: "Yes", enterprise: "Yes" },
-	{ feature: "Zoho CRM Integration", free: "No", basic: "No", standard: "Yes", enterprise: "Yes" },
-	{ feature: "Salesforce Integration", free: "No", basic: "No", standard: "Yes", enterprise: "Yes" },
-	{ feature: "SAP ERP Integration", free: "No", basic: "No", standard: "Yes", enterprise: "Yes" },
-	{ feature: "Webhook Integrations", free: "No", basic: "No", standard: "Yes", enterprise: "Yes" },
+	{ feature: "Real-time Lead Notifications", free: "No", basic: "Yes", standard: "Yes", enterprise: "Yes" },
+	{ feature: "Analytics", free: "No", basic: "No", standard: "Advanced", enterprise: "Advanced" },
+	{ feature: "CRM Integrations", free: "No", basic: "No", standard: "Coming soon", enterprise: "Custom" },
 	{ feature: "API Access", free: "No", basic: "No", standard: "No", enterprise: "Yes" },
 	{ feature: "White-Label", free: "No", basic: "No", standard: "No", enterprise: "Yes" },
 	{ feature: "Custom AI Behavior", free: "No", basic: "No", standard: "No", enterprise: "Yes" },
@@ -208,6 +204,6 @@ export const PRICING_COMPARISON_ROWS = [
 	{ feature: "Team Members", free: "1", basic: "2", standard: "5", enterprise: "Unlimited" },
 	{ feature: "Supported Websites", free: "1", basic: "1", standard: "3", enterprise: "Unlimited" },
 	{ feature: "Widget Instances", free: "1", basic: "1", standard: "3", enterprise: "Unlimited" },
-	{ feature: "Support", free: "Email", basic: "Priority Email", standard: "Priority", enterprise: "Dedicated" },
+	{ feature: "Support", free: "Email", basic: "Priority Email", standard: "Priority Email", enterprise: "Dedicated" },
 	{ feature: "Onboarding Assistance", free: "No", basic: "No", standard: "Yes", enterprise: "Yes" },
 ] as const;
