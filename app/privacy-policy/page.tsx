@@ -21,7 +21,7 @@ export default function PrivacyPolicyPage() {
 			<p>By using Witzo, you agree to the collection and use of information in accordance with this Privacy Policy.</p>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">1. Information We Collect</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">1. Information We Collect</h2>
 				<p className="mb-4">
 					We may collect different types of information depending on how you interact with the platform.
 				</p>
@@ -76,7 +76,7 @@ export default function PrivacyPolicyPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">2. How We Use Information</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">2. How We Use Information</h2>
 				<p className="mb-4">We use the information collected to:</p>
 				<ul className="mb-8 list-disc space-y-3 pl-6">
 					<li>Provide and operate the Witzo platform</li>
@@ -91,7 +91,7 @@ export default function PrivacyPolicyPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">3. AI Processing of Data</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">3. AI Processing of Data</h2>
 				<p className="mb-4">Witzo uses artificial intelligence systems to generate responses during conversations.</p>
 				<p className="mb-4">
 					To generate responses, portions of your data or conversation content may be processed by third-party AI
@@ -107,7 +107,7 @@ export default function PrivacyPolicyPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">4. Data Storage</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">4. Data Storage</h2>
 				<p className="mb-4">Witzo stores certain information necessary for platform operation, including:</p>
 				<ul className="mb-4 list-disc space-y-3 pl-6">
 					<li>Knowledge sources used for training</li>
@@ -122,7 +122,7 @@ export default function PrivacyPolicyPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">5. Data Sharing</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">5. Data Sharing</h2>
 				<p className="mb-4">Witzo does not sell personal data.</p>
 				<p className="mb-4">
 					However, information may be shared with trusted third-party providers that support the operation of the
@@ -138,7 +138,7 @@ export default function PrivacyPolicyPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">6. Cookies and Tracking Technologies</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">6. Cookies and Tracking Technologies</h2>
 				<p className="mb-4">Witzo may use cookies or similar technologies to:</p>
 				<ul className="mb-4 list-disc space-y-3 pl-6">
 					<li>Maintain login sessions</li>
@@ -149,7 +149,7 @@ export default function PrivacyPolicyPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">7. Data Retention</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">7. Data Retention</h2>
 				<p className="mb-4">
 					We retain information for as long as necessary to provide the service and meet operational or legal
 					requirements.
@@ -166,7 +166,7 @@ export default function PrivacyPolicyPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">8. Data Security</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">8. Data Security</h2>
 				<p className="mb-4">Witzo implements security measures designed to protect data, including:</p>
 				<ul className="mb-4 list-disc space-y-3 pl-6">
 					<li>HTTPS encrypted connections</li>
@@ -180,7 +180,7 @@ export default function PrivacyPolicyPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">9. Your Data Rights</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">9. Your Data Rights</h2>
 				<p className="mb-4">
 					Depending on your location, you may have rights regarding your personal data, including the right to:
 				</p>
@@ -194,7 +194,7 @@ export default function PrivacyPolicyPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">10. Third-Party Websites</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">10. Third-Party Websites</h2>
 				<p className="mb-8">
 					The Witzo platform or website may contain links to third-party websites. We are not responsible for the
 					privacy practices or content of those external sites.
@@ -202,14 +202,14 @@ export default function PrivacyPolicyPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">11. Children&apos;s Privacy</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">11. Children&apos;s Privacy</h2>
 				<p className="mb-4">Witzo services are not intended for individuals under the age of 18.</p>
 				<p className="mb-4">We do not knowingly collect personal information from children.</p>
 				<p className="mb-8">If we become aware that such information has been collected, it will be removed.</p>
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">12. International Data Processing</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">12. International Data Processing</h2>
 				<p className="mb-8">
 					Witzo may process and store data in different countries depending on the infrastructure used to operate the
 					platform. By using the service, you consent to the transfer and processing of information across jurisdictions
@@ -218,7 +218,7 @@ export default function PrivacyPolicyPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">13. Changes to This Privacy Policy</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">13. Changes to This Privacy Policy</h2>
 				<p className="mb-4">We may update this Privacy Policy from time to time.</p>
 				<p className="mb-8">
 					The updated version will be published on this page with the revised date. Continued use of the service after
@@ -227,7 +227,7 @@ export default function PrivacyPolicyPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">14. Contact Information</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">14. Contact Information</h2>
 				<p className="mb-4">
 					If you have questions about this Privacy Policy or how your information is handled, you may contact:
 				</p>

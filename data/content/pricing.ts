@@ -59,13 +59,13 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 		monthly: {
 			homeSummary: "Billed monthly",
 			detailSummary: "Billed monthly",
-			originalPrice: "$20",
+			originalPrice: "$37",
 			discount: "Save 20% off",
 		},
 		annually: {
-			homeSummary: "₹ 10,000 billed annually",
-			detailSummary: "₹ 10,000 billed annually",
-			originalPrice: "$20",
+			homeSummary: "$288 billed annually",
+			detailSummary: "$288 billed annually",
+			originalPrice: "$30",
 			discount: "Save 20% off",
 		},
 		homeHighlights: [
@@ -101,13 +101,13 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 		monthly: {
 			homeSummary: "Billed monthly",
 			detailSummary: "Billed monthly",
-			originalPrice: "$30",
+			originalPrice: "$75",
 			discount: "Save 20% off",
 		},
 		annually: {
-			homeSummary: "₹ 10,000 billed annually",
-			detailSummary: "₹ 10,000 billed annually",
-			originalPrice: "$30",
+			homeSummary: "$576 billed annually",
+			detailSummary: "$576 billed annually",
+			originalPrice: "$60",
 			discount: "Save 20% off",
 		},
 		homeHighlights: [

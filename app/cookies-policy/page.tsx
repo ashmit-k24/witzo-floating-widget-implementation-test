@@ -20,7 +20,7 @@ export default function CookiesPolicyPage() {
 			</p>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">1. What Are Cookies</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">1. What Are Cookies</h2>
 				<p>
 					Cookies are small text files stored on your browser or device when you visit a website. They help websites
 					remember information about your session and preferences.
@@ -28,7 +28,7 @@ export default function CookiesPolicyPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">2. How We Use Cookies</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">2. How We Use Cookies</h2>
 				<p className="mb-4">We may use cookies for purposes such as:</p>
 				<ul className="mb-8 list-disc space-y-3 pl-6">
 					<li>Keeping you signed in and maintaining your session.</li>
@@ -39,7 +39,7 @@ export default function CookiesPolicyPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">3. Consent Choices</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">3. Consent Choices</h2>
 				<p className="mb-4">
 					When you first visit the website, you can choose one of the following options in the cookie banner:
 				</p>
@@ -55,7 +55,7 @@ export default function CookiesPolicyPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">4. Third-Party Cookies</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">4. Third-Party Cookies</h2>
 				<p>
 					Some cookies may be set by trusted third-party services we use for analytics and monitoring. These providers
 					process data under their own policies.
@@ -63,7 +63,7 @@ export default function CookiesPolicyPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">5. Managing Cookies</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">5. Managing Cookies</h2>
 				<p className="mb-4">
 					You can control or delete cookies through your browser settings at any time. Please note that disabling some
 					cookies may affect certain website features.
@@ -72,7 +72,7 @@ export default function CookiesPolicyPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">6. Changes to This Policy</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">6. Changes to This Policy</h2>
 				<p>
 					We may update this Cookies Policy from time to time. The latest version will always be available on this page,
 					along with the revised date.
