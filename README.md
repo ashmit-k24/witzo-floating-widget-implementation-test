@@ -22,6 +22,7 @@ Ensure the `Dockerfile` is present in the root of the `Backend` directory, then 
 
 
 ```bash
+
 docker build -t witzo .
 ```
 
