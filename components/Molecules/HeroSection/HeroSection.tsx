@@ -7,11 +7,21 @@ import { VIDEO_URLS } from "@/constants/videos.constants";
 import gsap from "gsap";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+import { useDeviceType } from "@/hooks/useDeviceType";
+
+const ReactPlayer = dynamic(() => import("react-player"), { ssr: false });
 
 const HeroSection = () => {
 	const sectionRef = useRef<HTMLElement>(null);
+	const { isApple } = useDeviceType();
+	const [mounted, setMounted] = useState(false);
+
+	useEffect(() => {
+		setMounted(true);
+	}, []);
 
 	useEffect(() => {
 		if (!sectionRef.current) return;
@@ -143,15 +153,21 @@ const HeroSection = () => {
 				{/* VISUAL */}
 				<div className="bottom-section pt-10 relative flex justify-center">
 					{/* MAIN CHAT */}
-					<video
-						src={VIDEO_URLS.HERO_SECTION}
-						autoPlay
-						loop
-						muted
-						playsInline
-						className="mx-auto hero-main w-full h-[250px] md:h-[450px] object-contain"
-						aria-label="Hero chatbot animation"
-					/>
+					<div className="mx-auto hero-main w-full h-[250px] md:h-[450px]">
+						{mounted && (
+							<ReactPlayer
+								src={isApple ? VIDEO_URLS.HERO_SECTION_MOV : VIDEO_URLS.HERO_SECTION}
+								playing
+								loop
+								muted
+								playsInline
+								autoPlay
+								width="100%"
+								height="100%"
+								style={{ objectFit: "contain" }}
+							/>
+						)}
+					</div>
 				</div>
 			</div>
 		</section>

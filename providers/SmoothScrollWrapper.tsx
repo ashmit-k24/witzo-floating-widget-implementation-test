@@ -24,7 +24,8 @@ export default function SmoothScrollWrapper({ children }: { children: React.Reac
 				 * 🔑 KEY FIX
 				 * Ignore wheel/touch events inside overflow containers
 				 */
-				prevent: (node) => !!node.closest("[data-lenis-prevent]"),
+				prevent: (node) =>
+					!!node.closest("[data-lenis-prevent]") || !!node.closest(".lenis-prevent") || !!node.closest(".country-list"),
 			});
 
 			lenisRef.current = lenis;

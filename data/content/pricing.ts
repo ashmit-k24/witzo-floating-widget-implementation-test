@@ -186,7 +186,13 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 
 export const PRICING_COMPARISON_ROWS = [
 	{ feature: "Document Uploads", free: "4", basic: "10", standard: "50", enterprise: "Unlimited" },
-	{ feature: "AI Conversations", free: "100", basic: "1,000 / month", standard: "5,000 / month", enterprise: "Custom" },
+	{
+		feature: "AI Conversations",
+		free: "100 / month",
+		basic: "1,000 / month",
+		standard: "5,000 / month",
+		enterprise: "Custom",
+	},
 	{ feature: "Chat History", free: "5", basic: "50", standard: "Full", enterprise: "Unlimited" },
 	{ feature: "Lead Storage", free: "5", basic: "50", standard: "Unlimited", enterprise: "Unlimited" },
 	{ feature: "Widget Customization", free: "Basic", basic: "Standard", standard: "Advanced", enterprise: "Advanced" },
