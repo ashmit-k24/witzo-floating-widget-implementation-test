@@ -137,7 +137,7 @@ const ContactForm = ({ variant = "dark" }: ContactFormProps) => {
 										isLight ? "hover:!bg-black/5" : "hover:!bg-white/5",
 									)}
 									dropdownClass={cn(
-										"!bg-[#111827] !text-white !border-white/10",
+										"!bg-[#111827] !text-white !border-white/10 lenis-prevent",
 										isLight ? "!bg-white !text-black !border-gray-200" : "",
 									)}
 									searchClass={cn("!bg-[#1f2937] !text-white", isLight ? "!bg-gray-50 !text-black" : "")}

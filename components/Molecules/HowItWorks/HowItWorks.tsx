@@ -7,6 +7,10 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { motion, Variants } from "framer-motion";
+import dynamic from "next/dynamic";
+import { useDeviceType } from "@/hooks/useDeviceType";
+
+const ReactPlayer = dynamic(() => import("react-player"), { ssr: false });
 
 if (typeof window !== "undefined") {
 	gsap.registerPlugin(ScrollTrigger);
@@ -19,21 +23,24 @@ const steps = [
 		title: "Let’s train your<br/>AI chat agent",
 		description:
 			"Add your website URL. Your Agent  reads every page and learns your business  products, FAQs, policies, all of it.",
-		video: VIDEO_URLS.LETS_TRAIN_AGENT,
+		video_webm: VIDEO_URLS.LETS_TRAIN_AGENT,
+		video_mov: VIDEO_URLS.LETS_TRAIN_AGENT_MOV,
 	},
 	{
 		id: 2,
 		roman: "II",
 		title: "Customize your<br/> chat widget",
 		description: "Adjust size, placement, colors, and branding to match your website perfectly.",
-		video: VIDEO_URLS.CUSTOMIZE_WIDGET_VIDEO,
+		video_webm: VIDEO_URLS.CUSTOMIZE_WIDGET_VIDEO,
+		video_mov: VIDEO_URLS.CUSTOMIZE_WIDGET_MOV,
 	},
 	{
 		id: 3,
 		roman: "III",
 		title: "Go live with your<br/> AI chat agent",
 		description: "Copy and paste a simple script into your website, and your AI chat agent is live instantly.",
-		video: VIDEO_URLS.EMBED_CODE,
+		video_webm: VIDEO_URLS.EMBED_CODE,
+		video_mov: VIDEO_URLS.EMBED_CODE_MOV,
 	},
 ];
 
@@ -66,6 +73,12 @@ const HowItWorks = () => {
 	const pinnedRef = useRef<HTMLDivElement>(null);
 	const [activeStep, setActiveStep] = useState(0);
 	const [isVisible, setIsVisible] = useState(false);
+	const { isApple } = useDeviceType();
+	const [mounted, setMounted] = useState(false);
+
+	useEffect(() => {
+		setMounted(true);
+	}, []);
 
 	// Track when the bottom section enters the viewport
 	useEffect(() => {
@@ -197,15 +210,18 @@ const HowItWorks = () => {
                                     ${idx === activeStep ? "opacity-100 z-10" : "opacity-0 z-0"}`}
 							>
 								<div className="relative w-full max-w-[600px] aspect-square">
-									<video
-										src={step.video}
-										autoPlay
-										loop
-										muted
-										playsInline
-										className="h-full w-full object-contain"
-										aria-label={step.title}
-									/>
+									{mounted && (
+										<ReactPlayer
+											src={isApple ? step.video_mov : step.video_webm}
+											playing
+											loop
+											muted
+											playsInline
+											autoPlay
+											width="100%"
+											height="100%"
+										/>
+									)}
 								</div>
 							</div>
 						))}
