@@ -60,7 +60,7 @@ export const MARKETING_PRICING_PLANS: MarketingPricingPlan[] = [
 			homeSummary: "Billed monthly",
 			detailSummary: "Billed monthly",
 			originalPrice: "$37",
-			discount: "Save 19% off",
+			discount: "Save 20% off",
 		},
 		annually: {
 			homeSummary: "$288 billed annually",

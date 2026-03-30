@@ -229,6 +229,10 @@ export default function PricingPage() {
 			router.push("/contact-us");
 			return;
 		}
+		if (planId === "free") {
+			router.push("/signup");
+			return;
+		}
 
 		if (!user) {
 			router.push("/signup");
