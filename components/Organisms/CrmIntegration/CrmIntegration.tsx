@@ -41,7 +41,7 @@ const CrmIntegration = () => {
 					<div className="mx-2 px-3 py-2 bg-amber-50 rounded-lg border border-amber-200/90 inline-flex items-center gap-2">
 						<ShieldCheck size={16} className="text-amber-800" />
 						<span className="text-sm text-amber-800 font-semibold">
-							Plan Restriction: Available on Enterprise only.
+							Plan Restriction: Available on Standard and Enterprise only.
 						</span>
 					</div>
 					<p className="text-gray-600 italic text-sm">

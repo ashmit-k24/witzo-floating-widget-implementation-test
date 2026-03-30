@@ -131,6 +131,7 @@ const ViewLeads = () => {
 							{[
 								{ plan: "Free", limit: "3 leads" },
 								{ plan: "Basic", limit: "10 leads" },
+								{ plan: "Standard", limit: "Unlimited" },
 								{ plan: "Enterprise", limit: "Unlimited" },
 							].map((item, i) => (
 								<li
@@ -142,7 +143,6 @@ const ViewLeads = () => {
 								</li>
 							))}
 						</ul>
-						<p className="mt-4 text-xs text-gray-500 italic mb-0">(See plan details in Witzo Desc)</p>
 					</div>
 				</div>
 			</motion.section>
@@ -234,7 +234,7 @@ const ViewLeads = () => {
 					<div className="mx-2 px-3 py-2 bg-white rounded-lg border border-amber-200 inline-flex items-center gap-2">
 						<span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Plan Restriction:</span>
 						<span className="text-sm text-black font-medium">
-							Fallback lead form is available on Basic and Enterprise only.
+							Fallback lead form is available on Basic, Standard and Enterprise only.
 						</span>
 					</div>
 				</div>

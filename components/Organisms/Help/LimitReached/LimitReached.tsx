@@ -74,7 +74,7 @@ const LimitReached = () => {
 				<p className="text-gray-700 mb-4">If your plan includes fallback lead form:</p>
 				<div className="mb-4 px-4 py-2 bg-gray-50 border border-gray-200/90 rounded-lg inline-flex items-center gap-2">
 					<span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Plan Restriction:</span>
-					<span className="text-sm text-black font-medium">Available on Basic and Enterprise only.</span>
+					<span className="text-sm text-black font-medium">Available on Basic, Standard and Enterprise only.</span>
 				</div>
 				<p className="text-gray-700 mb-4">When enabled:</p>
 				<div className="border border-gray-200/90 rounded-lg overflow-hidden">
