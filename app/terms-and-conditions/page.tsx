@@ -20,7 +20,7 @@ export default function TermsAndConditionsPage() {
 			</p>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">1. About Witzo</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">1. About Witzo</h2>
 				<p className="mb-4">
 					Witzo is an AI chat agent platform that allows businesses to train and deploy AI assistants using their
 					website content and documents.
@@ -35,7 +35,7 @@ export default function TermsAndConditionsPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">2. Account Registration</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">2. Account Registration</h2>
 				<p className="mb-4">To use certain features of the platform, you must create an account.</p>
 				<p className="mb-4">You agree to:</p>
 				<ul className="mb-4 list-disc space-y-3 pl-6">
@@ -47,7 +47,7 @@ export default function TermsAndConditionsPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">3. Acceptable Use</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">3. Acceptable Use</h2>
 				<p className="mb-4">You agree not to use the Witzo platform to:</p>
 				<ul className="mb-4 list-disc space-y-3 pl-6">
 					<li>Engage in unlawful activities</li>
@@ -60,7 +60,7 @@ export default function TermsAndConditionsPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">4. Subscription Plans and Billing</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">4. Subscription Plans and Billing</h2>
 				<p className="mb-4">
 					Witzo offers both free and paid subscription plans with different usage limits and capabilities.
 				</p>
@@ -75,7 +75,7 @@ export default function TermsAndConditionsPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">5. Payments and Merchant of Record</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">5. Payments and Merchant of Record</h2>
 				<p className="mb-4">
 					Payments for Witzo subscriptions are processed by Paddle, which acts as the Merchant of Record.
 				</p>
@@ -100,7 +100,7 @@ export default function TermsAndConditionsPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">6. Refunds</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">6. Refunds</h2>
 				<p className="mb-4">Witzo offers a 30-day money-back guarantee for purchases made through Paddle.</p>
 				<p className="mb-4">
 					If you are not satisfied with the service, you may request a refund within 30 days of the original purchase
@@ -116,14 +116,14 @@ export default function TermsAndConditionsPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">7. Cancellation</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">7. Cancellation</h2>
 				<p className="mb-4">You may cancel your subscription at any time to prevent future billing.</p>
 				<p className="mb-4">Cancellation stops future charges but does not affect the current billing period.</p>
 				<p className="mb-8">Your subscription will remain active until the end of the current billing cycle.</p>
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">8. User Content</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">8. User Content</h2>
 				<p className="mb-4">When using the platform, you may provide content including:</p>
 				<ul className="mb-4 list-disc space-y-3 pl-6">
 					<li>Website pages</li>
@@ -142,7 +142,7 @@ export default function TermsAndConditionsPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">9. AI Generated Responses</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">9. AI Generated Responses</h2>
 				<p className="mb-4">Witzo uses artificial intelligence to generate responses during conversations.</p>
 				<p className="mb-4">
 					AI-generated responses are based on the content available in your training sources and may not always be
@@ -155,7 +155,7 @@ export default function TermsAndConditionsPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">10. Intellectual Property</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">10. Intellectual Property</h2>
 				<p className="mb-4">
 					All intellectual property rights related to the Witzo platform, including software, design, branding, and
 					technology, are owned by Webomindapps Private Limited.
@@ -172,7 +172,7 @@ export default function TermsAndConditionsPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">11. Service Availability</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">11. Service Availability</h2>
 				<p className="mb-4">
 					We aim to provide reliable service but do not guarantee uninterrupted or error-free operation.
 				</p>
@@ -187,7 +187,7 @@ export default function TermsAndConditionsPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">12. Limitation of Liability</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">12. Limitation of Liability</h2>
 				<p className="mb-4">
 					To the maximum extent permitted by law, Webomindapps Private Limited will not be liable for any indirect,
 					incidental, or consequential damages resulting from the use of the Witzo platform.
@@ -197,7 +197,7 @@ export default function TermsAndConditionsPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">13. Third-Party Services</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">13. Third-Party Services</h2>
 				<p className="mb-4">Witzo may rely on third-party services for certain functionality, including:</p>
 				<ul className="mb-4 list-disc space-y-3 pl-6">
 					<li>Payment processing (Paddle)</li>
@@ -208,7 +208,7 @@ export default function TermsAndConditionsPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">14. Termination</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">14. Termination</h2>
 				<p className="mb-4">We may suspend or terminate your access to the service if:</p>
 				<ul className="mb-4 list-disc space-y-3 pl-6">
 					<li>You violate these Terms</li>
@@ -219,7 +219,7 @@ export default function TermsAndConditionsPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">15. Changes to These Terms</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">15. Changes to These Terms</h2>
 				<p className="mb-4">We may update these Terms from time to time.</p>
 				<p className="mb-8">
 					The updated version will be published on this page with the revised date. Continued use of the service after
@@ -228,14 +228,14 @@ export default function TermsAndConditionsPage() {
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">16. Governing Law</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">16. Governing Law</h2>
 				<p className="mb-8">
 					These Terms are governed by the laws of the jurisdiction in which Webomindapps Private Limited operates.
 				</p>
 			</section>
 
 			<section>
-				<h2 className="mb-4 mt-10 text-2xl font-semibold text-white">17. Contact Information</h2>
+				<h2 className="mb-4 mt-10 text-2xl font-semibold text-black">17. Contact Information</h2>
 				<p className="mb-4">If you have questions regarding these Terms and Conditions, you may contact:</p>
 				<p className="mb-4">Webomindapps Private Limited</p>
 				<p className="mb-4">Operator of the Witzo AI Platform</p>
