@@ -42,7 +42,6 @@ const fadeInUp = {
 };
 
 const COMPARISON_DATA = [
-	{ feature: "Website Pages", free: "15", basic: "30", standard: "100", enterprise: "Unlimited" },
 	{ feature: "Document Uploads", free: "4", basic: "10", standard: "50", enterprise: "Unlimited" },
 	{ feature: "AI Conversations", free: "100", basic: "1,000 / month", standard: "5,000 / month", enterprise: "Custom" },
 	{ feature: "Conversation Reset", free: "—", basic: "Monthly", standard: "Monthly", enterprise: "Custom" },

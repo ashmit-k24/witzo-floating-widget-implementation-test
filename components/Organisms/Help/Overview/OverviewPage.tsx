@@ -333,7 +333,7 @@ const OverviewPage = () => {
 
 						<div className="space-y-3 mb-8">
 							{[
-								"Plan Restriction: Available on Basic and Enterprise only.",
+								"Plan Restriction: Available on Basic, Standard and Enterprise only.",
 								"Fallback lead form activates when limits are reached.",
 								"Leads are stored inside the Leads dashboard.",
 								"Auto follow-up email can be triggered.",
@@ -553,9 +553,9 @@ const OverviewPage = () => {
 							"Free plan includes limited pages, documents, and lead storage.",
 							"Fallback lead form is not available on the Free plan.",
 							"CRM integration is Enterprise-only.",
-							"Plan Restriction: Available on Enterprise only.",
+							"Plan Restriction: Available on Standard and Enterprise only.",
 							"White-label is Enterprise-only.",
-							"Plan Restriction: Available on Enterprise only.",
+							"Plan Restriction: Available on Standard and Enterprise only.",
 							"Dedicated AI tone configuration is not currently available in the dashboard.",
 							"A public system status page is not currently available.",
 							"GDPR compliance requires operational and legal processes beyond application code.",

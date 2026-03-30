@@ -25,7 +25,8 @@ const WhiteLabel = () => {
 				<div className="bg-gray-50 border border-gray-200 rounded-xl p-6 flex items-center gap-4">
 					<Crown size={24} className="text-black shrink-0" />
 					<p className="text-lg font-bold text-black !mb-0">
-						Plan Restriction: <span className="font-medium text-gray-700">Available on Enterprise only.</span>
+						Plan Restriction:{" "}
+						<span className="font-medium text-gray-700">Available on Standard and Enterprise only.</span>
 					</p>
 				</div>
 			</motion.section>

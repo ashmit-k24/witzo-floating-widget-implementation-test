@@ -159,7 +159,7 @@ const DashboardMetrics = () => {
 					<div className="mx-2 px-3 py-2 bg-gray-50 rounded-lg border border-gray-200/90 inline-flex items-center gap-2">
 						<span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Plan Restriction:</span>
 						<span className="text-sm text-black font-medium">
-							Fallback lead form is available on Basic and Enterprise only.
+							Fallback lead form is available on Basic, Standard and Enterprise only.
 						</span>
 					</div>
 				</div>

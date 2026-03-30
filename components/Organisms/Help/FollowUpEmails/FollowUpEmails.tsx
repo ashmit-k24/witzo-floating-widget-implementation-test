@@ -67,7 +67,7 @@ const FollowUpEmails = () => {
 				</ul>
 				<div className="mx-2 px-3 py-2 bg-gray-50 rounded-lg border border-gray-200/90 inline-flex items-center gap-2">
 					<span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Plan Restriction:</span>
-					<span className="text-sm text-black font-medium">Available on Basic and Enterprise only.</span>
+					<span className="text-sm text-black font-medium">Available on Basic, Standard and Enterprise only.</span>
 				</div>
 			</motion.section>
 
